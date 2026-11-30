@@ -16,9 +16,14 @@ import torch  # noqa: E402
 from diffusers.utils import export_to_video  # noqa: E402
 from PIL import Image  # noqa: E402
 
-inp = glob.glob("/kaggle/input/*/jobs.json")[0]
-root = os.path.dirname(inp)
-jobs = json.load(open(inp))
+JOBS = None  # filled in by kaggle_run.py
+jobs = JOBS
+if jobs is None:
+    found = glob.glob("/kaggle/input/**/jobs.json", recursive=True)
+    print("inputs:", glob.glob("/kaggle/input/**", recursive=True)[:30], flush=True)
+    jobs = json.load(open(found[0]))
+pngs = {os.path.splitext(os.path.basename(p))[0]: p for p in glob.glob("/kaggle/input/**/*.png", recursive=True)}
+print("input stills:", sorted(pngs), flush=True)
 OUT = "/kaggle/working"
 dtype = torch.float16
 
@@ -48,9 +53,7 @@ if jobs["clips"]:
         pipe.vae.enable_tiling()
     W, H = 480, 864
     for i, j in enumerate(jobs["clips"]):
-        src = os.path.join(root, f"{j['id']}.png")
-        if not os.path.exists(src):
-            src = f"{OUT}/{j['id']}.png"  # still made above in this same run
+        src = pngs.get(j["id"]) or f"{OUT}/{j['id']}.png"  # input still, or one made above in this run
         if not os.path.exists(src):
             continue
         img = Image.open(src).convert("RGB").resize((W, H))

@@ -94,7 +94,9 @@ def main():
         sh("kaggle", "datasets", "create", "-p", str(ds), "-r", "zip")  # private by default
     time.sleep(60)  # let Kaggle finish processing the new dataset version
 
-    shutil.copy(HERE / "kaggle_job.py", kd / "kaggle_job.py")
+    code = (HERE / "kaggle_job.py").read_text().replace("JOBS = None  # filled in by kaggle_run.py",
+                                                        "JOBS = " + json.dumps(jobs), 1)
+    (kd / "kaggle_job.py").write_text(code)
     (kd / "kernel-metadata.json").write_text(json.dumps({
         "id": f"{user}/{slug_k}", "title": slug_k, "code_file": "kaggle_job.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
