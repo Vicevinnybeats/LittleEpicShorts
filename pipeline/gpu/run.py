@@ -3,7 +3,7 @@
 usage: python pipeline/gpu/run.py --episode episodes/01-ronald-wayne --out build/gpu [--only s03,s12] [--skip-clips]
 env:   ENGINES="hf,modal,kaggle" (order), HF_TOKEN, MODAL_TOKEN_ID/SECRET, KAGGLE_API_TOKEN + KAGGLE_USERNAME
 Same models on Hugging Face and Modal (Qwen-Image / Qwen-Image-Edit / Wan 2.2 14B) -> same quality.
-Kaggle's 16 GB GPU runs smaller models (FLUX.1-schnell stills, Wan 2.2 5B clips) -> a step lower; used last.
+Kaggle's 16 GB GPU runs smaller models (Z-Image-Turbo stills, Wan 2.2 5B clips) -> a step lower; used last.
 Writes <out>/engines.json saying which engine made what. Stills are required; missing clips fall back to parallax.
 """
 import argparse

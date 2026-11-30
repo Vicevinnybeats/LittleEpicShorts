@@ -10,7 +10,7 @@ The pipeline tries three free GPU services **in order** and moves on automatical
 |---|---|---|---|---|
 | 1 | **Hugging Face** (ZeroGPU Spaces) | ~5 GPU-minutes a day | Qwen-Image, Qwen-Image-Edit, Wan 2.2 14B | top |
 | 2 | **Modal** | $1/month without a card; $30/month with a card on file | same as Hugging Face | top (identical) |
-| 3 | **Kaggle** | ~30 GPU hours a week | FLUX.1-schnell, Wan 2.2 5B (what fits its 16 GB card) | a step lower |
+| 3 | **Kaggle** | ~30 GPU hours a week | Z-Image-Turbo, Wan 2.2 5B (what fits its 16 GB card) | a step lower |
 
 Hugging Face and Modal run the **same models**, so switching between them keeps the same quality. Kaggle's card is
 too small for the big models, so it uses smaller ones: still good, but a visible step down. That's why it's last.
@@ -78,5 +78,5 @@ pipeline/audio/mix.py                      original music bed + whooshes/impacts
 pipeline/edit/render.py                    parallax camera moves, hero clips, transitions, grade, yellow captions
 docs/zelva-style-breakdown.md              the measured reference style
 ```
-All models are open-weight and allow commercial use (Qwen-Image / Qwen-Image-Edit / Wan 2.2 / FLUX.1-schnell /
+All models are open-weight and allow commercial use (Qwen-Image / Qwen-Image-Edit / Wan 2.2 / Z-Image-Turbo /
 Depth-Anything-V2-Small: Apache-2.0). Caption font: Poppins (SIL OFL).

@@ -1,7 +1,7 @@
 # Runs INSIDE a private Kaggle GPU notebook (pushed by kaggle_run.py). Reads /kaggle/input/littleepic-inputs/,
 # writes <shot>.png stills and <shot>.mp4 clips to /kaggle/working/.
 # 16 GB card, no fast bfloat16 -> smaller models than Hugging Face / Modal:
-#   stills: black-forest-labs/FLUX.1-schnell (Apache-2.0, 4 steps)   clips: Wan-AI/Wan2.2-TI2V-5B-Diffusers (Apache-2.0)
+#   stills: Tongyi-MAI/Z-Image-Turbo (Apache-2.0, 9 steps)   clips: Wan-AI/Wan2.2-TI2V-5B-Diffusers (Apache-2.0)
 import gc
 import glob
 import json
@@ -28,12 +28,33 @@ OUT = "/kaggle/working"
 dtype = torch.float16
 
 if jobs["stills"]:
-    from diffusers import FluxPipeline
-    pipe = FluxPipeline.from_pretrained("black-forest-labs/FLUX.1-schnell", torch_dtype=dtype)
-    pipe.enable_sequential_cpu_offload()
+    # Tongyi-MAI/Z-Image-Turbo: Apache-2.0, not gated (FLUX.1-schnell now needs a Hugging Face login), 6B, 8-9 steps.
+    from diffusers import ZImagePipeline
+    import numpy as np
+
+    def load(dt):
+        p = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=dt)
+        p.enable_model_cpu_offload()
+        return p
+
+    def ok(img):  # fp16 can overflow to a black/NaN picture on older cards
+        a = np.asarray(img, dtype=np.float32)
+        return np.isfinite(a).all() and a.std() > 3
+
+    dt = dtype
+    pipe = load(dt)
     for i, j in enumerate(jobs["stills"]):
-        img = pipe(prompt=j["prompt"], width=576, height=1024, num_inference_steps=4, guidance_scale=0.0,
-                   max_sequence_length=512, generator=torch.Generator("cpu").manual_seed(1000 + i)).images[0]
+        kw = dict(prompt=j["prompt"], width=576, height=1024, num_inference_steps=9, guidance_scale=0.0,
+                  generator=torch.Generator("cpu").manual_seed(1000 + i))
+        img = pipe(**kw).images[0]
+        if not ok(img) and dt == torch.float16:
+            print("fp16 gave a blank image -> switching to bfloat16", flush=True)
+            del pipe
+            gc.collect()
+            torch.cuda.empty_cache()
+            dt = torch.bfloat16
+            pipe = load(dt)
+            img = pipe(**kw).images[0]
         img.resize((928, 1664), Image.LANCZOS).save(f"{OUT}/{j['id']}.png")
         print("still", j["id"], flush=True)
     del pipe

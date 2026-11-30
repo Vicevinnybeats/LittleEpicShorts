@@ -5,7 +5,7 @@ Old-style KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) also works.
 usage: python pipeline/gpu/kaggle_run.py --episode episodes/01-ronald-wayne --gpu build/gpu --stills s01,s02 --clips s03
 
 Uploads the inputs as a private Kaggle dataset, pushes a private GPU notebook (kaggle_job.py) that makes the missing
-stills (FLUX.1-schnell) and hero clips (Wan 2.2 TI2V-5B), waits for it, and downloads the results into <gpu>/.
+stills (Z-Image-Turbo) and hero clips (Wan 2.2 TI2V-5B), waits for it, and downloads the results into <gpu>/.
 """
 import argparse
 import json
