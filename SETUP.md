@@ -59,7 +59,7 @@ Check them at **https://github.com/Vicevinnybeats/LittleEpicShorts/settings/secr
 1. **https://github.com/Vicevinnybeats/LittleEpicShorts/actions/workflows/make-video.yml** → **Run workflow**.
 2. **mode: test** first: 3 shots (s03 garage, s11 night math, s12 dolly zoom), 4 s each, no voice.
 3. **mode: full** for the whole video. `engines` sets the order (default `hf,modal,kaggle`).
-4. Results: the run page shows a **preview-…** download (kept 2 days); Claude copies it to your Google Drive.
+4. Results: a private **draft release** at https://github.com/Vicevinnybeats/LittleEpicShorts/releases (drafts are visible only to you); Claude copies the preview to your Google Drive.
 
 ## Free limits to keep an eye on
 - **GitHub Actions**: this repo is public, so Actions minutes are free and unlimited. Secrets stay hidden.

@@ -94,5 +94,10 @@ jobs:
             [ -f "$f" ] || continue
             sub=$(basename "$(dirname "$f")"); ffmpeg -v error -y -i "$f" -q:v 3 "out/$sub/$(basename "${f%.png}").jpg"
           done
-      - uses: actions/upload-artifact@v4
-        with: { name: "preview-${{ inputs.episode }}-${{ inputs.mode }}", path: out, retention-days: 2 }
+      - name: Save as a DRAFT release (drafts are only visible to you, even in a public repo)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd out && zip -qr ../stills.zip stills sheets 2>/dev/null; cd ..
+          gh release create "preview-${{ inputs.episode }}-${{ inputs.mode }}-${{ github.run_number }}" --draft \
+            --title "Preview ${{ inputs.episode }} (${{ inputs.mode }}, run ${{ github.run_number }})" \
+            --notes "Private draft preview. Not published." out/preview.mp4 stills.zip $(ls out/engines.json 2>/dev/null)

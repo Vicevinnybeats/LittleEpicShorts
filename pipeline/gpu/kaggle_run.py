@@ -38,8 +38,17 @@ def show_log(out, gpu):
             lines = txt.splitlines(True)
         body = "".join(lines)
         (pathlib.Path(gpu) / "kaggle.log").write_text(body)
-        print("----- Kaggle notebook log (last 80 lines) -----")
-        print("\n".join(body.splitlines()[-80:]), flush=True)
+        lines = body.splitlines()
+        hits = [i for i, l in enumerate(lines) if "Traceback" in l or "Error" in l or "error:" in l]
+        print("----- Kaggle notebook log: errors -----")
+        shown = set()
+        for i in hits[:3]:
+            for k in range(max(0, i - 5), min(len(lines), i + 40)):
+                if k not in shown:
+                    print(lines[k])
+                    shown.add(k)
+        print("----- Kaggle notebook log: last 25 lines -----")
+        print("\n".join(lines[-25:]), flush=True)
 
 
 def main():
