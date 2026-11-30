@@ -28,7 +28,7 @@ _clients = {}
 def client(space):
     from gradio_client import Client
     if space not in _clients:
-        _clients[space] = Client(space, hf_token=os.environ.get("HF_TOKEN") or None, verbose=False)
+        _clients[space] = Client(space, token=os.environ.get("HF_TOKEN") or None, verbose=False)
     return _clients[space]
 
 

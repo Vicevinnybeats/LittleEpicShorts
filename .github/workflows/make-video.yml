@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install -q modal "kaggle>=1.8" gradio_client Pillow
+      - run: pip install -q modal "kaggle>=1.8" six gradio_client Pillow
       - name: Stills + hero clips (Hugging Face -> Modal -> Kaggle)
         env:
           ENGINES: ${{ inputs.engines }}

@@ -70,7 +70,7 @@ def _png(img):
     return buf.getvalue()
 
 
-@app.function(image=image, gpu="H100", volumes={"/cache": vol}, timeout=60 * 60)
+@app.function(image=image, gpu="L40S", memory=65536, volumes={"/cache": vol}, timeout=60 * 60)
 def make_stills(ep: dict, ids: list, sheets_in: dict) -> dict:
     import torch
     from diffusers import DiffusionPipeline
@@ -82,8 +82,9 @@ def make_stills(ep: dict, ids: list, sheets_in: dict) -> dict:
     need = sorted({c for s in shots for c in s.get("chars", [])} - set(sheets))
     g = lambda seed: torch.Generator("cuda").manual_seed(seed)
 
-    t2i = DiffusionPipeline.from_pretrained("Qwen/Qwen-Image", torch_dtype=torch.bfloat16).to("cuda")
+    t2i = DiffusionPipeline.from_pretrained("Qwen/Qwen-Image", torch_dtype=torch.bfloat16)
     steps, cfg = _fast(t2i, *LORA_FILES[0])
+    t2i.enable_model_cpu_offload()  # L40S (48 GB) works without a card on file; H100 needs one
     for i, c in enumerate(need):
         img = t2i(prompt=sheet_prompt(ep["characters"][c]), negative_prompt=NEG, width=1328, height=1328,
                   num_inference_steps=steps, true_cfg_scale=cfg, generator=g(100 + i)).images[0]
@@ -99,8 +100,9 @@ def make_stills(ep: dict, ids: list, sheets_in: dict) -> dict:
     char_shots = [s for s in shots if s.get("chars")]
     if char_shots:
         from diffusers import QwenImageEditPlusPipeline
-        edit = QwenImageEditPlusPipeline.from_pretrained("Qwen/Qwen-Image-Edit-2509", torch_dtype=torch.bfloat16).to("cuda")
+        edit = QwenImageEditPlusPipeline.from_pretrained("Qwen/Qwen-Image-Edit-2509", torch_dtype=torch.bfloat16)
         steps, cfg = _fast(edit, *LORA_FILES[1])
+        edit.enable_model_cpu_offload()
         for i, s in enumerate(char_shots):
             chars = s["chars"][:3]
             canvas = Image.new("RGB", (W, H), (205, 190, 170))
@@ -111,7 +113,7 @@ def make_stills(ep: dict, ids: list, sheets_in: dict) -> dict:
     return out
 
 
-@app.function(image=image, gpu="H100", volumes={"/cache": vol}, timeout=60 * 60)
+@app.function(image=image, gpu="L40S", memory=65536, volumes={"/cache": vol}, timeout=60 * 60)
 def make_clips(jobs: list) -> dict:
     """jobs: [{"id", "png", "prompt"}] -> {id: mp4 bytes}"""
     import tempfile
@@ -121,7 +123,7 @@ def make_clips(jobs: list) -> dict:
     from diffusers.utils import export_to_video
     from PIL import Image
 
-    pipe = WanImageToVideoPipeline.from_pretrained("Wan-AI/Wan2.2-I2V-A14B-Diffusers", torch_dtype=torch.bfloat16).to("cuda")
+    pipe = WanImageToVideoPipeline.from_pretrained("Wan-AI/Wan2.2-I2V-A14B-Diffusers", torch_dtype=torch.bfloat16)
     fast = True
     try:  # few-step distill LoRA on both experts (same recipe as the public Wan 2.2 fast Spaces)
         repo, wn = LORA_FILES[2]
@@ -134,6 +136,7 @@ def make_clips(jobs: list) -> dict:
     except Exception as e:  # noqa: BLE001
         fast = False
         print("fast LoRA not loaded, using full steps:", e, flush=True)
+    pipe.enable_model_cpu_offload()
 
     out = {}
     for i, j in enumerate(jobs):
