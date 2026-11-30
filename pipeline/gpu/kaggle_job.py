@@ -13,6 +13,12 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "git+https://githu
                 "transformers>=4.51", "accelerate", "sentencepiece", "protobuf", "ftfy", "imageio[ffmpeg]"], check=True)
 
 import torch  # noqa: E402
+
+try:
+    _mem = int(open("/proc/meminfo").read().split()[1]) // 1024 // 1024
+except Exception:  # noqa: BLE001
+    _mem = -1
+print(f"machine: RAM {_mem} GB, GPUs:", [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())], flush=True)
 from diffusers.utils import export_to_video  # noqa: E402
 from PIL import Image  # noqa: E402
 

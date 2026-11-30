@@ -100,6 +100,7 @@ def main():
     (kd / "kernel-metadata.json").write_text(json.dumps({
         "id": f"{user}/{slug_k}", "title": slug_k, "code_file": "kaggle_job.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
+        "machine_shape": os.environ.get("KAGGLE_MACHINE", "NvidiaTeslaT4"),  # T4 x2: more RAM than the P100 default
         "dataset_sources": [f"{user}/{slug_ds}"], "competition_sources": [], "kernel_sources": []}))
     sh("kaggle", "kernels", "push", "-p", str(kd))
 
