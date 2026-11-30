@@ -1,14 +1,14 @@
 name: make-video
-# One click: GPU (Modal, Kaggle fallback for clips) + Gemini voice -> mix -> 2.5D edit -> preview on branch "previews".
-# Never publishes or uploads anywhere else. Secrets: MODAL_TOKEN_ID, MODAL_TOKEN_SECRET, GEMINI_API_KEY,
-# optional KAGGLE_USERNAME + KAGGLE_KEY. Setup steps: SETUP.md.
+# One click: stills + hero clips (Hugging Face -> Modal -> Kaggle, whichever has free quota left) + Gemini voice
+# -> depth (CPU) -> mix -> 2.5D edit -> preview on branch "previews". Never publishes or uploads anywhere else.
+# Secrets: GEMINI_API_KEY, HF_TOKEN, MODAL_TOKEN_ID, MODAL_TOKEN_SECRET, KAGGLE_API_TOKEN, KAGGLE_USERNAME (SETUP.md).
 on:
   workflow_dispatch:
     inputs:
       episode: { description: "Folder under episodes/", required: true, default: "01-ronald-wayne", type: string }
       mode: { description: "test = a few shots, 4 s each, no voice; full = the whole video", type: choice, options: [test, full], default: test }
       only: { description: "test mode: shot ids (comma separated)", required: false, default: "s03,s11,s12", type: string }
-      gpu: { description: "where the GPU work runs", type: choice, options: [modal, kaggle-clips], default: modal }
+      engines: { description: "engine order (first = preferred)", required: false, default: "hf,modal,kaggle", type: string }
 
 permissions: { contents: write }
 concurrency: { group: make-video, cancel-in-progress: false }
@@ -20,32 +20,23 @@ env:
 jobs:
   gpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install -q modal kaggle
-      - name: Modal (stills, depth${{ inputs.gpu == 'modal' && ', hero clips' || '' }})
-        id: modal
-        continue-on-error: true
+      - run: pip install -q modal "kaggle>=1.8" gradio_client Pillow
+      - name: Stills + hero clips (Hugging Face -> Modal -> Kaggle)
         env:
+          ENGINES: ${{ inputs.engines }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-        run: |
-          [ -n "$MODAL_TOKEN_ID" ] || { echo "::error::MODAL_TOKEN_ID secret missing (see SETUP.md)"; exit 1; }
-          modal run pipeline/gpu/modal_app.py --episode "$EP" --out build/gpu ${ONLY:+--only "$ONLY"} \
-            ${{ inputs.gpu == 'kaggle-clips' && '--skip-clips' || '' }}
-      - name: Kaggle fallback for hero clips
-        if: inputs.gpu == 'kaggle-clips' || steps.modal.outcome == 'failure'
-        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          ls build/gpu/stills/*.png >/dev/null 2>&1 || { echo "::error::no stills - Modal failed before making them (check the Modal step log / credits)"; exit 1; }
-          [ -n "$KAGGLE_KEY" ] || { echo "::warning::no Kaggle secrets - continuing without hero clips (parallax only)"; exit 0; }
-          python pipeline/gpu/kaggle_run.py --episode "$EP" --gpu build/gpu ${ONLY:+--only "$ONLY"}
+        run: python pipeline/gpu/run.py --episode "$EP" --out build/gpu ${ONLY:+--only "$ONLY"}
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: gpu, path: build/gpu, retention-days: 7 }
 
   voice:
@@ -64,7 +55,7 @@ jobs:
           V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Rasalgethi'))")
           STYLE="Read this as a warm, gripping storyteller narrating a true story for a YouTube Short. Clear, natural pace with a hint of intrigue. Brief natural breath between sentences, a slightly longer beat before a twist. Do not add any words."
           python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
-          python pipeline/voice/align_words.py build/voice/voice.wav "$EP/script.txt" build/words.json
+          python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
       - uses: actions/upload-artifact@v4
         with: { name: voice, path: build, retention-days: 7 }
 
@@ -85,7 +76,9 @@ jobs:
       - name: Mix + edit
         run: |
           sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
-          pip install -q numpy scipy soundfile opencv-python-headless Pillow
+          pip install -q numpy scipy soundfile opencv-python-headless Pillow transformers
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python pipeline/gpu/depth.py build/gpu
           if [ "${{ inputs.mode }}" = full ]; then
             python pipeline/audio/mix.py --episode "$EP" --build build
             python pipeline/edit/render.py --episode "$EP" --build build --out build/preview.mp4
@@ -102,6 +95,7 @@ jobs:
           if git fetch -q --depth 1 origin previews; then git checkout -q -b previews FETCH_HEAD; else git checkout -q --orphan previews; fi
           mkdir -p "$D/stills" "$D/sheets"
           cp "$GITHUB_WORKSPACE/build/preview.mp4" "$D/"
+          cp "$GITHUB_WORKSPACE/build/gpu/engines.json" "$D/" 2>/dev/null || true
           for f in "$GITHUB_WORKSPACE"/build/gpu/stills/*.png "$GITHUB_WORKSPACE"/build/gpu/sheets/*.png; do
             [ -f "$f" ] || continue
             sub=$(basename "$(dirname "$f")"); ffmpeg -v error -y -i "$f" -q:v 3 "$D/$sub/$(basename "${f%.png}").jpg"

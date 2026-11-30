@@ -1,10 +1,11 @@
-"""Fallback for hero clips on Kaggle's free GPU (~30 h/week) when Modal is unavailable or out of credit.
+"""Engine 3 (last) for stills and hero clips: Kaggle notebooks with a free GPU.
 
-Needs KAGGLE_USERNAME / KAGGLE_KEY in the environment (GitHub secrets) and `pip install kaggle`.
-usage: python pipeline/gpu/kaggle_run.py --episode episodes/01-ronald-wayne --gpu build/gpu [--only s03,s12]
+Needs KAGGLE_API_TOKEN (the new "KGAT_..." token from kaggle.com/settings -> API) + KAGGLE_USERNAME, and kaggle>=1.8.
+Old-style KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) also works.
+usage: python pipeline/gpu/kaggle_run.py --episode episodes/01-ronald-wayne --gpu build/gpu --stills s01,s02 --clips s03
 
-Uploads the hero stills as a private Kaggle dataset, pushes a private GPU notebook (kaggle_job.py) that animates them
-with Wan 2.2 TI2V-5B (fits a 16 GB card), waits for it, and downloads the clips into <gpu>/clips/.
+Uploads the inputs as a private Kaggle dataset, pushes a private GPU notebook (kaggle_job.py) that makes the missing
+stills (FLUX.1-schnell) and hero clips (Wan 2.2 TI2V-5B), waits for it, and downloads the results into <gpu>/.
 """
 import argparse
 import json
@@ -31,17 +32,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode", required=True)
     ap.add_argument("--gpu", default="build/gpu")
-    ap.add_argument("--only", default="")
+    ap.add_argument("--stills", default="")
+    ap.add_argument("--clips", default="")
     ap.add_argument("--wait-min", type=int, default=300)
     a = ap.parse_args()
     user = os.environ["KAGGLE_USERNAME"]
     ep = json.loads(pathlib.Path(a.episode, "shots.json").read_text())
-    only = [x for x in a.only.split(",") if x]
+    sys.path.insert(0, str(HERE))
+    from pipeline_style import NEG, shot_prompt
     gpu = pathlib.Path(a.gpu)
-    jobs = [{"id": s["id"], "prompt": s["hero"]} for s in ep["shots"]
-            if s.get("hero") and (not only or s["id"] in only) and (gpu / "stills" / f"{s['id']}.png").exists()]
-    if not jobs:
-        print("no hero shots with stills - nothing to do")
+    want_st = [x for x in a.stills.split(",") if x]
+    want_cl = [x for x in a.clips.split(",") if x]
+    by = {s["id"]: s for s in ep["shots"]}
+    char = lambda s: " ".join(ep["characters"][c] for c in s.get("chars", []))
+    jobs = {"neg": NEG,
+            "stills": [{"id": i, "prompt": (shot_prompt(by[i]) + " " + char(by[i]))[:1500]} for i in want_st],
+            "clips": [{"id": i, "prompt": by[i]["hero"]} for i in want_cl]}
+    if not (jobs["stills"] or jobs["clips"]):
+        print("nothing to do")
         return
 
     work = pathlib.Path("build/kaggle")
@@ -50,8 +58,9 @@ def main():
     ds.mkdir(parents=True)
     kd.mkdir(parents=True)
     slug_ds, slug_k = "littleepic-inputs", "littleepic-wan-clips"
-    for j in jobs:
-        shutil.copy(gpu / "stills" / f"{j['id']}.png", ds / f"{j['id']}.png")
+    for j in jobs["clips"]:
+        if (gpu / "stills" / f"{j['id']}.png").exists():
+            shutil.copy(gpu / "stills" / f"{j['id']}.png", ds / f"{j['id']}.png")
     (ds / "jobs.json").write_text(json.dumps(jobs))
     (ds / "dataset-metadata.json").write_text(json.dumps(
         {"title": "littleepic-inputs", "id": f"{user}/{slug_ds}", "licenses": [{"name": "CC0-1.0"}]}))
@@ -81,12 +90,14 @@ def main():
     else:
         sys.exit("Kaggle run timed out")
     sh("kaggle", "kernels", "output", f"{user}/{slug_k}", "-p", str(work / "out"))
-    (gpu / "clips").mkdir(parents=True, exist_ok=True)
-    n = 0
-    for f in (work / "out").glob("*.mp4"):
-        shutil.copy(f, gpu / "clips" / f.name)
-        n += 1
-    print(f"{n} clips from Kaggle")
+    for sub, ext in (("stills", "png"), ("clips", "mp4")):
+        (gpu / sub).mkdir(parents=True, exist_ok=True)
+        n = 0
+        for f in (work / "out").rglob(f"*.{ext}"):
+            if f.stem in (want_st if sub == "stills" else want_cl):
+                shutil.copy(f, gpu / sub / f.name)
+                n += 1
+        print(f"{n} {sub} from Kaggle")
 
 
 if __name__ == "__main__":
