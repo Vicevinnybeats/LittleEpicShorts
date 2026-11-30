@@ -28,6 +28,20 @@ def sh(*args, check=True):
     return r.stdout
 
 
+def show_log(out, gpu):
+    """Print the notebook's own log (stdout/stderr) so it shows in the GitHub job log, and keep a copy."""
+    for f in pathlib.Path(out).glob("*.log"):
+        txt = f.read_text(errors="replace")
+        try:
+            lines = [e.get("data", "") for e in json.loads(txt)]
+        except json.JSONDecodeError:
+            lines = txt.splitlines(True)
+        body = "".join(lines)
+        (pathlib.Path(gpu) / "kaggle.log").write_text(body)
+        print("----- Kaggle notebook log (last 80 lines) -----")
+        print("\n".join(body.splitlines()[-80:]), flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode", required=True)
@@ -86,10 +100,12 @@ def main():
             break
         if "error" in st or "cancel" in st:
             sh("kaggle", "kernels", "output", f"{user}/{slug_k}", "-p", str(work / "out"), check=False)
-            sys.exit("Kaggle run failed - see the log above / build/kaggle/out")
+            show_log(work / "out", gpu)
+            sys.exit("Kaggle run failed - see the notebook log above")
     else:
         sys.exit("Kaggle run timed out")
     sh("kaggle", "kernels", "output", f"{user}/{slug_k}", "-p", str(work / "out"))
+    show_log(work / "out", gpu)
     for sub, ext in (("stills", "png"), ("clips", "mp4")):
         (gpu / sub).mkdir(parents=True, exist_ok=True)
         n = 0

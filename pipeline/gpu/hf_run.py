@@ -32,10 +32,29 @@ def client(space):
     return _clients[space]
 
 
+_apis = {}
+
+
+def resolve(space, want):
+    """Use the Space's real endpoint name (listings and the live app don't always agree)."""
+    if space not in _apis:
+        info = client(space).view_api(return_format="dict", print_info=False) or {}
+        _apis[space] = list((info.get("named_endpoints") or {}).keys())
+        print(f"HF {space} endpoints: {_apis[space]}", flush=True)
+    names = _apis[space]
+    if want in names or not names:
+        return want
+    key = want.strip("/").split("_")[-1]
+    for n in names:
+        if key in n:
+            return n
+    return names[0]
+
+
 def call(space, api, **kw):
     for attempt in range(3):
         try:
-            return client(space).predict(api_name=api, **kw)
+            return client(space).predict(api_name=resolve(space, api), **kw)
         except Exception as e:  # noqa: BLE001
             msg = str(e)
             if any(k in msg.lower() for k in ("quota", "zerogpu", "exceeded your", "gpu task aborted")):
