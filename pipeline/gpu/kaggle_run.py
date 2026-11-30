@@ -40,6 +40,10 @@ def show_log(out, gpu):
         (pathlib.Path(gpu) / "kaggle.log").write_text(body)
         lines = body.splitlines()
         hits = [i for i, l in enumerate(lines) if "Traceback" in l or "Error" in l or "error:" in l]
+        print("----- Kaggle notebook log: progress -----")
+        for l in lines:
+            if l.startswith(("machine:", "attempt ", "still ", "clip ", "stills still missing", "only 1 GPU")):
+                print(l)
         print("----- Kaggle notebook log: errors -----")
         shown = set()
         for i in hits[:3]:
@@ -69,7 +73,8 @@ def main():
     by = {s["id"]: s for s in ep["shots"]}
     char = lambda s: " ".join(ep["characters"][c] for c in s.get("chars", []))
     jobs = {"neg": NEG,
-            "stills": [{"id": i, "prompt": (shot_prompt(by[i]) + " " + char(by[i]))[:1500]} for i in want_st],
+            "stills": [{"id": i, "prompt": (shot_prompt(by[i]) + " " + char(by[i]))[:1500],
+                        "scene": (by[i]["still"] + ". " + char(by[i]))[:600]} for i in want_st],
             "clips": [{"id": i, "prompt": by[i]["hero"]} for i in want_cl]}
     if not (jobs["stills"] or jobs["clips"]):
         print("nothing to do")
