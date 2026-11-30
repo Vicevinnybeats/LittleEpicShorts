@@ -61,13 +61,40 @@ face, aerial over the ocean, fly-through below deck, push-in flashbacks.
 - Muted retro palette: dusty blue, salmon/terracotta, mustard, teal for underwater/night.
 - Each location gets its own color key (red desert, teal flood water, blue night cave, warm interior).
 
-## 4. Captions
+**Lighting, measured over every 3rd frame:**
 
-- 1–3 words at a time, changing roughly every 0.5–1 s, synced to the voice.
-- Heavy rounded sans (Poppins ExtraBold / Gilroy Black style), **mustard yellow** with dark
-  outline + soft shadow.
-- Placed slightly below center (about 60% down), not at the very bottom, so they stay clear
-  of the Shorts UI.
+| | Divers | Orphans | Flowers |
+|---|---|---|---|
+| Avg brightness (0–100) | 35 | 50 | 45 |
+| Dark frames (10th pct) → bright (90th pct) | 11 → 64 | 25 → 63 | 27 → 63 |
+| Saturation | 48% | 41% | 47% |
+| Warm-dominant frames | 16% | 52% | 17% |
+| Cool-dominant frames | 36% | 22% | 53% |
+
+- **Moody overall:** average brightness only 35–50%. Highlights never blow out (90th
+  percentile ≈ 63), so it looks like dusk, not daylight.
+- **Temperature tells the story:** cool blue/teal = danger, night, trapped, grief; warm
+  orange/peach = home, hope, sunrise, payoff. The Divers video is mostly cool and switches to
+  warm sunlight at the rescue.
+- **One strong key light per shot:** a low sun, a lantern, a window shaft or god rays, with
+  long shadows and rim light on characters. Shadows are colored (navy/plum), never grey.
+- **Measured palette:** navy #232E41, near-black #0D1015, sky blue #92B7CF, slate #4F657B,
+  terracotta #C96F4D, salmon skin #E69881, peach #EEA190, gold #CB8749, cream #EBD3BE.
+
+## 4. Captions (measured on 1080×1920 frames)
+
+- **Fill:** mustard yellow, measured **#DFAB11** (range #DFAB11–#E2B81C across videos).
+- **Outline:** near-black (#0A0305), thick (about 6 px), plus a hard drop shadow down-right.
+- **Font:** heavy geometric sans with tight letter spacing (Poppins Black / Montserrat Black
+  look-alike), sentence case, keeps the punctuation ("thinks he's dead.").
+- **Size:** lettering about 60 px tall with ascenders, so roughly a 72–80 px font. One line, up to
+  about 650 px wide, centered.
+- **Position:** top of text at about y = 1480, i.e. **77–79% down the frame**: low, but above
+  the Shorts title/buttons area.
+- **Timing:** 1–4 words per caption, about 0.5–1.2 s each, synced to the voice. No karaoke
+  highlight and no animation: they just cut on.
+- Captions are on screen nearly the whole video; they stay off only for a few beats with no
+  narration.
 
 ## 5. Sound
 
@@ -103,3 +130,69 @@ face, aerial over the ocean, fly-through below deck, push-in flashbacks.
 
 Tools already connected: Higgsfield (character sheets, image/video generation, editing room),
 ElevenLabs (narrator voice).
+
+---
+
+## 8. Which themes grab attention (from Zelva's own numbers)
+
+Views for the channel's 13 latest shorts (30.3K subscribers, so anything above ~300K went viral):
+
+| Title | Views | Theme |
+|---|---|---|
+| Why Millions Cheer A Real Killer 🤔 | 2.6M | Moral paradox |
+| He Paid To Feed His Killers 🤔 | 2.1M | Moral paradox |
+| How He Became California's First Millionaire 💰 | 1.3M | Money origin story |
+| How 22 Orphans Saved Millions of Lives 😮 | 891K | Unlikely heroes save many |
+| How He Won the Impossible Medal Twice 🎖️ | 739K | Impossible feat |
+| He Planted Flowers For His Blind Wife 🥹 | 716K | Love / kindness |
+| They Sent Divers Into A Desert Mine 😱 | 656K | Rescue + absurd twist |
+| He Built The Monster That Killed Him 😨 | 398K | Irony / own creation backfires |
+| How A Whole Town Got Away With Murder 🤫 | 112K | Dark crime |
+| The Smartest Man on Earth's Dumbest Mistake 🤦‍♂️ | 90K | Genius fails |
+| How a Chinese Spy Destroyed An Empire 💋 | 58K | Spy (newest, may still grow) |
+| He Burned Alive To Save 400 Strangers ❤️‍🔥 | 44K | Sacrifice |
+| The World's Youngest Soldier of WWII 🎖️ | 36K | War |
+
+**What wins:**
+1. **A contradiction in the title** ("cheer a killer", "feed his killers", "divers in a desert").
+   The viewer *has* to know how both halves can be true.
+2. **Money:** first millionaire, fortunes made or lost.
+3. **Underdogs who save many people**, and **kindness with a twist**.
+4. War, generic tragedy and spy stories did worst. They're too familiar unless they have a twist.
+
+**Title formula:** `[Who] + [did something that seems impossible or contradictory]` + one emoji.
+Keep it under ~45 characters and never reveal the twist in the title.
+
+## 9. Theme ideas with famous people (fact-check each before scripting)
+
+**Contradiction / paradox (strongest category)**
+- *He Sold 10% of Apple for $800* 💸: Ronald Wayne, Apple's forgotten third co-founder (1976).
+- *The Kid Who Said No To $1 Billion* 😳: Zuckerberg turns down Yahoo in 2006, at age 22.
+- *The Video Game Company That Saved Nvidia* 🎮: Nvidia fails Sega's contract, and Sega
+  pays them anyway.
+- *He Paid $44 Billion… And Walked In With A Sink* 🚰: Musk buys Twitter.
+
+**Rock bottom to fortune (money)**
+- *He Had Money For One Last Rocket* 🚀: Musk in 2008, after three failed Falcon 1 launches.
+- *He Gambled His Last $5,000 To Save FedEx* 🎰: Fred Smith in Las Vegas.
+- *They Sold Cereal To Save Their Company* 🥣: Airbnb's founders and "Obama O's".
+- *He Owed $900 Million… Personally* 💸: Trump in the early 1990s.
+- *The Billionaire Who Cleaned Toilets* 🧽: Jensen Huang's childhood at a Kentucky boarding school.
+
+**Kindness with a twist**
+- *He Gave Away $8 Billion In Secret* 🤫: Chuck Feeney, founder of Duty Free Shoppers.
+- *A Chocolate King Left Everything To Orphans* 🍫: Milton Hershey.
+- *A Country Singer Helped Fund A Vaccine* 💉: Dolly Parton's $1M donation toward Moderna's research.
+
+**Impossible feats / survival (Divers-style)**
+- *He Got Shot… Then Spoke For 84 Minutes* 🎤: Teddy Roosevelt, 1912.
+- *The Prisoner Who Escaped With A Price On His Head* 🏃: young Churchill in the Boer War.
+- *One Man Stood At The KGB Door* 🚪: Putin in Dresden, 1989.
+
+**Feuds and rivalries**
+- *Two Brothers Split A Town In Half* 👟: Adidas vs Puma in Herzogenaurach.
+- *A Tractor Maker Insulted By Ferrari* 🚜: how Lamborghini began.
+- *The Man Who Lit Up The World Died Broke* ⚡: Tesla vs Edison.
+
+**Rules for real people:** stylized caricature only (never photoreal), only documented facts,
+no invented quotes for living people. Short spoken lines should come from real recorded quotes.
