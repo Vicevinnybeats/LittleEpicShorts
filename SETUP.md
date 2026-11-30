@@ -59,11 +59,10 @@ Check them at **https://github.com/Vicevinnybeats/LittleEpicShorts/settings/secr
 1. **https://github.com/Vicevinnybeats/LittleEpicShorts/actions/workflows/make-video.yml** → **Run workflow**.
 2. **mode: test** first: 3 shots (s03 garage, s11 night math, s12 dolly zoom), 4 s each, no voice.
 3. **mode: full** for the whole video. `engines` sets the order (default `hf,modal,kaggle`).
-4. Results: **https://github.com/Vicevinnybeats/LittleEpicShorts/tree/previews** (private; nothing is published).
+4. Results: the run page shows a **preview-…** download (kept 2 days); Claude copies it to your Google Drive.
 
 ## Free limits to keep an eye on
-- **GitHub Actions** (private repo): 2,000 free minutes a month; a full video ≈ 30–90 min, mostly waiting on GPUs.
-  Usage: **https://github.com/settings/billing**
+- **GitHub Actions**: this repo is public, so Actions minutes are free and unlimited. Secrets stay hidden.
 - **Hugging Face**: ~5 GPU-minutes a day, resets 24 h after first use.
 - **Modal**: $1/month without card, $30/month with card + limit at $30.
 - **Kaggle**: ~30 GPU hours a week.

@@ -1,6 +1,6 @@
 name: make-video
 # One click: stills + hero clips (Hugging Face -> Modal -> Kaggle, whichever has free quota left) + Gemini voice
-# -> depth (CPU) -> mix -> 2.5D edit -> preview on branch "previews". Never publishes or uploads anywhere else.
+# -> depth (CPU) -> mix -> 2.5D edit -> preview kept 2 days as a run artifact. Never publishes anything.
 # Secrets: GEMINI_API_KEY, HF_TOKEN, MODAL_TOKEN_ID, MODAL_TOKEN_SECRET, KAGGLE_API_TOKEN, KAGGLE_USERNAME (SETUP.md).
 on:
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
         run: python pipeline/gpu/run.py --episode "$EP" --out build/gpu ${ONLY:+--only "$ONLY"}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: gpu, path: build/gpu, retention-days: 7 }
+        with: { name: gpu, path: build/gpu, retention-days: 1 }
 
   voice:
     if: inputs.mode == 'full'
@@ -57,7 +57,7 @@ jobs:
           python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
       - uses: actions/upload-artifact@v4
-        with: { name: voice, path: build, retention-days: 7 }
+        with: { name: voice, path: build, retention-days: 1 }
 
   render:
     needs: [gpu, voice]
@@ -85,20 +85,14 @@ jobs:
           else
             python pipeline/edit/render.py --episode "$EP" --build build --out build/preview.mp4 --test ${ONLY:+--only "$ONLY"}
           fi
-      - name: Save preview to branch "previews" (private repo, nothing is published)
-        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Collect preview (kept 2 days as a run artifact; Claude copies it to your Google Drive)
         run: |
-          D=${{ inputs.episode }}/${{ inputs.mode }}-${{ github.run_number }}
-          mkdir -p /tmp/p && cd /tmp/p && git init -q
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch -q --depth 1 origin previews; then git checkout -q -b previews FETCH_HEAD; else git checkout -q --orphan previews; fi
-          mkdir -p "$D/stills" "$D/sheets"
-          cp "$GITHUB_WORKSPACE/build/preview.mp4" "$D/"
-          cp "$GITHUB_WORKSPACE/build/gpu/engines.json" "$D/" 2>/dev/null || true
-          for f in "$GITHUB_WORKSPACE"/build/gpu/stills/*.png "$GITHUB_WORKSPACE"/build/gpu/sheets/*.png; do
+          mkdir -p out/stills out/sheets
+          cp build/preview.mp4 out/
+          cp build/gpu/engines.json out/ 2>/dev/null || true
+          for f in build/gpu/stills/*.png build/gpu/sheets/*.png; do
             [ -f "$f" ] || continue
-            sub=$(basename "$(dirname "$f")"); ffmpeg -v error -y -i "$f" -q:v 3 "$D/$sub/$(basename "${f%.png}").jpg"
+            sub=$(basename "$(dirname "$f")"); ffmpeg -v error -y -i "$f" -q:v 3 "out/$sub/$(basename "${f%.png}").jpg"
           done
-          git add -A && git commit -q -m "preview $D" && git push -q origin previews
-          echo "Preview: https://github.com/${GITHUB_REPOSITORY}/blob/previews/$D/preview.mp4" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: "preview-${{ inputs.episode }}-${{ inputs.mode }}", path: out, retention-days: 2 }
