@@ -1,0 +1,89 @@
+name: make-episode
+# Whole episode on the FREE path: one Kaggle 2x T4 run (Qwen-Image-Edit-2511 keyframes + Wan 2.2 5B clips)
+# -> Gemini voice -> mix -> 2.5D edit -> private DRAFT release with the video + timing.json. Never publishes anything.
+on:
+  workflow_dispatch:
+    inputs:
+      episode: { description: "Folder under episodes/", required: true, default: "02-last-rocket", type: string }
+      collect_only: { description: "only download the last Kaggle run (after a 6 h GitHub timeout)", type: boolean, default: false }
+
+permissions: { contents: write }
+concurrency: { group: make-episode, cancel-in-progress: false }
+
+env:
+  EP: episodes/${{ inputs.episode }}
+
+jobs:
+  gpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q "kaggle>=1.8" six
+      - name: Keyframes + clips on Kaggle (one run)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+        run: python pipeline/gpu/kaggle_episode_run.py --episode "$EP" --out build/gpu ${{ inputs.collect_only && '--collect-only' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gpu, path: build/gpu, retention-days: 1 }
+
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Gemini voice + word timings
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          [ -n "$GEMINI_API_KEY" ] || { echo "::error::GEMINI_API_KEY secret missing (see SETUP.md)"; exit 1; }
+          pip install -q numpy soundfile scipy faster-whisper
+          V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Rasalgethi'))")
+          STYLE="Read this as a warm, gripping storyteller narrating a true story for a YouTube Short. Clear, natural pace with a hint of intrigue. Brief natural breath between sentences, a slightly longer beat before a twist. Do not add any words."
+          python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
+          python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
+      - uses: actions/upload-artifact@v4
+        with: { name: voice, path: build, retention-days: 1 }
+
+  render:
+    needs: [gpu, voice]
+    if: always() && needs.gpu.result == 'success' && (needs.voice.result == 'success' || needs.voice.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { name: gpu, path: build/gpu }
+      - uses: actions/download-artifact@v4
+        with: { name: voice, path: build }
+      - name: Mix + edit
+        run: |
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q numpy scipy soundfile opencv-python-headless Pillow transformers
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python pipeline/gpu/depth.py build/gpu
+          python pipeline/audio/mix.py --episode "$EP" --build build
+          /usr/bin/time -f "render: %e s" python pipeline/edit/render.py --episode "$EP" --build build --out build/preview.mp4
+      - name: Collect preview (kept 2 days as a run artifact; Claude copies it to your Google Drive)
+        run: |
+          mkdir -p out/stills out/sheets
+          cp build/preview.mp4 out/
+          cp build/gpu/engines.json build/gpu/timing.json out/ 2>/dev/null || true
+          for f in build/gpu/stills/*.png build/gpu/sheets/*.png; do
+            [ -f "$f" ] || continue
+            sub=$(basename "$(dirname "$f")"); ffmpeg -v error -y -i "$f" -q:v 3 "out/$sub/$(basename "${f%.png}").jpg"
+          done
+      - name: Save as a DRAFT release (drafts are only visible to you, even in a public repo)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd out && zip -qr ../stills.zip stills sheets 2>/dev/null; cd ..
+          gh release create "episode-${{ inputs.episode }}-${{ github.run_number }}" --draft \
+            --title "Episode ${{ inputs.episode }} (run ${{ github.run_number }})" \
+            --notes "Private draft preview. Not published." out/preview.mp4 stills.zip $(ls out/engines.json out/timing.json 2>/dev/null)
