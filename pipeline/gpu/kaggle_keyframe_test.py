@@ -10,6 +10,8 @@ import time
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/huggingface/diffusers",
                 "transformers>=4.51", "accelerate", "gguf>=0.10", "bitsandbytes", "peft"], check=True)
+# Kaggle ships torchao 0.10; peft refuses to load LoRAs next to a torchao older than 0.16 -> remove it (unused here)
+subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "torchao"], check=False)
 
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -21,7 +23,6 @@ print("machine:", M, flush=True)
 REPO = "Qwen/Qwen-Image-Edit-2511"
 GGUF = "https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF/blob/main/qwen-image-edit-2511-Q3_K_M.gguf"
 
-from accelerate.hooks import AlignDevicesHook, add_hook_to_module  # noqa: E402
 from diffusers import GGUFQuantizationConfig, QwenImageEditPlusPipeline, QwenImageTransformer2DModel  # noqa: E402
 from transformers import BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration  # noqa: E402
 
@@ -31,11 +32,20 @@ tr = QwenImageTransformer2DModel.from_single_file(
 te = Qwen2_5_VLForConditionalGeneration.from_pretrained(
     REPO, subfolder="text_encoder", quantization_config=BitsAndBytesConfig(load_in_8bit=True),
     torch_dtype=torch.float16, device_map={"": 1})
-# inputs arrive on cuda:0; run the encoder on cuda:1 and hand results back on cuda:0
-add_hook_to_module(te, AlignDevicesHook(execution_device=torch.device("cuda:1"), io_same_device=True))
 pipe = QwenImageEditPlusPipeline.from_pretrained(REPO, transformer=tr, text_encoder=te, torch_dtype=torch.float16)
 pipe.vae.to("cuda:0")
 type(pipe)._execution_device = property(lambda self: torch.device("cuda:0"))
+_encode = pipe.encode_prompt
+
+
+def encode_on_gpu1(*a, **k):
+    """Text encoder lives on cuda:1: tokenize/encode there, hand the embeddings to the transformer on cuda:0."""
+    k["device"] = torch.device("cuda:1")
+    emb, mask = _encode(*a, **k)
+    return emb.to("cuda:0"), (None if mask is None else mask.to("cuda:0"))
+
+
+pipe.encode_prompt = encode_on_gpu1
 M["load_min"] = round((time.time() - T0) / 60, 2)
 
 steps, cfg = 40, 4.0
