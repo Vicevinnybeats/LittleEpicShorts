@@ -1,0 +1,16 @@
+{
+  "_schema": {
+    "id": "short stable id, never changes",
+    "name": "display name",
+    "kind": "lead | supporting | extra",
+    "historical": "true only for a real historical person (caricature allowed); never a living person unless the owner decides otherwise",
+    "silhouette": "the shape readable across a room",
+    "defining_feature": "one thing that identifies them",
+    "palette": "the locked colours this character uses",
+    "sheet": "characters/<id>/sheet.png (three-view, approved)",
+    "heads": "characters/<id>/heads/<expression>.png",
+    "stories": "episode ids this character appeared in",
+    "status": "planned | sheet-pending-approval | approved"
+  },
+  "characters": []
+}
