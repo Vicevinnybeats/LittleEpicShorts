@@ -38,16 +38,25 @@ tr = QwenImageTransformer2DModel.from_single_file(
 _sdpa = torch.nn.functional.scaled_dot_product_attention
 
 
-def sdpa_chunked(q, k, v, attn_mask=None, *a, **kw):
+def sdpa_chunked(*args, **kw):
+    """Accepts positional or keyword (query=, key=, value=, attn_mask=) calls like the real SDPA."""
+    names = ["query", "key", "value", "attn_mask"]
+    for n, a in zip(names, args):
+        kw[n] = a
+    extra = args[4:]
+    q, mask = kw["query"], kw.get("attn_mask")
     n = q.shape[-2]
     if n <= 1024 or q.dtype != torch.bfloat16:
-        return _sdpa(q, k, v, attn_mask, *a, **kw)
+        return _sdpa(*extra, **kw) if not extra else _sdpa(kw.pop("query"), kw.pop("key"), kw.pop("value"),
+                                                           kw.pop("attn_mask", None), *extra, **kw)
     out = []
     for i in range(0, n, 1024):
-        m = attn_mask
-        if m is not None and m.dim() >= 2 and m.shape[-2] == n:
-            m = m[..., i:i + 1024, :]
-        out.append(_sdpa(q[..., i:i + 1024, :], k, v, m, *a, **kw))
+        part = dict(kw)
+        part["query"] = q[..., i:i + 1024, :]
+        if mask is not None and mask.dim() >= 2 and mask.shape[-2] == n:
+            part["attn_mask"] = mask[..., i:i + 1024, :]
+        out.append(_sdpa(part.pop("query"), part.pop("key"), part.pop("value"), part.pop("attn_mask", None),
+                         *extra, **part))
     return torch.cat(out, dim=-2)
 
 
