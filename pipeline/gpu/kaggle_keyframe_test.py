@@ -4,6 +4,7 @@
 # GPU 1: Qwen2.5-VL text encoder from Qwen/Qwen-Image-Edit-2511, 4-bit NF4 (bitsandbytes), vision tower fp16
 # Speed-up: lightx2v/Qwen-Image-Edit-2511-Lightning 8-step LoRA (falls back to 40 steps if it won't load).
 import json
+import os
 import subprocess
 import sys
 import time
@@ -13,6 +14,7 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "git+https://githu
 # Kaggle ships torchao 0.10; peft refuses to load LoRAs next to a torchao older than 0.16 -> remove it (unused here)
 subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "torchao"], check=False)
 
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"  # reuse reserved-but-free blocks
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -37,6 +39,7 @@ te = Qwen2_5_VLForConditionalGeneration.from_pretrained(
     torch_dtype=torch.float16, device_map={"": 1})
 pipe = QwenImageEditPlusPipeline.from_pretrained(REPO, transformer=tr, text_encoder=te, torch_dtype=torch.float16)
 pipe.vae.to("cuda:0")
+pipe.vae.enable_tiling()  # run 3 drew the image, then ran out of memory in the full-size VAE decode on cuda:0
 type(pipe)._execution_device = property(lambda self: torch.device("cuda:0"))
 _encode = pipe.encode_prompt
 
@@ -78,6 +81,7 @@ for d in range(torch.cuda.device_count()):
     torch.cuda.reset_peak_memory_stats(d)
 
 def run(seed):
+    torch.cuda.empty_cache()
     t = time.time()
     img = pipe(image=[canvas], prompt="Replace the blank image with this scene. " + SCENE + " Style: " + STYLE,
                negative_prompt=neg if cfg > 1 else None, true_cfg_scale=cfg, num_inference_steps=steps,
