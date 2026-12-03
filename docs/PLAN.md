@@ -45,3 +45,9 @@ automatically when the weekly quota gets thin. Keyframes 768x1344, clips 480p, u
 - Existing editor = `pipeline/edit/render.py` + `pipeline/audio/mix.py` (the `build_short.py` /
   `shots.example.json` / `Anton.ttf` named in prompt 1 don't exist in this repo); captions to be moved to
   `#ffe21a` and above 72% of the height per the style bible.
+
+## Topics (owner 2026-12-03)
+- Episode 1 = "He Had Money For One Last Rocket" (Musk, 2008), caricature of a living public figure, facts only.
+- **After episode 1: no more famous-people stories.** Next topics are original/non-celebrity stories (to be pitched).
+- Delivery: finished videos go to the owner's Google Drive (tests uploaded via the Drive connector; daily runs
+  need a one-time Drive permission for Kaggle at step 5).
