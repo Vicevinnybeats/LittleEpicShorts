@@ -67,14 +67,18 @@ from diffusers import WanImageToVideoPipeline
 from diffusers.utils import export_to_video
 pipe = WanImageToVideoPipeline.from_pretrained("Wan-AI/Wan2.2-TI2V-5B-Diffusers", torch_dtype=torch.float16,
                                                device_map="balanced")
+# the last run ran out of memory in the final VAE decode: decode in tiles, free cached blocks first
+pipe.vae.enable_tiling()
 W, H = 480, 864
+NF = int(jobs.get("frames", 121))  # 121 frames = 5 s at 24 fps
 for i, j in enumerate(jobs["clips"]):
     src = pngs.get(j["id"]) or f"{OUT}/{j['id']}.png"
     if not os.path.exists(src) or os.path.exists(f"{OUT}/{j['id']}.mp4"):
         continue
     img = Image.open(src).convert("RGB").resize((W, H))
+    torch.cuda.empty_cache()
     frames = pipe(image=img, prompt="2D animated film, ink-and-paint illustration, cinematic camera. " + j["prompt"],
-                  negative_prompt=jobs["neg"] + ", static, frozen", height=H, width=W, num_frames=73,
+                  negative_prompt=jobs["neg"] + ", static, frozen", height=H, width=W, num_frames=NF,
                   num_inference_steps=30, guidance_scale=5.0, generator=torch.Generator("cpu").manual_seed(3000 + i)).frames[0]
     export_to_video(frames, f"{OUT}/{j['id']}.mp4", fps=24); print("clip", j["id"], flush=True)
 '''

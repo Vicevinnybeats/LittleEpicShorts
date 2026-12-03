@@ -23,7 +23,7 @@ OW, OH, FPS = 1080, 1920, 24
 OVERSCAN = 1.22
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FONT = ROOT / "assets" / "fonts" / "Poppins-Black.ttf"
-CAP_FILL, CAP_TOP, CAP_SIZE = (223, 171, 17), 1480, 78
+CAP_FILL, CAP_TOP, CAP_SIZE = (255, 226, 26), 1300, 78  # #ffe21a, top edge at ~68% (style bible: above 72%)
 TAIL = 4  # frames held back so a transition can also touch the end of the previous shot
 
 
