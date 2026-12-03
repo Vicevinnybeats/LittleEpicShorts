@@ -1,7 +1,7 @@
 # Step 1 of docs/PLAN.md: prove ONE keyframe with Qwen-Image-Edit-2511 at Q3_K_M GGUF on Kaggle's 2x T4.
 # Runs INSIDE a private Kaggle GPU notebook (pushed by kaggle_test.py). Writes keyframe.png + metrics.json.
 # GPU 0: transformer, Q3_K_M GGUF (unsloth/Qwen-Image-Edit-2511-GGUF, 9.92 GB), fp16 compute (T4: no fp8, no fast bf16)
-# GPU 1: Qwen2.5-VL text encoder from Qwen/Qwen-Image-Edit-2511, 8-bit (bitsandbytes) ~8 GB
+# GPU 1: Qwen2.5-VL text encoder from Qwen/Qwen-Image-Edit-2511, 4-bit NF4 (bitsandbytes), vision tower fp16
 # Speed-up: lightx2v/Qwen-Image-Edit-2511-Lightning 8-step LoRA (falls back to 40 steps if it won't load).
 import json
 import subprocess
@@ -30,7 +30,10 @@ tr = QwenImageTransformer2DModel.from_single_file(
     GGUF, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.float16),
     config=REPO, subfolder="transformer", torch_dtype=torch.float16).to("cuda:0")
 te = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-    REPO, subfolder="text_encoder", quantization_config=BitsAndBytesConfig(load_in_8bit=True),
+    REPO, subfolder="text_encoder", quantization_config=BitsAndBytesConfig(
+        # int8 matmul (cublasLt) failed on T4 in the vision tower -> 4-bit NF4 with fp16 compute, vision tower unquantized
+        load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16,
+        llm_int8_skip_modules=["visual", "lm_head"]),
     torch_dtype=torch.float16, device_map={"": 1})
 pipe = QwenImageEditPlusPipeline.from_pretrained(REPO, transformer=tr, text_encoder=te, torch_dtype=torch.float16)
 pipe.vae.to("cuda:0")
