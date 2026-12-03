@@ -1,0 +1,47 @@
+{
+  "id": "02-last-rocket",
+  "title": "He Had Money For One Last Rocket 🚀",
+  "voice": "Rasalgethi",
+  "generated_shots": 5,
+  "palette": {"cobalt": "#2f4fa3", "salmon_skin": "#e9876d", "cream": "#efe3c8", "mustard": "#d9a521", "rocket_silver": "#b9c2c9"},
+  "characters": {
+    "musk": "caricature of Elon Musk in 2008, age 37: large lumpy head, short dark hair, broad square jaw, small hooded eyes with lilac whites, heavy brow, worried mouth, dark grey t-shirt and jeans, broad shoulders",
+    "crew": "SpaceX engineers in 2008: polo shirts, headsets, varied builds (one huge, one thin, one short), simple caricature faces"
+  },
+  "sets": {
+    "factory": "cavernous rocket factory at night: half-built silver rocket on stands, steel girders, one warm salmon light shaft from a high window across a cool cobalt room",
+    "control": "cramped mission control room: rows of old CRT monitors, coffee cups, cables, cobalt night light with warm screen glow",
+    "island": "tiny flat Pacific island (Omelek) at dawn: one launch pad, palm trees, turquoise lagoon, pale blue sky, warm sun on the rocket"
+  },
+  "shots": [
+    {"id": "s01", "line": 0, "gen": true, "chars": [], "set": "island", "light": "day",
+     "still": "a small silver rocket tumbling out of a pale sky above the Pacific ocean, a trail of black smoke, sea far below",
+     "move": {"type": "tilt_down", "amount": 1.0}, "in": "cut",
+     "motion": "the broken rocket tumbles and falls toward the sea trailing smoke, camera tilts down following it, small splash at the end"},
+    {"id": "s02", "line": 1, "gen": true, "chars": ["musk", "crew"], "set": "control", "light": "cool",
+     "still": "Musk standing behind seated engineers in mission control, staring at a monitor showing a falling rocket, shocked faces",
+     "move": {"type": "push_in", "amount": 1.0}, "in": "whip",
+     "motion": "slow push in to Musk's face as his jaw drops in shock, an engineer behind him lowers his headset"},
+    {"id": "s03", "line": 2, "gen": false, "chars": [], "set": "factory", "light": "cool",
+     "still": "an empty car factory at night with one red electric sports car on a stand, a pile of unpaid bills and a red overdue stamp on the floor",
+     "move": {"type": "crane_down", "amount": 1.0}, "in": "whip"},
+    {"id": "s04", "line": 3, "gen": true, "chars": ["musk"], "set": "factory", "light": "cool",
+     "still": "Musk alone at a small desk in the dark rocket factory counting his last few banknotes under one lamp, half-built rocket behind him",
+     "move": {"type": "push_in", "amount": 0.8}, "in": "dissolve",
+     "motion": "he counts the last banknotes and puts them down slowly, the lamp flickers, slow push in"},
+    {"id": "s05", "line": 4, "gen": false, "chars": [], "set": "factory", "light": "cool",
+     "still": "a rocket and an electric car balanced on the edge of a crumbling cliff at night, cobalt shadows, tiny salmon moonlight",
+     "move": {"type": "dolly_zoom", "amount": 1.0}, "in": "crash"},
+    {"id": "s06", "line": 5, "gen": true, "chars": ["crew"], "set": "island", "light": "day",
+     "still": "aerial view of a tiny flat Pacific island at dawn with one rocket standing on its launch pad, palm trees, turquoise lagoon",
+     "move": {"type": "orbit", "amount": 1.0}, "in": "flash",
+     "motion": "aerial camera orbits slowly around the tiny island, steam vents from the rocket, waves roll onto the beach"},
+    {"id": "s07", "line": 6, "gen": true, "chars": ["musk", "crew"], "set": "island", "light": "epic",
+     "still": "the rocket rising on a bright flame into a deep blue sky, engineers in the foreground throwing their arms up",
+     "move": {"type": "tilt_up", "amount": 1.0}, "in": "cut",
+     "motion": "the rocket climbs higher on a bright flame, camera tilts up following it, engineers jump and cheer in the foreground"},
+    {"id": "s08", "line": 7, "gen": false, "chars": ["musk"], "set": "control", "light": "warm",
+     "still": "close-up of Musk grinning with relief, a signed contract and a gold rocket-shaped glint on the desk in front of him",
+     "move": {"type": "push_in", "amount": 0.6}, "in": "dissolve"}
+  ]
+}
