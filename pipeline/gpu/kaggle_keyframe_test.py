@@ -28,9 +28,30 @@ GGUF = "https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF/blob/main/qwen-
 from diffusers import GGUFQuantizationConfig, QwenImageEditPlusPipeline, QwenImageTransformer2DModel  # noqa: E402
 from transformers import BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration  # noqa: E402
 
+# fp16 overflowed inside the transformer (NaN latents in tests 4-6) -> bf16 compute (same range as fp32)
 tr = QwenImageTransformer2DModel.from_single_file(
-    GGUF, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.float16),
-    config=REPO, subfolder="transformer", torch_dtype=torch.float16).to("cuda:0")
+    GGUF, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
+    config=REPO, subfolder="transformer", torch_dtype=torch.bfloat16).to("cuda:0")
+
+# T4 has no fused bf16 attention kernel, so PyTorch falls back to one 6.5 GB attention matrix (OOM in test 6).
+# Split the queries into chunks: same result, ~0.4 GB per chunk.
+_sdpa = torch.nn.functional.scaled_dot_product_attention
+
+
+def sdpa_chunked(q, k, v, attn_mask=None, *a, **kw):
+    n = q.shape[-2]
+    if n <= 1024 or q.dtype != torch.bfloat16:
+        return _sdpa(q, k, v, attn_mask, *a, **kw)
+    out = []
+    for i in range(0, n, 1024):
+        m = attn_mask
+        if m is not None and m.dim() >= 2 and m.shape[-2] == n:
+            m = m[..., i:i + 1024, :]
+        out.append(_sdpa(q[..., i:i + 1024, :], k, v, m, *a, **kw))
+    return torch.cat(out, dim=-2)
+
+
+torch.nn.functional.scaled_dot_product_attention = sdpa_chunked
 te = Qwen2_5_VLForConditionalGeneration.from_pretrained(
     REPO, subfolder="text_encoder", quantization_config=BitsAndBytesConfig(
         # int8 matmul (cublasLt) failed on T4 in the vision tower -> 4-bit NF4 with fp16 compute, vision tower unquantized
@@ -129,8 +150,8 @@ def run(seed, tag):
     return img, round((time.time() - t) / 60, 2)
 
 
-img, mins = run(7, "fp16")
-if img is None:
+img, mins = run(7, "bf16")
+if False:  # fp16 retry path no longer used
     # the transformer overflowed in fp16 -> same GGUF weights with bf16 compute (slower on T4, but range-safe)
     try:
         import gc  # noqa: E402
