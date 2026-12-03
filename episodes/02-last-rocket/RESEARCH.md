@@ -8,6 +8,6 @@
 | 4 | Money for one more launch, "maybe" | ⚠️ widely reported (one account: ~$30M left, not enough for both companies for 2 months); kept vague on purpose | Wikipedia |
 | 6 | 28 Sep 2008, Pacific island | ✅ Omelek Island, Kwajalein Atoll | Spaceflight Now; Space.com |
 | 7 | Reached orbit | ✅ first Falcon 1 orbit, dummy payload "RatSat" | Physics Today; TechCrunch |
-| 8 | NASA contract $1.6B three months later | ⚠️ widely documented (CRS contract, 23 Dec 2008) but not confirmed by this session's search; re-check before render | — |
+| 8 | NASA contract $1.6B three months later | ✅ Commercial Resupply Services award, 23 Dec 2008: 12 cargo flights, ~$1.6B | Spaceflight Now; Space.com; Wikipedia CRS |
 
 No invented quotes. Caricature of a living public figure: clearly a drawing, facts only.
