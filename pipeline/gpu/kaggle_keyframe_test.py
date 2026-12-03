@@ -39,7 +39,11 @@ te = Qwen2_5_VLForConditionalGeneration.from_pretrained(
     torch_dtype=torch.float16, device_map={"": 1})
 pipe = QwenImageEditPlusPipeline.from_pretrained(REPO, transformer=tr, text_encoder=te, torch_dtype=torch.float16)
 pipe.vae.to("cuda:0")
-pipe.vae.enable_tiling()  # run 3 drew the image, then ran out of memory in the full-size VAE decode on cuda:0
+# run 4 made NaNs (empty image) in fp16: decode with an fp32 copy of the VAE on cuda:1 (it has ~8 GB free),
+# tiled because the full-size decode ran out of memory in run 3
+import copy  # noqa: E402
+vae32 = copy.deepcopy(pipe.vae).to("cuda:1", torch.float32)
+vae32.enable_tiling()
 type(pipe)._execution_device = property(lambda self: torch.device("cuda:0"))
 _encode = pipe.encode_prompt
 
@@ -48,20 +52,24 @@ def encode_on_gpu1(*a, **k):
     """Text encoder lives on cuda:1: tokenize/encode there, hand the embeddings to the transformer on cuda:0."""
     k["device"] = torch.device("cuda:1")
     emb, mask = _encode(*a, **k)
-    return emb.to("cuda:0"), (None if mask is None else mask.to("cuda:0"))
+    M.setdefault("emb_finite", []).append(bool(torch.isfinite(emb).all()))
+    return emb.to("cuda:0", pipe.transformer.dtype), (None if mask is None else mask.to("cuda:0"))
 
 
 pipe.encode_prompt = encode_on_gpu1
 M["load_min"] = round((time.time() - T0) / 60, 2)
 
-steps, cfg = 40, 4.0
-try:
-    pipe.load_lora_weights("lightx2v/Qwen-Image-Edit-2511-Lightning",
-                           weight_name="Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors")
-    steps, cfg = 8, 1.0
-    M["lora"] = "lightning-8step"
-except Exception as e:  # noqa: BLE001
-    M["lora"] = f"off ({str(e)[:160]})"
+
+def load_lora():
+    try:
+        pipe.load_lora_weights("lightx2v/Qwen-Image-Edit-2511-Lightning",
+                               weight_name="Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors")
+        return 8, 1.0, "lightning-8step"
+    except Exception as e:  # noqa: BLE001
+        return 40, 4.0, f"off ({str(e)[:160]})"
+
+
+steps, cfg, M["lora"] = load_lora()
 print("lora:", M["lora"], flush=True)
 
 STYLE = ("Old hand-inked cartoon cel, like a 1930s animation background painting. Thin dip-pen ink lines in warm "
@@ -79,20 +87,52 @@ canvas = Image.new("RGB", (768, 1344), (236, 226, 204))
 neg = "photo, photorealistic, 3d render, thick uniform outlines, text, watermark, blurry, extra fingers"
 for d in range(torch.cuda.device_count()):
     torch.cuda.reset_peak_memory_stats(d)
+PROMPT = "Replace the blank image with this scene. " + SCENE + " Style: " + STYLE
 
-def run(seed):
+
+def decode(lat):
+    """Same maths as the pipeline's own decode, but on cuda:1 in fp32."""
+    v = vae32
+    lat = pipe._unpack_latents(lat, 1344, 768, pipe.vae_scale_factor).to("cuda:1", torch.float32)
+    mean = torch.tensor(v.config.latents_mean).view(1, v.config.z_dim, 1, 1, 1).to(lat)
+    std = 1.0 / torch.tensor(v.config.latents_std).view(1, v.config.z_dim, 1, 1, 1).to(lat)
+    with torch.no_grad():
+        im = v.decode(lat / std + mean, return_dict=False)[0][:, :, 0]
+    M["decoded_finite"] = bool(torch.isfinite(im).all())
+    return pipe.image_processor.postprocess(im, output_type="pil")[0]
+
+
+def run(seed, tag):
     torch.cuda.empty_cache()
     t = time.time()
-    img = pipe(image=[canvas], prompt="Replace the blank image with this scene. " + SCENE + " Style: " + STYLE,
-               negative_prompt=neg if cfg > 1 else None, true_cfg_scale=cfg, num_inference_steps=steps,
-               height=1344, width=768, generator=torch.Generator("cpu").manual_seed(seed)).images[0]
+    lat = pipe(image=[canvas], prompt=PROMPT, negative_prompt=neg if cfg > 1 else None, true_cfg_scale=cfg,
+               num_inference_steps=steps, height=1344, width=768, output_type="latent",
+               generator=torch.Generator("cpu").manual_seed(seed)).images
+    M[f"latents_finite_{tag}"] = ok = bool(torch.isfinite(lat).all())
+    print("latents", tag, "finite" if ok else "NaN/inf", flush=True)
+    img = decode(lat) if ok else None
     return img, round((time.time() - t) / 60, 2)
 
-img, mins = run(7)
+
+img, mins = run(7, "fp16")
+if img is None:
+    # the transformer overflowed in fp16 -> same GGUF weights with bf16 compute (slower on T4, but range-safe)
+    try:
+        del pipe.transformer
+        torch.cuda.empty_cache()
+        pipe.transformer = QwenImageTransformer2DModel.from_single_file(
+            GGUF, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
+            config=REPO, subfolder="transformer", torch_dtype=torch.bfloat16).to("cuda:0")
+        steps, cfg, M["lora_bf16"] = load_lora()
+        img, mins = run(7, "bf16")
+    except Exception as e:  # noqa: BLE001
+        M["bf16_error"] = str(e)[:300]
+        print("bf16 retry failed:", e, flush=True)
 import numpy as np  # noqa: E402
-a = np.asarray(img, dtype=np.float32)
-M["blank_or_nan"] = bool((not np.isfinite(a).all()) or a.std() < 3)
-img.save("/kaggle/working/keyframe.png")
+if img is not None:
+    a = np.asarray(img, dtype=np.float32)
+    M["blank_or_nan"] = bool((not np.isfinite(a).all()) or a.std() < 3)
+    img.save("/kaggle/working/keyframe.png")
 M["minutes_per_image"] = mins
 M["steps"] = steps
 M["peak_vram_gb"] = {f"cuda:{d}": round(torch.cuda.max_memory_allocated(d) / 1e9, 2)

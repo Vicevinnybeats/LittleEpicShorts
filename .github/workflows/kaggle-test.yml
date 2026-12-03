@@ -24,7 +24,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           ls -la build/test || exit 0
-          files=$(ls build/test/*.png build/test/*.mp4 build/test/metrics.json build/test/kaggle.log 2>/dev/null)
+          files=$(ls build/test/*.png build/test/*.mp4 build/test/metrics.json build/test/kaggle.log 2>/dev/null || true)
           [ -n "$files" ] || exit 0
           gh release create "kaggle-test-${{ github.run_number }}" --draft --title "Kaggle test ${{ github.run_number }}" \
             --notes "Private draft: $(basename ${{ inputs.script }})" $files
