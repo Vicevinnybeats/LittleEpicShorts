@@ -57,6 +57,21 @@ def encode_on_gpu1(*a, **k):
 
 
 pipe.encode_prompt = encode_on_gpu1
+
+
+def encode_image_fp32(image, generator):
+    """Encode the input image with the fp32 VAE copy on cuda:1 (fp16 VAE maths may overflow)."""
+    v = vae32
+    with torch.no_grad():
+        lat = v.encode(image.to("cuda:1", torch.float32)).latent_dist.mode()
+    mean = torch.tensor(v.config.latents_mean).view(1, v.config.z_dim, 1, 1, 1).to(lat)
+    std = torch.tensor(v.config.latents_std).view(1, v.config.z_dim, 1, 1, 1).to(lat)
+    lat = (lat - mean) / std
+    M.setdefault("image_latents_finite", []).append(bool(torch.isfinite(lat).all()))
+    return lat.to("cuda:0", pipe.transformer.dtype)
+
+
+pipe._encode_vae_image = encode_image_fp32
 M["load_min"] = round((time.time() - T0) / 60, 2)
 
 
@@ -118,8 +133,13 @@ img, mins = run(7, "fp16")
 if img is None:
     # the transformer overflowed in fp16 -> same GGUF weights with bf16 compute (slower on T4, but range-safe)
     try:
-        del pipe.transformer
+        import gc  # noqa: E402
+        pipe.unload_lora_weights()
+        pipe.transformer = None
+        del tr
+        gc.collect()
         torch.cuda.empty_cache()
+        M["vram_after_free_gb"] = round(torch.cuda.memory_allocated(0) / 1e9, 2)
         pipe.transformer = QwenImageTransformer2DModel.from_single_file(
             GGUF, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
             config=REPO, subfolder="transformer", torch_dtype=torch.bfloat16).to("cuda:0")
