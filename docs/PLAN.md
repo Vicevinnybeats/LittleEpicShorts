@@ -27,6 +27,11 @@ automatically when the weekly quota gets thin. Keyframes 768x1344, clips 480p, u
 ## Measured so far (from our Kaggle test runs)
 - Wan 2.2 TI2V-5B, 73 frames 480x864, 30 steps, 2x T4 (`device_map="balanced"`): **7.3 min** denoising, then
   out of memory in the final VAE decode (fix: tiled/sliced decode). Estimate for 5 s (121 frames): ~12-14 min.
+- **Qwen-Image-Edit-2511 Q3_K_M keyframe (Kaggle test 8, 2026-12-03): works.** 768x1344, Lightning 8 steps,
+  **14.1 min/image**, load 4.1 min, peak VRAM 13.7 GB (GPU 0) + 7.2 GB (GPU 1). Needs: bf16 compute (fp16 -> NaN),
+  query-chunked attention (bf16 SDPA on T4 = one 6.5 GB matrix -> OOM), text encoder NF4 on GPU 1 (int8 cublasLt fails
+  on T4), fp32 VAE on GPU 1, torchao removed. fp16 was 1.9 min/image but produced NaN.
+  Look: right palette and light, but a clean modern cartoon (not yet old ink-cel), face not clearly Musk.
 - Estimated GPU per short: ~5 clips x 13 min + ~10 keyframes ~= 1.3 h -> ~9-10 h/week for 7 shorts (of 30).
 
 ## Order of work (stop for the owner after each)
