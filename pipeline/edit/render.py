@@ -40,7 +40,7 @@ def shot_times(ep, lines, words, total):
     starts = []
     for s in ep["shots"]:
         a, n = first[s["line"]], len(lines[s["line"]])
-        k = a + (n // 2 if s.get("split") == 1 else 0)
+        k = a + (min(int(s["at"]), n - 1) if "at" in s else (n // 2 if s.get("split") == 1 else 0))  # "at": word offset
         starts.append(0.0 if not starts else words[min(k, len(words) - 1)]["s"] - 0.08)
     ends = starts[1:] + [total]
     return [(s, max(e, s + 0.5)) for s, e in zip(starts, ends)]

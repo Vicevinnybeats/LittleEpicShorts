@@ -1,10 +1,10 @@
 name: make-episode
-# Whole episode on the FREE path: one Kaggle 2x T4 run (Qwen-Image-Edit-2511 keyframes + Wan 2.2 5B clips)
+# Whole episode on the FREE path: one Kaggle 2x T4 run (Qwen-Image-Edit-2511 keyframes from character sheets + Wan 2.2 I2V-A14B clips)
 # -> Gemini voice -> mix -> 2.5D edit -> private DRAFT release with the video + timing.json. Never publishes anything.
 on:
   workflow_dispatch:
     inputs:
-      episode: { description: "Folder under episodes/", required: true, default: "02-last-rocket", type: string }
+      episode: { description: "Folder under episodes/", required: true, default: "03-lighthouse", type: string }
       collect_only: { description: "only download the last Kaggle run (after a 6 h GitHub timeout)", type: boolean, default: false }
 
 permissions: { contents: write }
