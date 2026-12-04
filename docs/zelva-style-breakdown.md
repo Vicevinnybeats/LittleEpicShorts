@@ -235,3 +235,19 @@ Rare on-screen chapter card in thin caps ("22 ORPHAN BOYS / 70-DAY TRIP").
 hook showed), lit by the warmest light of the video, plus one short spoken punchline or quote.
 
 **Scale:** 2-4 main characters and 3-5 locations per video, reused many times. That is what makes 50 images possible.
+
+## 10. Measured camera pass (2026-12-04, optical flow on all 3 videos)
+
+Method: Farneback optical flow per frame, global similarity fit (zoom, pan, tilt, roll), residual motion = movement inside the frame; cuts from histogram jumps.
+
+| video | length | shots | mean shot | shots with in-frame motion |
+|---|---|---|---|---|
+| divers | 105 s | 31 | 3.4 s | 29/31 |
+| orphans | 87 s | 25 | 3.5 s | 23/25 |
+| flowers | 91 s | 30 | 3.0 s | 30/30 |
+
+- Correction to earlier notes: the picture does not change every 1.5 s by cutting. There are only 25-31 real cuts per video. The frequent "new image" feeling comes from big camera moves inside a single moving shot.
+- Camera moves are huge: zoom changes of 2-3x in a push-in and 6-12x in a pull-out (opening shots: flowers pulls out to 0.16x in 4.25 s, orphans pushes in 2.5x in 5.7 s). About 40 % of shots are locked off, but they still have character motion.
+- Almost every shot is real animation (characters move), not a still with a Ken Burns move.
+- What people say online: no official workflow from Zelva. The channel bio says the creator is a filmmaker and animator adapting to AI; the studio site lists AI films and brand animation. One replication thread guesses Midjourney (designs), an image-edit model (character sheets) and Seedance 2.5 (motion). All paid.
+- Our free answer: Qwen-Image-Edit keyframes from character sheets, then Wan 2.2 I2V 14B for every shot, with the camera move written first in the motion prompt.
