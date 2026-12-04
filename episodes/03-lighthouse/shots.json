@@ -3,23 +3,28 @@
  "title": "He Kept The Light On For 20 Years 🥹",
  "voice": "Rasalgethi",
  "fiction": true,
- "style": "Modern flat 2D editorial illustration, a still from a hand-drawn animated short film. Characters: clean even-width black outlines, flat colour fills with almost no shading, salmon-pink skin, orange-red nose tip, round soft red blush on the cheeks, small dot eyes, simple big caricature shapes (big nose, strong jaw, small eyes); hair, beards, stubble and wool drawn as rows of tiny black ink strokes. Environment: painterly, 3D-feeling depth with real perspective, soft depth of field, volumetric light, subtle paper grain. Muted retro palette, coloured shadows (navy, plum), never grey. One strong key light. No text, no letters, no logos, no watermark.",
+ "style": "A still from a modern hand-drawn 2D animated short film. Characters drawn with thin, slightly uneven dark-brown ink lines, flat colour fills with one soft shade band, warm salmon-pink skin, small black dot eyes, long expressive noses, fine ink hatching strokes on the cheeks, hair, beards and wool. Backgrounds painted with soft colour gradients and real depth: atmospheric haze, depth of field, 3D-feeling perspective like a cinematic camera. One strong motivated light source with a warm rim light on the characters and long soft shadows. Limited palette: warm peach and coral against deep navy and violet. Subtle film grain. No text, no letters, no logos, no watermark.",
+ "clip_style": "Hand-drawn 2D animated film with thin ink lines and painted backgrounds, cinematic camera move, the drawing style never changes. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
  "sheets": {
   "tomas": {
-   "desc": "Tomas, a lighthouse keeper aged 50: stocky broad build, big round nose, bushy dark-grey beard and thick eyebrows drawn in ink strokes, small kind eyes, navy knit cap, thick cream wool turtleneck sweater, open yellow oilskin raincoat, dark trousers, black rubber boots",
-   "from": null
+   "desc": "Tomas, a lighthouse keeper aged 45: tall and broad, long pointed nose, short dark-brown beard, thick dark eyebrows, navy blue knitted fisherman cap, mustard-yellow oilskin coat over a cream roll-neck wool sweater, dark navy trousers, black rubber boots"
   },
   "tomas_old": {
-   "desc": "the same man 20 years older, aged 70: snow-white beard and eyebrows, deeper wrinkles, slightly hunched, exactly the same navy knit cap, cream turtleneck sweater, yellow oilskin raincoat and black boots",
-   "from": "tomas"
+   "from": "tomas",
+   "desc": "the same man Tomas twenty years older, aged 65: same face and long pointed nose, same navy knitted cap, same mustard-yellow oilskin coat and cream sweater, but a full white beard, white bushy eyebrows, deep wrinkles, slightly bent"
   },
   "leo": {
-   "desc": "Leo, his son, aged 19: slim, messy black curly hair, thin face, long nose with orange tip, freckles, red knit beanie, blue-and-white striped sweater, orange rubber fishing overalls, yellow boots",
-   "from": "tomas"
+   "from": "tomas",
+   "desc": "Leo, Tomas's son, aged 19: slim, same long pointed nose as his father, curly black hair, clean-shaven, a red knitted cap, blue and white striped long-sleeve shirt, orange fishing overalls, yellow rubber boots"
   },
   "leo2": {
-   "desc": "a young man aged 20 with exactly the same face, nose, freckles and black curly hair as this boy, but wearing a dark green hooded rain jacket and a small brown backpack, no beanie",
-   "from": "leo"
+   "from": "leo",
+   "desc": "young Leo, a different young man aged 20 with the same face as the reference: same long pointed nose, curly black hair, light stubble, dark green hooded rain jacket, grey trousers, black boots, a small brown backpack"
   }
  },
  "shots": [
@@ -32,12 +37,13 @@
    ],
    "light": "cool",
    "gen": true,
-   "still": "Extreme close-up, low angle: the old keeper's weathered hand on a cold iron railing and his black boot on a step of a narrow spiral iron staircase inside a whitewashed stone tower, a small round window shows a stormy night, warm lantern light from above",
+   "still": "Extreme close-up of an old weathered hand gripping a cold black iron railing of a narrow spiral staircase inside a whitewashed stone lighthouse tower at night, a brass lantern hanging from the wrist glows warm, the old keeper's black boot on the next step, dark violet shadows",
+   "motion": "The camera quickly pulls back and rises, revealing the tall spiral staircase winding up the dark tower and the small old keeper climbing it with his glowing lantern. He climbs one step.",
+   "in": "cut",
    "move": {
-    "type": "crane_up",
-    "amount": 1.2
-   },
-   "motion": "the old man climbs one step up the spiral staircase, his hand slides along the railing, slow camera rise following him"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s02",
@@ -47,28 +53,29 @@
     "tomas_old"
    ],
    "light": "warm",
-   "gen": false,
-   "still": "Close-up of the old keeper's face in the lamp room at the top of the lighthouse, he pulls a brass lever, the huge glass Fresnel lens next to him starts to glow warm yellow and lights his face, deep navy night through the windows",
+   "gen": true,
+   "still": "Close-up of the old keeper in the lamp room at the top of the lighthouse, he pulls a big brass lever, the huge glass lens beside him starts to glow warm yellow and lights his face from the side, deep navy night through the windows",
+   "motion": "The camera slowly pushes in on his face as he pulls the lever and the glass lens bursts into warm golden light that floods over him.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.6
-   },
-   "in": "crash"
+    "amount": 1.15
+   }
   },
   {
    "id": "s03",
    "line": 0,
-   "at": 17,
+   "at": 18,
    "chars": [],
    "light": "cool",
    "gen": true,
-   "still": "Wide aerial view at night: a white lighthouse tower with two red bands on a black rock at the edge of the sea, a small keeper's cottage with a red roof at its foot, its bright warm beam cuts across a dark navy stormy sea, big waves crash on the rock, the tiny lit window of the lamp room",
+   "still": "Wide night view from the sea: a white lighthouse with a red band on a black rock island, a small keeper's cottage with a red roof, the lamp shines a bright warm beam over a dark navy sea with rolling waves, stars and thin clouds, nobody on the empty wooden jetty",
+   "motion": "The camera pulls back fast and low over the waves, the lighthouse beam sweeps across the dark sea, waves roll toward the rock.",
+   "in": "cut",
    "move": {
-    "type": "pull_out",
-    "amount": 2.0
-   },
-   "motion": "the lighthouse beam slowly sweeps across the dark sea, waves crash on the rock, camera slowly pulls back and rises",
-   "in": "dissolve"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s04",
@@ -79,42 +86,46 @@
     "leo"
    ],
    "light": "warm",
-   "gen": false,
-   "still": "Golden morning in a small fishing harbour: on a little red wooden fishing boat leaving the pier, the young man (Picture 2) waves happily; on the wooden pier the keeper (Picture 1) waves back; colourful village houses and the lighthouse far behind, warm low sun",
+   "gen": true,
+   "still": "Golden sunrise in a small fishing harbour: the young man (Picture 2) stands in a little red wooden rowing boat leaving the pier and waves happily; on the wooden pier the father (Picture 1) waves back smiling; colourful houses and the lighthouse far behind, low golden sun, long shadows",
+   "motion": "The camera cranes up and pans to follow the little red boat as it rows away from the pier, the young man waves, the father waves back.",
+   "in": "cut",
    "move": {
-    "type": "truck_right",
-    "amount": 1.3
-   },
-   "in": "whip"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s05",
    "line": 1,
    "at": 13,
    "chars": [],
-   "light": "cool",
+   "light": "dusk",
    "gen": true,
-   "still": "A tiny red fishing boat among huge dark teal waves in a violent storm at sea, black clouds, a bolt of lightning, rain streaks, seen from high above",
+   "still": "A violent storm at sea: towering dark navy waves with white foam, a tiny red wooden fishing boat tossed on a wave crest, lightning splits black clouds, slanting rain",
+   "motion": "The camera tilts down fast from the black clouds and lightning to the tiny red boat lifted by a huge wave, rain lashes.",
+   "in": "whip",
    "move": {
-    "type": "crane_down",
-    "amount": 1.2
-   },
-   "motion": "huge waves toss the tiny boat up and down, lightning flashes, heavy rain, camera shakes slightly",
-   "in": "flash"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s06",
    "line": 2,
    "at": 0,
-   "chars": [],
-   "light": "cool",
-   "gen": false,
-   "still": "Close-up at grey dawn: a broken red-painted wooden plank and a soaked red knit beanie washed up on wet black rocks, calm grey-blue sea behind, soft fog",
+   "chars": [
+    "tomas"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Grey violet dawn on wet black rocks at the shore: a broken red wooden plank and a red knitted cap washed up among seaweed, the father kneels and reaches out his hand toward the cap, his face hidden",
+   "motion": "The camera slowly pushes in on the red cap as the father's hand reaches it, small waves wash over the rocks.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.0
-   },
-   "in": "dissolve"
+    "amount": 1.15
+   }
   },
   {
    "id": "s07",
@@ -123,12 +134,14 @@
    "chars": [
     "tomas"
    ],
-   "light": "cool",
-   "gen": false,
-   "still": "The keeper alone in the round lamp room at night, seen from behind over his shoulder, his hand on the brass lever, the huge glass lens glowing warm, deep blue night sea through the windows, his shoulders low and sad",
+   "light": "warm",
+   "gen": true,
+   "still": "Night in the lamp room: the father alone, eyes wet, switches on the great glass lens, warm golden light rises on his tired face, rain on the windows",
+   "motion": "The camera slowly circles around him as he turns the brass handle and the lens lights up, warm light rises on his face.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.3
+    "amount": 1.15
    }
   },
   {
@@ -136,94 +149,96 @@
    "line": 3,
    "at": 8,
    "chars": [],
-   "refs": [
-    "s03"
-   ],
    "light": "cool",
-   "gen": false,
-   "still": "The same lighthouse as in Picture 1 seen from low on the rocks at night in falling snow, its warm beam shining out over the dark sea, snowflakes lit by the beam, stars",
+   "gen": true,
+   "still": "The white lighthouse with a red band at night in heavy falling snow, its warm beam on, the small cottage roof covered in snow, deep blue night",
+   "motion": "The camera slowly pushes in toward the glowing lamp as snow falls and the beam turns.",
+   "in": "cut",
    "move": {
-    "type": "orbit",
-    "amount": 1.2
-   },
-   "in": "dissolve"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s09",
    "line": 4,
    "at": 0,
    "chars": [],
-   "light": "day",
-   "gen": false,
-   "still": "A stout harbour master with a white captain's cap, grey walrus moustache and navy coat points angrily at the camera, three villagers in raincoats frown behind him, the lighthouse cottage door behind them, overcast daylight",
+   "light": "neutral",
+   "gen": true,
+   "still": "On a grey stone harbour quay: a stern harbour master with a white peaked cap, grey moustache and navy uniform points his finger at the viewer, behind him a small crowd of villagers in raincoats frown, overcast light",
+   "motion": "The camera pulls back from the pointing finger to reveal the frowning crowd, the harbour master shakes his finger.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.4
-   },
-   "in": "whip"
+    "amount": 1.15
+   }
   },
   {
    "id": "s10",
-   "line": 5,
-   "at": 0,
+   "line": 4,
+   "at": 5,
    "chars": [
     "tomas_old"
    ],
    "light": "cool",
-   "gen": false,
-   "still": "The old white-bearded keeper looks out of a small round window of the lighthouse at a storm at night, rain on the glass, his face lit by the warm lamp behind him",
+   "gen": true,
+   "still": "The old keeper stands alone on the iron gallery around the lamp room at dusk, wind in his white beard, looking out over a huge empty violet sea, the lit lens behind him",
+   "motion": "The camera slowly orbits and pulls away from the old man to show the vast empty sea, wind moves his beard and coat.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.2
-   },
-   "in": "dissolve"
+    "amount": 1.15
+   }
   },
   {
    "id": "s11",
    "line": 5,
-   "at": 3,
+   "at": 0,
+   "chars": [],
+   "light": "dusk",
+   "gen": true,
+   "still": "A winter storm at night: a small white fishing boat with a lit cabin window climbs a huge dark wave, snow and spray in the wind, no lights anywhere",
+   "motion": "The camera rushes forward over the waves toward the small boat as it climbs the wave, snow streaks past.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s12",
+   "line": 5,
+   "at": 12,
    "chars": [
     "leo2"
    ],
    "light": "cool",
    "gen": true,
-   "still": "Inside the tiny wheelhouse of a small fishing boat in a storm at night: the young man (Picture 1) grips the wheel, rain blasting the windscreen, a dead radio with dark dials next to him, cold teal light",
+   "still": "Inside the small boat cabin at night: the young man in a green rain jacket taps a dead radio with a dark screen, worried face, water running down the windows, cold blue light",
+   "motion": "The camera pushes in on his worried face as he taps the dead radio, the cabin rocks.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.0
-   },
-   "motion": "the boat rocks hard, rain blasts the windscreen, the young man grips the wheel and leans forward, searching the dark",
-   "in": "flash"
-  },
-  {
-   "id": "s12",
-   "line": 6,
-   "at": 0,
-   "chars": [],
-   "light": "cool",
-   "gen": false,
-   "still": "View through a rain-streaked boat windscreen at night: black stormy sea and, far away on the horizon, one tiny warm blinking light of a lighthouse",
-   "move": {
-    "type": "track_forward",
-    "amount": 1.5
+    "amount": 1.15
    }
   },
   {
    "id": "s13",
    "line": 6,
-   "at": 7,
-   "chars": [],
-   "refs": [
-    "s03"
+   "at": 0,
+   "chars": [
+    "leo2"
    ],
-   "light": "epic",
-   "gen": false,
-   "still": "The same lighthouse as in Picture 1 seen from very low on the rocks, heroic angle: its powerful warm beam cuts through storm clouds and rain, big waves, god rays",
+   "light": "cool",
+   "gen": true,
+   "still": "Over the shoulder of the young man in a green rain jacket gripping the wooden wheel, through the rainy windscreen a tiny warm light shines far away in the dark storm",
+   "motion": "The camera moves forward past his shoulder toward the windscreen and the tiny distant light, wipers sweep the rain.",
+   "in": "cut",
    "move": {
-    "type": "crane_up",
-    "amount": 1.3
-   },
-   "in": "crash"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s14",
@@ -233,79 +248,65 @@
     "leo2"
    ],
    "light": "warm",
-   "gen": false,
-   "still": "The young man (Picture 1) climbs a narrow spiral iron staircase inside a whitewashed stone lighthouse tower, seen from above looking down the spiral, soft pink morning sunlight through small round windows",
+   "gen": true,
+   "still": "Morning: looking straight down the inside of a lighthouse tower at a white spiral iron staircase, the young man in a green rain jacket climbs it far below, warm sunlight through small round windows",
+   "motion": "The camera looks down the spiral and slowly rotates as the young man climbs the stairs toward the camera.",
+   "in": "cut",
    "move": {
-    "type": "crane_down",
-    "amount": 1.2
-   },
-   "in": "dissolve"
+    "type": "push_in",
+    "amount": 1.15
+   }
   },
   {
    "id": "s15",
-   "line": 7,
-   "at": 9,
+   "line": 8,
+   "at": 0,
    "chars": [
     "tomas_old",
     "leo2"
    ],
    "light": "warm",
-   "gen": false,
-   "still": "Pink-gold sunrise in the round lamp room: over the shoulder of the old white-bearded keeper (Picture 1) as he turns around, the young man (Picture 2) stands at the top of the stairs holding his cap shyly, the big glass lens between them",
+   "gen": true,
+   "still": "The lamp room in pink morning light: the old keeper (Picture 1) turns from the great glass lens toward the young man in a green rain jacket (Picture 2) who stands at the top of the stairs, both seen from the side",
+   "motion": "The camera slowly pushes in between them as the old man turns around and the young man takes off his hood.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.0
+    "amount": 1.15
    }
   },
   {
    "id": "s16",
    "line": 8,
-   "at": 0,
+   "at": 4,
    "chars": [
-    "leo2",
-    "leo"
+    "tomas_old",
+    "leo2"
    ],
    "light": "warm",
    "gen": true,
-   "still": "Close-up of the young man (Picture 1) smiling nervously in warm sunrise light, holding up an old faded photo of the boy from Picture 2 standing on a little red fishing boat",
+   "still": "Close-up: the young man (Picture 2) holds up an old faded photograph of a boy in a red knitted cap in a little red boat, behind it the old keeper's face (Picture 1) with tears in his eyes, warm pink light",
+   "motion": "The camera slowly pushes in past the photograph to the old man's face as tears fill his eyes.",
+   "in": "cut",
    "move": {
     "type": "push_in",
-    "amount": 1.0
-   },
-   "motion": "the young man speaks, his mouth moving, smiling nervously, he lifts the old photo a little, gentle push in"
+    "amount": 1.15
+   }
   },
   {
    "id": "s17",
-   "line": 8,
-   "at": 7,
-   "chars": [
-    "tomas_old"
-   ],
-   "light": "warm",
-   "gen": false,
-   "still": "Extreme close-up of the old keeper's eyes and white bushy eyebrows, tears filling his eyes, warm pink sunrise light on his face",
-   "move": {
-    "type": "crash_zoom",
-    "amount": 0.6
-   },
-   "in": "crash"
-  },
-  {
-   "id": "s18",
    "line": 9,
    "at": 0,
    "chars": [],
-   "refs": [
-    "s03"
-   ],
-   "light": "epic",
-   "gen": false,
-   "still": "The same lighthouse as in Picture 1 on a calm clear night full of stars, its warm beam sweeping over a calm sea, in the glowing lamp room at the top two small silhouettes stand side by side, an old man and a young man",
+   "light": "warm",
+   "gen": true,
+   "still": "The white lighthouse with a red band at night on a calm sea full of stars, the warm beam turning, in the lit lamp room window two small figures stand side by side",
+   "motion": "The camera slowly pulls far back and rises over the calm starry sea, the warm beam sweeps over the water.",
+   "in": "cut",
    "move": {
-    "type": "pull_out",
-    "amount": 2.2
-   },
-   "in": "dissolve"
+    "type": "push_in",
+    "amount": 1.15
+   }
   }
  ]
 }

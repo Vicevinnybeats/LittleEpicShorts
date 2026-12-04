@@ -17,7 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from kaggle_run import sh, show_log  # noqa: E402
 
-SHORT = {"tomas": "Tomas, the lighthouse keeper (age 50)", "tomas_old": "Tomas, the old white-bearded lighthouse keeper (age 70)",
+SHORT = {"tomas": "Tomas, the lighthouse keeper (age 45)", "tomas_old": "Tomas, the old white-bearded lighthouse keeper (age 65)",
          "leo": "Leo, the keeper's son (age 19)", "leo2": "the young man (age 20)"}
 SHEET = ("Character reference: ONE single character standing, full body, front view, arms relaxed, on a plain warm cream "
          "background, nothing else in the picture, no other people. ")
@@ -44,7 +44,7 @@ def episode_jobs(ep):
             intro.append(f"Picture {len(refs)} is the character reference of {SHORT.get(c, c)}.")
         for r in s.get("refs", []):
             refs.append(f"raw/{r}")
-            intro.append(f"Picture {len(refs)} is the location reference.")
+            intro.append(f"Picture {len(refs)} is the location reference: copy only the place and buildings, it adds no people.")
         if refs:
             p = (" ".join(intro) + f" Draw a NEW single scene, not a character sheet: {s['still']}. Every character must "
                  "look exactly like their reference picture: same face, hair, beard and clothes. Vertical 9:16 "
@@ -53,10 +53,10 @@ def episode_jobs(ep):
             p = f"Replace the blank image with this scene: {s['still']}. Vertical 9:16 composition. Style: {style}"
         kfs.append({"id": s["id"], "prompt": p[:2400], "refs": refs})
         if s.get("gen"):
-            clips.append({"id": s["id"], "prompt": "2D flat cartoon animation with clean black ink outlines and flat "
-                          "colours, smooth natural motion, the drawing style never changes. " + s["motion"]})
+            clips.append({"id": s["id"], "prompt": ep.get("clip_style", "2D flat cartoon animation with clean black ink "
+                          "outlines and flat colours, smooth natural motion, the drawing style never changes. ") + s["motion"]})
     return {"sheet_size": [768, 1024], "size": [640, 1136], "steps": 4, "still_out": [1440, 2556],
-            "clip_size": [576, 1024], "frames": 49, "clip_out": [1080, 1920],
+            "clip_size": ep.get("clip_size", [576, 1024]), "frames": ep.get("frames", 49), "clip_out": [1080, 1920],
             "sheets": sheets, "keyframes": kfs, "clips": clips}
 
 
