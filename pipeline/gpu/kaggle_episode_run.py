@@ -51,6 +51,9 @@ def episode_jobs(ep):
                  f"composition. Style: {style}")
         else:
             p = f"Replace the blank image with this scene: {s['still']}. Vertical 9:16 composition. Style: {style}"
+            if s.get("empty"):  # v2: the blank-canvas edit painted two big faces at the bottom of empty scenes
+                p = ("A landscape picture with no people: no faces, no heads, no bodies in the foreground or at the "
+                     "edges of the frame. " + p)
         kfs.append({"id": s["id"], "prompt": p[:2400], "refs": refs})
         if s.get("gen"):
             clips.append({"id": s["id"], "prompt": ep.get("clip_style", "2D flat cartoon animation with clean black ink "

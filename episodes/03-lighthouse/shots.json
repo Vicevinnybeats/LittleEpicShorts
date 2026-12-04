@@ -75,7 +75,8 @@
    "move": {
     "type": "push_in",
     "amount": 1.15
-   }
+   },
+   "empty": true
   },
   {
    "id": "s04",
@@ -108,7 +109,8 @@
    "move": {
     "type": "push_in",
     "amount": 1.15
-   }
+   },
+   "empty": true
   },
   {
    "id": "s06",
@@ -157,7 +159,8 @@
    "move": {
     "type": "push_in",
     "amount": 1.15
-   }
+   },
+   "empty": true
   },
   {
    "id": "s09",
@@ -285,7 +288,7 @@
    ],
    "light": "warm",
    "gen": true,
-   "still": "Close-up: the young man (Picture 2) holds up an old faded photograph of a boy in a red knitted cap in a little red boat, behind it the old keeper's face (Picture 1) with tears in his eyes, warm pink light",
+   "still": "Medium shot, two people facing each other: on the left the old keeper (Picture 1) with tears in his eyes, on the right the young man (Picture 2) in profile holding up an old faded photograph between them, the photograph shows a boy in a red knitted cap in a little red boat, warm pink light",
    "motion": "The camera slowly pushes in past the photograph to the old man's face as tears fill his eyes.",
    "in": "cut",
    "move": {
@@ -300,13 +303,14 @@
    "chars": [],
    "light": "warm",
    "gen": true,
-   "still": "The white lighthouse with a red band at night on a calm sea full of stars, the warm beam turning, in the lit lamp room window two small figures stand side by side",
+   "still": "The white lighthouse with a red band at night on a calm sea full of stars, the warm beam turning, in the lit lamp room window two tiny dark silhouettes stand side by side, too small to see faces",
    "motion": "The camera slowly pulls far back and rises over the calm starry sea, the warm beam sweeps over the water.",
    "in": "cut",
    "move": {
     "type": "push_in",
     "amount": 1.15
-   }
+   },
+   "empty": true
   }
  ]
 }
