@@ -196,3 +196,42 @@ Keep it under ~45 characters and never reveal the twist in the title.
 
 **Rules for real people:** stylized caricature only (never photoreal), only documented facts,
 no invented quotes for living people. Short spoken lines should come from real recorded quotes.
+
+---
+
+## 9. Second pass (2026-12-04): frame-by-frame, hooks to endings
+
+Frames every 0.25 s for the first 4 s and every 1.5 s for the whole video, all three references.
+
+**Look (what we got wrong in episode 1):** NOT a 1930s cel. A modern flat editorial-illustration look:
+- Characters: clean, even-width black outlines, flat fills, almost no shading. Salmon-pink skin, orange nose tip,
+  round red/orange blush on the cheeks, small dot or half-lid eyes. Hair, stubble, chest hair and fabric drawn as
+  rows of tiny ink strokes. Big simple shapes (big nose/jaw, small eyes), never realistic proportions.
+- Each character has an icon outfit that never changes (miner: cap, mustache, black vest, white shirt; farmer: white
+  headband, blue work jacket; boss: bowler hat, beard, round glasses; wife: black sunglasses, long grey-black hair).
+  The outfit carries the identity more than the face.
+- Worlds look 3D-rendered behind flat characters: real perspective, soft depth of field, volumetric sun shafts,
+  water caustics, painted texture.
+- Lighting tells the story: one colour key per act. Flowers: pink/lavender happy -> deep blue night (grief, 0:15-0:29)
+  -> warm orange barn (the idea) -> hot pink spring (payoff). Divers: navy/teal danger -> red desert -> golden sun at the
+  rescue. Orphans: salmon sunset throughout, navy at night and in storms.
+
+**Hook (0-3 s), the same recipe in all three:**
+1. The first frame is an extreme close-up of a face or hand doing ONE physical action (fist tapping rock, a crying
+   child and a knife, a smiling old man). The narration starts on frame 1, no title card, no music intro.
+2. One sentence of 6-12 words states a paradox or high stakes: "He spent two years planting thousands of flowers
+   for a wife who can't see a single one." / "He cuts a crying 3-year-old's arm with a tiny blade."
+3. At 2.5-3 s the first big camera move reveals the scale: pull back from the farmer to a tiny figure in a giant
+   field; dive from the miner down into the flooded shaft.
+
+**Middle:** a different image every ~1.5-2 s (about 45-60 different images per 90 s video), cycling extreme
+close-up / wide / insert (hands, a bottle, a blister) / reaction. Characters only do small actions: blink, cry,
+mouth moving on a line, a head turn. Short spoken lines by characters ("Dad, why don't you use a diver?").
+Moves seen: push-in on faces, pull-back reveals, top-down (flowers 0:39), drone flight over the field (1:18),
+foreground blur rack focus (0:36), fly-through under water, low hero angle, rise into sunlight (divers 1:36).
+Rare on-screen chapter card in thin caps ("22 ORPHAN BOYS / 70-DAY TRIP").
+
+**Ending:** a callback to the first image (raised lantern = raised fist; the couple walks through the same field the
+hook showed), lit by the warmest light of the video, plus one short spoken punchline or quote.
+
+**Scale:** 2-4 main characters and 3-5 locations per video, reused many times. That is what makes 50 images possible.
