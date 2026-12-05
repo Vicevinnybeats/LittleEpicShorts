@@ -41,7 +41,8 @@ def episode_jobs(ep):
         refs, intro = [], []
         for c in s.get("chars", []):
             refs.append(f"sheets/{c}")
-            intro.append(f"Picture {len(refs)} is the character reference of {SHORT.get(c) or ep["sheets"][c].get("short", c)}.")
+            name = SHORT.get(c) or ep["sheets"][c].get("short", c)
+            intro.append(f"Picture {len(refs)} is the character reference of {name}.")
         for r in s.get("refs", []):
             refs.append(f"raw/{r}")
             intro.append(f"Picture {len(refs)} is the location reference: copy only the place and buildings, it adds no people.")
