@@ -1,0 +1,337 @@
+{
+ "id": "luck-01-two-bombs",
+ "title": "He Survived BOTH Atomic Bombs ☢️",
+ "voice": "Rasalgethi",
+ "fiction": false,
+ "style": "A still from a modern hand-drawn 2D animated short film. Characters drawn with thin, slightly uneven dark-brown ink lines, flat colour fills with one soft shade band, warm salmon-pink skin, small black dot eyes, long expressive noses, fine ink hatching strokes on the cheeks, hair, beards and wool. Backgrounds painted with soft colour gradients and real depth: atmospheric haze, depth of field, 3D-feeling perspective like a cinematic camera. One strong motivated light source with a warm rim light on the characters and long soft shadows. Limited palette: warm peach and coral against deep navy and violet. Subtle film grain. No text, no letters, no logos, no watermark.",
+ "clip_style": "Hand-drawn 2D animated film with thin ink lines and painted backgrounds, cinematic camera move, the drawing style never changes. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
+ "sheets": {
+  "tsutomu": {
+   "desc": "Tsutomu, a Japanese MAN aged 29, male, clean-shaven face with no beard and no moustache: slim, short neat black hair parted at the side, calm dark eyes, white short-sleeved 1940s office shirt, grey trousers, brown leather shoes, holding a small brown leather briefcase",
+   "short": "Tsutomu, the young Japanese engineer (man, age 29)"
+  },
+  "tsutomu_b": {
+   "from": "tsutomu",
+   "desc": "the same young man Tsutomu, same face and hair, now hurt: a white bandage wrapped around his head and his left forearm, his white shirt dusty and torn at one sleeve, tired eyes, no blood",
+   "short": "Tsutomu with bandages (man, age 29)"
+  },
+  "boss": {
+   "desc": "Mr. Sato, a Japanese MAN aged 55, male: stocky, round face, grey hair combed back, small grey moustache, round glasses, dark grey 1940s three-piece suit with a white shirt and dark tie",
+   "short": "his boss (man, age 55, round glasses)"
+  },
+  "tsutomu_old": {
+   "from": "tsutomu",
+   "desc": "the same man Tsutomu at age 90, male, same long face shape and calm eyes: thin, white hair combed back, deep wrinkles, no beard, dark navy cardigan over a white shirt, grey trousers",
+   "short": "old Tsutomu (man, age 90)"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": 0,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the young man's face and eyes lit from the side by an intense pure white light, his eyes wide open, strands of hair lifting, the background bleached white and gold",
+   "motion": "The camera pushes in fast on his wide eyes as the white light grows brighter on his face and his hair lifts in a gust of wind.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s02",
+   "line": 0,
+   "at": 11,
+   "chars": [],
+   "light": "dusk",
+   "gen": true,
+   "still": "Very wide landscape at sunset over the sea: far away on the horizon, two tall mushroom clouds stand side by side, small and distant, orange and violet sky, calm water in the foreground",
+   "motion": "The camera slowly pulls back over the calm sea as the two distant clouds slowly rise on the horizon.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   },
+   "empty": true
+  },
+  {
+   "id": "s03",
+   "line": 1,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Inside an old 1940s Japanese train carriage: the young man sits by the window with his briefcase on his knees, green fields and mountains passing outside, morning sun through the window",
+   "motion": "The camera slowly slides along the carriage toward him as the fields rush past the window and sunlight flickers over his face.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s04",
+   "line": 1,
+   "at": 7,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Huge shipyard by the sea: the giant steel hull of an unfinished ship and tall cranes tower over a tiny figure of the young man walking on the dock with his briefcase, morning haze",
+   "motion": "The camera cranes down slowly from the top of the giant ship hull to the tiny man walking on the dock.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s05",
+   "line": 2,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "A quiet street of old wooden Japanese houses with tiled roofs on a bright summer morning: the young man walks along it with his briefcase, blue sky, long morning shadows",
+   "motion": "The camera tracks sideways alongside him as he walks down the quiet street in the morning sun.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s06",
+   "line": 3,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Low angle: the young man stops on the street and looks up into the sky, shading his eyes with one hand, a tiny silver plane high in the blue sky above him",
+   "motion": "The camera tilts up slowly from his face to the tiny silver plane crossing the bright sky.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s07",
+   "line": 3,
+   "at": 2,
+   "chars": [],
+   "light": "warm",
+   "gen": true,
+   "still": "A distant city skyline of low rooftops under a blue sky suddenly washed out by an enormous blinding white flash filling the whole sky, everything turning white and gold",
+   "motion": "The white light swells until it fills the whole frame, the rooftops fade into the glow.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   },
+   "empty": true
+  },
+  {
+   "id": "s08",
+   "line": 4,
+   "at": 0,
+   "chars": [],
+   "light": "dusk",
+   "gen": true,
+   "still": "Seen from far away behind green hills and a few rooftops: a gigantic boiling mushroom cloud rises into the sky, orange glow at its base, grey and violet smoke, no people",
+   "motion": "The camera slowly pushes in toward the hills as the giant cloud boils and climbs into the sky.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   },
+   "empty": true
+  },
+  {
+   "id": "s09",
+   "line": 4,
+   "at": 6,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "The young man with bandages sits on the ground with his back against a broken wooden wall, dust floating in orange light, he slowly opens his eyes, alone, no other people",
+   "motion": "The camera slowly pushes in on his face as dust drifts through the light and he lifts his head and opens his eyes.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s10",
+   "line": 5,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "At night inside a dark train carriage: the young man with a bandaged head sits alone by the window, staring out, moonlight and passing lights on his face, empty seats",
+   "motion": "The camera slowly drifts in on his face as lights pass across the window and the train rocks gently.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s11",
+   "line": 6,
+   "at": 0,
+   "chars": [],
+   "light": "warm",
+   "gen": true,
+   "still": "Morning view over Nagasaki harbour in 1945: green hills, small houses, a shipyard with cranes along the blue bay, a calm summer sky, no people",
+   "motion": "The camera glides slowly over the bay toward the shipyard as seagulls cross the sky.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   },
+   "empty": true
+  },
+  {
+   "id": "s12",
+   "line": 6,
+   "at": 5,
+   "chars": [
+    "tsutomu_b",
+    "boss"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "A 1940s Japanese office with a big window: the young man with bandages (Picture 1) stands on the left and explains with both hands, his boss (Picture 2) sits on the right behind a wooden desk with papers, listening",
+   "motion": "The camera slowly arcs around the desk as the young man talks with his hands and the boss leans back in his chair.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s13",
+   "line": 7,
+   "at": 0,
+   "chars": [
+    "boss"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Close-up of the boss behind his desk shaking his head with a sceptical half smile, one hand waving the idea away, window light on his round glasses",
+   "motion": "The camera pushes in slowly as he shakes his head and waves his hand dismissively.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s14",
+   "line": 8,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "The young man with bandages in the office turns his head toward the big window behind him, the window is suddenly blazing pure white, the light pours into the room over his face",
+   "motion": "The white light floods through the window and fills the room as he turns toward it, papers lift off the desk.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s15",
+   "line": 9,
+   "at": 0,
+   "chars": [],
+   "light": "dusk",
+   "gen": true,
+   "still": "From a green hilltop far away: a second gigantic mushroom cloud rises over a harbour city between the hills, orange and violet sky, a few trees in the foreground, no people",
+   "motion": "The camera slowly pulls back across the hilltop as the second cloud climbs into the sky.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   },
+   "empty": true
+  },
+  {
+   "id": "s16",
+   "line": 10,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "The old man with white hair stands at a wooden lectern with a microphone, speaking calmly with one hand raised, warm stage light, a soft dark blue background",
+   "motion": "The camera slowly pushes in toward him as he speaks and lowers his hand.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s17",
+   "line": 11,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "The old man sits at a table by a window holding a plain official paper certificate with a red seal, looking down at it with a gentle smile, soft afternoon light",
+   "motion": "The camera slowly circles toward his face as he looks at the paper and smiles.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s18",
+   "line": 12,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Over-the-shoulder from behind the old man standing on a hill above a peaceful green harbour city at golden sunset, paper cranes on a string in his hand fluttering in the wind",
+   "motion": "The camera slowly pulls back and rises above him as the paper cranes flutter and the sunset glows over the peaceful city.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  }
+ ]
+}
