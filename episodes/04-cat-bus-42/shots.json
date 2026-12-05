@@ -1,0 +1,329 @@
+{
+ "id": "04-cat-bus-42",
+ "title": "The Cat That Rode Bus 42 Every Day 🐈",
+ "voice": "Rasalgethi",
+ "fiction": true,
+ "style": "A still from a modern hand-drawn 2D animated short film. Characters drawn with thin, slightly uneven dark-brown ink lines, flat colour fills with one soft shade band, warm salmon-pink skin, small black dot eyes, long expressive noses, fine ink hatching strokes on the cheeks, hair, beards and wool. Backgrounds painted with soft colour gradients and real depth: atmospheric haze, depth of field, 3D-feeling perspective like a cinematic camera. One strong motivated light source with a warm rim light on the characters and long soft shadows. Limited palette: warm peach and coral against deep navy and violet. Subtle film grain. No text, no letters, no logos, no watermark.",
+ "clip_style": "Hand-drawn 2D animated film with thin ink lines and painted backgrounds, cinematic camera move, the drawing style never changes. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
+ "sheets": {
+  "cat": {
+   "desc": "Pepper, a small skinny street cat: grey tabby fur with white paws and a white chest, one torn notch in the left ear, big round amber eyes, long thin tail, drawn in the same ink style as the people",
+   "short": "Pepper, the small grey tabby street cat",
+   "sheet": "Character reference: ONE single cat, a real four-legged cat standing on all four paws, full body, side view, on a plain warm cream background, nothing else in the picture, no people. "
+  },
+  "nadia": {
+   "desc": "Nadia, a city bus driver aged 40: medium build, long expressive nose, dark brown hair in a low bun, warm brown eyes, navy blue bus driver jacket with a coral stripe on the sleeves over a light blue shirt, navy trousers, black shoes",
+   "short": "Nadia, the bus driver (age 40)"
+  },
+  "henri": {
+   "desc": "Henri, a frail old man aged 82: thin, long pointed nose, bald head with a ring of white hair, white bushy eyebrows, thin white moustache, deep wrinkles, wearing a pale blue hospital gown",
+   "short": "Henri, the frail old man (age 82)"
+  },
+  "henri2": {
+   "from": "henri",
+   "desc": "the same old man Henri, same face, nose, white hair and moustache, now dressed to go home: brown wool flat cap, mustard knitted cardigan over a white shirt, grey trousers, brown shoes, a wooden walking stick",
+   "short": "Henri, the old man (age 82) dressed to go home"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": 0,
+   "at": 0,
+   "chars": [
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up at ground level: the small grey tabby cat's white front paws step up onto the worn black rubber step of an open city bus door, early morning golden sunlight, peach glow, blurred street behind",
+   "motion": "The camera rises low and fast behind the cat as it hops up the bus steps, then tilts up to reveal the bright interior of the bus.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s02",
+   "line": 0,
+   "at": 6,
+   "chars": [
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Wide shot of a quiet city street at sunrise: a rounded retro coral and cream city bus pulls up at a small bus stop shelter, a tiny grey tabby cat sits alone at the stop, long soft shadows, haze, violet sky",
+   "motion": "The camera cranes down from the rooftops toward the bus stop as the bus rolls in and stops beside the tiny cat.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s03",
+   "line": 1,
+   "at": 0,
+   "chars": [
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Inside the bus in the morning: the small grey tabby cat sits upright alone on a window seat, sunlight through the window on its fur, empty seats around, warm peach and navy colours",
+   "motion": "The camera slowly circles around the cat on its seat, the city slides past the window behind it, the cat blinks calmly.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s04",
+   "line": 1,
+   "at": 6,
+   "chars": [
+    "nadia"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Close-up of the bus driver Nadia at the wheel, her eyes look up into the rear-view mirror with a puzzled raised eyebrow, morning sun from the side, blurred bus interior",
+   "motion": "The camera pushes in slowly on her face as she glances up at the mirror and raises one eyebrow.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s05",
+   "line": 2,
+   "at": 0,
+   "chars": [
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "The small grey tabby cat leaps down from the open bus door onto the pavement in front of a big pale hospital building with tall windows, morning light, trees",
+   "motion": "The camera tracks sideways with the cat as it jumps off the bus and trots toward the hospital.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s06",
+   "line": 2,
+   "at": 9,
+   "chars": [
+    "cat"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Golden evening inside the bus: the small grey tabby cat curled on the back seat, orange sunset light through the windows, long shadows across the floor",
+   "motion": "The camera pushes in slowly along the aisle toward the curled cat as the warm sunset light flickers across it.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s07",
+   "line": 3,
+   "at": 0,
+   "chars": [
+    "nadia"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Side view of Nadia driving the bus through a city street in autumn, orange leaves blowing past the big windshield, soft dusk light on her face",
+   "motion": "The camera tracks sideways alongside her as autumn leaves swirl past the windshield and the street lights come on.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s08",
+   "line": 4,
+   "at": 0,
+   "chars": [
+    "nadia",
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Over-the-shoulder shot from behind Nadia (Picture 1) as she quietly follows the small grey tabby cat (Picture 2) along a narrow garden path behind the hospital, morning light, bushes",
+   "motion": "The camera follows close behind her shoulder as she walks after the cat along the path, the cat looks back once.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s09",
+   "line": 5,
+   "at": 0,
+   "chars": [
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "The small grey tabby cat climbs up onto the stone window ledge of a ground-floor hospital window, ivy on the wall, morning light, the window glows softly",
+   "motion": "The camera cranes up with the cat as it jumps onto the window ledge and sits down facing the glass.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s10",
+   "line": 6,
+   "at": 0,
+   "chars": [
+    "henri",
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Inside a quiet hospital room: the frail old man (Picture 1) sits up in a white hospital bed by the window and reaches toward the glass, outside on the window ledge sits the small grey tabby cat (Picture 2), soft morning light through the window",
+   "motion": "The camera pushes in slowly toward the window as the old man smiles and reaches out his hand toward the cat.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s11",
+   "line": 6,
+   "at": 10,
+   "chars": [
+    "henri",
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the window glass: the old man's wrinkled hand pressed flat on the inside of the glass, the grey tabby cat's white paw pressed on the outside against it, warm light",
+   "motion": "The camera slowly pushes in on the hand and the paw touching through the glass, soft light breathes.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s12",
+   "line": 7,
+   "at": 0,
+   "chars": [
+    "henri"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "The frail old man lying in the hospital bed, tired eyes, a drip stand beside him, a small framed photo of a grey cat on the bedside table, cool blue light",
+   "motion": "The camera slowly drifts in toward his tired face as he turns his head to look at the photo.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s13",
+   "line": 8,
+   "at": 0,
+   "chars": [
+    "cat"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "The small grey tabby cat sits patiently on the hospital window ledge in the rain, raindrops on the glass, its fur wet, grey blue evening",
+   "motion": "The camera pulls back slowly from the cat in the rain, revealing the whole wet hospital wall with one lit window.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s14",
+   "line": 9,
+   "at": 0,
+   "chars": [
+    "nadia"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Nadia in her navy driver jacket at the hospital reception desk, talking and gesturing toward a window, two nurses in teal uniforms listen behind the counter, soft clean light",
+   "motion": "The camera slowly arcs around Nadia as she talks and points toward the window, the nurses look at each other.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s15",
+   "line": 10,
+   "at": 0,
+   "chars": [
+    "henri2",
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Inside the bus at golden hour: the old man in his brown flat cap and mustard cardigan sits on a window seat with the grey tabby cat curled on his lap, he strokes it and smiles, warm sun through the windows",
+   "motion": "The camera slowly circles around the old man and the cat on his lap as sunlight sweeps across them.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s16",
+   "line": 11,
+   "at": 0,
+   "chars": [
+    "cat"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "Dawn at the small bus stop shelter: the grey tabby cat sits alone on the pavement, the headlights of the coral and cream bus approach out of the blue morning mist",
+   "motion": "The camera pushes in on the cat as the bus headlights grow brighter behind it.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s17",
+   "line": 12,
+   "at": 0,
+   "chars": [
+    "nadia",
+    "cat"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Inside the bus at sunrise: Nadia (Picture 1) at the wheel smiles warmly as the grey tabby cat (Picture 2) sits right beside the driver's seat looking up at her, golden light through the windshield",
+   "motion": "The camera pulls back slowly through the windshield and out onto the street as the bus drives off into the sunrise.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  }
+ ]
+}

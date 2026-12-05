@@ -30,10 +30,10 @@ def episode_jobs(ep):
     for name, s in ep["sheets"].items():
         if s.get("from"):
             p = (f"Picture 1 is a character drawing. Draw a NEW character reference in exactly the same drawing style: "
-                 f"{s['desc']}. {SHEET}Style: {style}")
+                 f"{s['desc']}. {s.get('sheet', SHEET)}Style: {style}")
             refs = [f"sheets/{s['from']}"]
         else:
-            p = f"Replace the blank image with this: {SHEET}{s['desc']}. Style: {style}"
+            p = f"Replace the blank image with this: {s.get('sheet', SHEET)}{s['desc']}. Style: {style}"
             refs = []
         sheets.append({"id": name, "prompt": p[:2400], "refs": refs})
     kfs, clips = [], []
@@ -41,7 +41,7 @@ def episode_jobs(ep):
         refs, intro = [], []
         for c in s.get("chars", []):
             refs.append(f"sheets/{c}")
-            intro.append(f"Picture {len(refs)} is the character reference of {SHORT.get(c, c)}.")
+            intro.append(f"Picture {len(refs)} is the character reference of {SHORT.get(c) or ep["sheets"][c].get("short", c)}.")
         for r in s.get("refs", []):
             refs.append(f"raw/{r}")
             intro.append(f"Picture {len(refs)} is the location reference: copy only the place and buildings, it adds no people.")
