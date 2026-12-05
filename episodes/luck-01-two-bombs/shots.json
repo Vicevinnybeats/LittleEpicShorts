@@ -40,7 +40,7 @@
    ],
    "light": "warm",
    "gen": true,
-   "still": "Extreme close-up of the young man's face and eyes lit from the side by an intense pure white light, his eyes wide open, strands of hair lifting, the background bleached white and gold",
+   "still": "Extreme close-up of the face and wide open eyes of the young man, lit from the side by an intense pure white light, strands of hair lifting, the background bleached white and gold",
    "motion": "The camera pushes in fast on his wide eyes as the white light grows brighter on his face and his hair lifts in a gust of wind.",
    "in": "cut",
    "move": {
@@ -51,7 +51,7 @@
   {
    "id": "s02",
    "line": 0,
-   "at": 11,
+   "at": 2,
    "chars": [],
    "light": "dusk",
    "gen": true,
@@ -66,15 +66,15 @@
   },
   {
    "id": "s03",
-   "line": 1,
-   "at": 0,
+   "line": 0,
+   "at": 8,
    "chars": [
-    "tsutomu"
+    "tsutomu_old"
    ],
    "light": "warm",
    "gen": true,
-   "still": "Inside an old 1940s Japanese train carriage: the young man sits by the window with his briefcase on his knees, green fields and mountains passing outside, morning sun through the window",
-   "motion": "The camera slowly slides along the carriage toward him as the fields rush past the window and sunlight flickers over his face.",
+   "still": "Portrait of the old man with white hair standing calmly in a quiet garden, looking straight ahead with a small knowing smile, soft golden light, blurred trees behind",
+   "motion": "The camera slowly pushes in on his calm face as leaves drift past and he gives a small smile.",
    "in": "cut",
    "move": {
     "type": "push_in",
@@ -84,14 +84,14 @@
   {
    "id": "s04",
    "line": 1,
-   "at": 7,
+   "at": 0,
    "chars": [
     "tsutomu"
    ],
    "light": "warm",
    "gen": true,
-   "still": "Huge shipyard by the sea: the giant steel hull of an unfinished ship and tall cranes tower over a tiny figure of the young man walking on the dock with his briefcase, morning haze",
-   "motion": "The camera cranes down slowly from the top of the giant ship hull to the tiny man walking on the dock.",
+   "still": "The young engineer leans over a big drafting table covered with blueprints of a ship, pencil in hand, in a 1940s design office with tall windows, morning light",
+   "motion": "The camera slowly slides along the drafting table toward him as he draws a line on the ship blueprint.",
    "in": "cut",
    "move": {
     "type": "push_in",
@@ -107,8 +107,8 @@
    ],
    "light": "warm",
    "gen": true,
-   "still": "A quiet street of old wooden Japanese houses with tiled roofs on a bright summer morning: the young man walks along it with his briefcase, blue sky, long morning shadows",
-   "motion": "The camera tracks sideways alongside him as he walks down the quiet street in the morning sun.",
+   "still": "Inside an old 1940s Japanese train carriage: the young man sits by the window with his briefcase on his knees, green fields and mountains passing outside, morning sun through the window",
+   "motion": "The camera slowly slides along the carriage toward him as the fields rush past the window and sunlight flickers over his face.",
    "in": "cut",
    "move": {
     "type": "push_in",
@@ -118,6 +118,40 @@
   {
    "id": "s06",
    "line": 3,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "A small traditional Japanese inn room with tatami mats in the evening: the young man folds a white shirt into an open suitcase, a paper lamp glows, sunset through the sliding paper door",
+   "motion": "The camera slowly drifts in as he folds the shirt into the suitcase and looks out at the sunset with a tired smile.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s07",
+   "line": 4,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "A quiet street of old wooden Japanese houses with tiled roofs on a bright summer morning: the young man walks along it with his briefcase, blue sky, long morning shadows",
+   "motion": "The camera tracks sideways alongside him as he walks down the quiet street in the morning sun.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s08",
+   "line": 5,
    "at": 0,
    "chars": [
     "tsutomu"
@@ -133,9 +167,9 @@
    }
   },
   {
-   "id": "s07",
-   "line": 3,
-   "at": 2,
+   "id": "s09",
+   "line": 6,
+   "at": 0,
    "chars": [],
    "light": "warm",
    "gen": true,
@@ -149,8 +183,8 @@
    "empty": true
   },
   {
-   "id": "s08",
-   "line": 4,
+   "id": "s10",
+   "line": 7,
    "at": 0,
    "chars": [],
    "light": "dusk",
@@ -165,9 +199,26 @@
    "empty": true
   },
   {
-   "id": "s09",
-   "line": 4,
+   "id": "s11",
+   "line": 7,
    "at": 6,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "The young man with bandages lies face down in a green field of potato plants, a huge wave of dust and leaves blowing over him, orange light, alone, no other people",
+   "motion": "Dust and leaves blow hard over him from one side, then slowly settle as he lifts his head.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  },
+  {
+   "id": "s12",
+   "line": 8,
+   "at": 0,
    "chars": [
     "tsutomu_b"
    ],
@@ -182,8 +233,8 @@
    }
   },
   {
-   "id": "s10",
-   "line": 5,
+   "id": "s13",
+   "line": 9,
    "at": 0,
    "chars": [
     "tsutomu_b"
@@ -199,8 +250,8 @@
    }
   },
   {
-   "id": "s11",
-   "line": 6,
+   "id": "s14",
+   "line": 10,
    "at": 0,
    "chars": [],
    "light": "warm",
@@ -215,9 +266,9 @@
    "empty": true
   },
   {
-   "id": "s12",
-   "line": 6,
-   "at": 5,
+   "id": "s15",
+   "line": 11,
+   "at": 0,
    "chars": [
     "tsutomu_b",
     "boss"
@@ -233,8 +284,8 @@
    }
   },
   {
-   "id": "s13",
-   "line": 7,
+   "id": "s16",
+   "line": 12,
    "at": 0,
    "chars": [
     "boss"
@@ -250,8 +301,8 @@
    }
   },
   {
-   "id": "s14",
-   "line": 8,
+   "id": "s17",
+   "line": 13,
    "at": 0,
    "chars": [
     "tsutomu_b"
@@ -267,8 +318,8 @@
    }
   },
   {
-   "id": "s15",
-   "line": 9,
+   "id": "s18",
+   "line": 14,
    "at": 0,
    "chars": [],
    "light": "dusk",
@@ -283,8 +334,8 @@
    "empty": true
   },
   {
-   "id": "s16",
-   "line": 10,
+   "id": "s19",
+   "line": 15,
    "at": 0,
    "chars": [
     "tsutomu_old"
@@ -300,8 +351,8 @@
    }
   },
   {
-   "id": "s17",
-   "line": 11,
+   "id": "s20",
+   "line": 16,
    "at": 0,
    "chars": [
     "tsutomu_old"
@@ -317,21 +368,46 @@
    }
   },
   {
-   "id": "s18",
-   "line": 12,
+   "id": "s21",
+   "line": 17,
    "at": 0,
    "chars": [
     "tsutomu_old"
    ],
    "light": "warm",
    "gen": true,
-   "still": "Over-the-shoulder from behind the old man standing on a hill above a peaceful green harbour city at golden sunset, paper cranes on a string in his hand fluttering in the wind",
-   "motion": "The camera slowly pulls back and rises above him as the paper cranes flutter and the sunset glows over the peaceful city.",
+   "still": "Wide shot from behind: the small figure of the old man stands in the lower part of the frame on a hill above a peaceful green harbour city, a huge open golden sunset sky fills the upper half, paper cranes on a string flutter in his hand",
+   "motion": "The camera slowly rises and pulls back as the paper cranes flutter in the wind and the sunset glows over the peaceful city.",
    "in": "cut",
    "move": {
     "type": "push_in",
     "amount": 1.15
    }
+  },
+  {
+   "id": "s22",
+   "line": 18,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the face and wide open eyes of the young man, lit from the side by an intense pure white light, strands of hair lifting, the background bleached white and gold",
+   "motion": "The camera slowly pushes in on his eyes as a white light begins to glow on his face and grows brighter and brighter.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.15
+   }
+  }
+ ],
+ "cards": [
+  {
+   "text": "LUCKIEST|or UNLUCKIEST?",
+   "line": 17,
+   "to_line": 17,
+   "y": 170
   }
  ]
 }

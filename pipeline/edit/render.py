@@ -248,10 +248,31 @@ def caption_img(text):
     return a[..., [2, 1, 0]], a[..., 3:4] / 255.0
 
 
-def overlay(frame, cap):
+def card_img(text):
+    """Big two-line question card (end hook), white on a dark rounded box."""
+    lines = text.split("|")
+    size = 96
+    font = ImageFont.truetype(str(FONT), size) if FONT.exists() else ImageFont.load_default(size)
+    while max(font.getbbox(t, stroke_width=6)[2] for t in lines) > OW - 160 and size > 50:
+        size -= 4
+        font = ImageFont.truetype(str(FONT), size) if FONT.exists() else ImageFont.load_default(size)
+    lh = size + 30
+    bw = max(font.getbbox(t, stroke_width=6)[2] for t in lines) + 90
+    im = Image.new("RGBA", (bw, lh * len(lines) + 70), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=40, fill=(15, 10, 25, 190))
+    for i, t in enumerate(lines):
+        w = font.getbbox(t, stroke_width=6)[2]
+        d.text(((bw - w) // 2, 30 + i * lh), t, font=font, fill=(CAP_FILL if i else (255, 255, 255)) + (255,),
+               stroke_width=6, stroke_fill=(10, 3, 5, 255))
+    a = np.asarray(im).astype(np.float32)
+    return a[..., [2, 1, 0]], a[..., 3:4] / 255.0
+
+
+def overlay(frame, cap, y=None):
     rgb, al = cap
     h, w = al.shape[:2]
-    x0, y0 = (OW - w) // 2, CAP_TOP - 8
+    x0, y0 = (OW - w) // 2, (CAP_TOP - 8) if y is None else y
     roi = frame[y0:y0 + h, x0:x0 + w].astype(np.float32)
     frame[y0:y0 + h, x0:x0 + w] = (roi * (1 - al) + rgb * al).astype(np.uint8)
 
@@ -287,6 +308,18 @@ def main():
                                       str(audio)], capture_output=True, text=True).stdout.strip())
         times = shot_times(ep, line_words(pathlib.Path(a.episode, "script.txt")), words, total)
         caps = [(s, e, caption_img(txt)) for s, e, txt in chunks(words, total)]
+    cards = []  # shots.json "cards": [{"text": "LUCKY|or UNLUCKY?", "line": 17, "to_line": 18, "y": 380}]
+    if not a.test:
+        first, idx = [], 0
+        for lw in line_words(pathlib.Path(a.episode, "script.txt")):
+            first.append(idx)
+            idx += len(lw)
+        first.append(len(words))
+        for c in ep.get("cards", []):
+            t0 = words[min(first[c["line"]], len(words) - 1)]["s"]
+            end = c.get("to_line")
+            t1 = total if end is None or end + 1 >= len(first) - 1 else words[first[end + 1]]["s"]
+            cards.append((t0, t1, card_img(c["text"]), c.get("y", 380)))
 
     pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OW}x{OH}", "-r", str(FPS),
@@ -307,6 +340,9 @@ def main():
                 ci += 1
             if ci < len(caps) and caps[ci][0] <= t < caps[ci][1]:
                 overlay(f, caps[ci][2])
+            for c0, c1, im, y in cards:
+                if c0 <= t < c1:
+                    overlay(f, im, y)
             enc.stdin.write(f.tobytes())
             fi += 1
 

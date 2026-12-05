@@ -10,6 +10,12 @@ Nagasaki. Three days later he is telling his boss what one bomb did to a city. T
 He lived to 93 and campaigned against nuclear weapons. In 2009 Japan recognised him as the only official survivor of
 both. #truestory #luck #history #unbelievable
 
+Structure (owner 2026-12-05: "longer than 1 min, start with a hook, end looks like the start, question at the end"):
+- ~75 s, 19 lines, 22 shots. Hook line 1 "One man. Two atomic bombs. Three days apart. And he survived both."
+- Loop: the last line "Because this is the true story of" runs straight into line 1, and the last shot (s22) is the same
+  eyes-in-the-white-flash close-up as the first shot (s01), so the replay feels seamless.
+- Question: "So was he the luckiest man alive, or the unluckiest? Tell me below." + big card "LUCKIEST / or UNLUCKIEST?".
+
 Pinned comment: "Team LUCKY 🍀 / Team UNLUCKY 💀 - which one?"
 
 Facts checked 2026-12-05: Wikipedia, NPR (2010-01-09), History.com, Biography.com. Age 29, Mitsubishi engineer, business
