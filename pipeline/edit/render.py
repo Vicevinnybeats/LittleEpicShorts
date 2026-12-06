@@ -357,6 +357,11 @@ def main():
             img = cv2.imread(str(gpu / "stills" / f"{s['id']}.png"))
             px = Parallax(img, read_depth(gpu / "depth" / f"{s['id']}.png", img.shape), s.get("move", {}))
             frames = [px.frame(i / max(1, n - 1)) for i in range(n)]
+        if s.get("crop"):  # {"h": 0.5, "x": 0.5}: keep the top h of the frame (same 9:16), e.g. to drop stray faces
+            ch = int(OH * s["crop"]["h"])
+            cw = int(OW * s["crop"]["h"])
+            x0 = min(max(0, int(OW * s["crop"].get("x", 0.5) - cw / 2)), OW - cw)
+            frames = [cv2.resize(f[:ch, x0:x0 + cw], (OW, OH), interpolation=cv2.INTER_LANCZOS4) for f in frames]
         if k and tail and s.get("in", "cut") != "cut":
             transition(s["in"], tail, frames)
         emit(tail)
