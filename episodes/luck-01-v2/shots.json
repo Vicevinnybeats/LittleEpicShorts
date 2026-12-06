@@ -4,7 +4,7 @@
  "voice": "Rasalgethi",
  "voice_style": "Read this as a calm, slightly rough storyteller narrating a true story for a YouTube Short. Steady, brisk pace, about 2.7 words per second, short natural pauses between sentences, a slightly longer beat before a twist. Do not add any words.",
  "fiction": false,
- "style": "A frame from a hand drawn 2D animated film, indie graphic novel look. Thick wobbly black ink outlines, grainy gouache and risograph texture, flat painted shapes with soft shading, painterly atmospheric backgrounds with haze and dust. Stylized pink, salmon and red skin tones, the faces are the warmest colour in the frame. Exaggerated proportions: big heads, big noses and big ears, expressive faces and hands, strong readable emotions. One dominant colour palette per scene, warm characters against cool backgrounds. Strong rim light, god rays, big graphic cast shadows. Not 3D, not photorealistic, not anime, not clean vector. No text, no letters, no logos.",
+ "style": "A frame from a hand drawn 2D animated film, indie graphic novel look. Thick wobbly black ink outlines, grainy gouache and risograph texture, flat painted shapes with soft shading, painterly atmospheric backgrounds with haze and dust. Stylized pink, salmon and red skin tones, the faces are the warmest colour in the frame. Exaggerated but respectful proportions: big heads, prominent noses and big ears, noses the same colour as the face, expressive faces and hands, strong readable emotions. One dominant colour palette per scene, warm characters against cool backgrounds. Strong rim light, god rays, big graphic cast shadows. Not 3D, not photorealistic, not anime, not clean vector. No text, no letters, no logos.",
  "clip_style": "Hand drawn 2D animated film, thick wobbly black ink outlines, grainy gouache texture, pink salmon skin, the drawing style never changes, smooth slow cinematic camera, no flicker, no morphing faces. ",
  "clip_size": [
   480,
@@ -23,21 +23,21 @@
  ],
  "sheets": {
   "tsutomu": {
-   "desc": "Tsutomu, a young Japanese MAN aged 29, male, clean-shaven face with no beard and no moustache: lean angular body, long narrow face, big nose and big ears, salmon pink skin with red cheeks, short neat black hair parted at the side, calm dark eyes, white short-sleeved 1940s shirt with a breast pocket, grey trousers, brown leather shoes, holding a small brown leather briefcase",
+   "desc": "Tsutomu, a young Japanese MAN aged 29, male, clean-shaven face with no beard and no moustache: lean angular body, long narrow face, long prominent nose and big ears, even salmon pink skin, the nose the same pink as the face (not red), only a soft blush on the cheeks, smooth chin with no stubble, short neat black hair parted at the side, calm dark eyes, white short-sleeved 1940s shirt with a breast pocket, grey trousers, brown leather shoes, holding a small brown leather briefcase",
    "short": "Tsutomu, the young Japanese engineer (man, age 29, clean-shaven)"
   },
   "tsutomu_b": {
    "from": "tsutomu",
-   "desc": "the same young man Tsutomu, male, clean-shaven, same long face, big nose and black hair, now hurt: a white bandage wrapped around his head and his left forearm, ash smudges on his pink cheeks, his white shirt dusty and torn at one sleeve, tired eyes, no blood",
+   "desc": "the same young man Tsutomu, male, clean-shaven, same long face, prominent nose and black hair, smooth chin with no stubble, now hurt: a white bandage wrapped around his head and his left forearm, ash smudges on his pink cheeks, his white shirt dusty and torn at one sleeve, tired eyes, no blood",
    "short": "Tsutomu with bandages (man, age 29, clean-shaven)"
   },
   "boss": {
-   "desc": "the boss, a Japanese MAN aged 55, male: heavy round body, big round face, red-orange skin, grey hair combed back, thick grey moustache, small round black glasses, dark charcoal three-piece suit, white shirt, dark red tie",
+   "desc": "the boss, a Japanese MAN aged 55, male: heavy round body, big round face, warm orange-pink skin, nose the same colour as the face, grey hair combed back, thick grey moustache, small round black glasses, dark charcoal three-piece suit, white shirt, dark red tie",
    "short": "his boss (heavy man, age 55, round glasses, grey moustache)"
   },
   "tsutomu_old": {
    "from": "tsutomu",
-   "desc": "the same man Tsutomu at age 90, male, same long face, big nose and calm eyes: thin, white hair combed back, deep wrinkles, pink skin, clean-shaven with no beard, dark navy cardigan over a white shirt, grey trousers",
+   "desc": "the same man Tsutomu at age 90, male, same long face, big nose and calm eyes: thin, white hair combed back, deep wrinkles, even pink skin, nose the same pink as the face, completely clean-shaven: no beard, no moustache, no stubble, dark navy cardigan over a white shirt, grey trousers",
    "short": "old Tsutomu (man, age 90, white hair, clean-shaven)"
   }
  },
