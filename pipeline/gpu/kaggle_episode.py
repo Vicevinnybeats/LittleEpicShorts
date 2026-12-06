@@ -237,6 +237,8 @@ done("clips")
 import shutil  # noqa: E402
 
 for name, code in (("keyframes", KEYFRAMES), ("clips", CLIPS)):
+    if name == "clips" and not EP["clips"]:  # stills-only run (style test)
+        continue
     if name == "clips":  # the Qwen files (~27 GB) are not needed any more: make room for Wan (~34 GB)
         hub = os.path.expanduser("~/.cache/huggingface/hub")
         for d in os.listdir(hub) if os.path.isdir(hub) else []:

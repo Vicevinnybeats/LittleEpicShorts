@@ -1,0 +1,651 @@
+{
+ "id": "luck-01-v2",
+ "title": "He Survived BOTH Atomic Bombs 😱",
+ "voice": "Rasalgethi",
+ "voice_style": "Read this as a calm, slightly rough storyteller narrating a true story for a YouTube Short. Steady, brisk pace, about 2.7 words per second, short natural pauses between sentences, a slightly longer beat before a twist. Do not add any words.",
+ "fiction": false,
+ "style": "A frame from a hand drawn 2D animated film, indie graphic novel look. Thick wobbly black ink outlines, grainy gouache and risograph texture, flat painted shapes with soft shading, painterly atmospheric backgrounds with haze and dust. Stylized pink, salmon and red skin tones, the faces are the warmest colour in the frame. Exaggerated proportions: big heads, big noses and big ears, expressive faces and hands, strong readable emotions. One dominant colour palette per scene, warm characters against cool backgrounds. Strong rim light, god rays, big graphic cast shadows. Not 3D, not photorealistic, not anime, not clean vector. No text, no letters, no logos.",
+ "clip_style": "Hand drawn 2D animated film, thick wobbly black ink outlines, grainy gouache texture, pink salmon skin, the drawing style never changes, smooth slow cinematic camera, no flicker, no morphing faces. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
+ "credit": "Skill provided by Warden AI",
+ "punch": true,
+ "cards": [
+  {
+   "text": "LUCKIEST|or UNLUCKIEST?",
+   "line": 19,
+   "to_line": 19,
+   "y": 200
+  }
+ ],
+ "sheets": {
+  "tsutomu": {
+   "desc": "Tsutomu, a young Japanese MAN aged 29, male, clean-shaven face with no beard and no moustache: lean angular body, long narrow face, big nose and big ears, salmon pink skin with red cheeks, short neat black hair parted at the side, calm dark eyes, white short-sleeved 1940s shirt with a breast pocket, grey trousers, brown leather shoes, holding a small brown leather briefcase",
+   "short": "Tsutomu, the young Japanese engineer (man, age 29, clean-shaven)"
+  },
+  "tsutomu_b": {
+   "from": "tsutomu",
+   "desc": "the same young man Tsutomu, male, clean-shaven, same long face, big nose and black hair, now hurt: a white bandage wrapped around his head and his left forearm, ash smudges on his pink cheeks, his white shirt dusty and torn at one sleeve, tired eyes, no blood",
+   "short": "Tsutomu with bandages (man, age 29, clean-shaven)"
+  },
+  "boss": {
+   "desc": "the boss, a Japanese MAN aged 55, male: heavy round body, big round face, red-orange skin, grey hair combed back, thick grey moustache, small round black glasses, dark charcoal three-piece suit, white shirt, dark red tie",
+   "short": "his boss (heavy man, age 55, round glasses, grey moustache)"
+  },
+  "tsutomu_old": {
+   "from": "tsutomu",
+   "desc": "the same man Tsutomu at age 90, male, same long face, big nose and calm eyes: thin, white hair combed back, deep wrinkles, pink skin, clean-shaven with no beard, dark navy cardigan over a white shirt, grey trousers",
+   "short": "old Tsutomu (man, age 90, white hair, clean-shaven)"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": 0,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the young man's face, eyes wide open in shock, lit from the side by an intense pure white light, strands of hair lifting, background bleached white and gold",
+   "motion": "The camera pushes in on his wide eyes as the white light grows brighter on his face and his hair lifts in a gust.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s02",
+   "line": 0,
+   "at": 6,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Very wide shot at dusk: the young man seen small from behind, standing on a grassy hill at the bottom of the frame, far away on the horizon two tall mushroom clouds stand side by side, orange and violet sky",
+   "motion": "The camera slowly pulls back over the hill as the two distant clouds slowly rise.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s03",
+   "line": 1,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Close-up of the old man with white hair, a small knowing smile, golden light, blurred garden behind",
+   "motion": "The camera slowly pushes in on his face as he gives a small knowing smile.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s04",
+   "line": 1,
+   "at": 6,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the young man's pink hand holding a small round red wooden name stamp between his fingers, warm desk lamp light, dark background",
+   "motion": "The camera slowly pushes in on the little red stamp as his fingers turn it.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s05",
+   "line": 2,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Very wide establishing shot of a 1940s Japanese shipyard in the morning: a giant ship hull and tall cranes, peach sky, haze, the young man walking small in the foreground with his briefcase, long cast shadow",
+   "motion": "The camera slowly pans across the giant ship hull as he walks toward it.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s06",
+   "line": 2,
+   "at": 5,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Medium shot: the young man leans over a drafting table drawing a ship blueprint with a pencil, amber lamp light, dark navy office",
+   "motion": "The camera slowly slides sideways as his pencil moves along the blueprint.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s07",
+   "line": 3,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Medium shot: the young man sits by a train window with his briefcase on his lap, green rice fields and blue hills rushing past outside",
+   "motion": "The camera slowly pushes in as the fields slide past the window and he looks out.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s08",
+   "line": 4,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Medium shot: the young man packs folded shirts into an open suitcase in a small room, orange sunset through a paper window, long shadows",
+   "motion": "The camera slowly pulls back as he folds a shirt into the suitcase.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s09",
+   "line": 4,
+   "at": 7,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Close-up of the young man smiling softly, thinking of home, warm golden rim light on his pink cheek",
+   "motion": "The camera slowly pushes in as he smiles and looks down.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s10",
+   "line": 5,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Wide shot: the young man walks along a sunny morning street of wooden houses toward a small train station, briefcase in hand, long cast shadow",
+   "motion": "The camera tracks sideways as he walks along the street.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s11",
+   "line": 5,
+   "at": 7,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Close-up: the young man stops and pats his empty shirt pocket, eyes wide with worry, mouth open, morning light",
+   "motion": "The camera pushes in as he pats his pocket and his eyes widen.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s12",
+   "line": 6,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "High angle wide shot: the young man walks alone down an empty street back toward the shipyard cranes, pale blue morning sky, haze",
+   "motion": "The camera slowly cranes up as he walks away alone.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s13",
+   "line": 7,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Low angle shot: the young man shields his eyes with one hand and looks up into a pale blue morning sky",
+   "motion": "The camera slowly tilts up from his face to the sky as he squints upward.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s14",
+   "line": 7,
+   "at": 8,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Wide shot looking up: a tiny silver plane high in a pale blue sky, the young man's head and shoulders seen from behind at the bottom of the frame",
+   "motion": "The camera slowly pushes in toward the tiny plane crossing the sky.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s15",
+   "line": 8,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Wide shot from behind the young man: two tiny white parachutes drifting down in the pale blue sky above the city roofs, he points up",
+   "motion": "The camera slowly tilts down with the drifting parachutes.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s16",
+   "line": 8,
+   "at": 4,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "The young man seen from behind as a small black silhouette, a giant pure white flash fills the whole sky in front of him, god rays",
+   "motion": "The white light swells and floods the frame as the camera pushes in on his silhouette.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s17",
+   "line": 9,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Very wide shot: far city under a huge rising orange and red fireball cloud, the young man tiny on a hill in the foreground seen from behind, dust in the air",
+   "motion": "The camera slowly pulls back as the giant cloud rises over the city.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s18",
+   "line": 9,
+   "at": 6,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "The young man lies on the dusty ground, thrown down, dust and leaves flying around him, red-orange smoky light, no blood",
+   "motion": "Dust and leaves blow over him as the camera slowly pushes in.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s19",
+   "line": 10,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Close-up of the young man's bandaged face with ash on his cheeks, dazed eyes, red-orange smoky light",
+   "motion": "The camera slowly pushes in as he blinks, dazed, smoke drifting past.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s20",
+   "line": 10,
+   "at": 10,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Medium shot: the young man slowly sits up in the dust, alive, golden rim light through the smoke",
+   "motion": "He slowly sits up as the camera pulls back and light breaks through the smoke.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s21",
+   "line": 11,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "Medium shot at night: the young man sits bandaged by a train window, deep cobalt blue night outside, one warm amber lamp inside",
+   "motion": "The camera slowly pushes in as night lights slide past the window.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s22",
+   "line": 11,
+   "at": 9,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "Wide shot at dawn: the young man in bandages stands on a small station platform, a harbour city with hills behind him, pale blue and pink sky",
+   "motion": "The camera slowly pans across the harbour city as he steps off the platform.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s23",
+   "line": 12,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "neutral",
+   "gen": true,
+   "still": "Wide shot: the young man in bandages walks into a 1940s office building, teal and navy shadows, morning light through tall windows",
+   "motion": "The camera tracks with him as he walks into the office.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s24",
+   "line": 13,
+   "at": 0,
+   "chars": [
+    "tsutomu_b",
+    "boss"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Medium shot in an office: the young man in bandages stands and explains with spread hands to his heavy boss sitting behind a wooden desk, amber window light",
+   "motion": "The camera slowly pushes in as he spreads his hands and the boss leans back.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s25",
+   "line": 13,
+   "at": 6,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Close-up of the young man's urgent face, eyes wide, both hands up showing something huge, amber light",
+   "motion": "The camera pushes in on his urgent face as his hands open wide.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s26",
+   "line": 14,
+   "at": 0,
+   "chars": [
+    "boss"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Low angle shot of the heavy boss laughing, round glasses shining, tapping one finger on his temple, amber office light",
+   "motion": "The camera slowly tilts up as the boss laughs and taps his temple.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s27",
+   "line": 15,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Wide shot: the young man in bandages stands in the office as the big window behind him glows pure white, light flooding the room, long black shadow",
+   "motion": "The window light explodes to white and floods the room as the camera pushes in.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s28",
+   "line": 15,
+   "at": 5,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the young man's eyes wide open, his bandaged face lit by intense pure white light",
+   "motion": "The camera pushes in on his eyes as the white light grows brighter.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s29",
+   "line": 16,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": true,
+   "still": "Very wide shot: the young man in bandages tiny on a hill in the foreground seen from behind, a giant mushroom cloud rising over a harbour city, orange and violet sky",
+   "motion": "The camera slowly pulls back as the giant cloud rises over the harbour.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s30",
+   "line": 16,
+   "at": 8,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Medium shot: the young man in bandages stands up straight among dust, determined face, golden light breaking through",
+   "motion": "He rises to his feet as the camera slowly pushes in and the light breaks through.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s31",
+   "line": 17,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "Medium shot: the old man speaks at a wooden podium with a microphone, one hand raised, a spotlight from above, dark navy hall",
+   "motion": "The camera slowly pushes in as he raises his hand and speaks.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s32",
+   "line": 17,
+   "at": 9,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "cool",
+   "gen": true,
+   "still": "Close-up of the old man's face, eyes shining with tears, serious, spotlight rim light",
+   "motion": "The camera slowly pushes in on his serious face as a tear shines.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s33",
+   "line": 18,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Medium shot: the old man sits at a table holding an official certificate with a red seal, window light, warm room",
+   "motion": "The camera slowly pushes in as he looks at the certificate and smiles.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s34",
+   "line": 19,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Very wide shot: the old man stands small at the bottom of the frame on a hill at sunset, seen from behind, looking at a calm harbour city, a huge empty golden sky fills the top two thirds",
+   "motion": "The camera slowly drifts up into the golden sky as birds cross it.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   },
+   "punch": false
+  },
+  {
+   "id": "s35",
+   "line": 20,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "still": "Extreme close-up of the young man's face, eyes wide open in shock, lit from the side by an intense pure white light, strands of hair lifting, background bleached white and gold",
+   "motion": "The camera pushes in on his wide eyes as the white light grows brighter on his face and his hair lifts in a gust.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  }
+ ]
+}

@@ -269,6 +269,33 @@ def card_img(text):
     return a[..., [2, 1, 0]], a[..., 3:4] / 255.0
 
 
+def credit_img(text):
+    """Small credit line (Warden AI skill licence): white ~70 % opacity, thin dark outline, ~3.6 % of frame width."""
+    size = 34
+    font = ImageFont.truetype(str(FONT), size) if FONT.exists() else ImageFont.load_default(size)
+    l, t, r, b = font.getbbox(text, stroke_width=3)
+    im = Image.new("RGBA", (r - l + 12, b - t + 12), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((-l + 6, -t + 6), text, font=font, fill=(255, 255, 255, 178), stroke_width=3,
+                            stroke_fill=(10, 3, 5, 150))
+    a = np.asarray(im).astype(np.float32)
+    return a[..., [2, 1, 0]], a[..., 3:4] / 255.0
+
+
+def punch(frames, s):
+    """Zelva cut rhythm (a new shot every ~2 s) without more GPU: a long shot is split in two by a hard cut to a
+    closer framing of the same clip. shots.json "punch": {"z": 1.4, "x": 0.5, "y": 0.38} or false; auto when > 2.6 s."""
+    p = s.get("punch", {})
+    if p is False or len(frames) < 2.6 * FPS:
+        return frames
+    z, cx, cy = p.get("z", 1.4), p.get("x", 0.5), p.get("y", 0.38)
+    cw, ch = int(OW / z), int(OH / z)
+    x0 = min(max(0, int(OW * cx - cw / 2)), OW - cw)
+    y0 = min(max(0, int(OH * cy - ch / 2)), OH - ch)
+    k = int(len(frames) * p.get("at", 0.5))
+    return frames[:k] + [cv2.resize(f[y0:y0 + ch, x0:x0 + cw], (OW, OH), interpolation=cv2.INTER_LANCZOS4)
+                         for f in frames[k:]]
+
+
 def overlay(frame, cap, y=None):
     rgb, al = cap
     h, w = al.shape[:2]
@@ -321,6 +348,7 @@ def main():
             t1 = total if end is None or end + 1 >= len(first) - 1 else words[first[end + 1]]["s"]
             cards.append((t0, t1, card_img(c["text"]), c.get("y", 380)))
 
+    credit = credit_img(ep["credit"]) if ep.get("credit") else None  # e.g. "Skill provided by Warden AI"
     pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OW}x{OH}", "-r", str(FPS),
            "-i", "-"]
@@ -343,6 +371,8 @@ def main():
             for c0, c1, im, y in cards:
                 if c0 <= t < c1:
                     overlay(f, im, y)
+            if credit:
+                overlay(f, credit, int(OH * 0.06))
             enc.stdin.write(f.tobytes())
             fi += 1
 
@@ -362,6 +392,8 @@ def main():
             cw = int(OW * s["crop"]["h"])
             x0 = min(max(0, int(OW * s["crop"].get("x", 0.5) - cw / 2)), OW - cw)
             frames = [cv2.resize(f[:ch, x0:x0 + cw], (OW, OH), interpolation=cv2.INTER_LANCZOS4) for f in frames]
+        if ep.get("punch"):
+            frames = punch(frames, s)
         if k and tail and s.get("in", "cut") != "cut":
             transition(s["in"], tail, frames)
         emit(tail)

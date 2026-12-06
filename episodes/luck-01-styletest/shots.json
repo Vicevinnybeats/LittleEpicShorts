@@ -1,0 +1,131 @@
+{
+ "id": "luck-01-styletest",
+ "title": "He Survived BOTH Atomic Bombs 😱",
+ "voice": "Rasalgethi",
+ "voice_style": "Read this as a calm, slightly rough storyteller narrating a true story for a YouTube Short. Steady, brisk pace, about 2.7 words per second, short natural pauses between sentences, a slightly longer beat before a twist. Do not add any words.",
+ "fiction": false,
+ "style": "A frame from a hand drawn 2D animated film, indie graphic novel look. Thick wobbly black ink outlines, grainy gouache and risograph texture, flat painted shapes with soft shading, painterly atmospheric backgrounds with haze and dust. Stylized pink, salmon and red skin tones, the faces are the warmest colour in the frame. Exaggerated proportions: big heads, big noses and big ears, expressive faces and hands, strong readable emotions. One dominant colour palette per scene, warm characters against cool backgrounds. Strong rim light, god rays, big graphic cast shadows. Not 3D, not photorealistic, not anime, not clean vector. No text, no letters, no logos.",
+ "clip_style": "Hand drawn 2D animated film, thick wobbly black ink outlines, grainy gouache texture, pink salmon skin, the drawing style never changes, smooth slow cinematic camera, no flicker, no morphing faces. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
+ "credit": "Skill provided by Warden AI",
+ "punch": true,
+ "cards": [
+  {
+   "text": "LUCKIEST|or UNLUCKIEST?",
+   "line": 19,
+   "to_line": 19,
+   "y": 200
+  }
+ ],
+ "sheets": {
+  "tsutomu": {
+   "desc": "Tsutomu, a young Japanese MAN aged 29, male, clean-shaven face with no beard and no moustache: lean angular body, long narrow face, big nose and big ears, salmon pink skin with red cheeks, short neat black hair parted at the side, calm dark eyes, white short-sleeved 1940s shirt with a breast pocket, grey trousers, brown leather shoes, holding a small brown leather briefcase",
+   "short": "Tsutomu, the young Japanese engineer (man, age 29, clean-shaven)"
+  },
+  "tsutomu_b": {
+   "from": "tsutomu",
+   "desc": "the same young man Tsutomu, male, clean-shaven, same long face, big nose and black hair, now hurt: a white bandage wrapped around his head and his left forearm, ash smudges on his pink cheeks, his white shirt dusty and torn at one sleeve, tired eyes, no blood",
+   "short": "Tsutomu with bandages (man, age 29, clean-shaven)"
+  },
+  "boss": {
+   "desc": "the boss, a Japanese MAN aged 55, male: heavy round body, big round face, red-orange skin, grey hair combed back, thick grey moustache, small round black glasses, dark charcoal three-piece suit, white shirt, dark red tie",
+   "short": "his boss (heavy man, age 55, round glasses, grey moustache)"
+  },
+  "tsutomu_old": {
+   "from": "tsutomu",
+   "desc": "the same man Tsutomu at age 90, male, same long face, big nose and calm eyes: thin, white hair combed back, deep wrinkles, pink skin, clean-shaven with no beard, dark navy cardigan over a white shirt, grey trousers",
+   "short": "old Tsutomu (man, age 90, white hair, clean-shaven)"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": 0,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": false,
+   "still": "Extreme close-up of the young man's face, eyes wide open in shock, lit from the side by an intense pure white light, strands of hair lifting, background bleached white and gold",
+   "motion": "The camera pushes in on his wide eyes as the white light grows brighter on his face and his hair lifts in a gust.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s11",
+   "line": 5,
+   "at": 7,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": false,
+   "still": "Close-up: the young man stops and pats his empty shirt pocket, eyes wide with worry, mouth open, morning light",
+   "motion": "The camera pushes in as he pats his pocket and his eyes widen.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s19",
+   "line": 10,
+   "at": 0,
+   "chars": [
+    "tsutomu_b"
+   ],
+   "light": "dusk",
+   "gen": false,
+   "still": "Close-up of the young man's bandaged face with ash on his cheeks, dazed eyes, red-orange smoky light",
+   "motion": "The camera slowly pushes in as he blinks, dazed, smoke drifting past.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s26",
+   "line": 14,
+   "at": 0,
+   "chars": [
+    "boss"
+   ],
+   "light": "warm",
+   "gen": false,
+   "still": "Low angle shot of the heavy boss laughing, round glasses shining, tapping one finger on his temple, amber office light",
+   "motion": "The camera slowly tilts up as the boss laughs and taps his temple.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  },
+  {
+   "id": "s31",
+   "line": 17,
+   "at": 0,
+   "chars": [
+    "tsutomu_old"
+   ],
+   "light": "cool",
+   "gen": false,
+   "still": "Medium shot: the old man speaks at a wooden podium with a microphone, one hand raised, a spotlight from above, dark navy hall",
+   "motion": "The camera slowly pushes in as he raises his hand and speaks.",
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.12
+   }
+  }
+ ]
+}

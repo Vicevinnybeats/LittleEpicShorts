@@ -45,6 +45,8 @@ jobs:
           pip install -q numpy soundfile scipy faster-whisper
           V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Rasalgethi'))")
           STYLE="Read this as a warm, gripping storyteller narrating a true story for a YouTube Short. Clear, natural pace with a hint of intrigue. Brief natural breath between sentences, a slightly longer beat before a twist. Do not add any words."
+          VS=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice_style',''))")
+          if [ -n "$VS" ]; then STYLE="$VS"; fi
           python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
       - uses: actions/upload-artifact@v4
