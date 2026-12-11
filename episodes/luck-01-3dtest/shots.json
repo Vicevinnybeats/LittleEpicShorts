@@ -1,0 +1,70 @@
+{
+ "id": "luck-01-3dtest",
+ "title": "3D look test",
+ "voice": "Rasalgethi",
+ "voice_style": "Read this as a calm, slightly rough storyteller narrating a true story for a YouTube Short. Steady, brisk pace, about 2.7 words per second, short natural pauses between sentences, a slightly longer beat before a twist. Do not add any words.",
+ "fiction": false,
+ "clip_style": "Stylised 3D animated film, soft matte vinyl characters, indigo and amber lighting, the camera never stops moving: smooth continuous cinematic camera motion through a real 3D space, consistent character and face, no morphing, no flicker, no text. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
+ "style": "A frame from a stylised 3D animated film, cinematic CGI render. Characters are made of soft matte vinyl, like premium designer toys: smooth simplified shapes, slightly oversized heads, big expressive eyes, clean readable silhouettes, subtle subsurface glow on the skin. Real 3D world with depth, volumetric light and atmosphere, shallow depth of field, 32 mm lens. Colour palette: deep indigo and midnight blue environment, warm amber key light on the faces, magenta rim light, small mint highlights; the faces are the warmest and brightest thing in the frame. Respectful stylised likeness, not a caricature. No text, no letters, no watermark, not photorealistic, not 2D.",
+ "sheets": {
+  "tsutomu": {
+   "desc": "Tsutomu, a young Japanese MAN aged 29, male, completely clean-shaven, smooth chin, no beard, no moustache, no stubble: slim build, oval face, short neat black hair parted at the side, calm dark eyes, warm light-brown skin with natural colour, white short-sleeved 1940s shirt with a breast pocket, grey trousers, brown leather shoes, holding a small brown leather briefcase",
+   "short": "Tsutomu, the young Japanese engineer (man, age 29, clean-shaven)"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": 0,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "in": "cut",
+   "move": {
+    "type": "none"
+   },
+   "still": "Low camera at street level behind and to the left of the young man, who stands in a quiet street of 1940s wooden Japanese houses at early morning, briefcase in his hand, his head tilting up towards the sky; long street in deep perspective, indigo shadows, warm amber morning sun from the right, light haze",
+   "motion": "The camera glides forward low along the street and orbits around him from behind to his face as he looks up at the sky."
+  },
+  {
+   "id": "s02",
+   "line": 1,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "in": "cut",
+   "move": {
+    "type": "none"
+   },
+   "still": "Close shot from slightly below: the young man's face looking straight up, worried eyes, amber light on his face, magenta rim light on his hair; above him a huge pale morning sky with a tiny silver plane and two tiny white parachutes drifting down; the sky is empty, no faces in the sky or clouds",
+   "motion": "The camera rises past his face along his eyeline and climbs up into the sky towards the two tiny parachutes."
+  },
+  {
+   "id": "s03",
+   "line": 2,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": true,
+   "in": "cut",
+   "move": {
+    "type": "none"
+   },
+   "still": "Extreme close-up of the young man's eye and cheek, the iris reflecting a blinding white flash, an intense white light coming from the left side of the frame lights his face, his skin glowing amber and white, background a bright white glow, no faces in the light",
+   "motion": "The camera pushes fast into his eye as the white light floods the whole frame."
+  }
+ ]
+}
