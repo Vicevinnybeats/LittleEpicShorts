@@ -4,6 +4,8 @@ Run:  blender -b -P pipeline/blender/cam25d.py -- <still.png> <depth.png> <shot.
 shot.json: {"seconds": 3, "lens": 32, "fstop": 2.8, "depth": 0.35,
             "keys": [{"t": 0, "cam": [u, v, dist], "look": [u, v], "focus": [u, v]}, ...]}
 u, v = position in the picture (0..1, v from the top); dist = camera distance from the card in card widths.
+At 32 mm the full 9:16 card fills the frame at dist 0.89; stay below that and keep u, v within
+0.5 +- 0.5*(1 - dist/0.89) or the card edge shows (a 2.5D move can only travel inside the picture).
 Camera position and aim are interpolated smoothly (Bezier) between keys, so the move never stops.
 """
 import json
@@ -78,8 +80,6 @@ aim = bpy.data.objects.new("aim", None)
 foc = bpy.data.objects.new("focus", None)
 for o in (aim, foc):
     sc.collection.objects.link(o)
-c = cam.constraints.new("TRACK_TO")
-c.target, c.track_axis, c.up_axis = aim, "TRACK_NEGATIVE_Z", "UP_Y"
 cam_d.dof.focus_object = foc
 
 frames = int(round(spec.get("seconds", 3) * FPS))
@@ -93,6 +93,10 @@ for k in spec["keys"]:
     cam.keyframe_insert("location", frame=f)
     aim.location = pt(*k["look"])
     aim.keyframe_insert("location", frame=f)
+    # aim with picture-up = +Y (a Track-To constraint flips the roll when looking straight down at the card)
+    cam.rotation_euler = (aim.location - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.rotation_euler.y += math.radians(k.get("roll", 0))
+    cam.keyframe_insert("rotation_euler", frame=f)
     foc.location = pt(*k.get("focus", k["look"]))
     foc.keyframe_insert("location", frame=f)
 for o in (cam, aim, foc):
