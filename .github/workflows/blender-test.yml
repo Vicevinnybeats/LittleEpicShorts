@@ -1,0 +1,64 @@
+name: blender-test
+# Free 2.5D camera test: stills from an episode release -> depth maps (CPU) -> Blender lens camera (CPU) -> mp4.
+# Never publishes anything: the result is a private draft release.
+on:
+  workflow_dispatch:
+    inputs:
+      episode: { description: "Folder under episodes/ (needs blender.json)", required: true, type: string }
+      release: { description: "Release tag that holds stills.zip", required: true, type: string }
+
+permissions: { contents: write }
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EP: episodes/${{ inputs.episode }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Stills from the release
+        run: |
+          mkdir -p build/gpu/stills dl
+          gh release download "${{ inputs.release }}" -p stills.zip -D dl
+          unzip -q dl/stills.zip -d dl/x
+          for f in dl/x/stills/*; do n=$(basename "${f%.*}"); python -c "from PIL import Image;Image.open('$f').convert('RGB').save('build/gpu/stills/$n.png')" 2>/dev/null || { pip install -q pillow; python -c "from PIL import Image;Image.open('$f').convert('RGB').save('build/gpu/stills/$n.png')"; }; done
+          ls build/gpu/stills
+      - name: Depth maps (Depth Anything V2 Small, CPU)
+        run: |
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q transformers pillow numpy opencv-python-headless
+          python pipeline/gpu/depth.py build/gpu
+      - name: Install Blender 4.2 LTS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 libegl1 > /dev/null
+          curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ
+          ./blender-4.2.3-linux-x64/blender --version | head -1
+      - name: Render shots
+        run: |
+          python - <<'EOF'
+          import json, os, subprocess, pathlib
+          ep = pathlib.Path(os.environ["EP"])
+          spec = json.loads((ep / "blender.json").read_text())
+          for sid, s in spec["shots"].items():
+              p = pathlib.Path("build/bl") / f"{sid}.json"
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(json.dumps({**spec.get("defaults", {}), **s}))
+              subprocess.run(["./blender-4.2.3-linux-x64/blender", "-b", "-P", "pipeline/blender/cam25d.py", "--",
+                              f"build/gpu/stills/{sid}.png", f"build/gpu/depth/{sid}.png", str(p), f"build/bl/{sid}"], check=True)
+              subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", f"build/bl/{sid}/f_%04d.png",
+                              "-vf", "scale=1080:1920:flags=lanczos,noise=alls=7:allf=t,vignette=PI/5", "-c:v", "libx264",
+                              "-crf", "18", "-pix_fmt", "yuv420p", f"build/bl/{sid}.mp4"], check=True)
+          ids = list(spec["shots"])
+          pathlib.Path("build/bl/list.txt").write_text("".join(f"file '{i}.mp4'\n" for i in ids))
+          subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "build/bl/list.txt",
+                          "-c", "copy", "build/blender-test.mp4"], check=True)
+          EOF
+      - name: Private draft release
+        run: |
+          mkdir -p out && cp build/blender-test.mp4 out/ && (cd build/gpu && zip -qr ../../out/depth.zip depth)
+          gh release create "blender-${{ inputs.episode }}-${{ github.run_number }}" out/* --draft --prerelease \
+            --target "${{ github.ref_name }}" --title "Blender test ${{ inputs.episode }} #${{ github.run_number }}" --notes "Private test, not published."
