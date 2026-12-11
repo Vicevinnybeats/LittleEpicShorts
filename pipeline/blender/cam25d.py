@@ -93,9 +93,10 @@ for k in spec["keys"]:
     cam.keyframe_insert("location", frame=f)
     aim.location = pt(*k["look"])
     aim.keyframe_insert("location", frame=f)
-    # aim with picture-up = +Y (a Track-To constraint flips the roll when looking straight down at the card)
-    cam.rotation_euler = (aim.location - cam.location).to_track_quat("-Z", "Y").to_euler()
-    cam.rotation_euler.z += math.radians(k.get("roll", 0))  # roll around the view axis
+    # aim with plain tilt angles (picture-up stays +Y). to_track_quat / Track-To give Euler jumps when looking
+    # straight down at the card, which made the camera spin between keys.
+    d = aim.location - cam.location
+    cam.rotation_euler = (math.atan2(d.y, -d.z), -math.atan2(d.x, -d.z), math.radians(k.get("roll", 0)))
     cam.keyframe_insert("rotation_euler", frame=f)
     foc.location = pt(*k.get("focus", k["look"]))
     foc.keyframe_insert("location", frame=f)
