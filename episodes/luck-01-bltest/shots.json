@@ -1,0 +1,73 @@
+{
+ "id": "luck-01-bltest",
+ "title": "Blender 2.5D camera test",
+ "voice": "Rasalgethi",
+ "voice_style": "Read this as a calm, slightly rough storyteller narrating a true story for a YouTube Short. Steady, brisk pace, about 2.7 words per second, short natural pauses between sentences, a slightly longer beat before a twist. Do not add any words.",
+ "fiction": false,
+ "clip_style": "Hand drawn 2D animated film, thick wobbly black ink outlines, grainy gouache texture, pink salmon skin, the drawing style never changes, smooth slow cinematic camera, no flicker, no morphing faces. ",
+ "clip_size": [
+  480,
+  832
+ ],
+ "frames": 49,
+ "style": "A frame from a hand drawn 2D animated film with a deep 2.5D sense of space, indie graphic novel look. Wobbly black ink outlines with fine hatching on skin and cloth, grainy risograph and gouache texture, flat painted shapes with soft shading, painterly atmospheric backgrounds with haze and dust. Colour palette: deep plum and aubergine shadows, dusty teal mid tones, pale mint sky, warm apricot skin with a soft rose blush, tangerine accents and cream highlights; the faces are the warmest and brightest thing in the frame, warm characters against cool plum and teal backgrounds. Exaggerated but respectful proportions: big heads, long noses the same apricot colour as the face, big ears, very expressive faces and hands, strong readable emotions. Strong rim light, god rays, big graphic cast shadows, clear foreground, middle ground and background layers. Not 3D, not photorealistic, no text, no letters, no watermark.",
+ "sheets": {
+  "tsutomu": {
+   "desc": "Tsutomu, a young Japanese MAN aged 29, male, clean-shaven face with no beard and no moustache: lean angular body, long narrow face, big nose and big ears, warm apricot skin with a soft rose blush on the cheeks, nose the same apricot colour as the face, short neat black hair parted at the side, calm dark eyes, white short-sleeved 1940s shirt with a breast pocket, grey trousers, brown leather shoes, holding a small brown leather briefcase, completely clean-shaven, smooth chin with no stubble",
+   "short": "Tsutomu, the young Japanese engineer (man, age 29, clean-shaven)"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": 0,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": false,
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.05
+   },
+   "still": "Very low angle from just below his waist: in the near foreground, big and sharp, his two hands gripping the handle of the small brown leather briefcase; above them his upper body and his face tilted up, looking at the sky with worried eyes; behind him a narrow street of wooden 1940s Japanese houses and a pale mint and apricot morning sky; strong depth between hands, face and sky",
+   "motion": "camera rises from his hands to his eyes"
+  },
+  {
+   "id": "s02",
+   "line": 1,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": false,
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.05
+   },
+   "still": "Wide shot from behind and below him at ground level: the young man small in the lower part of the frame, seen from behind, standing in a quiet street of wooden houses, looking up; above him a huge pale morning sky with haze, a tiny silver plane far away and two tiny white parachutes drifting down; big empty sky, deep perspective",
+   "motion": "camera moves forward past him and rises into the sky"
+  },
+  {
+   "id": "s03",
+   "line": 2,
+   "at": 0,
+   "chars": [
+    "tsutomu"
+   ],
+   "light": "warm",
+   "gen": false,
+   "in": "cut",
+   "move": {
+    "type": "push_in",
+    "amount": 1.05
+   },
+   "still": "Extreme close-up of the young man's eyes and nose, eyes wide open in shock, an intense pure white flash lighting his face from the front, the white light reflected in his eyes, strands of black hair lifting, background bleached white and cream",
+   "motion": "slow push in on the eyes"
+  }
+ ]
+}
