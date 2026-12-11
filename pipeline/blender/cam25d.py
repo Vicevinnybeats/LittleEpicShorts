@@ -95,7 +95,7 @@ for k in spec["keys"]:
     aim.keyframe_insert("location", frame=f)
     # aim with picture-up = +Y (a Track-To constraint flips the roll when looking straight down at the card)
     cam.rotation_euler = (aim.location - cam.location).to_track_quat("-Z", "Y").to_euler()
-    cam.rotation_euler.y += math.radians(k.get("roll", 0))
+    cam.rotation_euler.z += math.radians(k.get("roll", 0))  # roll around the view axis
     cam.keyframe_insert("rotation_euler", frame=f)
     foc.location = pt(*k.get("focus", k["look"]))
     foc.keyframe_insert("location", frame=f)
