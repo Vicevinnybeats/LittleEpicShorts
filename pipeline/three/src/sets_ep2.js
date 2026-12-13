@@ -288,7 +288,7 @@ export function makeCrewRoom() {
     card(0.38, -0.18, 'LJUBA', '#9cc7cf'); card(0.38, -0.45, 'GORAN', '#9cc7cf'); card(0.8, -0.45, 'DRAGAN', '#9cc7cf');
   };
   const board = part(-1.3, -0.75, 1.3, 0.75, 420, drawBoard(false), { fog: 0 });
-  board.position.set(-0.6, 1.75, -2.97); g.add(board);
+  board.position.set(-0.6, 1.75, -2.94); g.add(board);
   put(g, tmesh(G.box(2.7, 1.6, 0.04), '#6e4630', { outline: 0.6 }), -0.6, 1.75, -2.99);
   // window to the apron (right), the plane tails outside
   for (const x of [1.4, 2.4, 3.4]) put(g, tmesh(G.box(0.07, 1.35, 0.08), '#5e7069', { outline: 0.4 }), x, 1.85, -2.95);
