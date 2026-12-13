@@ -15,6 +15,14 @@ function put(parent, obj, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 
 export const PRESETS = {
   tsutomu: { shirt: '#eee5d3', trousers: '#3a4752', shoes: '#5e3020', hair: '#1d1a24', jacket: null, glasses: false, moustache: false, briefcase: true, watch: true, bandage: false, age: 0 },
   boss: { shirt: '#e9e2d4', trousers: '#4b4e5a', shoes: '#2a1f1c', hair: '#3a3436', jacket: '#56606b', tie: '#b8533a', glasses: true, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.5 },
+  // Day 2: Vesna (22, flight attendant, 1972): navy uniform jacket + skirt, scarf, hair in a low bun
+  vesna: { shirt: '#f4efe6', trousers: '#26364f', shoes: '#1d1a24', hair: '#3a2219', jacket: '#26364f', scarf: '#d8452f', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, bun: true, cap: true },
+  vesnaHome: { shirt: '#e8743b', trousers: '#5a4a6a', shoes: '#4a2c22', hair: '#3a2219', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, bun: false },
+  vesnaHosp: { shirt: '#cfe0e6', trousers: '#cfe0e6', shoes: '#e9e2d4', hair: '#3a2219', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: false, bun: false, gown: true },
+  vesnaOld: { shirt: '#e9e2d4', trousers: '#3b4a5a', shoes: '#2a1f1c', hair: '#6a4a3a', jacket: '#7c5a48', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3, female: true, skirt: true, bun: true },
+  // Bruno Honke: villager, ex-medic: wool coat, flat cap, scarf, clean-shaven
+  honke: { shirt: '#d9cdb5', trousers: '#4a3c30', shoes: '#2a1f1c', hair: '#7a6a5a', jacket: '#5e4a36', scarf: '#8a2f2a', flatcap: '#3e3a36', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.5 },
+  clerk: { shirt: '#e9e2d4', trousers: '#4b4e5a', shoes: '#2a1f1c', hair: '#2a2426', jacket: '#6b5a4a', tie: '#2f6267', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4 },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
 };
 
@@ -28,9 +36,10 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   const legs = [];
   for (const s of [-1, 1]) {
     const hip = piv(hips, s * 0.09, 0, 0);
-    put(hip, tmesh(G.capsule(0.068, 0.26), o.trousers), 0, -0.19, 0);
+    const legCol = o.skirt ? '#d99a80' : o.trousers;
+    put(hip, tmesh(G.capsule(o.skirt ? 0.058 : 0.068, 0.26), legCol), 0, -0.19, 0);
     const knee = piv(hip, 0, -0.4, 0);
-    put(knee, tmesh(G.capsule(0.06, 0.26), o.trousers), 0, -0.17, 0);
+    put(knee, tmesh(G.capsule(o.skirt ? 0.05 : 0.06, 0.26), legCol), 0, -0.17, 0);
     put(knee, tmesh(G.sphere(0.07, 20, 14), o.shoes), 0, -0.38, 0.045, 0, 0, 0, 0.85, 0.55, 1.45);
     legs.push({ hip, knee });
   }
@@ -39,10 +48,18 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   const shirtCol = o.jacket || o.shirt;
   put(torso, tmesh(G.capsule(0.165, 0.3), shirtCol, { outline: 1.2 }), 0, 0.3, 0, 0, 0, 0, 1.12, 1, 0.78);
   put(torso, tmesh(G.cyl(0.175, 0.17, 0.09), o.trousers, { outline: 0.8 }), 0, 0.03, 0, 0, 0, 0, 1.08, 1, 0.78);
-  put(torso, tmesh(G.cyl(0.178, 0.178, 0.035), '#5e3020', { outline: 0.6 }), 0, 0.085, 0, 0, 0, 0, 1.08, 1, 0.8);
-  put(torso, tmesh(G.box(0.04, 0.03, 0.02), '#f5cf5a', { outline: 0.5 }), 0, 0.085, 0.14);
+  if (!o.female) {
+    put(torso, tmesh(G.cyl(0.178, 0.178, 0.035), '#5e3020', { outline: 0.6 }), 0, 0.085, 0, 0, 0, 0, 1.08, 1, 0.8);
+    put(torso, tmesh(G.box(0.04, 0.03, 0.02), '#f5cf5a', { outline: 0.5 }), 0, 0.085, 0.14);
+  }
+  // skirt: a short flared cone from the waist; it follows the hips (lies flat when seated)
+  let skirt = null;
+  if (o.skirt) skirt = put(hips, tmesh(G.cyl(0.17, 0.235, 0.36, 28), o.trousers, { outline: 0.9 }), 0, -0.14, 0, 0, 0, 0, 1.05, 1, 0.85);
+  if (o.gown) put(torso, tmesh(G.cyl(0.19, 0.2, 0.5, 24), o.shirt, { outline: 0.9 }), 0, 0.2, 0, 0, 0, 0, 1.05, 1, 0.8);
   if (o.jacket) { // shirt V + tie under the jacket
     put(torso, tmesh(G.box(0.09, 0.16, 0.02), o.shirt, { outline: 0.5 }), 0, 0.5, 0.125, -0.12);
+    if (o.scarf) put(torso, tmesh(G.sphere(0.05, 16, 12), o.scarf, { outline: 0.5 }), 0.02, 0.53, 0.12, 0, 0, 0.5, 1.3, 0.7, 0.6);
+    if (o.female) for (const y of [0.3, 0.4]) put(torso, tmesh(G.sphere(0.011, 10, 8), '#f5cf5a', { outline: 0 }), 0.03, y, 0.13);
     if (o.tie) put(torso, tmesh(G.box(0.035, 0.15, 0.015), o.tie, { outline: 0.5 }), 0, 0.47, 0.138, -0.12);
   } else { // buttons + pocket
     for (const y of [0.22, 0.32, 0.42]) put(torso, tmesh(G.sphere(0.008, 8, 6), INK, { outline: 0 }), 0.004, y, 0.128);
@@ -114,12 +131,15 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
   // mouth: three shapes, one shown at a time
   const mouth = piv(H, 0, -0.088, 0.15);
-  const mLine = put(mouth, tmesh(G.torus(0.028, 0.0045, Math.PI * 0.7), INK, { outline: 0 }), 0, 0.012, 0, 0, 0, Math.PI * 1.15 + 0.0);
+  const mLine = put(mouth, tmesh(G.torus(0.028, o.female ? 0.006 : 0.0045, Math.PI * 0.7), o.female ? '#b5434a' : INK, { outline: 0 }), 0, 0.012, 0, 0, 0, Math.PI * 1.15 + 0.0);
   const mO = put(mouth, tmesh(G.sphere(0.022, 18, 14), '#4a1f25', { outline: 0.5 }), 0, 0, 0, 0, 0, 0, 1, 1.2, 0.4);
   const mOpen = new THREE.Group(); mouth.add(mOpen);
   put(mOpen, tmesh(G.sphere(0.036, 20, 14), '#4a1f25', { outline: 0.6 }), 0, 0, 0, 0, 0, 0, 1.15, 0.8, 0.4);
   put(mOpen, tmesh(G.box(0.05, 0.012, 0.01), '#fbf4ea', { outline: 0 }), 0, 0.016, 0.01);
   put(mOpen, tmesh(G.sphere(0.02, 12, 8), '#c8605e', { outline: 0 }), 0, -0.018, 0.006, 0, 0, 0, 1, 0.5, 0.4);
+  if (o.female) {
+    for (const E of eyes) for (let i = 0; i < 3; i++) put(E.upper, tmesh(G.capsule(0.004, 0.012), INK, { outline: 0 }), E.s * (0.012 + i * 0.01), 0.03 - i * 0.004, 0.02, 0.3, 0, E.s * (0.6 + i * 0.35));
+  }
   if (o.moustache) put(H, tmesh(G.capsule(0.009, 0.034), '#4a3c38', { outline: 0.3 }), 0, -0.062, 0.153, 0, 0, Math.PI / 2);
   if (o.glasses) for (const s of [-1, 1]) put(H, tmesh(G.torus(0.03, 0.0035), '#2a2426', { outline: 0 }), s * 0.058, 0.012, 0.15);
 
@@ -127,7 +147,19 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   const capGeo = new THREE.SphereGeometry(0.168, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.42);
   put(H, tmesh(capGeo, o.hair, { outline: 1.1 }), 0, 0.006, -0.008, -0.46, 0, 0, 1.0, 1.08, 1.0);
   put(H, tmesh(G.sphere(0.135, 28, 18), o.hair, { outline: 0.9 }), 0, -0.005, -0.06, 0, 0, 0, 1.08, 1.0, 0.9);
-  if (o.age < 0.8) {
+  if (o.female) {
+    // side part + soft volume over the ears, then a low bun (uniform) or hair down to the shoulders
+    put(H, tmesh(G.sphere(0.07, 24, 14), o.hair), 0.04, 0.125, 0.09, 0.5, 0, -0.4, 1.75, 0.45, 0.75);
+    put(H, tmesh(G.sphere(0.05, 18, 12), o.hair), -0.075, 0.12, 0.085, 0.4, 0, 0.55, 1.2, 0.5, 0.7);
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.06, 18, 14), o.hair, { outline: 0.7 }), s2 * 0.15, 0.02, -0.02, 0, 0, 0, 0.55, 1.15, 1.0);
+    if (o.bun) put(H, tmesh(G.sphere(0.075, 20, 14), o.hair, { outline: 0.8 }), 0, -0.03, -0.17);
+    else { put(H, tmesh(G.sphere(0.15, 24, 16), o.hair, { outline: 0.9 }), 0, -0.13, -0.06, 0, 0, 0, 1.12, 1.05, 0.7); }
+    if (o.cap) { put(H, tmesh(G.cyl(0.085, 0.095, 0.06, 24), o.jacket, { outline: 0.6 }), 0.03, 0.165, 0.01, -0.25, 0, 0.18); put(H, tmesh(G.box(0.07, 0.012, 0.012), '#f5cf5a', { outline: 0 }), 0.035, 0.162, 0.1, -0.25, 0, 0.18); }
+  } else if (o.flatcap) {
+    put(H, tmesh(G.sphere(0.172, 28, 16), o.flatcap, { outline: 1 }), 0, 0.06, -0.005, 0, 0, 0, 1.02, 0.55, 1.05);
+    put(H, tmesh(G.box(0.2, 0.02, 0.1), o.flatcap, { outline: 0.6 }), 0, 0.075, 0.15, 0.25, 0, 0);
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.02, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
+  } else if (o.age < 0.8) {
     // side-swept fringe: one long lock from the parting (his right) across the forehead + a small one
     put(H, tmesh(G.sphere(0.06, 24, 14), o.hair), 0.035, 0.13, 0.098, 0.5, 0, -0.32, 1.7, 0.42, 0.7);
     put(H, tmesh(G.sphere(0.04, 16, 12), o.hair), -0.085, 0.125, 0.085, 0.4, 0, 0.5, 1.1, 0.45, 0.7);
@@ -149,6 +181,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       L.hip.rotation.x = -sw * 0.45 * a - e.sit * 1.5;
       L.knee.rotation.x = Math.max(0, Math.sin(ph + (i ? Math.PI : 0) + 0.8)) * 0.7 * a + (e.knee ?? e.sit) * 1.5;
     });
+    if (skirt) { skirt.rotation.x = -e.sit * 1.2; skirt.position.set(0, -0.14 + e.sit * 0.05, e.sit * 0.12); skirt.scale.set(1.05, 1 - e.sit * 0.25, 0.85 + e.sit * 0.15); }
     body.position.y = Math.abs(Math.cos(ph)) * 0.03 * a - e.sit * 0.36;
     torso.rotation.x = e.hunch + a * 0.04;
     torso.rotation.y = e.bodyYaw;
@@ -180,7 +213,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   apply();
 
   return {
-    root, state, head: H, briefcase,
+    root, state, head: H, briefcase, skirt,
     set(s) { Object.assign(state, s); apply(); },
     point(name) {
       root.updateMatrixWorld(true);
