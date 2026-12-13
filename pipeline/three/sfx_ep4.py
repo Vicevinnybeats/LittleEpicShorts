@@ -154,7 +154,7 @@ for k, (ts, kind) in enumerate(BOLTS):
 # distant thunder now and then in storm shots
 for s, e, st, light in SETS:
     if light in ('storm', 'stormDry', 'gather') and e - s > 1.2:
-        place(fx, thunder(2.5, 0.2, int(s * 10)), V(s) + 0.3)
+        place(fx, thunder(2.5, 0.2, int(abs(s) * 10) + 7), V(s) + 0.3)
 # ending: rain rises into the loop
 place(fx, whoosh(1.7, 0.25, rev=True), DUR - 1.7)
 # ---- duck the effects under every word ----
