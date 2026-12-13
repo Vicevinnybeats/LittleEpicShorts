@@ -35,7 +35,7 @@ void main(){
 
 const FINAL_F = /* glsl */`
 uniform sampler2D tColor; uniform sampler2D tCap; uniform vec2 uRes;
-uniform float uZoom, uFlashWhite, uFade, uSeed, uFlash; uniform vec2 uDir;
+uniform float uZoom, uFlashWhite, uFade, uSeed, uFlash, uEdge; uniform vec2 uDir;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
 vec3 samp(vec2 uv){
@@ -52,6 +52,13 @@ void main(){
     col += samp(uv);
   }
   col /= float(M);
+  // soft frame edges (Zelva: edges ~1/3 as sharp as the centre): blur grows outside a centre oval
+  float eb = smoothstep(0.26, 0.62, length((vUv - 0.5) * vec2(1.0, 0.8))) * uEdge;
+  if (eb > 0.01) {
+    vec3 b = vec3(0.0); float rr = eb * 9.0;
+    for (int k = 0; k < 10; k++) { float a = float(k) * 0.6283 + hash(vUv) * 0.6; b += texture2D(tColor, vUv + vec2(cos(a), sin(a)) * rr / uRes).rgb; }
+    col = mix(col, b / 10.0, clamp(eb * 1.3, 0.0, 1.0));
+  }
   // grade: cool petrol shadows, warm highlights, gentle S-curve
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(col, col * vec3(0.86, 1.0, 1.04) + vec3(0.0, 0.02, 0.03), (1.0 - smoothstep(0.0, 0.45, l)) * 0.6);
@@ -64,7 +71,7 @@ void main(){
   col += vec3(1.0, 0.97, 0.9) * uFlash * 0.35 * smoothstep(0.9, 0.0, vUv.x);
   col = mix(col, vec3(1.0, 0.99, 0.97), uFlashWhite);
   // grain
-  col += (hash(gl_FragCoord.xy) - 0.5) * 0.075;
+  col += (hash(gl_FragCoord.xy) - 0.5) * 0.03;
   col *= 1.0 - uFade;
   vec4 cap = texture2D(tCap, vUv);
   col = mix(col, cap.rgb, cap.a);
@@ -93,7 +100,7 @@ export function makePost(renderer, W, H) {
     vertexShader: QUAD_V, fragmentShader: FINAL_F, depthTest: false, depthWrite: false,
     uniforms: {
       tColor: { value: rt2.texture }, tCap: { value: capTex }, uRes: { value: new THREE.Vector2(W, H) },
-      uZoom: { value: 0 }, uDir: { value: new THREE.Vector2() }, uFlashWhite: { value: 0 }, uFade: { value: 0 }, uSeed: { value: 0 }, uFlash: { value: 0 },
+      uZoom: { value: 0 }, uDir: { value: new THREE.Vector2() }, uFlashWhite: { value: 0 }, uFade: { value: 0 }, uSeed: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: 1 },
     },
   });
   return {

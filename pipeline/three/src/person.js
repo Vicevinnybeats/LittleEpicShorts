@@ -45,11 +45,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   for (const s of [-1, 1]) {
     const hip = piv(hips, s * 0.09, 0, 0);
     const legCol = o.longSkirt ? '#2a2226' : o.skirt ? '#d99a80' : o.trousers;
-    put(hip, tmesh(G.capsule(o.skirt ? 0.058 : 0.068, 0.26), legCol), 0, -0.19, 0);
+    const thigh = put(hip, tmesh(G.capsule(o.skirt ? 0.058 : 0.068, 0.26), legCol), 0, -0.19, 0);
     const knee = piv(hip, 0, -0.4, 0);
-    put(knee, tmesh(G.capsule(o.skirt ? 0.05 : 0.06, 0.26), legCol), 0, -0.17, 0);
+    const shin = put(knee, tmesh(G.capsule(o.skirt ? 0.05 : 0.06, 0.26), legCol), 0, -0.17, 0);
     put(knee, tmesh(G.sphere(0.07, 20, 14), o.shoes), 0, -0.38, 0.045, 0, 0, 0, 0.85, 0.55, 1.45);
-    legs.push({ hip, knee });
+    legs.push({ hip, knee, thigh, shin });
   }
   // torso
   const torso = piv(hips, 0, 0, 0);
@@ -65,8 +65,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   if (o.skirt && !o.longSkirt) skirt = put(hips, tmesh(G.cyl(0.17, 0.235, 0.36, 28), o.trousers, { outline: 0.9 }), 0, -0.14, 0, 0, 0, 0, 1.05, 1, 0.85);
   if (o.longSkirt) { // ankle-length 1910s skirt (+ apron panel); the group swings forward when seated
     skirt = new THREE.Group(); skirt.position.set(0, -0.14, 0); hips.add(skirt);
-    put(skirt, tmesh(G.cyl(0.17, 0.3, 0.74, 28), o.trousers, { outline: 0.9 }), 0, -0.23, 0, 0, 0, 0, 1.05, 1, 0.85);
-    if (o.apron) put(skirt, tmesh(G.box(0.3, 0.62, 0.02), o.apron, { outline: 0.6 }), 0, -0.19, 0.2, 0.12);
+    put(skirt, tmesh(G.cyl(0.17, 0.24, 0.46, 28), o.trousers, { outline: 0.9 }), 0, -0.09, 0, 0, 0, 0, 1.08, 1, 0.9);
+    put(skirt, tmesh(G.sphere(0.245, 24, 12), o.trousers, { outline: 0.9 }), 0, -0.3, 0, 0, 0, 0, 1.06, 0.45, 0.9); // knee cap: hides knees at the fold
+    const low = new THREE.Group(); low.position.set(0, -0.3, 0); skirt.add(low); skirt.userData.low = low;
+    put(low, tmesh(G.cyl(0.24, 0.31, 0.46, 28), o.trousers, { outline: 0.9 }), 0, -0.21, 0, 0, 0, 0, 1.08, 1, 0.92);
+    if (o.apron) { put(skirt, tmesh(G.box(0.3, 0.36, 0.02), o.apron, { outline: 0.6 }), 0, -0.07, 0.205, 0.1); put(low, tmesh(G.box(0.32, 0.36, 0.02), o.apron, { outline: 0.6 }), 0, -0.17, 0.27, 0.12); }
   }
   if (o.apron) { // bib apron on the chest
     put(torso, tmesh(G.box(0.2, 0.26, 0.02), o.apron, { outline: 0.6 }), 0, 0.3, 0.135, -0.05);
@@ -92,7 +95,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   // arms: shoulder -> elbow -> hand
   const arms = [];
   for (const s of [-1, 1]) { // s = -1: his right (screen-left from the front)
-    const sh = piv(torso, s * 0.205, 0.5, 0);
+    const sh = piv(torso, s * 0.215, 0.5, 0);
     put(sh, tmesh(G.sphere(0.072, 20, 14), shirtCol), 0, -0.02, 0, 0, 0, 0, 1, 1.1, 1);
     put(sh, tmesh(G.capsule(o.jacket ? 0.058 : 0.047, 0.18), o.jacket ? o.jacket : SKIN), 0, -0.14, 0);
     if (!o.jacket) put(sh, tmesh(G.cyl(0.066, 0.07, 0.1), o.shirt), 0, -0.06, 0);
@@ -206,10 +209,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     // legs: walk swing + knee bend; sitting folds hips and knees 90 degrees
     legs.forEach((L, i) => {
       const sg = i ? 1 : -1, sw = Math.sin(ph) * sg;
-      L.hip.rotation.x = -sw * 0.45 * a - e.sit * 1.5;
-      L.knee.rotation.x = Math.max(0, Math.sin(ph + (i ? Math.PI : 0) + 0.8)) * 0.7 * a + (e.knee ?? e.sit) * 1.5;
+      L.hip.rotation.x = -sw * (o.longSkirt ? 0.26 : 0.45) * a - e.sit * 1.5;
+      if (o.longSkirt) { L.thigh.visible = e.sit < 0.4; L.shin.visible = e.sit < 0.4; }
+      L.knee.rotation.x = Math.max(0, Math.sin(ph + (i ? Math.PI : 0) + 0.8)) * (o.longSkirt ? 0.45 : 0.7) * a + (e.knee ?? e.sit) * 1.5;
     });
-    if (skirt && o.longSkirt) { skirt.rotation.x = -e.sit * 1.45; skirt.position.set(0, -0.1 + e.sit * 0.05, e.sit * 0.05); }
+    if (skirt && o.longSkirt) { skirt.rotation.x = -e.sit * 1.5 + Math.sin(ph) * 0.05 * a; skirt.position.set(0, -0.12 + e.sit * 0.05, e.sit * 0.03); skirt.userData.low.rotation.x = e.sit * 1.5 - Math.sin(ph + 0.6) * 0.08 * a; skirt.userData.low.position.set(0, -0.3 - e.sit * 0.08, -e.sit * 0.04); skirt.userData.low.scale.set(1, 1, 1 - e.sit * 0.25); }
     else if (skirt) { skirt.rotation.x = -e.sit * 1.2; skirt.position.set(0, -0.14 + e.sit * 0.05, e.sit * 0.12); skirt.scale.set(1.05, 1 - e.sit * 0.25, 0.85 + e.sit * 0.15); }
     body.position.y = Math.abs(Math.cos(ph)) * 0.03 * a - e.sit * 0.36;
     torso.rotation.x = e.hunch + a * 0.04;
@@ -220,7 +224,8 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       const sg = i ? 1 : -1, sw = Math.sin(ph) * sg;
       const raise = i ? e.armL : e.armR, elb = i ? e.elbowL : e.elbowR;
       A.sh.rotation.x = sw * 0.38 * a - raise;
-      A.sh.rotation.z = sg * (0.08 + e.shock * 0.35) + (i ? -e.crossL : e.crossR);
+      const cross = Math.min(i ? e.crossL : e.crossR, 0.08 + Math.max(0, raise) * 0.7); // hands may only cross in front of the body
+      A.sh.rotation.z = sg * (0.13 + e.shock * 0.35 + (o.longSkirt || o.skirt ? 0.03 : 0)) + (i ? -cross : cross);
       A.el.rotation.x = -0.15 - elb - a * 0.25 - e.sit * 0.6;
     });
     head.rotation.set(-e.pitch * 0.55, e.yaw * 0.6, e.roll);

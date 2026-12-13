@@ -10,7 +10,7 @@ import { makePost } from './post.js';
 import { makePerson } from './person.js';
 import { LIGHT_U } from './toon.js';
 import { makeSky2 } from './sets_ep2.js';
-import { makeSeaSet, makeDeck, makeCorridor, makeDock, makeWard, makePampas, makeMapDesk3, makeUnder, seaY, atl, PLACES } from './sets_ep3.js';
+import { makeSeaSet, makeDeck, makeCorridor, makeDock, makeWard, makePampas, makeMapDesk3, makeUnder, seaY, atl, PLACES, floatBoat, oceanHoles } from './sets_ep3.js';
 
 const W = 1080, H = 1920;
 const O = 0.3;
@@ -144,7 +144,7 @@ export async function init(canvasEl, words) {
   const sail = (ship, x, z0, sp, tv, ry = 0) => { ship.visible = true; ship.position.set(x, 0, z0 - sp * tv); ship.rotation.set(0, ry, 0); };
   const props = (ship, tv, sp = 6) => ship.userData.props.forEach((p, i) => (p.rotation.z = tv * sp * (i % 2 ? 1 : -1)));
   // lifeboat on the swell at (x, z), heading ry
-  const boatAt = (b, x, z, ry, tv) => { b.visible = true; const y = seaY(x, z, tv); b.position.set(x, y - 0.25, z); b.rotation.set(Math.sin(tv * 0.9 + x) * 0.04, ry, Math.sin(tv * 1.1 + z) * 0.05); b.updateMatrixWorld(true); };
+  const boatAt = (b, x, z, ry, tv) => floatBoat(b, x, z, ry, tv);
   // a person sitting on thwart i of boat b (side s), facing the stern (+z local) or bow
   const inBoat = (p, b, seat, side, faceBow, extraY = 0) => { const loc = V(side * 0.42, 0.38 - 0.48 + extraY, b.userData.seats[seat] + 0.1); const w = b.localToWorld(loc); p.root.visible = true; p.root.position.copy(w); p.root.rotation.set(b.rotation.x, b.rotation.y + (faceBow ? Math.PI : 0), b.rotation.z); p.set({ sit: 1 }); };
   const hideSea = () => { [L, HS, WS, RS, sea.berg, sea.bergs, sea.isles, sea.tugs, sea.mine, sea.splash, sea.wake, sea.hole, sea.gulls].forEach((o) => (o.visible = false)); sea.boats.forEach((b) => (b.visible = false)); };
@@ -345,6 +345,7 @@ export async function init(canvasEl, words) {
     sh.cast(tv, u);
     // living water: every ocean follows its time
     OCEANS.forEach((o) => (o.userData.u.uTime.value = t));
+    oceanHoles(sea.ocean, sea.boats);
     pampas.sheep.forEach((s, i) => (s.rotation.y += 0));
 
     // camera

@@ -27,7 +27,7 @@ const SKIN = '#f0c3a0';
 
 // ---------- stylised ocean: swell in the vertex shader, painted wave strokes, fog to the horizon ----------
 export function makeOcean(size = 6000, seg = 220) {
-  const u = { uTime: { value: 0 }, uDeep: { value: new THREE.Color('#2a5d78') }, uShallow: { value: new THREE.Color('#4b8aa6') }, uHi: { value: new THREE.Color('#8cc3d6') }, uFoam: { value: new THREE.Color('#eef6f6') }, uAmp: { value: 1 }, ...SCENE_U };
+  const u = { uTime: { value: 0 }, uDeep: { value: new THREE.Color('#2a5d78') }, uShallow: { value: new THREE.Color('#4b8aa6') }, uHi: { value: new THREE.Color('#8cc3d6') }, uFoam: { value: new THREE.Color('#eef6f6') }, uAmp: { value: 1 }, uHoles: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHoleSize: { value: Array.from({ length: 8 }, () => new THREE.Vector2(0, 0)) }, uHoleN: { value: 0 }, ...SCENE_U };
   const mat = new THREE.ShaderMaterial({
     uniforms: u,
     vertexShader: `uniform float uTime, uAmp; varying vec3 vW; varying float vDist;
@@ -35,12 +35,17 @@ export function makeOcean(size = 6000, seg = 220) {
         float t = uTime;
         w.y += uAmp * (0.35*sin(w.x*0.045 + t*0.8) + 0.28*sin(w.z*0.06 - t*0.65) + 0.1*sin((w.x+w.z)*0.21 + t*1.7));
         vW = w.xyz; vec4 mv = viewMatrix * w; vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float uTime, uFlash; uniform vec3 uDeep, uShallow, uHi, uFoam, uFogColor, uGlobalTint; uniform float uFogDensity;
+    fragmentShader: `uniform float uTime, uFlash; uniform vec3 uDeep, uShallow, uHi, uFoam, uFogColor, uGlobalTint; uniform float uFogDensity; uniform vec4 uHoles[8]; uniform vec2 uHoleSize[8]; uniform int uHoleN;
       varying vec3 vW; varying float vDist;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
       void main(){
         vec2 p = vW.xz; float t = uTime;
+        // floating boats: no water inside the hull, a thin foam ring where the hull meets the sea
+        float ring = 0.0;
+        for (int i = 0; i < 8; i++) { if (i >= uHoleN) break;
+          vec2 d = p - uHoles[i].xy; vec2 l = vec2(d.x*uHoles[i].z - d.y*uHoles[i].w, d.x*uHoles[i].w + d.y*uHoles[i].z) / uHoleSize[i];
+          float r = length(l); if (r < 1.0) discard; ring = max(ring, 1.0 - smoothstep(1.0, 1.22, r)); }
         float m = n(p*0.02 + t*0.02);
         vec3 col = mix(uDeep, uShallow, smoothstep(0.3, 0.8, m));
         // painted wave strokes at two scales (fade with distance so the horizon stays calm)
@@ -52,6 +57,7 @@ export function makeOcean(size = 6000, seg = 220) {
         float s2 = n(vec2(q2.x*0.6, q2.y*3.0) + n(q2*0.5)*3.0);
         col = mix(col, uHi, smoothstep(0.8, 0.86, s2) * fadeF * 0.6);
         col = mix(col, uFoam, smoothstep(0.93, 0.97, s1) * fadeN * 0.8);
+        col = mix(col, uFoam, ring * 0.85);
         col *= uGlobalTint;
         float f = 1.0 - exp(-pow(vDist * uFogDensity, 1.4));
         col = mix(col, uFogColor, clamp(f, 0.0, 1.0));
@@ -67,6 +73,19 @@ export function makeOcean(size = 6000, seg = 220) {
     u.uDeep.value.set(P[0]); u.uShallow.value.set(P[1]); u.uHi.value.set(P[2]); u.uFoam.value.set(P[3]);
   };
   return m;
+}
+// Float a boat on an ocean: rides the swell with the gunwale well above water, and the ocean gets a hole (no water
+// inside the open hull) plus a foam ring. Call oceanHoles(ocean, boats) once per frame after placing the boats.
+export function floatBoat(b, x, z, ry, t, amp = 1) {
+  b.visible = true; const y = seaY(x, z, t, amp);
+  const pitch = (seaY(x + Math.sin(ry) * 3, z + Math.cos(ry) * 3, t, amp) - seaY(x - Math.sin(ry) * 3, z - Math.cos(ry) * 3, t, amp)) / 6;
+  b.position.set(x, y + 0.08, z); b.rotation.set(-Math.atan(pitch) * 0.8 + Math.sin(t * 0.9 + x) * 0.02, ry, Math.sin(t * 1.1 + z) * 0.04); b.updateMatrixWorld(true);
+}
+export function oceanHoles(ocean, boats) {
+  const u = ocean.userData.u; let n = 0;
+  for (const b of boats) { if (!b.visible || n >= 8 || !b.userData.beam) continue; const p = b.getWorldPosition(new THREE.Vector3());
+    const ry = b.rotation.y, sc = b.scale.x; u.uHoles.value[n].set(p.x, p.z, Math.cos(ry), Math.sin(ry)); u.uHoleSize.value[n].set(b.userData.beam * 0.5 * 0.7 * sc, b.userData.len * 0.5 * 0.7 * sc); n++; }
+  u.uHoleN.value = n;
 }
 // height of the swell at (x, z) (same formula as the shader) so boats ride on it
 export function seaY(x, z, t, amp = 1) { return amp * (0.35 * Math.sin(x * 0.045 + t * 0.8) + 0.28 * Math.sin(z * 0.06 - t * 0.65) + 0.1 * Math.sin((x + z) * 0.21 + t * 1.7)); }
