@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>LittleEpic three</title>
+<style>
+@font-face { font-family: 'Poppins'; font-weight: 900; src: url('/assets/fonts/Poppins-Black.ttf'); }
+html,body{margin:0;background:#000} canvas{display:block;height:100vh;width:auto;margin:auto}
+</style>
+<script type="importmap">{ "imports": { "three": "/pipeline/three/node_modules/three/build/three.module.js" } }</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+import { init } from './src/main.js';
+const ep = new URLSearchParams(location.search).get('words') || '/build/three/voice/words.json';
+const words = await (await fetch(ep)).json();
+const app = await init(document.getElementById('c'), words);
+window.app = app;
+if (!new URLSearchParams(location.search).has('record')) {
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % app.DURATION; app.renderAt(t); requestAnimationFrame(loop); };
+  loop();
+}
+window.ready = true;
+</script></body></html>
