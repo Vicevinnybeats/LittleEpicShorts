@@ -239,7 +239,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const c = atl([10, 42]); return { pos: c.clone().add(V(lerp(-0.4, 0.1, u), lerp(1.6, 1.3, u), lerp(1.2, 0.9, u))), look: c, lens: 30, focus: c, fstop: 4 }; });
   // 23 "Violet joins the third sister ship, the Britannic.": Violet as a nurse on the white ship's deck, Aegean islands
   shot(50.85, 53.85, 'deck', 'aegean', (tv, u) => { place(vioN, 1.6, 0, lerp(1.5, 0.3, u), Math.PI); vioN.set({ walk: tv * 5, walkAmt: 1 - ease((u - 0.6) / 0.3), yaw: lerp(0, 0.5, ease((u - 0.6) / 0.3)), lookX: 0.4, eyeOpen: 1.05, blink: blinkAt(tv, 2) }); deckPeople(tv, 'aegean'); },
-    (tv, u) => { const f = face(vioN); return { pos: f.clone().add(V(lerp(1.8, 1.3, u), lerp(-0.2, 0.0, u), lerp(-2.4, -1.6, ease(u)))), look: f.clone().add(V(0.3, -0.2, 0)), lens: 30, focus: f, fstop: 3.2 }; });
+    (tv, u) => { const f = face(vioN); return { pos: f.clone().add(V(lerp(1.15, 1.0, u), lerp(-0.2, 0.0, u), lerp(-2.4, -1.6, ease(u)))), look: f.clone().add(V(0.3, -0.2, 0)), lens: 30, focus: f, fstop: 3.2 }; });
   // 24 "Now a hospital ship.": the ward, rows of beds, nurses
   shot(53.85, 55.55, 'ward', 'ward', (tv, u) => { place(vioN, -0.5, 0, lerp(2, 0.5, u), Math.PI); vioN.set({ walk: tv * 5, walkAmt: 1, lookX: -0.4, eyeOpen: 1.0 }); ward.nurses.forEach((n, i) => n.userData.walk(tv * 4 + i, 0.3)); },
     (tv, u) => ({ pos: V(lerp(1.2, 0.8, u), 1.7, lerp(9, 7, ease(u))), look: V(-0.2, 1.1, -4), lens: 24, focus: face(vioN), fstop: 4 }));
