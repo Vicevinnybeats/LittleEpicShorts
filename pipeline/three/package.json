@@ -1,0 +1,7 @@
+{
+  "name": "littleepic-three",
+  "private": true,
+  "type": "module",
+  "description": "2.5D cut-out shorts in three.js, rendered frame by frame in a local headless browser",
+  "dependencies": { "three": "0.187.0" }
+}
