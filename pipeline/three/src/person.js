@@ -196,10 +196,10 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(H, tmesh(G.sphere(0.018, 10, 8), '#f5cf5a', { outline: 0 }), 0, 0.15, 0.16);
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.04, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
   } else if (o.ranger) { // park ranger campaign hat (wide flat brim, pinched crown, leather band) + short hair
-    hatG = new THREE.Group(); H.add(hatG); hatG.position.set(0, 0.1, -0.005); hatG.rotation.x = -0.06;
+    hatG = new THREE.Group(); H.add(hatG); hatG.position.set(0, 0.085, -0.005); hatG.rotation.x = -0.06;
     put(hatG, tmesh(G.cyl(0.29, 0.29, 0.014, 36), o.ranger, { outline: 0.8 }), 0, 0.0, 0);
-    put(hatG, tmesh(G.cyl(0.07, 0.165, 0.17, 4), o.ranger, { outline: 0.9 }), 0, 0.09, 0, 0, Math.PI / 4, 0);
-    put(hatG, tmesh(G.cyl(0.166, 0.168, 0.03, 4), '#5e3a24', { outline: 0.3 }), 0, 0.02, 0, 0, Math.PI / 4, 0);
+    put(hatG, tmesh(G.cyl(0.08, 0.2, 0.17, 4), o.ranger, { outline: 0.9 }), 0, 0.09, 0, 0, Math.PI / 4, 0);
+    put(hatG, tmesh(G.cyl(0.198, 0.202, 0.03, 4), '#5e3a24', { outline: 0.3 }), 0, 0.02, 0, 0, Math.PI / 4, 0);
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.042, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.03, -0.03, 0, 0, 0, 0.45, 0.85, 0.95);
     hairTop = put(H, tmesh(G.sphere(0.168, 28, 16), o.hair, { outline: 0.9 }), 0, 0.05, -0.02, 0, 0, 0, 1.0, 0.62, 1.0); // seen when the hat is off
   } else if (o.flatcap) {
@@ -279,6 +279,8 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       else if (name === 'handR') arms[0].hand.getWorldPosition(v);
       else if (name === 'handL') arms[1].hand.getWorldPosition(v);
       else if (name === 'feet') root.getWorldPosition(v);
+      else if (name === 'footR') legs[0].knee.localToWorld(v.set(0, -0.345, 0.06)); // top of the right shoe
+      else if (name === 'footL') legs[1].knee.localToWorld(v.set(0, -0.345, 0.06));
       return v;
     },
   };

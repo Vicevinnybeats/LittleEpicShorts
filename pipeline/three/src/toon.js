@@ -13,10 +13,17 @@ export const LIGHT_U = {
 };
 
 const VERT = /* glsl */`
-varying vec3 vN; varying vec3 vW; varying float vDist;
+varying vec3 vN; varying vec3 vW; varying float vDist; varying vec3 vIC;
 void main(){
-  vec4 w = modelMatrix * vec4(position, 1.0);
-  vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
+  vec4 lp = vec4(position, 1.0); vec3 ln = normal; vIC = vec3(1.0);
+#ifdef USE_INSTANCING
+  lp = instanceMatrix * lp; ln = mat3(instanceMatrix) * ln;
+#endif
+#ifdef USE_INSTANCING_COLOR
+  vIC = instanceColor;
+#endif
+  vec4 w = modelMatrix * lp;
+  vW = w.xyz; vN = normalize(mat3(modelMatrix) * ln);
   vec4 mv = viewMatrix * w; vDist = -mv.z;
   gl_Position = projectionMatrix * mv;
 }`;
@@ -25,7 +32,7 @@ const FRAG = /* glsl */`
 uniform vec3 uColor; uniform float uSpec; uniform float uFogAmt; uniform float uFlat;
 uniform vec3 uKey, uKeyColor, uShadeColor, uRimColor, uFlashDir;
 uniform float uFlash; uniform vec3 uFogColor; uniform float uFogDensity; uniform vec3 uGlobalTint;
-varying vec3 vN; varying vec3 vW; varying float vDist;
+varying vec3 vN; varying vec3 vW; varying float vDist; varying vec3 vIC;
 void main(){
   vec3 n = normalize(vN);
   vec3 v = normalize(cameraPosition - vW);
@@ -33,7 +40,7 @@ void main(){
   float d = dot(n, uKey);
   float band = uFlat > 0.5 ? 1.0 : d > 0.45 ? 1.0 : d > 0.05 ? 0.78 : 0.0;
   vec3 lit = mix(uShadeColor, uKeyColor, band);
-  vec3 col = uColor * lit;
+  vec3 col = uColor * vIC * lit;
   float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * step(0.1, d + 0.4);
   col += uRimColor * smoothstep(0.35, 0.5, rim) * 0.22 * (1.0 - uFlat);
   vec3 h = normalize(uKey + v);
@@ -53,8 +60,12 @@ const OUT_VERT = /* glsl */`
 uniform float uOutlineW; uniform float uScale;
 varying float vDist;
 void main(){
-  vec4 w = modelMatrix * vec4(position, 1.0);
-  vec3 n = normalize(mat3(modelMatrix) * normal);
+  vec4 lp = vec4(position, 1.0); vec3 ln = normal;
+#ifdef USE_INSTANCING
+  lp = instanceMatrix * lp; ln = mat3(instanceMatrix) * ln;
+#endif
+  vec4 w = modelMatrix * lp;
+  vec3 n = normalize(mat3(modelMatrix) * ln);
   vec4 mv0 = viewMatrix * w;
   float k = clamp(-mv0.z * 0.6, 0.25, 6.0); // thinner up close, thicker far away (constant-ish on screen)
   w.xyz += n * uOutlineW * uScale * k;
@@ -126,4 +137,13 @@ export function rbox(w, h, d, r = 0.02) {
   }
   geo.computeVertexNormals();
   return geo;
+}
+
+// instanced toon mesh + outline: mats = array of Matrix4, cols = optional array of THREE.Color (tints uColor)
+export function tinst(geo, color, mats, cols = null, opts = {}) {
+  const g = new THREE.Group();
+  const mk = (mat) => { const m = new THREE.InstancedMesh(geo, mat, mats.length); mats.forEach((x, i) => m.setMatrixAt(i, x)); if (cols && mat !== undefined) cols.forEach((c, i) => m.setColorAt(i, c)); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); return m; };
+  const body = mk(toon(color, opts)); g.add(body);
+  if (opts.outline !== 0) { const o = new THREE.InstancedMesh(geo, inkMat(opts.outline ?? 1, opts.fog ?? 1), mats.length); mats.forEach((x, i) => o.setMatrixAt(i, x)); o.computeBoundingSphere(); g.add(o); }
+  g.userData.mesh = body; return g;
 }
