@@ -23,6 +23,14 @@ export const PRESETS = {
   // Bruno Honke: villager, ex-medic: wool coat, flat cap, scarf, clean-shaven
   honke: { shirt: '#d9cdb5', trousers: '#4a3c30', shoes: '#2a1f1c', hair: '#7a6a5a', jacket: '#5e4a36', scarf: '#8a2f2a', flatcap: '#3e3a36', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.5 },
   clerk: { shirt: '#e9e2d4', trousers: '#4b4e5a', shoes: '#2a1f1c', hair: '#2a2426', jacket: '#6b5a4a', tie: '#2f6267', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4 },
+  // Day 3: Violet Jessop (stewardess 1911-12: black dress, white apron + cap; Britannic 1916: VAD nurse, grey-blue dress,
+  // white apron with a red cross, white veil), ship's officer (navy, peaked cap, clean-shaven), passengers 1912
+  violet: { shirt: '#22202a', trousers: '#22202a', shoes: '#1d1a24', hair: '#5a3424', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, apron: '#f4efe6', maid: true, collar: '#f4efe6' },
+  violetCoat: { shirt: '#3e4a5e', trousers: '#3e4a5e', shoes: '#1d1a24', hair: '#5a3424', jacket: '#3e4a5e', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, hat: '#2a2a36' },
+  violetNurse: { shirt: '#7f97b0', trousers: '#7f97b0', shoes: '#1d1a24', hair: '#5a3424', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, apron: '#f4efe6', redCross: true, veil: '#f4efe6', collar: '#f4efe6' },
+  violetWet: { shirt: '#7f97b0', trousers: '#7f97b0', shoes: '#1d1a24', hair: '#4a2a1e', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, apron: '#dfe6e6', redCross: true, collar: '#f4efe6' },
+  officer: { shirt: '#f4efe6', trousers: '#1d2433', shoes: '#14121a', hair: '#4a3328', jacket: '#1d2433', tie: '#14121a', peaked: '#1d2433', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3 },
+  mother: { shirt: '#6a3a4a', trousers: '#6a3a4a', shoes: '#2a1f1c', hair: '#2a1a14', jacket: '#4a3a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.1, female: true, skirt: true, longSkirt: true, bun: false, shawl: '#9a7a5a' },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
 };
 
@@ -36,7 +44,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   const legs = [];
   for (const s of [-1, 1]) {
     const hip = piv(hips, s * 0.09, 0, 0);
-    const legCol = o.skirt ? '#d99a80' : o.trousers;
+    const legCol = o.longSkirt ? '#2a2226' : o.skirt ? '#d99a80' : o.trousers;
     put(hip, tmesh(G.capsule(o.skirt ? 0.058 : 0.068, 0.26), legCol), 0, -0.19, 0);
     const knee = piv(hip, 0, -0.4, 0);
     put(knee, tmesh(G.capsule(o.skirt ? 0.05 : 0.06, 0.26), legCol), 0, -0.17, 0);
@@ -54,7 +62,18 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
   // skirt: a short flared cone from the waist; it follows the hips (lies flat when seated)
   let skirt = null;
-  if (o.skirt) skirt = put(hips, tmesh(G.cyl(0.17, 0.235, 0.36, 28), o.trousers, { outline: 0.9 }), 0, -0.14, 0, 0, 0, 0, 1.05, 1, 0.85);
+  if (o.skirt && !o.longSkirt) skirt = put(hips, tmesh(G.cyl(0.17, 0.235, 0.36, 28), o.trousers, { outline: 0.9 }), 0, -0.14, 0, 0, 0, 0, 1.05, 1, 0.85);
+  if (o.longSkirt) { // ankle-length 1910s skirt (+ apron panel); the group swings forward when seated
+    skirt = new THREE.Group(); skirt.position.set(0, -0.14, 0); hips.add(skirt);
+    put(skirt, tmesh(G.cyl(0.17, 0.3, 0.74, 28), o.trousers, { outline: 0.9 }), 0, -0.23, 0, 0, 0, 0, 1.05, 1, 0.85);
+    if (o.apron) put(skirt, tmesh(G.box(0.3, 0.62, 0.02), o.apron, { outline: 0.6 }), 0, -0.19, 0.2, 0.12);
+  }
+  if (o.apron) { // bib apron on the chest
+    put(torso, tmesh(G.box(0.2, 0.26, 0.02), o.apron, { outline: 0.6 }), 0, 0.3, 0.135, -0.05);
+    put(torso, tmesh(G.cyl(0.178, 0.178, 0.04), o.apron, { outline: 0.5 }), 0, 0.12, 0, 0, 0, 0, 1.08, 1, 0.8);
+    if (o.redCross) { put(torso, tmesh(G.box(0.08, 0.025, 0.01), '#c8322c', { outline: 0 }), 0, 0.33, 0.148, -0.05); put(torso, tmesh(G.box(0.025, 0.08, 0.01), '#c8322c', { outline: 0 }), 0, 0.33, 0.148, -0.05); }
+  }
+  if (o.shawl) put(torso, tmesh(G.sphere(0.2, 24, 16), o.shawl, { outline: 0.9 }), 0, 0.5, -0.01, 0, 0, 0, 1.15, 0.5, 0.85);
   if (o.gown) put(torso, tmesh(G.cyl(0.19, 0.2, 0.5, 24), o.shirt, { outline: 0.9 }), 0, 0.2, 0, 0, 0, 0, 1.05, 1, 0.8);
   if (o.jacket) { // shirt V + tie under the jacket
     put(torso, tmesh(G.box(0.09, 0.16, 0.02), o.shirt, { outline: 0.5 }), 0, 0.5, 0.125, -0.12);
@@ -66,7 +85,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(torso, tmesh(G.box(0.07, 0.07, 0.01), o.shirt, { outline: 0.5 }), -0.075, 0.43, 0.122, -0.15);
   }
   // collar
-  for (const s of [-1, 1]) put(torso, tmesh(G.box(0.07, 0.045, 0.012), o.jacket ? o.shirt : o.shirt, { outline: 0.6 }), s * 0.045, 0.565, 0.1, -0.5, 0, s * 0.5);
+  for (const s of [-1, 1]) put(torso, tmesh(G.box(0.07, 0.045, 0.012), o.collar || o.shirt, { outline: 0.6 }), s * 0.045, 0.565, 0.1, -0.5, 0, s * 0.5);
   // neck
   put(torso, tmesh(G.cyl(0.05, 0.055, 0.12), SKIN_D, { outline: 0.6 }), 0, 0.6, 0);
 
@@ -154,7 +173,16 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.06, 18, 14), o.hair, { outline: 0.7 }), s2 * 0.15, 0.02, -0.02, 0, 0, 0, 0.55, 1.15, 1.0);
     if (o.bun) put(H, tmesh(G.sphere(0.075, 20, 14), o.hair, { outline: 0.8 }), 0, -0.03, -0.17);
     else { put(H, tmesh(G.sphere(0.15, 24, 16), o.hair, { outline: 0.9 }), 0, -0.13, -0.06, 0, 0, 0, 1.12, 1.05, 0.7); }
+    if (o.maid) { put(H, tmesh(G.cyl(0.11, 0.12, 0.035, 24), '#f4efe6', { outline: 0.6 }), 0, 0.155, -0.02, -0.35, 0, 0); put(H, tmesh(G.box(0.2, 0.04, 0.02), '#f4efe6', { outline: 0.5 }), 0, 0.15, 0.06, -0.5, 0, 0); }
+    if (o.veil) { put(H, tmesh(G.sphere(0.185, 28, 16), o.veil, { outline: 0.9 }), 0, 0.04, -0.04, 0, 0, 0, 1.02, 0.9, 1.0); put(H, tmesh(G.box(0.3, 0.32, 0.04), o.veil, { outline: 0.7 }), 0, -0.12, -0.13, 0.15, 0, 0); put(H, tmesh(G.box(0.3, 0.04, 0.02), o.veil, { outline: 0.5 }), 0, 0.12, 0.12, -0.6, 0, 0); }
+    if (o.hat) { put(H, tmesh(G.cyl(0.24, 0.24, 0.02, 28), o.hat, { outline: 0.7 }), 0, 0.12, 0, -0.15, 0, 0); put(H, tmesh(G.cyl(0.12, 0.14, 0.09, 24), o.hat, { outline: 0.7 }), 0, 0.17, -0.01, -0.15, 0, 0); put(H, tmesh(G.torus(0.13, 0.012), '#8a2f3a', { outline: 0 }), 0, 0.15, -0.01, Math.PI / 2 - 0.15, 0, 0); }
     if (o.cap) { put(H, tmesh(G.cyl(0.085, 0.095, 0.06, 24), o.jacket, { outline: 0.6 }), 0.03, 0.165, 0.01, -0.25, 0, 0.18); put(H, tmesh(G.box(0.07, 0.012, 0.012), '#f5cf5a', { outline: 0 }), 0.035, 0.162, 0.1, -0.25, 0, 0.18); }
+  } else if (o.peaked) { // officer's peaked cap + short hair at the sides
+    put(H, tmesh(G.cyl(0.17, 0.155, 0.1, 28), o.peaked, { outline: 0.9 }), 0, 0.14, -0.01, -0.1, 0, 0, 1.05, 1, 1.05);
+    put(H, tmesh(G.cyl(0.158, 0.158, 0.03, 28), '#14121a', { outline: 0.4 }), 0, 0.1, -0.005, -0.1, 0, 0, 1.05, 1, 1.05);
+    put(H, tmesh(G.box(0.18, 0.015, 0.09), '#14121a', { outline: 0.5 }), 0, 0.095, 0.15, 0.3, 0, 0);
+    put(H, tmesh(G.sphere(0.018, 10, 8), '#f5cf5a', { outline: 0 }), 0, 0.15, 0.16);
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.04, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
   } else if (o.flatcap) {
     put(H, tmesh(G.sphere(0.172, 28, 16), o.flatcap, { outline: 1 }), 0, 0.06, -0.005, 0, 0, 0, 1.02, 0.55, 1.05);
     put(H, tmesh(G.box(0.2, 0.02, 0.1), o.flatcap, { outline: 0.6 }), 0, 0.075, 0.15, 0.25, 0, 0);
@@ -181,7 +209,8 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       L.hip.rotation.x = -sw * 0.45 * a - e.sit * 1.5;
       L.knee.rotation.x = Math.max(0, Math.sin(ph + (i ? Math.PI : 0) + 0.8)) * 0.7 * a + (e.knee ?? e.sit) * 1.5;
     });
-    if (skirt) { skirt.rotation.x = -e.sit * 1.2; skirt.position.set(0, -0.14 + e.sit * 0.05, e.sit * 0.12); skirt.scale.set(1.05, 1 - e.sit * 0.25, 0.85 + e.sit * 0.15); }
+    if (skirt && o.longSkirt) { skirt.rotation.x = -e.sit * 1.45; skirt.position.set(0, -0.1 + e.sit * 0.05, e.sit * 0.05); }
+    else if (skirt) { skirt.rotation.x = -e.sit * 1.2; skirt.position.set(0, -0.14 + e.sit * 0.05, e.sit * 0.12); skirt.scale.set(1.05, 1 - e.sit * 0.25, 0.85 + e.sit * 0.15); }
     body.position.y = Math.abs(Math.cos(ph)) * 0.03 * a - e.sit * 0.36;
     torso.rotation.x = e.hunch + a * 0.04;
     torso.rotation.y = e.bodyYaw;

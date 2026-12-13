@@ -296,7 +296,7 @@ export function makeCrewRoom() {
   const out = new THREE.Group(); out.position.set(2.4, 0, -30); g.add(out);
   const p1 = makeDC9({ ol: 3, fog: 0.5 }); p1.rotation.y = 1.2; p1.position.set(-6, 1.8, -10); out.add(p1);
   const p2 = makeDC9({ ol: 3, fog: 0.6 }); p2.rotation.y = -0.4; p2.position.set(14, 1.8, -30); out.add(p2);
-  put(out, tmesh(G.box(120, 0.2, 120), '#c9c7bf', { outline: 0, fog: 0.5 }), 0, -0.1, 0);
+  put(out, tmesh(G.box(120, 0.2, 120), '#c9c7bf', { outline: 0, fog: 0.5 }), 0, -0.16, 0);
   // desks with typewriters, phones, papers, lamps
   const desk = (x, z, ry) => {
     const d = new THREE.Group(); d.position.set(x, 0, z); d.rotation.y = ry; g.add(d);
