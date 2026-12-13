@@ -1,0 +1,27 @@
+name: voice
+# Voice only: Gemini TTS + word timings for one episode folder -> artifact "voice" (7 days). Free, no GPU.
+on:
+  workflow_dispatch:
+    inputs:
+      episode: { description: "episodes/<folder>", required: true }
+env:
+  EP: episodes/${{ github.event.inputs.episode }}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Gemini voice + word timings
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          [ -n "$GEMINI_API_KEY" ] || { echo "::error::GEMINI_API_KEY secret missing"; exit 1; }
+          pip install -q numpy soundfile scipy faster-whisper
+          V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Rasalgethi'))")
+          STYLE=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice_style',''))")
+          python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
+          python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
+      - uses: actions/upload-artifact@v4
+        with: { name: voice, path: build, retention-days: 7 }
