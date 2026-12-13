@@ -29,6 +29,10 @@ export const PRESETS = {
   violetCoat: { shirt: '#3e4a5e', trousers: '#3e4a5e', shoes: '#1d1a24', hair: '#5a3424', jacket: '#3e4a5e', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, hat: '#2a2a36' },
   violetNurse: { shirt: '#7f97b0', trousers: '#7f97b0', shoes: '#1d1a24', hair: '#5a3424', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, apron: '#f4efe6', redCross: true, veil: '#f4efe6', collar: '#f4efe6' },
   violetWet: { shirt: '#7f97b0', trousers: '#7f97b0', shoes: '#1d1a24', hair: '#4a2a1e', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, longSkirt: true, bun: true, apron: '#dfe6e6', redCross: true, collar: '#f4efe6' },
+  // Day 4: Roy Sullivan, Shenandoah park ranger (grey-green shirt, dark green trousers, campaign hat), young + older
+  roy: { shirt: '#9aa385', trousers: '#3d4a36', shoes: '#3a2a1e', hair: '#4a3328', jacket: null, tie: '#3d4a36', ranger: '#8a6a44', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.15 },
+  royOld: { shirt: '#9aa385', trousers: '#3d4a36', shoes: '#3a2a1e', hair: '#8a8478', jacket: null, tie: '#3d4a36', ranger: '#8a6a44', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.55 },
+  royFish: { shirt: '#6a7a8a', trousers: '#4a4436', shoes: '#3a2a1e', hair: '#8a8478', jacket: '#5a6a4a', ranger: '#6a5a44', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.6 },
   officer: { shirt: '#f4efe6', trousers: '#1d2433', shoes: '#14121a', hair: '#4a3328', jacket: '#1d2433', tie: '#14121a', peaked: '#1d2433', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3 },
   mother: { shirt: '#6a3a4a', trousers: '#6a3a4a', shoes: '#2a1f1c', hair: '#2a1a14', jacket: '#4a3a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.1, female: true, skirt: true, longSkirt: true, bun: false, shawl: '#9a7a5a' },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
@@ -92,6 +96,10 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   // neck
   put(torso, tmesh(G.cyl(0.05, 0.055, 0.12), SKIN_D, { outline: 0.6 }), 0, 0.6, 0);
 
+  if (o.ranger) { // gold badge (left chest) + brown arrowhead patch on the left shoulder
+    put(torso, tmesh(G.cyl(0.028, 0.028, 0.01, 5), '#e0b84a', { outline: 0.4 }), -0.075, 0.42, 0.13, Math.PI / 2 - 0.12, 0, 0);
+    put(torso, tmesh(G.cyl(0.035, 0.05, 0.012, 3), '#6a4a2a', { outline: 0.4 }), 0.2, 0.46, 0.0, 0, 0, Math.PI / 2);
+  }
   // arms: shoulder -> elbow -> hand
   const arms = [];
   for (const s of [-1, 1]) { // s = -1: his right (screen-left from the front)
@@ -119,6 +127,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   // head
+  let hatG = null, hairTop = null;
   const neck = piv(torso, 0, 0.62, 0);
   const head = piv(neck, 0, 0, 0);
   const H = piv(head, 0, 0.17, 0.0); // head centre
@@ -186,6 +195,13 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(H, tmesh(G.box(0.18, 0.015, 0.09), '#14121a', { outline: 0.5 }), 0, 0.095, 0.15, 0.3, 0, 0);
     put(H, tmesh(G.sphere(0.018, 10, 8), '#f5cf5a', { outline: 0 }), 0, 0.15, 0.16);
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.04, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
+  } else if (o.ranger) { // park ranger campaign hat (wide flat brim, pinched crown, leather band) + short hair
+    hatG = new THREE.Group(); H.add(hatG); hatG.position.set(0, 0.1, -0.005); hatG.rotation.x = -0.06;
+    put(hatG, tmesh(G.cyl(0.29, 0.29, 0.014, 36), o.ranger, { outline: 0.8 }), 0, 0.0, 0);
+    put(hatG, tmesh(G.cyl(0.07, 0.165, 0.17, 4), o.ranger, { outline: 0.9 }), 0, 0.09, 0, 0, Math.PI / 4, 0);
+    put(hatG, tmesh(G.cyl(0.166, 0.168, 0.03, 4), '#5e3a24', { outline: 0.3 }), 0, 0.02, 0, 0, Math.PI / 4, 0);
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.042, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.03, -0.03, 0, 0, 0, 0.45, 0.85, 0.95);
+    hairTop = put(H, tmesh(G.sphere(0.168, 28, 16), o.hair, { outline: 0.9 }), 0, 0.05, -0.02, 0, 0, 0, 1.0, 0.62, 1.0); // seen when the hat is off
   } else if (o.flatcap) {
     put(H, tmesh(G.sphere(0.172, 28, 16), o.flatcap, { outline: 1 }), 0, 0.06, -0.005, 0, 0, 0, 1.02, 0.55, 1.05);
     put(H, tmesh(G.box(0.2, 0.02, 0.1), o.flatcap, { outline: 0.6 }), 0, 0.075, 0.15, 0.25, 0, 0);
@@ -202,7 +218,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   const state = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0,
-    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
+    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
 
   function apply() {
     const e = state, ph = e.walk * Math.PI * 2, a = e.walkAmt;
@@ -235,9 +251,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       // upper lid rotates down to close; at open=1 it sits above the iris
       E.upper.rotation.x = 1.5 - 2.55 * Math.min(1.22, open);
       E.lower.rotation.x = 0.9 * Math.min(1, open) + 0.15;
+      E.brow.visible = !e.noBrows;
       E.brow.position.y = 0.078 + e.brow * 0.018;
       E.brow.rotation.z = E.s * (-e.worry * 0.35 + e.brow * 0.05);
     });
+    if (hatG) { hatG.visible = !e.hatOff; }
     mLine.visible = e.mouth === 'line'; mO.visible = e.mouth === 'o'; mOpen.visible = e.mouth === 'open';
     const talk = e.talk > 0 ? (0.5 + 0.5 * Math.sin(e.talk * 40)) : 0;
     mO.scale.set(1 + e.mouthOpen * 0.3, 1.2 + e.mouthOpen * 0.9, 0.4);
