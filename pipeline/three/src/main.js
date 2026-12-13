@@ -1,5 +1,6 @@
 // Scene assembly + deterministic renderAt(t). Used live in a browser (index.html) and by record.mjs.
 import * as THREE from 'three';
+THREE.ColorManagement.enabled = false;
 import { PAL, rng } from './draw.js';
 import { part, SCENE_U } from './layer.js';
 import { makeCharacter } from './character.js';
