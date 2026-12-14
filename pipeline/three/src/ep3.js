@@ -288,7 +288,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(vio); return { pos: f.clone().add(V(lerp(0.6, 0.9, u), lerp(-0.6, -0.4, u), 2.6)), look: f.clone().add(V(0, 0.6, -2)), lens: 26, focus: f, fstop: 4 }; });
   // 37 "People called her Miss Unsinkable.": low hero angle, the ship's bow behind her
   shot(76.3, 78.55, 'deck', 'day', (tv, u) => { place(vio, 2.2, 0, 0, Math.PI / 2 + 2.4); vio.set({ yaw: 0.2, lookX: 0.2, lookY: 0.15, eyeOpen: 1.05, brow: 0.3, mouth: 'line', blink: blinkAt(tv, 3), armR: 0.1, crossR: -0.2 }); deckPeople(tv, 'day'); },
-    (tv, u) => { const f = face(vio); const a = lerp(-0.6, -0.2, ease(u)); return { pos: f.clone().add(V(Math.sin(a) * 1.6, -0.9, Math.cos(a) * 1.6)), look: f.clone().add(V(0, -0.1, 0)), lens: 28, focus: f, fstop: 3.2 }; });
+    (tv, u) => { const f = face(vio); const a = vio.root.rotation.y + lerp(-0.6, -0.2, ease(u)); return { pos: f.clone().add(V(Math.sin(a) * 1.6, -0.9, Math.cos(a) * 1.6)), look: f.clone().add(V(0, -0.1, 0)), lens: 28, focus: f, fstop: 3.2 }; });
   // 38 "So... luck?": the night lifeboat again (lantern), slow push
   shot(78.55, 79.7, 'sea', 'nightBoat', (tv, u) => { nightBoat(tv); deck.bundle.visible = false; },
     (tv, u) => { const b = sea.boats[0].position; return { pos: b.clone().add(V(lerp(5, 4, u), 2.2, lerp(6, 5, u))), look: b.clone().add(V(0, 0.8, 0)), lens: 32, focus: b, fstop: 4 }; });
