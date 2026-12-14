@@ -47,6 +47,8 @@ def search(q, by=False, n=20, min_dur=None, max_dur=None, category=None):
     cache = _path('search', hashlib.sha1(url.encode()).hexdigest()[:16] + '.json')
     if os.path.exists(cache):
         d = json.load(open(cache))
+    elif os.environ.get('OV_CACHE_ONLY'):
+        raise RuntimeError('not in the cache yet (OV_CACHE_ONLY): ' + q)
     else:
         raw = _fetch(url)
         d = json.loads(raw)
