@@ -227,7 +227,7 @@ export async function init(canvasEl, words) {
     const d = tv - 23.2; sand.visible = d > 0; sand.children.forEach((m) => { const r = (6 + d * 9) * m.userData.r; m.position.set(Math.cos(m.userData.a) * r, 0.8 + d * 1.5 * m.userData.r, Math.sin(m.userData.a) * r); m.scale.setScalar(1.5 + d * 3); m.material.opacity = 0.5 * Math.exp(-d * 0.8); }); },
     (tv, u) => ({ pos: lv(V(-26, 2.2, 20), V(-24, 2.6, 18), ease(u)), look: V(0, 5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6, shake: tv > 23.2 && tv < 23.8 ? 0.012 : 0 }), { zm: { push: 0.1 } });
   // ===== "Water rushes in.": the upside-down bathroom filling up in the dark
-  shot(24.4, 26.0, 'bath', 'bathDark', (tv, u) => { bathRoll(Math.PI); bwater.visible = true; bwater.position.set(0, lerp(0.3, 1.3, ease(u)), 0); place(hW, 0.2, 0, -0.2, 0.4); hW.set({ shock: 0.8, worry: 1, mouth: 'o', mouthOpen: 0.6, eyeOpen: 1.3, armR: 1.6, elbowR: 1.0, armL: 1.4, elbowL: 1.0, lookY: -0.3, blink: blinkAt(tv, 6) }); },
+  shot(24.4, 26.0, 'bath', 'bathDark', (tv, u) => { bathRoll(Math.PI); bwater.visible = true; bwater.position.set(0, lerp(0.3, 1.3, ease(u)), 0); place(hW, 0.62, 0, -0.2, 0.4); hW.set({ shock: 0.8, worry: 1, mouth: 'o', mouthOpen: 0.6, eyeOpen: 1.3, armR: 1.6, elbowR: 1.0, armL: 1.4, elbowL: 1.0, lookY: -0.3, blink: blinkAt(tv, 6) }); hW.reach('L', R2W(-1.15, 1.0, -0.12)); },
     (tv, u) => { const f = face(hW); return { pos: V(-0.85, 1.65, 1.0), look: f.clone().add(V(0, -0.25, 0)), lens: 18, focus: f, fstop: 2.8, shake: 0.006 }; }, { zm: { push: 0.12, roll: -3 } });
   // "In total darkness, he feels his way along the walls...": wading, hand on the wall
   shot(26.0, 29.9, 'bath', 'bathDark', (tv, u) => { bathRoll(Math.PI); bwater.visible = true; bwater.position.set(0, 1.3, 0); place(hW, lerp(0.75, -0.12, u), 0, -0.95, -Math.PI / 2 + 0.25); hW.set({ walk: tv * 1.4, walkAmt: 0.25, armR: 1.5, elbowR: 0.4, crossR: -0.6, lookX: 0.3, worry: 0.9, eyeOpen: 1.3, mouth: 'o', mouthOpen: 0.2, blink: blinkAt(tv, 7) }); hW.reach('R', V(hW.root.position.x - 0.36, 1.55 + Math.sin(tv * 2.2) * 0.03, -1.265)); },
@@ -277,7 +277,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: lv(V(4.4, 1.8, 12.6), V(5.0, 1.75, 12.0), ease(u)), look: V(8, 1.3, 8.5), lens: 26, focus: V(8, 1.4, 8), fstop: 4 }), { zm: { push: 0.1, pan: 0.1 } });
   // "They didn't expect to find anyone alive.": a diver swims through the flooded room, torch beam
   shot(60.0, 63.4, 'bed', 'deepNight', (tv, u) => { wreckAt(8, 0.6); swim(dv1, lerp(-9, -6, u), 6.5, lerp(5, 3.5, u), 2.2, tv, 0.1); beamAt(0, lampOf(dv1), V(0.8, -0.2, -0.5), 1); },
-    (tv, u) => { const h = head(dv1); return { pos: h.clone().add(V(1.8, 0.5, 2.4)), look: h.clone().add(V(0.6, -0.2, -0.6)), lens: 22, focus: h, fstop: 3 }; }, { zm: { push: 0.08, pan: -0.1 } });
+    (tv, u) => { const h = head(dv1); return { pos: h.clone().add(V(-0.6, -1.5, 2.4)), look: h.clone().add(V(0.3, 0, -0.2)), lens: 22, focus: h, fstop: 3 }; }, { zm: { push: 0.08, pan: -0.1 } });
   // ===== "A diver reaches into the dark... and a hand grabs his."
   shot(63.4, 66.05, 'bed', 'deepNight', (tv, u) => { dHand.visible = true; dHand.position.copy(HANDS).add(V(lerp(-1.4, -0.35, ease(u)), 0, 0)); dHand.rotation.set(0, -Math.PI / 2, 0); dHand.userData.curl(0.15); beamAt(0, HANDS.clone().add(V(-2.2, 0.6, 0.4)), V(1, -0.25, -0.1), 1); },
     (tv, u) => ({ pos: HANDS.clone().add(V(0.3, 0.5, 1.5)), look: HANDS.clone().add(V(-0.3, 0, 0)), lens: 30, focus: HANDS.clone().add(V(-0.5, 0, 0)), fstop: 2.8 }), { zm: { push: 0.14 } });
