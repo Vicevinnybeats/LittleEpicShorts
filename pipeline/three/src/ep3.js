@@ -3,6 +3,7 @@
 // No-victims rule: only living, calm people are shown; ships are seen from afar when they sink.
 // Shot times are VOICE times; scene time = voice + O.
 import * as THREE from 'three';
+import { zelvaMove } from './zcam.js';
 THREE.ColorManagement.enabled = false;
 import { PAL } from './draw.js';
 import { SCENE_U } from './layer.js';
@@ -314,6 +315,56 @@ export async function init(canvasEl, words) {
     corr.extras.forEach((e, i) => { const z = ((tv * (i % 2 ? 0.9 : -0.8) + i * 6) % 20 + 20) % 20 - 10; e.position.set(i % 2 ? 0.55 : -0.55, 0, z - 6); e.rotation.y = i % 2 ? 0 : Math.PI; e.userData.walk(tv * 5 + i, 1); });
   }
 
+  // Zelva camera grammar, one preset per shot in shot order (brain/zelva-camera-v2.md).
+  // Sea shots look at ships 100-400 m away, so dolly / crane are 0 there (they scale with the distance).
+  const CAM = [
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0.03 } },    // 0 hook: close in the lifeboat, back to the far ship
+    { zm: { preset: 'drift' } },                                   // 1 dawn, the rescue ship arrives (far subject)
+    { zm: { preset: 'topDownSpin', roll: 6 } },                    // 2 map, three ships
+    { zm: { preset: 'pushFace', dolly: 0.05 } },                   // 3 "Violet Jessop" portrait
+    { zm: { preset: 'craneUp', dolly: 0, crane: 0.08 } },          // 4 the pampas ranch
+    { zm: { preset: 'drift' } },                                   // 5 corridor, tray
+    { zm: { preset: 'slideFaces', slide: 0.1, aim: 1 } },          // 6 "1911", the hull slides past
+    { zm: { preset: 'orbitHero', orbit: 12, crane: 0 } },          // 7 biggest ship in the world
+    { zm: { preset: 'drift', roll: 0.5 } },                        // 8 the warship closes in
+    { zm: { preset: 'crashFace', dolly: 0 } },                     // 9 "HMS Hawke"
+    { zm: { preset: 'pushFace', dolly: 0.05 } },                   // 10 the hole in the side
+    { zm: { preset: 'pullReveal', dolly: 0, crane: 0, push: -0.15 } }, // 11 "stays afloat", wide
+    { zm: { preset: 'pushFace', dolly: 0 } },                      // 12 Violet isn't hurt
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0.04 } },    // 13 "April 1912", the quay
+    { zm: { preset: 'drift' } },                                   // 14 walks along the quay
+    { zm: { preset: 'craneUp', dolly: 0, crane: 0.1 } },           // 15 "The Titanic", up the hull
+    { zm: { preset: 'drift' } },                                   // 16 "four nights later" (far subject)
+    { zm: { preset: 'crashFace', dolly: 0, push: 0.4 } },          // 17 "hits an iceberg"
+    { zm: { preset: 'drift', roll: 0.4 } },                        // 18 ordered into a lifeboat
+    { zm: { preset: 'pushFace', dolly: 0.04 } },                   // 19 the baby in her arms
+    { zm: { preset: 'pullReveal', dolly: -0.08, crane: 0.04 } },   // 20 dawn, the Carpathia
+    { zm: { preset: 'pushFace', dolly: 0 } },                      // 21 a woman grabs the baby
+    { zm: { preset: 'pullReveal', dolly: -0.12, crane: 0.03 } },   // 22 runs off, arms empty
+    { zm: { preset: 'whipTo' } },                                  // 23 "World War One", map (time jump)
+    { zm: { preset: 'drift' } },                                   // 24 Britannic, nurse on deck
+    { zm: { preset: 'slideFaces', slide: 0.12, aim: 0.8 } },       // 25 the ward, rows of beds
+    { zm: { preset: 'orbitHero', orbit: 10, crane: 0, dolly: 0 } }, // 26 "November 1916" (far subject)
+    { zm: { preset: 'crashFace', dolly: 0 } },                     // 27 "hits a mine"
+    { zm: { preset: 'craneUp', dolly: 0, crane: 0, push: -0.15 } }, // 28 sinks in under an hour, wide
+    { zm: { preset: 'groundLookUp', crane: 0 } },                  // 29 the giant propellers above her boat
+    { zm: { preset: 'followFall', dolly: 0, crane: -0.1 } },       // 30 she jumps
+    { zm: { preset: 'drift', roll: 1.2 } },                        // 31 pulled under
+    { zm: { preset: 'crashFace', dolly: 0, push: 0.35 } },         // 32 hits her head on the keel
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0.04 } },    // 33 pulled out
+    { zm: { preset: 'drift' } },                                   // 34 three sister ships, fly-by (far subject)
+    { zm: { preset: 'pullReveal', dolly: -0.15, crane: 0 } },      // 35 "three disasters", map
+    { zm: { preset: 'pushFace', dolly: 0.04 } },                   // 36 she survived them all
+    { zm: { preset: 'drift' } },                                   // 37 back to sea, walks toward us
+    { zm: { preset: 'groundLookUp', crane: 0.04 } },               // 38 "Miss Unsinkable", low hero
+    { zm: { preset: 'pullReveal', dolly: -0.1 } },                 // 39 "So... luck?"
+    { zm: { preset: 'craneUp', dolly: 0, crane: 0.06 } },          // 40 "Or a miracle?", propellers
+    { zm: { preset: 'pushFace', dolly: 0 } },                      // 41 "Tell me below"
+    { zm: { preset: 'pushFace', dolly: 0, push: 0.1 } },           // 42 loop: push into her face
+  ];
+  if (CAM.length !== S.length) console.warn(`ep3 CAM table ${CAM.length} != shots ${S.length}`);
+  S.forEach((sh, i) => Object.assign(sh, CAM[i] || {}));
+
   const CUTS = S.slice(1).map((s) => s.s + O);
   const tmp = new THREE.Vector3();
   function noise(t, f, seed) { return Math.sin(t * f * 6.283 + seed) * 0.6 + Math.sin(t * f * 2.71 * 6.283 + seed * 1.7) * 0.4; }
@@ -354,7 +405,11 @@ export async function init(canvasEl, words) {
     camera.lookAt(c.look);
     const shk = 0.0025 + (c.shake || 0);
     camera.rotateX(noise(t, 0.7, 1) * shk); camera.rotateY(noise(t, 0.55, 2) * shk); camera.rotateZ((c.roll || 0) + noise(t, 0.4, 3) * shk * 0.6);
-    camera.fov = (2 * Math.atan(18 / c.lens) * 180) / Math.PI; camera.updateProjectionMatrix();
+    // Zelva camera grammar (zcam.js presets): dolly / orbit / crane / slide pivot around c.look
+    const si = Math.max(0, S.indexOf(sh));
+    const zk = zelvaMove(camera, sh, u, t, si, c.lens, c);
+    const lens = c.lens * zk;
+    camera.fov = (2 * Math.atan(18 / lens) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
     sea.stars.position.copy(camera.position); deck.stars.position.copy(camera.position);
@@ -373,7 +428,7 @@ export async function init(canvasEl, words) {
     if (c.focusMix !== undefined) fd = 1 / ((1 - c.focusMix) / dist(c.focusA) + c.focusMix / dist(c.focusB));
     else fd = dist(c.focus);
     const du = post.dof.uniforms;
-    du.uFocus.value = fd; du.uF.value = c.lens / 1000; du.uA.value = c.lens / 1000 / (c.fstop || 2.8); du.uSeed.value = (t * 37.1) % 100;
+    du.uFocus.value = fd; du.uF.value = lens / 1000; du.uA.value = lens / 1000 / (c.fstop || 2.8); du.uSeed.value = (t * 37.1) % 100;
 
     const dir = new THREE.Vector2();
     CUTS.forEach((ct, i) => { const k = Math.exp(-(((t - ct) / 0.05) ** 2)); dir.x += k * (i % 2 ? 0.05 : -0.05); });

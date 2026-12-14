@@ -129,7 +129,7 @@ export async function init(canvasEl, words) {
   };
   { // calibrate the sticks: on the outer console, a comfortable reach forward-down from each pilot's shoulder
     plane(0, 0, 0, 0, 0, 0, { ck: true }); pilots(0, {}, {}, { sHand: 0, kHand: 0 });
-    [[0, sully, -1], [1, skiles, 1]].forEach(([i, p, s]) => { const w = rel(p, 0.3, s * 0.36, -0.34); const l = CK.worldToLocal(w.clone()); const st = CKU.sticks[i]; st.position.set(l.x, l.y - 0.17, l.z); const con = CKU.cons[i]; const h = l.y - 0.17; con.position.set(l.x + s * 0.04, h / 2, l.z + 0.05); con.scale.set(1, h / 0.62, 1); });
+    [[0, sully, -1], [1, skiles, 1]].forEach(([i, p, s]) => { p.reach(s < 0 ? 'L' : 'R', rel(p, 0.3, s * 0.36, -0.34), { quiet: true }); const w = p.point(s < 0 ? 'handL' : 'handR'); const l = CK.worldToLocal(w.clone()); const st = CKU.sticks[i]; st.position.set(l.x, l.y - 0.17, l.z); const con = CKU.cons[i]; const h = l.y - 0.17; con.position.set(l.x + s * 0.04, h / 2, l.z + 0.05); con.scale.set(1, h / 0.62, 1); });
     CKU.qrh.visible = false;
   }
   const warnOn = (tv, on) => { CKU.warn.forEach((w) => { w.visible = on && Math.sin(tv * 12) > -0.2; }); };
@@ -142,10 +142,10 @@ export async function init(canvasEl, words) {
   // cabin passengers (my two, in row 3; the generic ones near them are hidden)
   const ROWZ = (r) => 0.2 - r * 0.85;
   const SEAT_A = V(-0.62, 0, ROWZ(3)), SEAT_B = V(-1.15, 0, ROWZ(3));
-  cab.pax.forEach((m) => { const p = m.position; if ((Math.abs(p.z - SEAT_A.z) < 0.3 && p.x < 0) || (Math.abs(p.z - ROWZ(4)) < 0.3 && p.x < 0)) m.userData.hide = true; });
-  const backTop = (x, row) => C(x, 1.06, ROWZ(row) + 0.27); // rear face of the seat back of a row, near the top
+  cab.pax.forEach((m) => { const p = m.position; if (Math.abs(p.z - SEAT_A.z) < 0.3 && p.x < 0) m.userData.hide = true; });
+  const backTop = (x, row) => C(x, 1.06, ROWZ(row) + 0.29); // rear face of the seat back of a row (the row in front of row r is r + 1: they face -z)
   const paxSeat = (p, seat, tv, s = {}, seed = 3) => { const w = C(seat.x, 0, seat.z + 0.02); place(p, w.x, w.y, w.z, Math.PI); p.set({ sit: 1, blink: blinkAt(tv, seed), armR: 0.5, elbowR: 1.2, armL: 0.5, elbowL: 1.2, ...s }); p.sitOn(C(0, 0.51, 0).y); };
-  const brace = (p, seat) => { p.reach('R', backTop(seat.x + 0.1, 2)); p.reach('L', backTop(seat.x - 0.1, 2)); };
+  const brace = (p, seat) => { p.reach('R', backTop(seat.x + 0.1, 4)); p.reach('L', backTop(seat.x - 0.1, 4)); };
 
   // wing crowds and raft crowds (local points on the wings, computed once)
   plane(0, 0, 0, 0);
@@ -244,17 +244,17 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: PL(34, -7, -30), look: PL(0, -1, 0), lens: 24, focus: PL(0, 0, 0), fstop: 8 }), { zm: { preset: 'pullReveal' } });
   // "Over New York City.": high above the river: the plane small between the skylines, the bridge far behind
   shot(2.66, 4.3, 'ny', 'winter', (tv, u) => { hookPlane(LOOPK(tv), tv); },
-    (tv, u) => { const p = AL.position.clone(); return { pos: p.clone().add(V(180, 160, -260)), look: p.clone().add(V(-10, -30, 120)), lens: 24, focus: p, fstop: 11 }; }, { zm: { preset: 'craneUp' } });
+    (tv, u) => { const p = AL.position.clone(); return { pos: p.clone().add(V(50, 55, -150)), look: p.clone().add(V(0, -25, 160)), lens: 24, focus: p, fstop: 11 }; }, { zm: { preset: 'craneUp' } });
   // "With 155 people on board.": the cabin, rows of faces
-  const cabinCast = (tv, s = {}) => { cab.pax.forEach((m) => { m.visible = !m.userData.hide; }); paxSeat(pA, SEAT_A, tv, { lookX: 0.1, ...s }, 3); paxSeat(pB, SEAT_B, tv, { lookX: 0.2, lookY: 0.1 }, 5); };
-  shot(4.3, 5.7, 'cabin', 'cabin', (tv, u) => { cabinCast(tv); pA.reach('R', backTop(SEAT_A.x + 0.1, 2)); },
-    (tv, u) => ({ pos: C(0.05, 1.35, ROWZ(1) - 0.2), look: C(-0.85, 1.05, ROWZ(3)), lens: 22, focus: face(pA), fstop: 2.8 }), { zm: { preset: 'slideFaces' } });
+  const cabinCast = (tv, s = {}) => { cab.pax.forEach((m) => { m.visible = !m.userData.hide; }); paxSeat(pA, SEAT_A, tv, { lookX: 0.1, hunch: 0.3, ...s }, 3); paxSeat(pB, SEAT_B, tv, { lookX: 0.2, lookY: 0.1 }, 5); };
+  shot(4.3, 5.7, 'cabin', 'cabin', (tv, u) => { cabinCast(tv); pA.reach('R', backTop(SEAT_A.x + 0.1, 4)); },
+    (tv, u) => ({ pos: C(0.1, 1.4, ROWZ(5) - 0.1), look: C(-0.85, 1.0, ROWZ(3)), lens: 22, focus: face(pA), fstop: 2.8 }), { zm: { preset: 'slideFaces' } });
   // "...on board.": her hands grip the seat back in front
   shot(5.7, 7.08, 'cabin', 'cabin', (tv, u) => { cabinCast(tv, { brow: 0.5, worry: 0.4, lookY: -0.1 }); brace(pA, SEAT_A); },
-    (tv, u) => { const h = pA.point('handR'); return { pos: C(0.08, 1.3, ROWZ(2) + 0.1), look: lv(h, face(pA), 0.45), lens: 26, focus: h, fstop: 2.4 }; }, { zm: { preset: 'pushFace' } });
+    (tv, u) => { const h = pA.point('handR'); return { pos: C(0.05, 1.3, ROWZ(4) - 0.35), look: lv(h, face(pA), 0.45), lens: 26, focus: h, fstop: 2.4 }; }, { zm: { preset: 'pushFace' } });
   // "And everyone lived.": the plane floating in the river, people on the wings, a ferry closing in
   shot(7.08, 9.16, 'ny', 'winter', (tv, u) => { float(tv); rafts(true); crowdOn(tv, 1, 1); fleet(tv, 0.45 + 0.1 * u); },
-    (tv, u) => ({ pos: PL(-46, 22, -40), look: PL(0, 0, 4), lens: 22, focus: PL(0, 0, 0), fstop: 8 }), { zm: { preset: 'pullReveal' } });
+    (tv, u) => ({ pos: PL(-26, 12, -24), look: PL(0, 0, 4), lens: 22, focus: PL(0, 0, 0), fstop: 8 }), { zm: { preset: 'pullReveal' } });
 
   // ===== "Chesley Sullenberger.": the captain in his seat (climbing out over the city)
   const ck = (pos, yaw) => plane(pos.x, pos.y, pos.z, yaw, 0, 0, { ck: true });
@@ -267,29 +267,29 @@ export async function init(canvasEl, words) {
   const APW = (x, y, z) => V(x, y, z).add(AP.O);
   const sullyWalk = (u) => { walkTo(sully, APW(-170, AP.RWY_Y, 300), APW(-178, AP.RWY_Y, 300), u, 7); sully.set({ ...CALM, lookX: 0.1 }); const r = rightOf(sully), b = fwdOf(sully); const top = sully.root.position.clone().addScaledVector(r, 0.3).addScaledVector(b, -0.12).add(V(0, 0.86, 0)); bag.visible = true; bag.rotation.set(0.18, sully.root.rotation.y, 0); bag.position.set(0, 0, 0); bag.updateMatrixWorld(true); const off = bag.localToWorld(BAG_TOP.clone()); bag.position.copy(top).sub(off); bag.position.y = Math.max(bag.position.y, AP.RWY_Y + 0.0); sully.reach('R', top); };
   shot(12.5, 14.48, 'ny', 'winter', (tv, u) => { plane(AP.O.x - 220, AP.RWY_Y + 3.9, AP.O.z + 330, Math.PI, 0, 0, { gear: true }); engines(tv, 'run'); sullyWalk(u); },
-    (tv, u) => { const f = face(sully); return { pos: APW(-171.5, AP.RWY_Y + 0.45, 302.6), look: f.clone().add(V(0, 0.3, 0)), lens: 20, focus: f, fstop: 4 }; }, { zm: { preset: 'groundLookUp' } });
+    (tv, u) => { const f = face(sully); return { pos: APW(-166.5, AP.RWY_Y + 0.5, 302.2), look: f.clone().add(V(-1.5, 0.5, -0.6)), lens: 20, focus: f, fstop: 4 }; }, { zm: { preset: 'groundLookUp' } });
   // "January 2009.": the airport in the snow, the plane taxiing out, the skyline far off in the haze
   const TAXI = (u) => APW(lerp(300, 180, u), AP.RWY_Y + 3.9, 140);
   shot(14.48, 16.22, 'ny', 'winter', (tv, u) => { const p = TAXI(u); plane(p.x, p.y, p.z, Math.PI / 2, 0, 0, { gear: true }); engines(tv, 'run'); },
-    (tv, u) => { const p = AL.position.clone(); return { pos: p.clone().add(V(70, 34, 70)), look: p.clone().add(V(-30, 0, -10)), lens: 22, focus: p, fstop: 8 }; }, { zm: { preset: 'pullReveal' } });
+    (tv, u) => { const p = AL.position.clone(); return { pos: p.clone().add(V(34, 14, 38)), look: p.clone().add(V(-12, 0, -4)), lens: 22, focus: p, fstop: 8 }; }, { zm: { preset: 'pullReveal' } });
   // "A cold afternoon.": the control tower, steam from the vents, the plane below
   shot(16.22, 17.86, 'ny', 'winter', (tv, u) => { const p = TAXI(0.6 + 0.2 * u); plane(p.x, p.y, p.z, Math.PI / 2, 0, 0, { gear: true }); engines(tv, 'run'); controller(tv, { lookX: -0.3 }); },
     (tv, u) => ({ pos: TCO.clone().add(V(-34, 10, 22)), look: TCO.clone().add(V(0, 1.5, 0)), lens: 26, focus: TCO, fstop: 8 }), { zm: { preset: 'craneDown' } });
   // "His plane takes off from": the take-off run, straight at the lens
-  const RWX = (u) => lerp(500, -560, u);
+  const RWX = (u) => lerp(-260, -640, u);
   shot(17.86, 19.14, 'ny', 'winter', (tv, u) => { plane(AP.O.x + RWX(u), AP.RWY_Y + 3.9, AP.O.z, Math.PI / 2, 0, 0, { gear: true }); engines(tv, 'run'); },
-    (tv, u) => ({ pos: APW(-760, AP.RWY_Y + 1.6, 7), look: AL.position.clone().add(V(0, 1, 0)), lens: 24, focus: AL.position, fstop: 6 }), { zm: { preset: 'rushAtLens' } });
+    (tv, u) => ({ pos: APW(-745, AP.RWY_Y + 1.6, 8), look: AL.position.clone().add(V(0, 1, 0)), lens: 24, focus: AL.position, fstop: 6 }), { zm: { preset: 'rushAtLens' } });
   // "LaGuardia airport.": lift-off, wheels leaving the runway, the skyline far beyond
   shot(19.14, 20.88, 'ny', 'winter', (tv, u) => { const x = lerp(-620, -900, u); plane(AP.O.x + x, AP.RWY_Y + 3.9 + 14 * u * u, AP.O.z, Math.PI / 2, 0.06 + 0.08 * u, 0, { gear: true }); engines(tv, 'run'); },
-    (tv, u) => ({ pos: APW(-640, AP.RWY_Y + 6, 90), look: AL.position.clone().add(V(-20, 4, 0)), lens: 24, focus: AL.position, fstop: 8 }), { zm: { preset: 'pullReveal' } });
+    (tv, u) => ({ pos: APW(-700, AP.RWY_Y + 5, 46), look: AL.position.clone().add(V(-14, 3, 0)), lens: 24, focus: AL.position, fstop: 8 }), { zm: { preset: 'pullReveal' } });
 
   // ===== "Two minutes later...": in the cockpit, Skiles flying, the city below the windscreen
   const D = (tv) => 75 * (25.2 - tv); // distance from the nose to the flock (the hit at 25.2)
-  const geese = (tv) => { flock.visible = true; const d = D(tv); const p = AL.position.clone().addScaledVector(fwdP(), d + 6).add(V(0, -1.6, 0)); flock.position.copy(p); flock.rotation.set(0, AL.rotation.y + Math.PI, 0); flock.userData.update(tv); };
+  const geese = (tv, dd = null) => { flock.visible = true; const d = dd ?? D(tv); const p = AL.position.clone().addScaledVector(fwdP(), d + 6).add(V(0, -1.6, 0)); flock.position.copy(p); flock.rotation.set(0, AL.rotation.y + Math.PI, 0); flock.userData.update(tv); };
   shot(20.88, 22.22, 'ny', 'winter', (tv, u) => { ck(P0, Y0); engines(tv, 'run'); pilots(tv, { lookX: -0.15 }, { lookY: 0.05 }); screensOut(0); },
-    (tv, u) => ({ pos: CKW(0.05, 1.55, 1.05), look: CKW(0.35, 1.0, -1.6), lens: 22, focus: face(skiles), fstop: 3.2 }), { zm: { preset: 'drift' } });
+    (tv, u) => ({ pos: CKW(0.05, 1.55, 1.05), look: CKW(0.3, 0.55, -1.8), lens: 22, focus: face(skiles), fstop: 3.2 }), { zm: { preset: 'drift' } });
   // "birds.": dark dots ahead, filling the windscreen
-  shot(22.22, 22.77, 'ny', 'winter', (tv, u) => { ck(P0, Y0); engines(tv, 'run'); pilots(tv, { lookY: 0.1, brow: 0.5 }, { lookY: 0.1, brow: 0.6, eyeOpen: 1.2 }); geese(tv); screensOut(0); },
+  shot(22.22, 22.77, 'ny', 'winter', (tv, u) => { ck(P0, Y0); engines(tv, 'run'); pilots(tv, { lookY: 0.1, brow: 0.5 }, { lookY: 0.1, brow: 0.6, eyeOpen: 1.2 }); geese(tv, lerp(60, 38, u)); screensOut(0); },
     (tv, u) => { const g = flock.position.clone(); return { pos: CKW(0.25, 1.4, -0.05), look: g, lens: 26, focus: g, fstop: 8 }; }, { zm: { preset: 'crashFace' } });
   // "A flock of big Canada geese.": alongside the flock in their V, the plane coming up behind them
   plane(P0.x, P0.y, P0.z, Y0);
@@ -297,7 +297,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const g = flock.position.clone(); const r = V(Math.cos(Y0), 0, -Math.sin(Y0)); return { pos: g.clone().addScaledVector(r, 9).add(V(0, 1.2, 0)).addScaledVector(fwdP(), 4), look: g.clone().addScaledVector(fwdP(), 3), lens: 24, focus: g, fstop: 5.6 }; }, { zm: { preset: 'slideFaces' } });
   // "...geese.": ahead of the flock looking back: the geese at the lens, the plane's nose growing behind them
   shot(24.14, 25.16, 'ny', 'winter', (tv, u) => { plane(P0.x, P0.y, P0.z, Y0, 0.08); engines(tv, 'run'); geese(tv); },
-    (tv, u) => { const g = flock.position.clone(); return { pos: g.clone().addScaledVector(fwdP(), -9).add(V(0, 1.4, 0)), look: lv(g, AL.position, 0.15), lens: 22, focus: g, fstop: 6 }; }, { zm: { preset: 'rushAtLens' } });
+    (tv, u) => { const g = flock.position.clone(); const r = V(Math.cos(Y0), 0, -Math.sin(Y0)); return { pos: g.clone().addScaledVector(fwdP(), 8).addScaledVector(r, 2.5).add(V(0, 1.6, 0)), look: lv(g, AL.position, 0.35), lens: 22, focus: g, fstop: 6 }; }, { zm: { preset: 'rushAtLens' } });
   // "Thump.": a goose into the left engine, a feather puff, the camera jolts
   const strike = (tv) => { const kL = (tv - 25.2) / 0.7, kR = (tv - 25.98) / 0.7; puffL.userData.set(kL); puffL.position.copy(PL(-5.7, -2.35, -4.3)); puffR.userData.set(kR); puffR.position.copy(PL(5.7, -2.35, -4.3)); };
   shot(25.16, 25.95, 'ny', 'winter', (tv, u) => { plane(P0.x, P0.y, P0.z, Y0, 0.08); engines(tv, tv < 25.2 ? 'run' : 'spin', 0.25 * clamp01((tv - 25.25) / 0.4)); geese(tv); strike(tv); },
@@ -346,7 +346,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: V(NY.PIER_X - 60, 5, -2200), look: V(NY.PIER_X - 120, 2, -2600), lens: 22, focus: V(NY.PIER_X - 110, 1, -2500), fstop: 8 }), { zm: { preset: 'pullReveal' } });
   // "Brace for impact.": heads down, hands on the seat backs
   shot(47.56, 49.32, 'cabin', 'cabin', (tv, u) => { cabinCast(tv, { hunch: 0.6, pitch: 0.4, lookY: -0.6, brow: 0.6, worry: 0.6, eyeOpen: 0.5 }); brace(pA, SEAT_A); pB.set({ hunch: 0.6, pitch: 0.4, lookY: -0.6 }); brace(pB, SEAT_B); },
-    (tv, u) => { const f = face(pA); return { pos: C(-0.2, 1.25, ROWZ(2) + 0.05), look: f.clone().add(V(0, -0.15, 0)), lens: 22, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pushFace' } });
+    (tv, u) => { const f = face(pA); return { pos: C(0.02, 1.2, ROWZ(4) - 0.3), look: f.clone().add(V(0, -0.15, 0)), lens: 22, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pushFace' } });
   // "The plane glides down...": chase, falling with it toward the water
   shot(49.32, 51.22, 'ny', 'winter', (tv, u) => { glide(-3720 + 70 * (tv - 49.32), tv, 0.1); },
     (tv, u) => ({ pos: PL(-18, 16, 48), look: PL(0, -2, -10), lens: 22, focus: PL(0, 0, 0), fstop: 8 }), { zm: { preset: 'followFall' } });
@@ -455,14 +455,15 @@ export async function init(canvasEl, words) {
     applyLight(sh.light);
     sh.cast(tv, u);
 
-    const c = sh.cam(tv, u);
+    let c = sh.cam(tv, u);
+    if (globalThis.__dbgCam) { const d = globalThis.__dbgCam; c = { pos: V(...d.pos), look: V(...d.look), lens: d.lens || 24, focus: V(...d.look), fstop: 16 }; } // debug views (scratch checks only)
     camera.position.copy(c.pos);
     camera.up.set(0, 1, 0);
     if (Math.abs(c.look.clone().sub(c.pos).normalize().y) > 0.98) camera.up.set(0, 0, -1);
     camera.lookAt(c.look);
     const shk = 0.0015 + (c.shake || 0);
     camera.rotateX(noise(t, 0.7, 1) * shk); camera.rotateY(noise(t, 0.55, 2) * shk); camera.rotateZ((c.roll || 0) + noise(t, 0.4, 3) * shk * 0.6);
-    const zk = sh.zm === 'still' ? 1 : zelvaMove(camera, sh, u, t, si, c.lens, c);
+    const zk = sh.zm === 'still' || globalThis.__dbgCam ? 1 : zelvaMove(camera, sh, u, t, si, c.lens, c);
     const lens = c.lens * zk;
     camera.fov = (2 * Math.atan(18 / lens) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

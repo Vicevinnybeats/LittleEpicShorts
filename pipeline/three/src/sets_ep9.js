@@ -72,8 +72,8 @@ export function makeAirliner({ ol = 2.2, fog = 0.35, cockpit = true } = {}) {
     for (let i = 0; i < 12; i++) put(fan, tmesh(G.box(0.12, 0.8, 0.03), '#8a929a', { outline: 0, fog }), Math.cos(i * 0.5236) * 0.5, Math.sin(i * 0.5236) * 0.5, -0.02, 0, 0, i * 0.5236 - Math.PI / 2 + 0.4);
     // smoke: grey puffs behind the exhaust (positions set per frame)
     const sm = new THREE.Group(); e.add(sm);
-    for (let i = 0; i < 14; i++) put(sm, tmesh(G.sphere(0.6, 14, 10), '#8a8a8c', { outline: 0.8, fog }), 0, 0, 0);
-    const smoke = (t, amt = 1) => { sm.visible = amt > 0.01; sm.children.forEach((m, i) => { const k = ((t * 0.9 + i / 14) % 1); m.position.set(Math.sin(i * 2.1 + t) * 0.3 * k * 6, 0.25 * k * 6 + Math.cos(i) * 0.2, 3.6 + k * 26); m.scale.setScalar(amt * (0.6 + k * 2.4)); }); };
+    for (let i = 0; i < 26; i++) put(sm, tmesh(G.sphere(0.6, 14, 10), i % 3 ? '#9a9a9c' : '#7a7a7e', { outline: 0.25, fog }), 0, 0, 0);
+    const smoke = (t, amt = 1) => { sm.visible = amt > 0.01; sm.children.forEach((m, i) => { const k = ((t * 0.7 + i / 26) % 1); m.position.set(Math.sin(i * 2.1 + t * 0.5) * 0.25 * (0.3 + k * 5), 0.2 * k * 5 + Math.cos(i * 1.3) * 0.25 * k, 3.4 + k * 30); m.scale.setScalar(amt * (0.5 + k * 2.6) * (1 - k * k * 0.6)); }); };
     eng[s] = { group: e, fan, smoke, spin: (a) => { fan.rotation.z = a; } };
   }
   // tail: fin + stabilisers
@@ -189,8 +189,8 @@ export function makeNY() {
   };
   for (let z = -5200; z < 4200; z += 62) for (let i = 0; i < 18; i++) {
     const x = NY.PIER_X + 40 + i * 70 + r() * 8; if (r() < 0.12) continue;
-    const mid = Math.exp(-(((z + 100) / 1500) ** 2)), down = Math.exp(-(((z - 3800) / 900) ** 2));
-    const h = 18 + r() * 40 + (mid + down) * (r() < 0.4 ? 120 + r() * 170 : 40 * r()) * Math.exp(-i * 0.03);
+    const mid = Math.exp(-(((z + 300) / 2600) ** 2)), down = Math.exp(-(((z - 3800) / 900) ** 2));
+    const h = 26 + r() * 55 + (mid + down) * (r() < 0.45 ? 110 + r() * 190 : 60 * r()) * Math.exp(-i * 0.025);
     addB(x, z, 30 + r() * 26, 36 + r() * 16, h, 1);
   }
   // New Jersey: low-rise + a few mid towers, Palisades cliffs in the north
@@ -315,7 +315,7 @@ export function makeAirport() {
 
 // ===================== CONTROL TOWER CAB (interior; windows all around, consoles, radar scope) =====================
 // local: floor y 0, the controller sits at the console facing -z (south-west, toward the river); scope at TC.SCOPE
-export const TC = { SEAT: V(0, 0, 1.1), SEAT_Y: 0.5, SCOPE: V(0, 1.02, 0.25), DESK_Y: 0.78 };
+export const TC = { SEAT: V(0, 0, 0.92), SEAT_Y: 0.5, SCOPE: V(0, 1.02, 0.25), DESK_Y: 0.78 };
 export function makeTowerCab() {
   const g = new THREE.Group(), o = { outline: 0.6, fog: 0.1 };
   put(g, tmesh(G.cyl(7.2, 7.2, 0.12, 16), '#4a4e56', o), 0, -0.06, 0);
