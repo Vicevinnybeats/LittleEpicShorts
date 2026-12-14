@@ -128,9 +128,9 @@ def es(sound, seed=1, dur=None, words=None, **kw):
     return load(out, f'earshot:{sound}#{seed}')
 
 
-def ov(query, id=None, pick=0, by=False, min_dur=None, max_dur=None):
+def ov(query, id=None, pick=0, by=False, min_dur=None, max_dur=None, source=None):
     """A real recording from Openverse (CC0/PD; CC-BY only with by=True). id picks a known result of the query."""
-    rs = openverse.search(query, by=by, n=20, min_dur=min_dur, max_dur=max_dur)
+    rs = openverse.search(query, by=by, n=20, min_dur=min_dur, max_dur=max_dur, source=source)
     if id:
         rs = [r for r in rs if r['id'] == id]
         if not rs: raise RuntimeError(f'openverse: {id} not in results for {query!r}')
