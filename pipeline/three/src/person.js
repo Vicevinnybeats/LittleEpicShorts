@@ -39,6 +39,13 @@ export const PRESETS = {
   harrisonWet: { shirt: '#c9cdc9', trousers: '#2c323c', shoes: '#22201f', hair: '#141018', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.05, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a' },
   harrisonDiver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#141018', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.15, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a', tank: true },
   diver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#3a2a22', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#e0a07e', skinD: '#c8866a', diveHelmet: '#e8b83a', tank: true },
+  nick: { shirt: '#c9b89a', trousers: '#4e4c40', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#6a4528', fur: '#ebe0c6', flyer: '#5a3a22', harness: '#cbbb92', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0 },
+  nickPOW: { shirt: '#c9b89a', trousers: '#4e4c40', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#6a4528', fur: '#ebe0c6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: true, age: 0 },
+  villager: { shirt: '#d9cdb5', trousers: '#3e3a36', shoes: '#2a1f1c', hair: '#6a5a4a', jacket: '#4a5a6a', scarf: '#9a3a2a', flatcap: '#3a3632', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.6 },
+  villager2: { shirt: '#d9cdb5', trousers: '#4a3c30', shoes: '#2a1f1c', hair: '#8a6a4a', jacket: '#6a4a3a', scarf: '#3a5a4a', flatcap: '#4a4038', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2 },
+  villagerW: { shirt: '#7a3a3a', trousers: '#5a3a3a', shoes: '#2a1f1c', hair: '#4a3020', jacket: '#5a4a5a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4, female: true, skirt: true, longSkirt: true, bun: true, shawl: '#8a7a5a' },
+  greyOfficer: { shirt: '#dcd8cc', trousers: '#5c625c', shoes: '#14121a', hair: '#4a3a2c', jacket: '#5c625c', tie: '#2a2a2a', peaked: '#5c625c', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.35 },
+  greyOfficer2: { shirt: '#dcd8cc', trousers: '#5c625c', shoes: '#14121a', hair: '#2a2420', jacket: '#5c625c', tie: '#2a2a2a', peaked: '#5c625c', glasses: true, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.55 },
   crew: { shirt: '#d9682a', trousers: '#d9682a', shoes: '#2a1f1c', hair: '#141018', jacket: '#d9682a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#7a4a30', skinD: '#603a26' },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
 };
@@ -99,6 +106,14 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
   // collar
   for (const s of [-1, 1]) put(torso, tmesh(G.box(0.07, 0.045, 0.012), o.collar || o.shirt, { outline: 0.6 }), s * 0.045, 0.565, 0.1, -0.5, 0, s * 0.5);
+  if (o.fur) put(torso, tmesh(G.torus(0.105, 0.05), o.fur, { outline: 0.8 }), 0, 0.57, 0.01, Math.PI / 2 + 0.25, 0, 0, 1.2, 1.0, 1);
+  if (o.harness) { // parachute harness: two shoulder straps, a chest strap, a belly strap, the round quick-release box
+    for (const sx of [-1, 1]) put(torso, tmesh(G.box(0.035, 0.42, 0.012), o.harness, { outline: 0.4 }), sx * 0.07, 0.33, 0.142, -0.05);
+    put(torso, tmesh(G.box(0.25, 0.03, 0.012), o.harness, { outline: 0.4 }), 0, 0.4, 0.146, -0.05);
+    put(torso, tmesh(G.box(0.36, 0.035, 0.012), o.harness, { outline: 0.4 }), 0, 0.14, 0.142);
+    put(torso, tmesh(G.cyl(0.04, 0.04, 0.02, 18), '#b8bcc0', { outline: 0.4 }), 0, 0.2, 0.15, Math.PI / 2, 0, 0);
+    for (const sx of [-1, 1]) put(torso, tmesh(G.box(0.03, 0.02, 0.015), '#b8bcc0', { outline: 0.3 }), sx * 0.07, 0.4, 0.152);
+  }
   // neck
   put(torso, tmesh(G.cyl(0.05, 0.055, 0.12), SKIN_D, { outline: 0.6 }), 0, 0.6, 0);
 
@@ -195,6 +210,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     if (o.veil) { put(H, tmesh(G.sphere(0.185, 28, 16), o.veil, { outline: 0.9 }), 0, 0.04, -0.04, 0, 0, 0, 1.02, 0.9, 1.0); put(H, tmesh(G.box(0.3, 0.32, 0.04), o.veil, { outline: 0.7 }), 0, -0.12, -0.13, 0.15, 0, 0); put(H, tmesh(G.box(0.3, 0.04, 0.02), o.veil, { outline: 0.5 }), 0, 0.12, 0.12, -0.6, 0, 0); }
     if (o.hat) { put(H, tmesh(G.cyl(0.24, 0.24, 0.02, 28), o.hat, { outline: 0.7 }), 0, 0.12, 0, -0.15, 0, 0); put(H, tmesh(G.cyl(0.12, 0.14, 0.09, 24), o.hat, { outline: 0.7 }), 0, 0.17, -0.01, -0.15, 0, 0); put(H, tmesh(G.torus(0.13, 0.012), '#8a2f3a', { outline: 0 }), 0, 0.15, -0.01, Math.PI / 2 - 0.15, 0, 0); }
     if (o.cap) { put(H, tmesh(G.cyl(0.085, 0.095, 0.06, 24), o.jacket, { outline: 0.6 }), 0.03, 0.165, 0.01, -0.25, 0, 0.18); put(H, tmesh(G.box(0.07, 0.012, 0.012), '#f5cf5a', { outline: 0 }), 0.035, 0.162, 0.1, -0.25, 0, 0.18); }
+  } else if (o.flyer) { // leather flying helmet: close cap, ear flaps, chin strap, goggles up on the forehead
+    put(H, tmesh(G.sphere(0.178, 30, 18), o.flyer, { outline: 1 }), 0, 0.045, -0.02, 0, 0, 0, 1.0, 0.85, 1.02);
+    for (const s2 of [-1, 1]) { put(H, tmesh(G.sphere(0.07, 18, 14), o.flyer, { outline: 0.8 }), s2 * 0.152, -0.03, -0.0, 0, 0, 0, 0.5, 1.0, 0.95); put(H, tmesh(G.box(0.012, 0.14, 0.02), o.flyer, { outline: 0.4 }), s2 * 0.12, -0.12, 0.04, 0, 0, s2 * 0.35); }
+    put(H, tmesh(G.torus(0.17, 0.016), '#3a2a1c', { outline: 0.4 }), 0, 0.11, 0.0, Math.PI / 2 - 0.35, 0, 0, 1.03, 1.03, 1);
+    for (const s2 of [-1, 1]) { put(H, tmesh(G.torus(0.043, 0.014), '#8a8f94', { outline: 0.5 }), s2 * 0.055, 0.145, 0.135, -0.5, 0, 0); put(H, tmesh(G.cyl(0.036, 0.036, 0.01, 20), '#9ac0c8', { outline: 0 }), s2 * 0.055, 0.145, 0.136, Math.PI / 2 - 0.5, 0, 0); }
   } else if (o.peaked) { // officer's peaked cap + short hair at the sides
     put(H, tmesh(G.cyl(0.17, 0.155, 0.1, 28), o.peaked, { outline: 0.9 }), 0, 0.14, -0.01, -0.1, 0, 0, 1.05, 1, 1.05);
     put(H, tmesh(G.cyl(0.158, 0.158, 0.03, 28), '#14121a', { outline: 0.4 }), 0, 0.1, -0.005, -0.1, 0, 0, 1.05, 1, 1.05);
