@@ -85,7 +85,8 @@ export async function init(canvasEl, words) {
   // ---------- Ann on the couch ----------
   const LIE_C = V(-0.42, 0.74, -1.98);
   const lieAnn = (s = {}) => { placeC(ann, LIE_C, -Math.PI / 2, Math.PI / 2); ann.root.rotateY(0.35); ann.set({ eyeOpen: 0, armR: 0, armL: 0, elbowR: 0.1, elbowL: 0.1, ...s }); RU.quilt.visible = true; RU.quilt.position.set(0.22, 0.76, -1.96); RU.quilt.rotation.set(0, 0, 0.03); };
-  const sitAnn = (tv, s = {}) => { place(ann, -0.15, 0.1, -1.9, 0); ann.set({ sit: 1, blink: blinkAt(tv, 3), ...s }); };
+  const sitAnn = (tv, s = {}) => { place(ann, -0.15, 0, -1.95, 0); ann.set({ sit: 1, blink: blinkAt(tv, 3), ...s }); ann.sitOn(COUCH_TOP); };
+  const COUCH_TOP = 0.54, CHAIR_TOP = 0.5, BOSS_TOP = 0.53; // seat tops (sets_ep7: couch cushion, client chairs, lawyer's chair)
 
   // ---------- meteor paths ----------
   const D = V(0.42, -0.82, 0.38).normalize();
@@ -169,32 +170,32 @@ export async function init(canvasEl, words) {
   shot(1.08, 2.9, 'town', 'day', (tv, u) => {
     const k = clamp01((tv - 1.08) / (IMP - 1.08)); if (k < 1) { aim(TU.meteor, HOLE_W.clone().sub(D.clone().multiplyScalar(lerp(70, 0, k))), D, 0.35); TU.meteor.userData.flicker(tv); }
     TU.roofHole.visible = tv > IMP; roofDust.position.copy(HOLE_W); roofDust.userData.update(clamp01((tv - IMP) / 1.4), tv - IMP, -3); flashW = 0.35 * bump(tv, IMP + 0.03, 0.12);
-  }, (tv, u) => ({ pos: lv(V(-7.5, 1.4, -2.5), V(-7.0, 1.6, -3.5), ease(u)), look: V(1.5, 4.6, -13.5), lens: 22, focus: HOLE_W, fstop: 5.6, shake: tv > IMP && tv < IMP + 0.4 ? 0.02 : 0 }), { zm: { push: 0.1, tilt: 1 } });
+  }, (tv, u) => ({ pos: lv(V(-7.5, 1.4, -2.5), V(-7.0, 1.6, -3.5), ease(u)), look: V(1.5, 4.6, -13.5), lens: 22, focus: HOLE_W, fstop: 5.6, shake: tv > IMP && tv < IMP + 0.4 ? 0.02 : 0 }), { zm: { push: 0.1, tilt: 0.1 } });
   // "and hit her.": inside, the rock slams the quilt at her hip, dust, she jolts awake
   shot(2.9, 3.92, 'room', 'roomHit', (tv, u) => { RU.hole(true); lieAnn({ eyeOpen: 1.3, mouth: 'open', mouthOpen: 0.6, brow: 0.9 });
     hr.visible = true; hr.position.copy(lv(ROOM.RADIO_TOP, ROOM.HIP, clamp01((tv - 2.9) / 0.25))).add(V(0, 0.35 * Math.sin(Math.PI * clamp01((tv - 2.9) / 0.25)), 0)); RU.dust2.position.copy(ROOM.HIP); RU.dust2.userData.update(clamp01(0.3 + (tv - 3.15) / 1.2), tv - 3.15, -0.6); },
     (tv, u) => ({ pos: lv(V(0.2, 1.45, -0.55), V(0.1, 1.4, -0.75), ease(u)), look: V(-0.4, 0.74, -1.95), lens: 22, focus: ROOM.HIP, fstop: 3.2, shake: 0.01 * (1 - u) }), { zm: { push: 0.14, roll: 3 } });
   // "And she lived.": she sits up holding her hip, eyes wide, in the settling dust
   shot(3.92, 5.42, 'room', 'roomHit', (tv, u) => { RU.hole(true); sitAnn(tv, { ...HIP, eyeOpen: 1.25, mouth: 'open', mouthOpen: 0.35, brow: 0.8, lookX: 0.2, lookY: 0.3 }); hr.visible = true; hr.position.copy(ROOM.FLOOR_ROCK); RU.dust2.position.copy(ROOM.HIP); RU.dust2.userData.update(clamp01(0.4 + u * 0.5), 2, -0.6); },
-    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.5, 1.2, ease(u)), 0.35, -0.1), look: f.clone().add(V(0, -0.15, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, pan: -1 } });
+    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.5, 1.2, ease(u)), 0.35, -0.1), look: f.clone().add(V(0, -0.15, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, pan: -0.1 } });
   // ===== "Ann Hodges.": on her porch, a friendly wave (before it happened)
   shot(5.42, 6.64, 'town', 'day', (tv, u) => { place(ann, 0.8, 0.42, -10.5, 0.15); ann.set({ armR: 2.5, elbowR: 0.4 + 0.3 * Math.sin(tv * 9), crossR: -0.2, mouth: 'open', mouthOpen: 0.25, brow: 0.4, blink: blinkAt(tv, 1) }); },
-    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(3.4, 2.9, ease(u)), -0.6, -0.4), look: f.clone().add(V(0, -0.35, 0)), lens: 24, focus: f, fstop: 3.5 }; }, { zm: { push: 0.12, pan: 1 } });
+    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(3.4, 2.9, ease(u)), -0.6, -0.4), look: f.clone().add(V(0, -0.35, 0)), lens: 24, focus: f, fstop: 3.5 }; }, { zm: { push: 0.12, pan: 0.1 } });
   // "A housewife...": pinning laundry on the line in the yard
   shot(6.64, 8.0, 'town', 'day', (tv, u) => { place(ann, 7.1, 0, -3.55, 0.1); ann.set({ armR: 2.4, armL: 2.3, elbowR: 0.6, elbowL: 0.7, crossR: 0.1, crossL: 0.1, lookY: 0.5, mouth: 'line', blink: blinkAt(tv, 2) }); },
     (tv, u) => { const f = face(ann); return { pos: lv(V(6.2, 1.4, -1.0), V(6.5, 1.45, -1.4), ease(u)), look: f.clone().add(V(0, 0.1, 0)), lens: 24, focus: f, fstop: 3.2 }; }, { zm: { push: 0.1, roll: 2 } });
   // "...in a small town in Alabama.": the crane rises over the yard, neighbours, the forest
   shot(8.0, 9.74, 'town', 'day', (tv, u) => { place(ann, 8.1, 0, -3.55, 0.1); ann.set({ armR: 2.4, armL: 2.3, elbowR: 0.6, elbowL: 0.7 }); },
-    (tv, u) => ({ pos: lv(V(-6, 6, 22), V(-12, 16, 34), ease(u)), look: V(0, 2.5, -10), lens: 22, focus: V(0, 2, -10), fstop: 8 }), { zm: { push: -0.08, pan: 1 } });
+    (tv, u) => ({ pos: lv(V(-6, 6, 22), V(-12, 16, 34), ease(u)), look: V(0, 2.5, -10), lens: 22, focus: V(0, 2, -10), fstop: 8 }), { zm: { push: -0.08, pan: 0.1 } });
   // ===== "November 1954.": the wall calendar
   shot(9.74, 11.66, 'room', 'room', (tv, u) => { lieAnn(); },
     (tv, u) => ({ pos: lv(V(2.1, 1.45, -1.55), V(2.3, 1.5, -1.75), ease(u)), look: V(2.55, 1.5, -2.6), lens: 28, focus: V(2.55, 1.5, -2.6), fstop: 3.5 }), { zm: { push: 0.1, roll: -2 } });
   // "Afternoon.": the clock over the couch, quarter to two
   shot(11.66, 12.82, 'room', 'room', (tv, u) => { lieAnn(); RU.clock(1.74 + u * 0.01); },
-    (tv, u) => ({ pos: lv(V(0.6, 1.7, -1.1), V(0.45, 1.8, -1.35), ease(u)), look: V(0, 1.95, -2.57), lens: 26, focus: V(0, 2.0, -2.57), fstop: 3 }), { zm: { push: 0.12, pan: -1 } });
+    (tv, u) => ({ pos: lv(V(0.6, 1.7, -1.1), V(0.45, 1.8, -1.35), ease(u)), look: V(0, 1.95, -2.57), lens: 26, focus: V(0, 2.0, -2.57), fstop: 3 }), { zm: { push: 0.12, pan: -0.1 } });
   // "She's taking a nap on the couch,": the cosy room, radio glowing
   shot(12.82, 14.3, 'room', 'room', (tv, u) => { lieAnn(); },
-    (tv, u) => ({ pos: lv(V(1.8, 1.5, 1.6), V(1.4, 1.4, 1.2), ease(u)), look: V(0, 0.8, -2.0), lens: 22, focus: LIE_C, fstop: 4 }), { zm: { push: 0.1, pan: 1 } });
+    (tv, u) => ({ pos: lv(V(1.8, 1.5, 1.6), V(1.4, 1.4, 1.2), ease(u)), look: V(0, 0.8, -2.0), lens: 22, focus: LIE_C, fstop: 4 }), { zm: { push: 0.1, pan: 0.1 } });
   // "under a blanket.": close on her sleeping face and the patchwork quilt
   shot(14.3, 16.02, 'room', 'room', (tv, u) => { lieAnn({ mouth: 'line', worry: -0.2 }); },
     (tv, u) => { const f = face(ann); return { pos: f.clone().add(V(lerp(0.75, 0.6, ease(u)), 0.45, 0.75)), look: f.clone().add(V(0.25, -0.05, 0)), lens: 26, focus: f, fstop: 2.4 }; }, { zm: { push: 0.12, roll: 2 } });
@@ -202,10 +203,10 @@ export async function init(canvasEl, words) {
   const SKY_A = V(-200, 150, -260), SKY_B = V(140, 80, -240);
   const streak = (tv, k) => { const d = SKY_B.clone().sub(SKY_A).normalize(); aim(TU.meteor, lv(SKY_A, SKY_B, k), d, 10); TU.meteor.userData.flicker(tv); };
   shot(16.02, 17.5, 'town', 'day', (tv, u) => { TU.crowd.visible = true; streak(tv, 0.1 + 0.15 * u); place(rp2, -1.2, 0, 9.2, Math.PI + 0.3); rp2.set({ armR: 2.6, elbowR: 0.1, crossR: 0.1, lookY: 0.9, lookX: 0.3, mouth: 'open', mouthOpen: 0.4, brow: 0.9 }); place(doc, 0.4, 0, 9.6, Math.PI - 0.2); doc.set({ lookY: 0.9, mouth: 'o', mouthOpen: 0.4, brow: 0.8, armL: 0.6, elbowL: 1.4 }); },
-    (tv, u) => { const f = face(rp2); return { pos: lv(V(-0.6, 0.85, 6.0), V(-0.5, 0.9, 6.6), ease(u)), look: V(-0.3, 2.3, 9.6), lens: 20, focus: f, fstop: 5 }; }, { zm: { push: 0.12, tilt: 1 } });
+    (tv, u) => { const f = face(rp2); return { pos: lv(V(-0.6, 0.85, 6.0), V(-0.5, 0.9, 6.6), ease(u)), look: V(-0.3, 2.3, 9.6), lens: 20, focus: f, fstop: 5 }; }, { zm: { push: 0.12, tilt: 0.1 } });
   // "see a bright light streak across the sky.": low on the road, the fireball crosses over the rooftops
   shot(17.5, 20.28, 'town', 'day', (tv, u) => { TU.crowd.visible = true; streak(tv, 0.25 + 0.55 * u); place(rp2, -1.2, 0, 9.2, Math.PI + 0.3); rp2.set({ armR: 2.6, elbowR: 0.1, crossR: 0.1, lookY: 0.9 }); },
-    (tv, u) => ({ pos: V(-0.6, 1.0, 12.5), look: lv(V(-40, 40, -250), lv(SKY_A, SKY_B, 0.25 + 0.55 * u), 0.75), lens: 20, focus: 200, fstop: 8 }), { zm: { push: 0.06, pan: 1 } });
+    (tv, u) => ({ pos: V(-0.6, 1.0, 12.5), look: lv(V(-40, 40, -250), lv(SKY_A, SKY_B, 0.25 + 0.55 * u), 0.75), lens: 20, focus: 200, fstop: 8 }), { zm: { push: 0.06, pan: 0.1 } });
   // ===== "Then...": silence, she sleeps
   shot(20.28, 20.84, 'room', 'room', (tv, u) => { lieAnn(); },
     (tv, u) => { const f = face(ann); return { pos: f.clone().add(V(0.55, 0.35, 0.55)), look: f, lens: 30, focus: f, fstop: 2.2 }; }, { zm: 'still' });
@@ -223,7 +224,7 @@ export async function init(canvasEl, words) {
       if (tv < RAD) RU.rock.position.copy(lv(ROOM.RADIO_TOP.clone().add(V(0, 0.35, 0)), ROOM.RADIO_TOP.clone().add(V(0, 0.08, 0)), clamp01((tv - 24.16) / (RAD - 24.16))));
       else { const k = clamp01((tv - RAD) / 1.3); RU.rock.position.copy(lv(ROOM.RADIO_TOP.clone().add(V(0, 0.08, 0)), V(0.9, 1.0, -2.0), k)).add(V(0, 0.45 * Math.sin(Math.PI * k), 0)); }
       RU.rock.rotation.set(tv * 3, tv * 2, 0); RU.dust2.position.copy(ROOM.RADIO_TOP); RU.dust2.userData.update(0, tv - RAD, -1.0); flashW = 0.2 * bump(tv, RAD + 0.02, 0.1); },
-    (tv, u) => ({ pos: lv(V(2.3, 1.3, -0.55), V(2.2, 1.25, -0.8), ease(u)), look: V(1.35, 0.95, -2.15), lens: 24, focus: ROOM.RADIO_TOP, fstop: 3, shake: tv > RAD && tv < RAD + 0.3 ? 0.015 : 0 }), { zm: { push: 0.14, pan: -1 } });
+    (tv, u) => ({ pos: lv(V(2.3, 1.3, -0.55), V(2.2, 1.25, -0.8), ease(u)), look: V(1.35, 0.95, -2.15), lens: 24, focus: ROOM.RADIO_TOP, fstop: 3, shake: tv > RAD && tv < RAD + 0.3 ? 0.015 : 0 }), { zm: { push: 0.14, pan: -0.1 } });
   // "and slams into her hip.": the rock lands on the quilt at her hip, she jolts
   const HIT = 26.95;
   shot(25.98, 27.94, 'room', 'roomHit', (tv, u) => { RU.hole(true); const hit = tv > HIT; lieAnn(hit ? { eyeOpen: 1.3, mouth: 'open', mouthOpen: 0.6, brow: 0.9 } : {}); RU.rock.visible = true;
@@ -234,7 +235,7 @@ export async function init(canvasEl, words) {
   // "She wakes up in a cloud of dust.": sitting up, coughing, hand on her hip
   shot(27.94, 29.86, 'room', 'roomHit', (tv, u) => { RU.hole(true); sitAnn(tv, { ...HIP, armL: 1.6, elbowL: 2.2, crossL: 0.5, eyeOpen: 0.7 + 0.4 * u, mouth: 'o', mouthOpen: 0.4 + 0.2 * Math.abs(Math.sin(tv * 7)), brow: 0.6, worry: 0.6, pitch: 0.1 * Math.sin(tv * 7) }); hr.visible = true; hr.position.copy(ROOM.FLOOR_ROCK);
       RU.dust2.position.copy(chest(ann)).add(V(0.3, 0, 0.3)); RU.dust2.userData.update(clamp01(0.7 + u * 0.25), 2, -0.6); RU.dust.position.copy(V(0.6, 1.4, -1.6)); RU.dust.userData.update(clamp01(0.3 + u * 0.4), 0, -2); },
-    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.6, 1.3, ease(u)), -0.4, 0.0), look: f.clone().add(V(0, -0.2, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, pan: 1 } });
+    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.6, 1.3, ease(u)), -0.4, 0.0), look: f.clone().add(V(0, -0.2, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, pan: 0.1 } });
   // "A hole in the roof.": looking up past her at the broken ceiling and the sky
   shot(29.86, 31.06, 'room', 'room', (tv, u) => { RU.hole(true); place(ann, 0.35, 0, -1.3, 2.19); ann.set({ lookY: 1, pitch: -0.3, mouth: 'o', mouthOpen: 0.35, brow: 0.8, ...HIP }); },
     (tv, u) => ({ pos: lv(V(0.95, 0.95, -0.25), V(1.0, 1.0, -0.45), ease(u)), look: ROOM.HOLE, lens: 20, focus: ROOM.HOLE, fstop: 5 }), { zm: { push: 0.12, roll: -2 } });
@@ -246,61 +247,61 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.8, 1.5, ease(u)), 0.3, -0.2), look: f.clone().add(V(0, -0.22, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.1 } });
   // "Her side turns black and blue.": she winces, hand pressed on her hip
   shot(34.18, 36.08, 'room', 'room', (tv, u) => { RU.hole(true); place(ann, 0.0, 0, -0.9, 0.35); ann.set({ ...HIP, armL: 0.3, elbowL: 1.5, crossL: 0.6, worry: 0.9, brow: -0.2, mouth: 'o', mouthOpen: 0.25, eyeOpen: 0.6, hunch: 0.25, roll: 0.08, blink: blinkAt(tv, 4) }); },
-    (tv, u) => { const c = chest(ann); return { pos: c.clone().add(V(lerp(0.9, 0.75, ease(u)), 0.15, lerp(1.6, 1.35, ease(u)))), look: c.clone().add(V(0, 0.05, 0)), lens: 24, focus: c, fstop: 2.8 }; }, { zm: { push: 0.12, pan: -1 } });
+    (tv, u) => { const c = chest(ann); return { pos: c.clone().add(V(lerp(0.9, 0.75, ease(u)), 0.15, lerp(1.6, 1.35, ease(u)))), look: c.clone().add(V(0, 0.05, 0)), lens: 24, focus: c, fstop: 2.8 }; }, { zm: { push: 0.12, pan: -0.1 } });
   // "A huge bruise.": the doctor checks her (she sits on the couch, hand on her hip)
   shot(36.08, 37.24, 'room', 'room', (tv, u) => { RU.hole(true); sitAnn(tv, { ...HIP, worry: 0.6, mouth: 'o', mouthOpen: 0.2, lookX: 0.5 }); place(doc, 0.85, 0, -1.1, -2.3); doc.set({ hunch: 0.4, pitch: 0.3, armR: 0.9, elbowR: 0.8, crossR: 0.2, lookY: -0.4, brow: 0.5, mouth: 'line', blink: blinkAt(tv, 6) }); },
     (tv, u) => { const f = face(ann); return { pos: lv(V(-0.9, 1.3, -0.2), V(-0.75, 1.25, -0.45), ease(u)), look: lv(f, face(doc), 0.5).add(V(0, -0.2, 0)), lens: 22, focus: f, fstop: 3.2 }; }, { zm: { push: 0.12, roll: 2 } });
   // "But nothing broken.": relief - she smiles, the doctor nods
   shot(37.24, 39.08, 'room', 'room', (tv, u) => { RU.hole(true); sitAnn(tv, { armR: 0.3, elbowR: 0.9, mouth: 'open', mouthOpen: 0.3, brow: 0.5, lookX: 0.5, lookY: 0.2 }); place(doc, 0.85, 0, -1.1, -2.3); doc.set({ pitch: 0.12 * Math.sin(tv * 8) * bump(u, 0.4, 0.4), mouth: 'open', mouthOpen: 0.2, brow: 0.5 }); },
-    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.3, 1.05, ease(u)), -0.35, 0.05), look: f, lens: 26, focus: f, fstop: 2.4 }; }, { zm: { push: 0.12, pan: 1 } });
+    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.3, 1.05, ease(u)), -0.35, 0.05), look: f, lens: 26, focus: f, fstop: 2.4 }; }, { zm: { push: 0.12, pan: 0.1 } });
   // ===== "Within hours, the whole town is outside her house.": crowd at the fence, the roof with its hole
   const townBusy = () => { TU.crowd.visible = true; TU.roofHole.visible = true; TU.police.visible = true; };
   shot(39.08, 41.9, 'town', 'day', (tv, u) => { townBusy(); place(ann, 0.8, 0.42, -10.6, 0); ann.set({ ...HIP, mouth: 'o', mouthOpen: 0.3, brow: 0.7 }); },
-    (tv, u) => ({ pos: lv(V(-3, 3.2, 17), V(-1.5, 4.2, 15), ease(u)), look: V(0.5, 2.5, -8), lens: 22, focus: V(0, 1.5, 6), fstop: 6 }), { zm: { push: 0.1, pan: 1 } });
+    (tv, u) => ({ pos: lv(V(-3, 3.2, 17), V(-1.5, 4.2, 15), ease(u)), look: V(0.5, 2.5, -8), lens: 22, focus: V(0, 1.5, 6), fstop: 6 }), { zm: { push: 0.1, pan: 0.1 } });
   // "Police.": the officer at the gate, the patrol car light spinning
   shot(41.9, 42.62, 'town', 'day', (tv, u) => { townBusy(); place(cop, 0.0, 0, 6.8, Math.PI); cop.set({ armR: 0.4, elbowR: 1.2, crossR: -0.2, brow: -0.2, mouth: 'line', lookX: -0.2 }); if (TU.police.userData.beacon) TU.police.userData.beacon.visible = Math.sin(tv * 20) > 0; },
     (tv, u) => { const f = face(cop); return { pos: front(cop, lerp(1.8, 1.5, ease(u)), 0.6, -0.15), look: f.clone().add(V(0, -0.1, 0)), lens: 26, focus: f, fstop: 3 }; }, { zm: { push: 0.14, roll: -2 } });
   // "Reporters.": two press photographers, flashbulbs popping
   shot(42.62, 43.34, 'town', 'day', (tv, u) => { townBusy(); [[rp1, -0.8, 4.0, -0.4], [rp2, 0.9, 4.4, 0.3]].forEach(([p, x, z, ry], i) => { place(p, x, 0, z, Math.PI + ry); p.set({ armR: 1.45, armL: 1.45, elbowR: 1.3, elbowL: 1.3, crossR: 0.4, crossL: 0.4, brow: 0.5, mouth: 'line' }); const c = cams[i]; c.visible = true; c.position.copy(hands(p)).add(V(0, 0.08, 0)); c.rotation.set(0, Math.PI + ry, 0); c.userData.bulb.material.color.set(bump(tv, 42.75 + i * 0.3, 0.06) > 0 ? '#ffffff' : '#d8dce0'); });
       flashW = 0.35 * (bump(tv, 42.75, 0.05) + bump(tv, 43.05, 0.05)); },
-    (tv, u) => ({ pos: lv(V(0.2, 1.55, 2.5), V(0.1, 1.55, 2.8), ease(u)), look: V(0, 1.5, 4.3), lens: 24, focus: V(0, 1.6, 4.2), fstop: 3.5 }), { zm: { push: 0.1, pan: -1 } });
+    (tv, u) => ({ pos: lv(V(0.2, 1.55, 2.5), V(0.1, 1.55, 2.8), ease(u)), look: V(0, 1.5, 4.3), lens: 24, focus: V(0, 1.6, 4.2), fstop: 3.5 }), { zm: { push: 0.1, pan: -0.1 } });
   // "Even the Air Force.": the blue-grey truck, two airmen march up the path
   shot(43.34, 44.66, 'town', 'day', (tv, u) => { townBusy(); TU.truck.visible = true; [[af1, -0.45], [af2, 0.45]].forEach(([p, x], i) => { place(p, x, 0, lerp(9.5, 6.5, u) - i * 0.4, Math.PI); p.set({ walk: tv * 1.8 + i * 0.5, walkAmt: 0.7, brow: -0.3, mouth: 'line' }); }); },
-    (tv, u) => ({ pos: lv(V(-1.4, 1.3, 3.6), V(-1.2, 1.35, 3.2), ease(u)), look: lv(V(0, 1.3, 9), V(0, 1.4, 6.4), ease(u)), lens: 26, focus: V(0, 1.5, 8), fstop: 3.5 }), { zm: { push: 0.12, tilt: 1 } });
+    (tv, u) => ({ pos: lv(V(-1.4, 1.3, 3.6), V(-1.2, 1.35, 3.2), ease(u)), look: lv(V(0, 1.3, 9), V(0, 1.4, 6.4), ease(u)), lens: 26, focus: V(0, 1.5, 8), fstop: 3.5 }), { zm: { push: 0.12, tilt: 0.1 } });
   // "They take the rock away to check it.": an airman carries the box to the truck, Ann watches from the porch
   shot(44.66, 46.68, 'town', 'day', (tv, u) => { townBusy(); TU.truck.visible = true; place(af1, 0.2, 0, lerp(-6, 3, u), 0); af1.set({ walk: tv * 1.7, walkAmt: 0.6, ...HOLD, brow: -0.2 }); box.visible = true; box.position.copy(hands(af1)).add(V(0, 0.08, 0.12)); box.rotation.set(0, 0, 0);
       place(ann, 0.8, 0.42, -10.6, 0); ann.set({ mouth: 'o', mouthOpen: 0.3, brow: 0.8, worry: 0.4, armL: 0.6, elbowL: 1.8, crossL: 0.5 }); },
-    (tv, u) => { const c = chest(af1); return { pos: c.clone().add(V(-1.6, 0.25, 2.2)), look: c.clone().add(V(0.3, 0.0, -1.0)), lens: 22, focus: c, fstop: 4 }; }, { zm: { push: 0.1, pan: 1 } });
+    (tv, u) => { const c = chest(af1); return { pos: c.clone().add(V(-1.6, 0.25, 2.2)), look: c.clone().add(V(0.3, 0.0, -1.0)), lens: 22, focus: c, fstop: 4 }; }, { zm: { push: 0.1, pan: 0.1 } });
   // ===== "It's real.": on a desk under a lamp, an airman with glasses studies it through a magnifier
   const LABR = V(0.15, 0.9, -1.1);
-  shot(46.68, 47.68, 'law', 'office', (tv, u) => { hr.visible = true; hr.position.copy(LABR); hr.rotation.set(0.3, tv * 0.2, 0); LU.mag.visible = true; LU.mag.position.copy(LABR).add(V(0.0, 0.22, 0.12)); LU.mag.rotation.set(-0.7, 0, 0); place(af2, 0, 0, -2.0, 0); af2.set({ sit: 1, hunch: 0.5, pitch: 0.45, lookY: -0.6, armR: 0.8, elbowR: 1.3, crossR: 0.35, brow: 0.8, mouth: 'o', mouthOpen: 0.3 }); af2.root.position.y = 0.06; },
+  shot(46.68, 47.68, 'law', 'office', (tv, u) => { hr.visible = true; hr.position.copy(LABR); hr.rotation.set(0.3, tv * 0.2, 0); LU.mag.visible = true; LU.mag.position.copy(LABR).add(V(0.0, 0.22, 0.12)); LU.mag.rotation.set(-0.7, 0, 0); place(af2, 0, 0, -2.0, 0); af2.set({ sit: 1, hunch: 0.5, pitch: 0.45, lookY: -0.6, armR: 0.8, elbowR: 1.3, crossR: 0.35, brow: 0.8, mouth: 'o', mouthOpen: 0.3 }); af2.sitOn(BOSS_TOP); },
     (tv, u) => ({ pos: LABR.clone().add(V(lerp(0.6, 0.45, ease(u)), 0.35, lerp(0.75, 0.6, ease(u)))), look: LABR.clone().add(V(0, 0.15, -0.2)), lens: 26, focus: LABR, fstop: 2.4 }), { zm: { push: 0.14, roll: 2 } });
   // "A meteorite.": the rock in a pool of lamplight, a sparkle
-  shot(47.68, 49.1, 'law', 'office', (tv, u) => { hr.visible = true; hr.position.copy(LABR); hr.rotation.set(0.3, 0.3 + tv * 0.4, 0); sparkle.visible = true; sparkle.position.copy(LABR); sparkle.scale.setScalar(0.8 + 0.3 * Math.sin(tv * 6)); place(af2, 0, 0, -2.0, 0); af2.set({ sit: 1, hunch: 0.3, pitch: 0.2, lookY: -0.4, brow: 0.9, mouth: 'open', mouthOpen: 0.4 }); af2.root.position.y = 0.06; },
-    (tv, u) => ({ pos: LABR.clone().add(V(lerp(-0.4, -0.32, ease(u)), 0.16, lerp(0.55, 0.45, ease(u)))), look: LABR, lens: 30, focus: LABR, fstop: 5 }), { zm: { push: 0.16, pan: 1 } });
+  shot(47.68, 49.1, 'law', 'office', (tv, u) => { hr.visible = true; hr.position.copy(LABR); hr.rotation.set(0.3, 0.3 + tv * 0.4, 0); sparkle.visible = true; sparkle.position.copy(LABR); sparkle.scale.setScalar(0.8 + 0.3 * Math.sin(tv * 6)); place(af2, 0, 0, -2.0, 0); af2.set({ sit: 1, hunch: 0.3, pitch: 0.2, lookY: -0.4, brow: 0.9, mouth: 'open', mouthOpen: 0.4 }); af2.sitOn(BOSS_TOP); },
+    (tv, u) => ({ pos: LABR.clone().add(V(lerp(-0.4, -0.32, ease(u)), 0.16, lerp(0.55, 0.45, ease(u)))), look: LABR, lens: 30, focus: LABR, fstop: 5 }), { zm: { push: 0.16, pan: 0.1 } });
   // ===== "She's the first person ever confirmed...": the newspaper headline, then Ann proud on her porch
   shot(49.1, 50.6, 'town', 'day', (tv, u) => { townBusy(); place(ann, 0.8, 0.42, -10.6, 0); ann.set({ ...HOLD, armR: 1.0, armL: 1.0, elbowR: 1.2, elbowL: 1.2, lookY: -0.3, mouth: 'open', mouthOpen: 0.3, brow: 0.6 }); paper.visible = true; paper.position.copy(hands(ann)).add(V(0, 0.15, 0.06)); paper.rotation.set(-0.15, 0, 0); },
     (tv, u) => ({ pos: paper.position.clone().add(V(0.05, 0.05, lerp(0.75, 0.6, ease(u)))), look: paper.position, lens: 26, focus: paper.position, fstop: 3 }), { zm: { push: 0.12, roll: -2 } });
   shot(50.6, 52.42, 'town', 'day', (tv, u) => { townBusy(); place(ann, 0.8, 0.42, -10.6, 0); ann.set({ ...HOLD, armR: 0.6, armL: 0.6, elbowR: 1.0, elbowL: 1.0, mouth: 'open', mouthOpen: 0.3, brow: 0.6, blink: blinkAt(tv, 7) }); paper.visible = true; paper.position.copy(hands(ann)).add(V(0, -0.2, 0.08)); paper.rotation.set(-0.3, 0, 0); },
-    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(2.2, 1.8, ease(u)), 0.5, -0.3), look: f.clone().add(V(0, -0.3, 0)), lens: 24, focus: f, fstop: 3 }; }, { zm: { push: 0.12, pan: -1 } });
+    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(2.2, 1.8, ease(u)), 0.5, -0.3), look: f.clone().add(V(0, -0.3, 0)), lens: 24, focus: f, fstop: 3 }; }, { zm: { push: 0.12, pan: -0.1 } });
   // ===== "But then...": her smile drops - someone is coming up the path
   shot(52.42, 53.32, 'town', 'day', (tv, u) => { townBusy(); place(ann, 0.8, 0.42, -10.6, 0); ann.set({ mouth: 'o', mouthOpen: 0.15, brow: -0.1, worry: 0.6, lookX: -0.2, lookY: -0.1 }); place(lady, 0.0, 0, lerp(-5, -6.6, u), Math.PI); lady.set({ walk: tv * 1.6, walkAmt: 0.5, brow: -0.5 }); },
     (tv, u) => { const f = face(ann); return { pos: V(0.7, 1.75, lerp(-3.6, -4.4, ease(u))), look: f.clone().add(V(-0.3, -0.25, 0)), lens: 26, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, roll: 2 } });
   // "her landlady says the rock is hers.": she points at Ann, stern
   shot(53.32, 55.22, 'town', 'day', (tv, u) => { townBusy(); place(lady, 0.2, 0.0, -8.4, Math.PI - 0.2); lady.set({ armR: 1.5, elbowR: 0.15, crossR: 0.15, brow: -0.8, mouth: 'open', mouthOpen: 0.2 + 0.15 * Math.abs(Math.sin(tv * 9)), lookY: 0.2 }); place(ann, 0.8, 0.42, -10.6, 0); ann.set({ mouth: 'o', mouthOpen: 0.25, worry: 0.7, ...HOLD }); hr.visible = true; hr.position.copy(hands(ann)).add(V(0, 0.06, 0.06)); },
-    (tv, u) => { const f = face(lady); return { pos: front(lady, lerp(1.6, 1.3, ease(u)), 0.5, 0.0), look: f.clone().add(V(0, -0.1, 0)), lens: 24, focus: f, fstop: 3 }; }, { zm: { push: 0.12, pan: 1 } });
+    (tv, u) => { const f = face(lady); return { pos: front(lady, lerp(1.6, 1.3, ease(u)), 0.5, 0.0), look: f.clone().add(V(0, -0.1, 0)), lens: 24, focus: f, fstop: 3 }; }, { zm: { push: 0.12, pan: 0.1 } });
   // "It fell on her house.": she jabs a finger up at the hole in the roof
   shot(55.22, 56.44, 'town', 'day', (tv, u) => { townBusy(); place(lady, 0.2, 0.0, -8.4, Math.PI - 0.3); lady.set({ armR: 2.5, elbowR: 0.1, crossR: -0.1, brow: -0.7, lookY: 0.6, mouth: 'open', mouthOpen: 0.25 }); },
-    (tv, u) => ({ pos: lv(V(-2.2, 1.3, -1.6), V(-2.0, 1.35, -2.2), ease(u)), look: V(0.8, 2.2, -10), lens: 32, focus: V(0.2, 1.6, -8.4), fstop: 5 }), { zm: { push: 0.1, tilt: 1 } });
+    (tv, u) => ({ pos: lv(V(-2.2, 1.3, -1.6), V(-2.0, 1.35, -2.2), ease(u)), look: V(0.8, 2.2, -10), lens: 32, focus: V(0.2, 1.6, -8.4), fstop: 5 }), { zm: { push: 0.1, tilt: 0.1 } });
   // ===== "So she sues.": in the law office, the lawyer slaps the paper on the desk
   const SUE = 56.9;
-  shot(56.44, 58.16, 'law', 'office', (tv, u) => { place(lw, 0, 0.06, -2.0, 0); lw.set({ sit: 1, armR: 1.0 + 0.3 * bump(tv, SUE, 0.25), elbowR: 1.0, crossR: 0.3, brow: -0.4, mouth: 'line' }); place(lady, 0.6, 0.06, 0.15, Math.PI); lady.set({ sit: 1, brow: -0.6, armL: 0.6, elbowL: 1.4 });
+  shot(56.44, 58.16, 'law', 'office', (tv, u) => { place(lw, 0, 0, -2.0, 0); lw.set({ sit: 1, armR: 1.0 + 0.3 * bump(tv, SUE, 0.25), elbowR: 1.0, crossR: 0.3, brow: -0.4, mouth: 'line' }); lw.sitOn(BOSS_TOP); place(lady, 0.6, 0, 0.15, Math.PI); lady.set({ sit: 1, brow: -0.6, armL: 0.6, elbowL: 1.4 }); lady.sitOn(CHAIR_TOP);
       LU.suit.visible = true; LU.suit.position.set(0.05, lerp(1.1, 0.835, clamp01((tv - 56.5) / 0.4)), -1.05); LU.suit.rotation.set(-Math.PI / 2, 0, 0.1); flashW = 0.12 * bump(tv, SUE, 0.08); },
     (tv, u) => ({ pos: lv(V(-0.9, 1.5, 0.6), V(-0.75, 1.45, 0.35), ease(u)), look: V(0.05, 0.95, -1.3), lens: 22, focus: V(0, 0.85, -1.05), fstop: 3.2, shake: tv > SUE && tv < SUE + 0.2 ? 0.012 : 0 }), { zm: { push: 0.12, roll: -2 } });
   // ===== "In the end, Ann pays five hundred dollars...": she counts the notes onto the desk
-  shot(58.16, 60.72, 'law', 'office', (tv, u) => { place(annC, -0.6, 0.06, 0.15, Math.PI); annC.set({ sit: 1, hunch: 0.3, pitch: 0.3, armR: 1.1, elbowR: 0.8, crossR: 0.2, lookY: -0.5, worry: 0.4, mouth: 'line' }); place(lady, 0.6, 0.06, 0.15, Math.PI); lady.set({ sit: 1, mouth: 'open', mouthOpen: 0.25, brow: 0.6, lookX: -0.4 }); place(lw, 0, 0.06, -2.0, 0); lw.set({ sit: 1 });
+  shot(58.16, 60.72, 'law', 'office', (tv, u) => { place(annC, -0.6, 0, 0.15, Math.PI); annC.set({ sit: 1, hunch: 0.3, pitch: 0.3, armR: 1.1, elbowR: 0.8, crossR: 0.2, lookY: -0.5, worry: 0.4, mouth: 'line' }); annC.sitOn(CHAIR_TOP); place(lady, 0.6, 0, 0.15, Math.PI); lady.set({ sit: 1, mouth: 'open', mouthOpen: 0.25, brow: 0.6, lookX: -0.4 }); lady.sitOn(CHAIR_TOP); place(lw, 0, 0, -2.0, 0); lw.set({ sit: 1 }); lw.sitOn(BOSS_TOP);
       const n = Math.floor(10 * clamp01((tv - 58.4) / 2.0)); LU.notes.forEach((m, i) => { m.visible = i < n; m.position.set(-0.05 + (i % 2) * 0.02, 0.83 + i * 0.005, -0.75 + (i % 3) * 0.01); m.rotation.set(0, (i % 4) * 0.1, 0); }); },
-    (tv, u) => ({ pos: lv(V(0.55, 1.45, -1.65), V(0.45, 1.4, -1.45), ease(u)), look: V(-0.35, 0.95, -0.3), lens: 24, focus: V(-0.3, 0.95, -0.4), fstop: 3 }), { zm: { push: 0.12, pan: 1 } });
+    (tv, u) => ({ pos: lv(V(0.55, 1.45, -1.65), V(0.45, 1.4, -1.45), ease(u)), look: V(-0.35, 0.95, -0.3), lens: 24, focus: V(-0.3, 0.95, -0.4), fstop: 3 }), { zm: { push: 0.12, pan: 0.1 } });
   // "to keep her own space rock.": home again, she hugs the rock, a grin
   shot(60.72, 62.54, 'room', 'room', (tv, u) => { RU.hole(true); place(ann, 0.2, 0, -0.6, 0.15); ann.set({ ...HOLD, armR: 0.6, armL: 0.6, elbowR: 1.9, elbowL: 1.9, crossR: 0.6, crossL: 0.6, mouth: 'open', mouthOpen: 0.25, brow: 0.6, eyeOpen: 0.6, roll: 0.06 * Math.sin(tv * 3), blink: blinkAt(tv, 8) }); hr.visible = true; hr.position.copy(chest(ann)).add(V(0, -0.02, 0.2)); },
     (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(1.5, 1.2, ease(u)), -0.3, -0.15), look: f.clone().add(V(0, -0.2, 0)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, roll: -2 } });
@@ -310,7 +311,7 @@ export async function init(canvasEl, words) {
   // "By then, nobody wanted to buy it.": a FOR SALE sign on the porch, an empty road
   shot(63.74, 65.72, 'town', 'day', (tv, u) => { TU.roofHole.visible = true; place(ann, 1.4, 0.42, -10.6, -0.2); ann.set({ sit: 0, armL: 0.6, elbowL: 1.8, crossL: 0.5, ...HIP, brow: -0.2, worry: 0.5, mouth: 'line', lookX: 0.4, blink: blinkAt(tv, 9) });
       saleStand.visible = true; saleStand.position.set(0.2, 1.1, -10.0); hr.visible = true; hr.position.set(0.2, 1.22, -10.0); sale.visible = true; sale.position.set(0.2, 0.8, -9.76); sale.rotation.set(0, 0, 0); },
-    (tv, u) => ({ pos: lv(V(-1.2, 1.2, -6.6), V(-0.9, 1.25, -7.3), ease(u)), look: V(0.5, 1.1, -10.2), lens: 24, focus: V(0.2, 1.0, -10), fstop: 3.5 }), { zm: { push: 0.1, pan: 1 } });
+    (tv, u) => ({ pos: lv(V(-1.2, 1.2, -6.6), V(-0.9, 1.25, -7.3), ease(u)), look: V(0.5, 1.1, -10.2), lens: 24, focus: V(0.2, 1.0, -10), fstop: 3.5 }), { zm: { push: 0.1, pan: 0.1 } });
   // "So she gave it to a museum.": the rock in its glass case, Ann (in her coat) and visitors
   shot(65.72, 67.64, 'museum', 'museum', (tv, u) => { place(annC, 0.7, 0, -1.9, Math.PI + 0.4); annC.set({ lookY: -0.1, mouth: 'open', mouthOpen: 0.15, brow: 0.5, blink: blinkAt(tv, 5) }); },
     (tv, u) => ({ pos: lv(V(-1.4, 1.6, 0.6), V(-1.1, 1.5, 0.1), ease(u)), look: V(0.35, 1.25, -2.6), lens: 22, focus: V(0, 1.2, -3.2), fstop: 4 }), { zm: { push: 0.12, roll: 2 } });
@@ -319,17 +320,17 @@ export async function init(canvasEl, words) {
   shot(67.64, 68.9, 'farm', 'farm', (tv, u) => { place(fm, -0.9, 0, lerp(6.0, 3.6, clamp01(u * 1.3)), Math.PI); fm.set({ walk: tv * 1.5, walkAmt: 0.6 * (1 - clamp01(u * 1.3)), lookY: -0.6, pitch: 0.2 }); },
     (tv, u) => ({ pos: FR.clone().add(V(0.5, 0.45, -1.0)), look: FR.clone().add(V(0, 0.85, 1.8)), lens: 20, focus: FR, fstop: 3.5 }), { zm: { push: 0.1, roll: 2 } });
   shot(68.9, 70.06, 'farm', 'farm', (tv, u) => { farm.userData.rock.visible = false; place(fm, -0.9, 0, 3.6, Math.PI); fm.set({ armR: 1.6, elbowR: 0.7, crossR: 0.25, lookY: 0.1, lookX: 0.1, brow: 0.9, mouth: 'o', mouthOpen: 0.35, eyeOpen: 1.2 }); hr.visible = true; hr.position.copy(fm.point('handR')).add(V(0, 0.06, 0)); hr.scale.setScalar(0.6); },
-    (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(1.4, 1.15, ease(u)), 0.4, -0.1), look: lv(f, hr.position, 0.4), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.14, pan: -1 } });
+    (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(1.4, 1.15, ease(u)), 0.4, -0.1), look: lv(f, hr.position, 0.4), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.14, pan: -0.1 } });
   // "sold it...": a man in a suit by a black car hands over notes, the farmer hands over the rock
   shot(70.06, 70.66, 'farm', 'farm', (tv, u) => { farm.userData.rock.visible = false; place(fm, -0.8, 0, 7.2, 0); fm.set({ armR: 1.2, elbowR: 0.4, crossR: 0.2, mouth: 'open', mouthOpen: 0.3, brow: 0.7 }); place(lw, -0.8, 0, 8.4, Math.PI); lw.set({ armR: 1.2, elbowR: 0.4, crossR: 0.2, mouth: 'line', brow: 0.3 });
       hr.visible = true; hr.scale.setScalar(0.6); hr.position.copy(fm.point('handR')).add(V(0, 0.05, 0)); LU.notes.forEach((m, i) => { m.visible = i < 3; m.position.copy(lw.point('handR')).add(V(0, 0.02 + i * 0.006, 0)); m.rotation.set(0, i * 0.2, 0); }); },
     (tv, u) => ({ pos: lv(V(-2.4, 1.5, 7.5), V(-2.3, 1.45, 7.8), ease(u)), look: V(-0.8, 1.2, 7.8), lens: 22, focus: V(-0.8, 1.2, 7.8), fstop: 3.5 }), { zm: { push: 0.12, roll: -2 } });
   // "and bought a car.": proud beside his shiny new car, hand on the roof
   shot(70.66, 72.1, 'farm', 'farm', (tv, u) => { farm.userData.rock.visible = false; place(fm, -0.25, 0, -5.4, 0.2); fm.set({ armL: 1.4, elbowL: 0.3, crossL: -0.3, mouth: 'open', mouthOpen: 0.35, brow: 0.6, eyeOpen: 0.8, armR: 0.3, elbowR: 1.6, crossR: -0.2 }); },
-    (tv, u) => ({ pos: lv(V(-1.9, 1.35, -3.3), V(-1.6, 1.35, -3.7), ease(u)), look: V(0.3, 1.1, -5.6), lens: 24, focus: V(0, 1.2, -5.4), fstop: 3.5 }), { zm: { push: 0.12, pan: 1 } });
+    (tv, u) => ({ pos: lv(V(-1.9, 1.35, -3.3), V(-1.6, 1.35, -3.7), ease(u)), look: V(0.3, 1.1, -5.6), lens: 24, focus: V(0, 1.2, -5.4), fstop: 3.5 }), { zm: { push: 0.12, pan: 0.1 } });
   // ===== "Would you have kept the rock? Tell me below.": Ann on the couch, the rock in her lap, looking at us
   shot(72.1, 74.54, 'room', 'room', (tv, u) => { RU.hole(true); sitAnn(tv, { ...HOLD, armR: 0.45, armL: 0.45, elbowR: 1.1, elbowL: 1.1, mouth: 'open', mouthOpen: 0.15 + 0.1 * Math.abs(Math.sin(tv * 5)) * bump(u, 0.6, 0.4), brow: 0.6 }); hr.visible = true; hr.position.copy(hands(ann)).add(V(0, 0.05, 0.03)); },
-    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(2.0, 1.6, ease(u)), -0.2, -0.3), look: f.clone().add(V(0, -0.35, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.14, tilt: 1 } });
+    (tv, u) => { const f = face(ann); return { pos: front(ann, lerp(2.0, 1.6, ease(u)), -0.2, -0.3), look: f.clone().add(V(0, -0.35, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.14, tilt: 0.1 } });
   // "Because this is the true story of...": back up into the sky with the meteor (loops to frame 0)
   shot(74.54, 120, 'town', 'high', (tv) => hook(tv, 0.3 * clamp01((tv - 74.54) / 2.76)), (tv) => hookCam(0.3 * clamp01((tv - 74.54) / 2.76)), { zm: 'still' });
 

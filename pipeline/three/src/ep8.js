@@ -78,12 +78,30 @@ export async function init(canvasEl, words) {
   // a prop held in front of the chest, facing the way the person faces (+ extra yaw / tilt)
   const holdProp = (o, p, { up = 0, fwd = 0.05, yaw = 0, tilt = 0, sc = 1 } = {}) => { const h = hands(p); const a = p.root.rotation.y; o.visible = true; o.position.copy(h).add(V(Math.sin(a) * fwd, up, Math.cos(a) * fwd)); o.rotation.set(tilt, a + yaw, 0, 'YXZ'); o.scale.setScalar(sc); };
   const walkTo = (p, A, B, u, speed = 9) => { const pos = lv(A, B, u); const d = B.clone().sub(A); place(p, pos.x, pos.y, pos.z, Math.atan2(d.x, d.z)); p.set({ walk: u * speed, walkAmt: 1 }); };
+  // ---------- contact (HANDS_TOUCH): hands land ON what they hold, solved with person.reach ----------
+  const fwdOf = (p) => { const a = p.root.rotation.y; return V(Math.sin(a), 0, Math.cos(a)); };
+  const rightOf = (p) => { const a = p.root.rotation.y; return V(-Math.cos(a), 0, Math.sin(a)); };
+  // body-relative point: from the chest, d forward, s to the person's right, h up (scaled with the person)
+  const rel = (p, d, s = 0, h = 0) => { const k = p.root.scale.x; return p.point('chest').add(fwdOf(p).multiplyScalar(d * k)).add(rightOf(p).multiplyScalar(s * k)).add(V(0, h * k, 0)); };
+  // a flat prop / pet held in both hands in front of the chest: the two palms land on its side edges
+  const hold2 = (o, p, { d = 0.24, h = -0.12, s = 0, tilt = 0, yaw = 0, sc = 1, half = 0.08, lift = 0, inset = 0.012 } = {}) => {
+    const c = rel(p, d, s, h), r = rightOf(p), e = half * sc - inset;
+    o.visible = true; o.position.copy(c); o.rotation.set(tilt, p.root.rotation.y + yaw, 0, 'YXZ'); o.scale.setScalar(sc);
+    p.reach('R', c.clone().addScaledVector(r, e).add(V(0, lift * sc, 0)));
+    p.reach('L', c.clone().addScaledVector(r, -e).add(V(0, lift * sc, 0)));
+    return c;
+  };
+  // blend a hand from its posed spot to a target (w 0..1) and solve the arm there
+  const reachW = (p, side, target, w = 1) => { const h0 = p.point('hand' + side); p.reach(side, h0.lerp(target, w)); };
 
   // ---------- balloon paths ----------
   const REL = GARDEN.RELEASE;
   const relPos = (k) => V(REL.x + 0.25 + 0.45 * k, 1.75 + 1.5 * k + 0.32 * k * k, REL.z + 0.2 + 0.85 * k); // k s after she lets go
   const balloon = (pos, tv, amp = 1, sq = 0) => { bl.visible = true; bl.position.copy(pos); bl.scale.setScalar(1); bl.userData.sway(tv, amp); bl.userData.squash(sq); bl.rotation.y = 0.3 * Math.sin(tv * 0.4); };
-  const heldBalloon = (p, tv, up = 1.25) => { const hp = p.point('handR'); balloon(hp.clone().add(V(0.05, up + 0.215, 0)), tv, 0.4); };
+  // the ribbon point i (0 knot .. 16 end) in world space, and a move of the balloon so that point sits in the palm
+  const ribPt = (i) => { bl.updateMatrixWorld(true); const rl = bl.userData.rib.children[0]; const pa = rl.geometry.attributes.position; return rl.localToWorld(V(pa.getX(i), pa.getY(i), pa.getZ(i))); };
+  const tieTo = (hp, i = 15) => { bl.position.add(hp.clone().sub(ribPt(i))); bl.updateMatrixWorld(true); };
+  const heldBalloon = (p, tv, up = 1.0, amp = 0.4) => { const hp = p.point('handR'); balloon(hp.clone().add(V(0, up + 0.215, 0)), tv, amp); tieTo(hp, 15); };
 
   // ---------- pets helpers ----------
   const pet = (o, x, y, z, ry, tv, args) => { o.visible = true; o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.userData.anim(tv, args); };
