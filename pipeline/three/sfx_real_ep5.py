@@ -14,9 +14,9 @@ SETS, CARDS = shots_from(os.path.join(os.path.dirname(os.path.abspath(__file__))
 m = Mix(DUR, seed=5)
 room = es('room_tone/quiet', seed=5)
 engine = es('space_hum/ship', seed=5).lp(350)
-sea = ovx('storm sea waves', min_dur=10, fallback=es('waves/rocks', seed=5).lp(2500))
+sea = ovx('storm sea waves', id='8f5c94d4-9e81-4277-b1b5-5c218bc440f8', fallback=es('waves/rocks', seed=5).lp(2500))
 calm = es('waves/rocks', seed=6).lp(2000)
-under = ovx('underwater bubbles', min_dur=8, fallback=es('underwater/deep', seed=5))
+under = ovx('underwater bubbles', id='00f4549f-7eff-4ff5-9975-516491615a34', fallback=es('underwater/deep', seed=5))
 deep = es('underwater/deep', seed=5)
 lap = es('waves/pebbles', seed=5).lp(1200)
 creak = ovx('ship creaking', fallback=es('floor/creak', seed=5).tail(2.0))
@@ -50,7 +50,7 @@ for s, e, st, light in SETS:
         m.seq(lambda i: es('bubble/rise', seed=i % 6 + 1).lp(2500), list(np.arange(V(s) + 0.2, V(e), 0.8)), db=-16, kind='bubbles')
 
 # ---- diver regulator breathing: in (hiss), out (bubble burst) ----
-breath = ovx('diver breathing', min_dur=6, fallback=SILENT)
+breath = ovx('diver breathing', id='d06c7134-d659-4543-b0a9-7dec7e00d197', fallback=SILENT)
 for a, b in [(56.4, 57.75), (60.0, 68.2), (68.2, 72.7), (74.7, 77.9), (86.0, 88.2)]:
     if breath is not SILENT:
         m.bed(breath, V(a), V(b), db=-8, fade=0.2, kind='regulator')

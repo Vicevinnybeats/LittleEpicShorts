@@ -169,7 +169,7 @@ def lufs_of(x):
     return pyln.Meter(SR).integrated_loudness(seg)
 
 
-MUSIC_BASE = -30.0  # LUFS of the music bed under the voice (Zelva: quiet, almost absent); lifts go to about -22
+MUSIC_BASE = -33.0  # LUFS of the music bed (Zelva measured: 17-21 dB under the voice at -15, never below -40); swell +6 to -27
 
 
 class Mix:
@@ -216,20 +216,29 @@ class Mix:
         self._add('bed', out * 10 ** (db / 20), int(a * SR))
         self.cues.append({'t': round(a, 3), 'end': round(b, 3), 'kind': kind, 'src': clip.name, 'db': db})
 
-    def music(self, clip, a, b, start=0.0, fade_in=2.0, fade_out=2.5, xfade=3.0, db=0.0):
+    def music(self, clip, a, b, start=0.0, fade_in=2.5, fade_out=3.0, xfade=3.0, db=0.0, lp=None):
         """A music piece on the music stem over scene times a..b, from `start` s into the piece, loudness-matched to
-        MUSIC_BASE (+db), looping with long crossfades if the piece is short; soft fades, never a hard end."""
+        MUSIC_BASE (+db) on the part actually used, looping with long crossfades if the piece is short; soft fades.
+        lp: low-pass in Hz (Zelva's beds are warm and low: ~70 % of the energy under 250 Hz)."""
         a = max(a, 0.0); b = min(b, self.dur); n = int((b - a) * SR)
-        x = clip.x * 10 ** ((MUSIC_BASE - lufs_of(clip.x)) / 20)
-        out = loop_fill(x, n, min(int(xfade * SR), x.shape[1] // 3), int(start * SR))
-        fi, fo = min(int(fade_in * SR), n // 2), min(int(fade_out * SR), n // 2)
-        if fi: out[:, :fi] *= np.sin(np.linspace(0, np.pi / 2, fi)) ** 2
-        if fo: out[:, n - fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
-        i0 = int(a * SR); self.music_x[:, i0:i0 + n] += out * 10 ** (db / 20)
+        if lp: clip = clip.lp(lp)
+        x = clip.x; s0 = int(start * SR)
+        used = x[:, s0:s0 + n] if x.shape[1] - s0 > SR * 5 else x
+        x = x * 10 ** ((MUSIC_BASE - lufs_of(used)) / 20)
+        out = loop_fill(x, n, min(int(xfade * SR), x.shape[1] // 3), s0)
+        # ride: a slow level rider keeps the bed steady (Zelva's bed barely moves; pieces have quiet and loud parts)
+        env = np.sqrt(np.maximum(movavg(out.mean(0) ** 2, 3 * SR), 1e-12))
+        ref = np.sqrt(np.mean(out.mean(0) ** 2) + 1e-12)
+        g = movavg(np.clip(20 * np.log10(ref / env), -9, 9), 2 * SR)
+        out = out * (10 ** (g / 20)).astype(np.float32)[None, :]
+        fi, fo = min(int(fade_in * SR), n // 2), min(int(fade_out * SR), n // 2)  # equal-power: crossfades do not dip
+        if fi: out[:, :fi] *= np.sin(np.linspace(0, np.pi / 2, fi))
+        if fo: out[:, n - fo:n] *= np.cos(np.linspace(0, np.pi / 2, fo))
+        i0 = int(a * SR); self.music_x[:, i0:i0 + n] += out[:, :n] * 10 ** (db / 20)
         self.music_used.append({'t': round(a, 3), 'end': round(b, 3), 'src': clip.name, 'start': start, 'db': db})
 
     def music_level(self, a, b, db, ramp=1.5):
-        """Music automation in dB over a..b with smooth ramps (lift at the twist and the outro: about +8 dB)."""
+        """Music automation in dB over a..b with smooth ramps (Zelva: one swell of +4..+9 dB, 4-8 s, at 70-90 % of the runtime)."""
         g = np.zeros(self.N, np.float32); g[int(max(a, 0) * SR):int(min(b, self.dur) * SR)] = db
         self.music_db += movavg(g, max(1, int(ramp * SR))).astype(np.float32)
 
@@ -246,7 +255,7 @@ class Mix:
         g = movavg(g, max(f, 1)).astype(np.float32)
         self.layers[layer] *= g
 
-    def duck(self, voice_path, bed_db=-8.0, shot_db=-3.0, attack=0.06, release=0.35, music_db=-4.0):
+    def duck(self, voice_path, bed_db=-8.0, shot_db=-3.0, attack=0.06, release=0.35, music_db=-2.0):
         """Voice-aware level plan: under speech the beds drop bed_db and the one-shots shot_db."""
         v = load(voice_path).x.mean(0)
         v = np.pad(v, (0, max(0, self.N - len(v))))[:self.N]
@@ -261,7 +270,7 @@ class Mix:
         g = np.clip(np.maximum(up, dn), 0, 1)
         for layer, db in [('bed', bed_db), ('shot', shot_db)]:
             self.layers[layer] *= (1 - g * (1 - 10 ** (db / 20))).astype(np.float32)
-        self.music_x *= (1 - g * (1 - 10 ** (music_db / 20))).astype(np.float32)
+        self.music_db += (20 * np.log10(1 - g * (1 - 10 ** (music_db / 20)))).astype(np.float32)
         self.speech = g
 
     def write(self, path, music_path=None):

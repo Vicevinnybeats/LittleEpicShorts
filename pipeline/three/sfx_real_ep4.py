@@ -40,10 +40,10 @@ for s, e, st, light in SETS:
 cuts_and_cards(m, [s for s, e, st, l in SETS[1:]], CARDS, V, seed=40)
 
 # ---- the truck (1969, 1973): engine bed, revs up when he speeds away ----
-truck = ovx('old truck engine', min_dur=6, fallback=es('space_hum/ship', seed=3).lp(260))
+truck = ovx('old truck engine', id='e69af2c0-e2f5-4399-a963-1212556b599f', fallback=es('space_hum/ship', seed=3).lp(260))
 for a, b in [(21.2, 25.4), (39.95, 47.5)]:
-    m.bed(truck, V(a), V(b), db=-5, fade=0.3, kind='truck')
-m.bed(truck.pitch(3), V(43.1), V(47.5), db=-7, fade=0.6, kind='truck-rev')
+    m.bed(truck, V(a), V(b), db=-5, fade=0.3, kind='truck', start=15)
+m.bed(truck.pitch(3), V(43.1), V(47.5), db=-7, fade=0.6, kind='truck-rev', start=25)
 
 # ---- footsteps (running 1942, walking yard/camp/summit), the door, the hat flies off ----
 for a, b, db, dt, mat in [(14.8, 17.2, -9, 0.19, 'step/gravel'), (28.3, 30.9, -12, 0.42, 'step/gravel'), (52.65, 55.6, -12, 0.42, 'step/gravel'),
