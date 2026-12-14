@@ -3,7 +3,11 @@
 //  tsutomu (29, clean-shaven, white shirt, briefcase), bandaged tsutomu, boss (suit, glasses, moustache),
 //  old tsutomu (93, white hair, glasses, cardigan).
 import * as THREE from 'three';
-import { tmesh, G, rbox } from './toon.js';
+import { tmesh as tmesh0, G, rbox } from './toon.js';
+// every part of a person is a CHARACTER part: gets the ink-painted look when the ink style is on (toon.js setInk)
+// skin gets lighter hatching (only the deep shadow, no cross-hatch) so faces stay clean, not stubbly
+let SKINS = new Set();
+const tmesh = (geo, color, opts = {}) => tmesh0(geo, color, { hatch: SKINS.has(color) ? 0.3 : 1, ...opts, char: 1 });
 
 const SKIN0 = '#f2a98a', SKIN_D0 = '#e08f72', INK = '#1a1720';
 
@@ -73,6 +77,7 @@ export const PRESETS = {
 export function makePerson(preset = 'tsutomu', extra = {}) {
   const o = { ...PRESETS[preset], ...extra };
   const SKIN = o.skin || SKIN0, SKIN_D = o.skinD || SKIN_D0; // per-person skin tone
+  SKINS = new Set([SKIN, SKIN_D, '#ee9a88', '#d99a80']);
   const root = new THREE.Group();
   const body = piv(root, 0, 0, 0);
   const hips = piv(body, 0, 0.84, 0);

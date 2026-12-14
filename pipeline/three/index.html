@@ -8,6 +8,10 @@ html,body{margin:0;background:#000} canvas{display:block;height:100vh;width:auto
 </head><body><canvas id="c"></canvas>
 <script type="module">
 const mod = new URLSearchParams(location.search).get('mod') || 'main';
+const inkQ = new URLSearchParams(location.search).get('ink');
+const toonM = await import('./src/toon.js');
+if (inkQ) toonM.setInk(inkQ);
+window.setInk = toonM.setInk; // switch the ink style at run time (style tests)
 const { init } = await import(`./src/${mod}.js`);
 const ep = new URLSearchParams(location.search).get('words') || '/build/three/voice/words.json';
 const words = await (await fetch(ep)).json();

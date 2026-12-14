@@ -14,6 +14,7 @@ const fps = +opt('--fps', 30);
 const times = opt('--times', null);
 const words = opt('--words', '/build/three/voice/words.json');
 const mod = opt('--mod', 'main');
+const ink = opt('--ink', ''); // ink style: off | A | B | C (default: toon.js INK_DEFAULT)
 fs.mkdirSync(out, { recursive: true });
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -25,7 +26,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text().slice(0, 300)); });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
-await page.goto(`http://127.0.0.1:${port}/pipeline/three/index.html?record&mod=${mod}&words=${encodeURIComponent(words)}`);
+await page.goto(`http://127.0.0.1:${port}/pipeline/three/index.html?record&mod=${mod}&words=${encodeURIComponent(words)}${ink ? '&ink=' + ink : ''}`);
 await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
 const dur = await page.evaluate('app.DURATION');
 const from = +opt('--from', 0), to = +opt('--to', 1e9);
