@@ -59,6 +59,15 @@ export const PRESETS = {
   farmer: { shirt: '#c89a6a', trousers: '#3e5a7a', shoes: '#4a3424', hair: '#6a4a30', jacket: null, apron: '#3e5a7a', fedora: '#d8c08a', straw: true, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.35 },
   crew: { shirt: '#d9682a', trousers: '#d9682a', shoes: '#2a1f1c', hair: '#141018', jacket: '#d9682a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#7a4a30', skinD: '#603a26' },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
+  // Day 8 (Laura Buxton balloon, 2001): two ten-year-old girls (kid: smaller body, bigger head), their parents, a UK farmer
+  laura1: { shirt: '#f2c84a', trousers: '#4a6a9a', shoes: '#e8e4dc', hair: '#8a5a32', jacket: null, collar: '#f4efe6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: true, bun: false, kid: true },
+  laura2: { shirt: '#c84a6a', trousers: '#3a4a6a', shoes: '#3a2a22', hair: '#c8a060', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: false, bun: true, pony: true, kid: true },
+  laura2Coat: { shirt: '#c84a6a', trousers: '#3a4a6a', shoes: '#3a2a22', hair: '#c8a060', jacket: '#4a8a8a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, female: true, skirt: false, bun: true, pony: true, kid: true },
+  mumB: { shirt: '#7a9ab8', trousers: '#3a4048', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#b8706a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.15, female: true, skirt: false, bun: false },
+  dadB: { shirt: '#5a7a5a', trousers: '#4a5260', shoes: '#2a1f1c', hair: '#3a2a22', jacket: null, glasses: true, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.2 },
+  mumW: { shirt: '#e8dcc4', trousers: '#5a4a6a', shoes: '#2a1f1c', hair: '#b88a50', jacket: '#6a8a6a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.15, female: true, skirt: true, bun: true },
+  dadW: { shirt: '#d8d0c0', trousers: '#5a4a3a', shoes: '#2a1f1c', hair: '#6a4a30', jacket: '#8a5a3a', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.25 },
+  ukFarmer: { shirt: '#c8b89a', trousers: '#4a4a3a', shoes: '#2e3a2a', hair: '#7a6a5a', jacket: '#4a5a3a', scarf: null, flatcap: '#6a5a44', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.5 },
 };
 
 export function makePerson(preset = 'tsutomu', extra = {}) {
@@ -217,6 +226,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.06, 18, 14), o.hair, { outline: 0.7 }), s2 * 0.15, 0.02, -0.02, 0, 0, 0, 0.55, 1.15, 1.0);
     if (o.bun) put(H, tmesh(G.sphere(0.075, 20, 14), o.hair, { outline: 0.8 }), 0, -0.03, -0.17);
     else { put(H, tmesh(G.sphere(0.15, 24, 16), o.hair, { outline: 0.9 }), 0, -0.13, -0.06, 0, 0, 0, 1.12, 1.05, 0.7); }
+    if (o.pony) { put(H, tmesh(G.sphere(0.03, 12, 8), '#c8322c', { outline: 0.4 }), 0, 0.0, -0.2); put(H, tmesh(G.capsule(0.05, 0.16), o.hair, { outline: 0.8 }), 0, -0.12, -0.22, 0.25, 0, 0); } // ponytail + red band
     if (o.maid) { put(H, tmesh(G.cyl(0.11, 0.12, 0.035, 24), '#f4efe6', { outline: 0.6 }), 0, 0.155, -0.02, -0.35, 0, 0); put(H, tmesh(G.box(0.2, 0.04, 0.02), '#f4efe6', { outline: 0.5 }), 0, 0.15, 0.06, -0.5, 0, 0); }
     if (o.veil) { put(H, tmesh(G.sphere(0.185, 28, 16), o.veil, { outline: 0.9 }), 0, 0.04, -0.04, 0, 0, 0, 1.02, 0.9, 1.0); put(H, tmesh(G.box(0.3, 0.32, 0.04), o.veil, { outline: 0.7 }), 0, -0.12, -0.13, 0.15, 0, 0); put(H, tmesh(G.box(0.3, 0.04, 0.02), o.veil, { outline: 0.5 }), 0, 0.12, 0.12, -0.6, 0, 0); }
     if (o.hat) { put(H, tmesh(G.cyl(0.24, 0.24, 0.02, 28), o.hat, { outline: 0.7 }), 0, 0.12, 0, -0.15, 0, 0); put(H, tmesh(G.cyl(0.12, 0.14, 0.09, 24), o.hat, { outline: 0.7 }), 0, 0.17, -0.01, -0.15, 0, 0); put(H, tmesh(G.torus(0.13, 0.012), '#8a2f3a', { outline: 0 }), 0, 0.15, -0.01, Math.PI / 2 - 0.15, 0, 0); }
@@ -329,6 +339,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(tankG, tmesh(G.cyl(0.02, 0.02, 0.08, 10), '#3a3a40', { outline: 0.4 }), 0, 0.26, 0);
   }
   apply();
+  if (o.kid) { root.scale.setScalar(0.74); H.scale.setScalar(1.22); } // a ten-year-old: smaller body, bigger head
 
   return {
     root, state, head: H, briefcase, skirt,
