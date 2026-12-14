@@ -46,6 +46,17 @@ export const PRESETS = {
   villagerW: { shirt: '#7a3a3a', trousers: '#5a3a3a', shoes: '#2a1f1c', hair: '#4a3020', jacket: '#5a4a5a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4, female: true, skirt: true, longSkirt: true, bun: true, shawl: '#8a7a5a' },
   greyOfficer: { shirt: '#dcd8cc', trousers: '#5c625c', shoes: '#14121a', hair: '#4a3a2c', jacket: '#5c625c', tie: '#2a2a2a', peaked: '#5c625c', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.35 },
   greyOfficer2: { shirt: '#dcd8cc', trousers: '#5c625c', shoes: '#14121a', hair: '#2a2420', jacket: '#5c625c', tie: '#2a2a2a', peaked: '#5c625c', glasses: true, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.55 },
+  ann: { shirt: '#6f97b4', trousers: '#6f97b4', shoes: '#4a2c22', hair: '#4a2e20', jacket: null, collar: '#f4efe6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.15, female: true, skirt: true, bun: false },
+  annCoat: { shirt: '#6f97b4', trousers: '#6f97b4', shoes: '#4a2c22', hair: '#4a2e20', jacket: '#d8c8a8', collar: '#f4efe6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.15, female: true, skirt: true, bun: false },
+  landlady: { shirt: '#5a4a6a', trousers: '#4a3a52', shoes: '#2a1f1c', hair: '#9a948a', jacket: '#4a3a52', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.75, female: true, skirt: true, bun: true, hat: '#2a2a36' },
+  airman: { shirt: '#c9d2dc', trousers: '#46587a', shoes: '#14121a', hair: '#4a3a2c', jacket: '#46587a', tie: '#1d2433', peaked: '#46587a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.25 },
+  airman2: { shirt: '#c9d2dc', trousers: '#46587a', shoes: '#14121a', hair: '#2a2024', jacket: '#46587a', tie: '#1d2433', peaked: '#46587a', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4 },
+  cop: { shirt: '#c8ccd4', trousers: '#232c3e', shoes: '#14121a', hair: '#5a3a28', jacket: '#232c3e', tie: '#14121a', peaked: '#232c3e', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.45 },
+  reporter: { shirt: '#ecebe4', trousers: '#5a5248', shoes: '#2a1f1c', hair: '#3a2a22', jacket: '#9a8a64', tie: '#8a2f2a', fedora: '#4a3e32', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.3 },
+  reporter2: { shirt: '#ecebe4', trousers: '#3a4048', shoes: '#2a1f1c', hair: '#6a5040', jacket: '#56606b', tie: '#2f6267', fedora: '#2a2a2e', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.45 },
+  doctor: { shirt: '#ecebe4', trousers: '#4b4e5a', shoes: '#2a1f1c', hair: '#8a8478', jacket: '#f2f0ea', tie: '#3a4a6a', glasses: true, moustache: true, briefcase: false, watch: true, bandage: false, age: 0.65 },
+  lawyer: { shirt: '#ecebe4', trousers: '#2e3036', shoes: '#14121a', hair: '#2a2426', jacket: '#2e3036', tie: '#6a2a3a', glasses: true, moustache: false, briefcase: true, watch: true, bandage: false, age: 0.45 },
+  farmer: { shirt: '#c89a6a', trousers: '#3e5a7a', shoes: '#4a3424', hair: '#6a4a30', jacket: null, apron: '#3e5a7a', fedora: '#d8c08a', straw: true, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.35 },
   crew: { shirt: '#d9682a', trousers: '#d9682a', shoes: '#2a1f1c', hair: '#141018', jacket: '#d9682a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#7a4a30', skinD: '#603a26' },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
 };
@@ -228,6 +239,14 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(hatG, tmesh(G.cyl(0.198, 0.202, 0.03, 4), '#5e3a24', { outline: 0.3 }), 0, 0.02, 0, 0, Math.PI / 4, 0);
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.042, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.03, -0.03, 0, 0, 0, 0.45, 0.85, 0.95);
     hairTop = put(H, tmesh(G.sphere(0.168, 28, 16), o.hair, { outline: 0.9 }), 0, 0.05, -0.02, 0, 0, 0, 1.0, 0.62, 1.0); // seen when the hat is off
+  } else if (o.fedora) { // fedora (felt) or straw farm hat: brim + pinched crown + band, short hair at the sides
+    hatG = new THREE.Group(); H.add(hatG); hatG.position.set(0, 0.1, -0.005); hatG.rotation.x = -0.08;
+    put(hatG, tmesh(G.cyl(o.straw ? 0.3 : 0.25, o.straw ? 0.3 : 0.25, 0.014, 32), o.fedora, { outline: 0.8 }), 0, 0, 0);
+    put(hatG, tmesh(G.cyl(0.14, 0.165, 0.13, 24), o.fedora, { outline: 0.9 }), 0, 0.07, 0, 0, 0, 0, 1, 1, 1.08);
+    put(hatG, tmesh(G.cyl(0.168, 0.168, 0.03, 24), o.straw ? '#8a5a3a' : '#1d1a1a', { outline: 0.3 }), 0, 0.02, 0, 0, 0, 0, 1, 1, 1.08);
+    put(hatG, tmesh(G.box(0.12, 0.03, 0.2), o.fedora, { outline: 0.4 }), 0, 0.135, 0, 0, 0, 0);
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.042, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.03, -0.03, 0, 0, 0, 0.45, 0.85, 0.95);
+    hairTop = put(H, tmesh(G.sphere(0.168, 28, 16), o.hair, { outline: 0.9 }), 0, 0.05, -0.02, 0, 0, 0, 1.0, 0.62, 1.0);
   } else if (o.flatcap) {
     put(H, tmesh(G.sphere(0.172, 28, 16), o.flatcap, { outline: 1 }), 0, 0.06, -0.005, 0, 0, 0, 1.02, 0.55, 1.05);
     put(H, tmesh(G.box(0.2, 0.02, 0.1), o.flatcap, { outline: 0.6 }), 0, 0.075, 0.15, 0.25, 0, 0);
