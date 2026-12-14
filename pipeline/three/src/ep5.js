@@ -186,134 +186,134 @@ export async function init(canvasEl, words) {
   // ===== HOOK "He was trapped at the bottom of the sea.": his face just above the black water, looking up
   const hook = (tv) => inPocket(tv, 0.35, { lookY: 0.55, pitch: 0.25, worry: 0.75, brow: 0.1, mouth: 'o', mouthOpen: 0.25, eyeOpen: 1.15 });
   const hookCam = (k) => { const f = face(hW); return { pos: lv(front(hW, 1.15, -0.3, 0.02), front(hW, 0.8, -0.22, 0.02), k), look: f.clone().add(V(0, 0.08, 0)), lens: 30, focus: f, fstop: 2.4 }; };
-  shot(-1, 1.95, 'pocket', 'pocket', (tv) => hook(tv), (tv, u) => hookCam(ease(u)), { zm: { push: 0.12, roll: -2 } });
+  shot(-1, 1.95, 'pocket', 'pocket', (tv) => hook(tv), (tv, u) => hookCam(ease(u)), { zm: { preset: 'pushFace' } });
   // "For almost three days.": the upside-down tug on the sea floor, fish passing
-  shot(1.95, 3.7, 'bed', 'deep', (tv) => {}, (tv, u) => ({ pos: lv(V(-27, 4, 25), V(-23, 5.5, 21), ease(u)), look: V(0, 6.5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6 }), { zm: { push: 0.1, pan: 0.1 } });
+  shot(1.95, 3.7, 'bed', 'deep', (tv) => {}, (tv, u) => ({ pos: lv(V(-27, 4, 25), V(-23, 5.5, 21), ease(u)), look: V(0, 6.5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6 }), { zm: { preset: 'pullReveal' } });
   // "And he came back up alive.": out of the decompression chamber into the sun on the dive ship
   shot(3.7, 6.5, 'deck', 'day', (tv, u) => {
     const k = ease(u * 1.6); place(hW, lerp(1.4, 2.4, k), 0, lerp(-3, -2.4, k), Math.PI / 2 + 0.5); hW.set({ walk: tv * 2.2, walkAmt: 0.5 * (1 - k), mouth: 'open', mouthOpen: 0.25, brow: 0.5, eyeOpen: 0.9, lookY: 0.2, blink: blinkAt(tv, 3) });
     place(c1, 3.4, 0, -0.9, -2.2); c1.set({ armR: 2.6, elbowR: 0.6, mouth: 'open', mouthOpen: 0.3, brow: 0.4 }); place(c2, 0.4, 0, -0.9, 2.4); c2.set({ armL: 1.2, elbowL: 1.4, crossL: 0.3, mouth: 'open', mouthOpen: 0.2 });
-  }, (tv, u) => { const f = face(hW); return { pos: lv(V(5.6, 1.45, -4.9), V(4.9, 1.5, -4.4), ease(u)), look: f.clone().add(V(0, -0.3, 0)), lens: 36, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, tilt: 0.08 } });
+  }, (tv, u) => { const f = face(hW); return { pos: lv(V(5.6, 1.45, -4.9), V(4.9, 1.5, -4.4), ease(u)), look: f.clone().add(V(0, -0.3, 0)), lens: 36, focus: f, fstop: 2.8 }; }, { zm: { preset: 'groundLookUp' } });
 
   // ===== "Harrison Okene.": evening before, the cook on the aft deck of the tug
   shot(6.5, 8.4, 'sea', 'dusk', (tv, u) => { tugAt(tv, 0.5); onTug(hS, 1.2, 9, Math.PI + 0.5); hS.set({ mouth: 'open', mouthOpen: 0.15, brow: 0.3, lookY: 0.05, blink: blinkAt(tv, 4), armR: 0.3, elbowR: 1.4, crossR: 0.4 }); },
-    (tv, u) => { const f = face(hS); return { pos: front(hS, lerp(2.6, 2.1, ease(u)), 0.6, -0.25), look: f.clone().add(V(0, -0.3, 0)), lens: 28, focus: f, fstop: 2.6 }; }, { zm: { push: 0.15, roll: 2 } });
+    (tv, u) => { const f = face(hS); return { pos: front(hS, lerp(2.6, 2.1, ease(u)), 0.6, -0.25), look: f.clone().add(V(0, -0.3, 0)), lens: 28, focus: f, fstop: 2.6 }; }, { zm: { preset: 'drift' } });
   // "A cook on a tugboat,": drone over the tug
   shot(8.4, 10.0, 'sea', 'dusk', (tv, u) => { tugAt(tv, 0.5); onTug(hS, 1.2, 9, Math.PI + 0.5); },
-    (tv, u) => ({ pos: lv(V(-44, 32, 46), V(-36, 27, 38), ease(u)), look: V(0, 1, 2), lens: 30, focus: V(0, 2, 0), fstop: 8 }), { zm: { push: 0.1, pan: -0.1 } });
+    (tv, u) => ({ pos: lv(V(-44, 32, 46), V(-36, 27, 38), ease(u)), look: V(0, 1, 2), lens: 30, focus: V(0, 2, 0), fstop: 8 }), { zm: { preset: 'pullReveal' } });
   // "off the coast of Nigeria.": low wide, the tug, a tanker and a platform flare on the horizon
   shot(10.0, 12.2, 'sea', 'dusk', (tv, u) => { tugAt(tv, 0.5); onTug(hS, 1.2, 9, Math.PI + 0.5); },
-    (tv, u) => ({ pos: lv(V(10, 3.5, 42), V(8, 4, 38), ease(u)), look: V(14, 8, -300), lens: 24, focus: V(0, 3, 0), fstop: 5.6 }), { zm: { push: 0.08, pan: 0.1 } });
+    (tv, u) => ({ pos: lv(V(10, 3.5, 42), V(8, 4, 38), ease(u)), look: V(14, 8, -300), lens: 24, focus: V(0, 3, 0), fstop: 5.6 }), { zm: { preset: 'drift' } });
   // ===== "May 2013. Before sunrise, in rough seas.": storm night, the tug pitching
   shot(12.2, 14.05, 'sea', 'night', (tv, u) => { tugAt(tv, 2.2); },
-    (tv, u) => ({ pos: lv(V(-60, 18, 40), V(-50, 15, 32), ease(u)), look: V(0, 2, 0), lens: 26, focus: V(0, 2, 0), fstop: 5.6, shake: 0.004 }), { zm: { push: 0.1, roll: -3 } });
+    (tv, u) => ({ pos: lv(V(-60, 18, 40), V(-50, 15, 32), ease(u)), look: V(0, 2, 0), lens: 26, focus: V(0, 2, 0), fstop: 5.6, shake: 0.004 }), { zm: { preset: 'drift', hand: 1.4 } });
   shot(14.05, 16.6, 'sea', 'night', (tv, u) => { tugAt(tv, 2.6); },
-    (tv, u) => ({ pos: V(-16 + u * 3, 1.0 + seaY(-16, 18, tv, 2.6) * 0.6, 18), look: V(0, 3, -2), lens: 22, focus: V(0, 3, 0), fstop: 4, shake: 0.01 }), { zm: { push: 0.08, hand: 1.5 } });
+    (tv, u) => ({ pos: V(-16 + u * 3, 1.0 + seaY(-16, 18, tv, 2.6) * 0.6, 18), look: V(0, 3, -2), lens: 22, focus: V(0, 3, 0), fstop: 4, shake: 0.01 }), { zm: { preset: 'whipTo', hand: 1.5 } });
   // ===== "He's in the bathroom...": at the sink, the lamp swaying with the swell
   shot(16.6, 18.05, 'bath', 'bath', (tv, u) => { bathRoll(Math.sin(tv * 1.3) * 0.07); place(hB, 0.55, 0, -0.64, Math.PI); hB.set({ armR: 0.9, elbowR: 1.2, crossR: 0.35, armL: 0.9, elbowL: 1.2, crossL: 0.35, pitch: 0.35, lookY: -0.4, mouth: 'line', blink: blinkAt(tv, 5) }); hB.reach('R', R2W(0.74, 0.955, -0.87)); hB.reach('L', R2W(0.36, 0.955, -0.87)); },
-    (tv, u) => { const f = face(hB); return { pos: R2W(-0.15, 1.55, -1.05), look: f.clone().add(V(0, -0.15, 0)), lens: 24, focus: f, fstop: 2.4 }; }, { zm: { push: 0.12, roll: 3 } });
+    (tv, u) => { const f = face(hB); return { pos: R2W(-0.15, 1.55, -1.05), look: f.clone().add(V(0, -0.15, 0)), lens: 24, focus: f, fstop: 2.4 }; }, { zm: { preset: 'pushFace' } });
   // "when the boat flips": the room rolls (camera stays level), things fly, he is thrown
   shot(18.05, 19.1, 'bath', 'bath', (tv, u) => { const r = ease(u) * 1.5 + Math.sin(tv * 1.3) * 0.07; bathRoll(r); place(hB, 0.55 - u * 0.3, 0.1 * u, -0.5, Math.PI, 0, -r * 0.7); hB.set({ shock: 1, armR: 2.4, elbowR: 0.6, armL: 2.2, elbowL: 0.5, mouth: 'o', mouthOpen: 0.8, eyeOpen: 1.4, worry: 1 }); bath.loose.children.forEach((o, i) => { o.rotation.set(u * 3 + i, u * 2, u * 4); }); },
     (tv, u) => ({ pos: V(-0.3, 1.55, 1.05), look: V(0.3, 1.2, -0.6), lens: 18, focus: V(0.4, 1.3, -0.5), fstop: 2.8, shake: 0.03 }), { zm: 'still' });
   // "over.": outside, the tug rolls over in the waves
   shot(19.1, 20.15, 'sea', 'night', (tv, u) => { tugAt(tv, 2.4, ease(u * 1.1) * Math.PI * 0.95, u * 1.5); },
-    (tv, u) => ({ pos: V(-24, 4, 16), look: V(0, 0, 0), lens: 24, focus: V(0, 1, 0), fstop: 5.6, shake: 0.012 }), { zm: { push: 0.14 } });
+    (tv, u) => ({ pos: V(-24, 4, 16), look: V(0, 0, 0), lens: 24, focus: V(0, 1, 0), fstop: 5.6, shake: 0.012 }), { zm: { preset: 'pullReveal' } });
   // ===== "It sinks thirty meters.": from below, the upside-down tug comes down out of the light
   const wreckAt = (y, ry = 0.5, rz = Math.PI - 0.12) => { bed.wreck.position.set(0, y, 0); bed.wreck.rotation.set(0, ry, rz); };
   shot(20.15, 21.9, 'bed', 'deepTop', (tv, u) => { wreckAt(lerp(30, 20, u), 0.5 + u * 0.1, Math.PI - 0.3 + u * 0.15); bed.group.userData.bubbles(tv, 1, 0, 0); },
-    (tv, u) => ({ pos: V(-16, 4, 14), look: V(0, lerp(26, 18, u), 0), lens: 20, focus: V(0, 22, 0), fstop: 8 }), { zm: { push: 0.1, tilt: -0.08 } });
+    (tv, u) => ({ pos: V(-16, 4, 14), look: V(0, lerp(26, 18, u), 0), lens: 20, focus: V(0, 22, 0), fstop: 8 }), { zm: { preset: 'pullReveal' } });
   // "All the way down to the sea floor.": it lands, a cloud of sand
   shot(21.9, 24.4, 'bed', 'deep', (tv, u) => { const k = clamp01((tv - 21.9) / 1.3); wreckAt(lerp(16, 8, expoOut(k)), 0.6, Math.PI - 0.12); bed.group.userData.bubbles(tv, 1 - u * 0.6, 0, 0);
     const d = tv - 23.2; sand.visible = d > 0; sand.children.forEach((m) => { const r = (6 + d * 9) * m.userData.r; m.position.set(Math.cos(m.userData.a) * r, 0.8 + d * 1.5 * m.userData.r, Math.sin(m.userData.a) * r); m.scale.setScalar(1.5 + d * 3); m.material.opacity = 0.5 * Math.exp(-d * 0.8); }); },
-    (tv, u) => ({ pos: lv(V(-26, 2.2, 20), V(-24, 2.6, 18), ease(u)), look: V(0, 5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6, shake: tv > 23.2 && tv < 23.8 ? 0.012 : 0 }), { zm: { push: 0.1 } });
+    (tv, u) => ({ pos: lv(V(-26, 2.2, 20), V(-24, 2.6, 18), ease(u)), look: V(0, 5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6, shake: tv > 23.2 && tv < 23.8 ? 0.012 : 0 }), { zm: { preset: 'drift', hand: 1.5 } });
   // ===== "Water rushes in.": the upside-down bathroom filling up in the dark
   shot(24.4, 26.0, 'bath', 'bathDark', (tv, u) => { bathRoll(Math.PI); bwater.visible = true; bwater.position.set(0, lerp(0.3, 1.3, ease(u)), 0); place(hW, 0.62, 0, -0.2, 0.4); hW.set({ shock: 0.8, worry: 1, mouth: 'o', mouthOpen: 0.6, eyeOpen: 1.3, armR: 1.6, elbowR: 1.0, armL: 1.4, elbowL: 1.0, lookY: -0.3, blink: blinkAt(tv, 6) }); hW.reach('L', R2W(-1.15, 1.0, -0.12)); },
-    (tv, u) => { const f = face(hW); return { pos: V(-0.85, 1.65, 1.0), look: f.clone().add(V(0, -0.25, 0)), lens: 18, focus: f, fstop: 2.8, shake: 0.006 }; }, { zm: { push: 0.12, roll: -3 } });
+    (tv, u) => { const f = face(hW); return { pos: V(-0.85, 1.65, 1.0), look: f.clone().add(V(0, -0.25, 0)), lens: 18, focus: f, fstop: 2.8, shake: 0.006 }; }, { zm: { preset: 'crashFace' } });
   // "In total darkness, he feels his way along the walls...": wading, hand on the wall
   shot(26.0, 29.9, 'bath', 'bathDark', (tv, u) => { bathRoll(Math.PI); bwater.visible = true; bwater.position.set(0, 1.3, 0); place(hW, lerp(0.75, -0.12, u), 0, -0.95, -Math.PI / 2 + 0.25); hW.set({ walk: tv * 1.4, walkAmt: 0.25, armR: 1.5, elbowR: 0.4, crossR: -0.6, lookX: 0.3, worry: 0.9, eyeOpen: 1.3, mouth: 'o', mouthOpen: 0.2, blink: blinkAt(tv, 7) }); hW.reach('R', V(hW.root.position.x - 0.36, 1.55 + Math.sin(tv * 2.2) * 0.03, -1.265)); },
-    (tv, u) => { const f = face(hW); return { pos: f.clone().add(V(lerp(-1.2, -1.0, u), 0.05, 1.0)), look: f.clone().add(V(0.05, -0.1, -0.1)), lens: 20, focus: f, fstop: 2.4 }; }, { zm: { push: 0.08 } });
+    (tv, u) => { const f = face(hW); return { pos: f.clone().add(V(lerp(-1.2, -1.0, u), 0.05, 1.0)), look: f.clone().add(V(0.05, -0.1, -0.1)), lens: 20, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift', pan: 0 } });
   // ===== "into a small cabin.": the upside-down cabin, furniture overhead
   shot(29.9, 31.7, 'pocket', 'pocket', (tv, u) => { place(hW, lerp(1.4, 0.5, ease(u)), PH.y, 0.4, -Math.PI / 2 - 0.3); hW.set({ walk: tv * 1.3, walkAmt: 0.25, lookY: 0.3, worry: 0.7, eyeOpen: 1.2, blink: blinkAt(tv, 8) }); },
-    (tv, u) => { const f = face(hW); return { pos: f.clone().add(V(lerp(-1.5, -1.3, u), 0.2, 1.5)), look: f.clone().add(V(0.3, 0.05, -0.3)), lens: 18, focus: f, fstop: 3.5 }; }, { zm: { push: 0.08 } });
+    (tv, u) => { const f = face(hW); return { pos: f.clone().add(V(lerp(-1.5, -1.3, u), 0.2, 1.5)), look: f.clone().add(V(0.3, 0.05, -0.3)), lens: 18, focus: f, fstop: 3.5 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "And there, up by the ceiling...": his look goes up; camera tilts to the old floor overhead
   shot(31.7, 33.7, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { lookY: 0.7, pitch: 0.45 * ease(u), worry: 0.5, brow: 0.3, eyeOpen: 1.25, mouth: 'o', mouthOpen: 0.3 }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, 1.2, -0.5, 0.05), look: lv(f, V(-0.4, 2.4, -0.6), ease(u * 1.2) * 0.15), lens: 18, focus: f, fstop: 2.8 }; }, { zm: { push: 0.08, tilt: 0.08 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, 1.2, -0.5, 0.05), look: lv(f, V(-0.4, 2.4, -0.6), ease(u * 1.2) * 0.15), lens: 18, focus: f, fstop: 2.8 }; }, { zm: { preset: 'groundLookUp', crane: 0 } });
   // "a pocket of air.": a gasp, head just above the water
   shot(33.7, 35.4, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { lookY: 0.2, pitch: 0.15, mouth: 'open', mouthOpen: 0.7 * bump(u, 0.3, 0.5) + 0.2, brow: 0.6, eyeOpen: 1.3 }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.0, 0.75, ease(u)), 0.25, 0.0), look: f.clone().add(V(0, -0.05, 0)), lens: 30, focus: f, fstop: 2.2 }; }, { zm: { push: 0.14, roll: 2 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.0, 0.75, ease(u)), 0.25, 0.0), look: f.clone().add(V(0, -0.05, 0)), lens: 30, focus: f, fstop: 2.2 }; }, { zm: { preset: 'pushFace' } });
   // "About four feet high.": side view of the gap between the water and the old floor
   shot(35.4, 37.2, 'pocket', 'pocket', (tv, u) => { inPocket(tv, Math.PI / 2, { lookY: 0.3, worry: 0.6 }); meter.visible = true; meter.scale.y = ease(clamp01(u * 2.5)); },
-    (tv, u) => ({ pos: lv(V(-1.7, 1.75, 0.0), V(-1.6, 1.8, 0.1), u), look: V(0.4, 1.78, 0.3), lens: 16, focus: V(0.2, 1.5, 0.3), fstop: 5 }), { zm: { push: 0.06, tilt: -0.08 } });
+    (tv, u) => ({ pos: lv(V(-1.7, 1.75, 0.0), V(-1.6, 1.8, 0.1), u), look: V(0.4, 1.78, 0.3), lens: 16, focus: V(0.2, 1.5, 0.3), fstop: 5 }), { zm: { preset: 'drift' } });
   // "Just enough to keep his head above the water.": chin at the surface
   shot(37.2, 39.9, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { pitch: 0.3, lookY: 0.3, worry: 0.8, mouth: 'line', eyeOpen: 1.1 }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.95, -0.35, 0.02), look: f.clone().add(V(0, -0.12, 0)), lens: 28, focus: f, fstop: 2.2 }; }, { zm: { push: 0.12, roll: -2 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.95, -0.35, 0.02), look: f.clone().add(V(0, -0.12, 0)), lens: 28, focus: f, fstop: 2.2 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // ===== "Cold. Dark. Alone. Hour after hour."
   shot(39.9, 41.1, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { crossR: 0.9, crossL: 0.9, armR: 0.7, armL: 0.7, elbowR: 2.0, elbowL: 2.0, worry: 1, eyeOpen: 0.8, mouth: 'line', hunch: 0.3, roll: Math.sin(tv * 40) * 0.015 }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.7, 0.2, 0.02), look: f, lens: 32, focus: f, fstop: 2.0, shake: 0.004 }; }, { zm: { push: 0.12 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.7, 0.2, 0.02), look: f, lens: 32, focus: f, fstop: 2.0, shake: 0.004 }; }, { zm: { preset: 'pushFace' } });
   shot(41.1, 42.0, 'pocket', 'pocketDark', (tv, u) => inPocket(tv, 0.35, { worry: 0.8, eyeOpen: 1.1, lookX: -0.4 }),
-    (tv, u) => ({ pos: V(1.5, 1.45, 1.4), look: V(0.2, 1.4, 0.2), lens: 20, focus: V(0.2, 1.4, 0.3), fstop: 4 }), { zm: { push: 0.08 } });
+    (tv, u) => ({ pos: V(1.5, 1.45, 1.4), look: V(0.2, 1.4, 0.2), lens: 20, focus: V(0.2, 1.4, 0.3), fstop: 4 }), { zm: { preset: 'drift' } });
   shot(42.0, 43.6, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { worry: 0.9, eyeOpen: 0.9, pitch: -0.2 }),
-    (tv, u) => ({ pos: lv(V(1.6, 2.25, 1.45), V(1.5, 2.2, 1.35), u), look: V(0.15, 1.2, 0.25), lens: 15, focus: V(0.2, 1.35, 0.3), fstop: 5 }), { zm: { push: 0.06, roll: 3 } });
+    (tv, u) => ({ pos: lv(V(1.6, 2.25, 1.45), V(1.5, 2.2, 1.35), u), look: V(0.15, 1.2, 0.25), lens: 15, focus: V(0.2, 1.35, 0.3), fstop: 5 }), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   shot(43.6, 45.6, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { eyeOpen: 0.45, worry: 0.6, pitch: 0.1, mouth: 'line' }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.4, 1.0, u), -0.3, 0.0), look: f, lens: 28, focus: f, fstop: 2.4 }; }, { zm: { push: 0.1 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.4, 1.0, u), -0.3, 0.0), look: f, lens: 28, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift' } });
   // ===== "He prays. He listens. And he waits."
   shot(45.6, 46.9, 'pocket', 'pocket', (tv, u) => { inPocket(tv, 0.35, { armR: 1.3, armL: 1.3, elbowR: 2.1, elbowL: 2.1, crossR: 0.8, crossL: 0.8, eyeOpen: 0.05, pitch: 0.2, talk: tv * 0.7, worry: 0.4 }); const m = face(hW).addScaledVector(fwdOf(hW), 0.13).add(V(0, -0.17, 0)); hW.reach('R', m.clone().addScaledVector(rightOf(hW), 0.035)); hW.reach('L', m.clone().addScaledVector(rightOf(hW), -0.035)); },
-    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.9, 0.3, 0.03), look: f.clone().add(V(0, -0.08, 0)), lens: 30, focus: f, fstop: 2.2 }; }, { zm: { push: 0.12, roll: 2 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.9, 0.3, 0.03), look: f.clone().add(V(0, -0.08, 0)), lens: 30, focus: f, fstop: 2.2 }; }, { zm: { preset: 'pushFace' } });
   shot(46.9, 48.0, 'pocket', 'pocket', (tv, u) => inPocket(tv, 0.35, { yaw: 0.55, lookX: 0.9, brow: 0.5, eyeOpen: 1.2, roll: 0.15 }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.8, -0.6, 0.0), look: f, lens: 28, focus: f, fstop: 2.2 }; }, { zm: { push: 0.1, pan: -0.1 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, 0.8, -0.6, 0.0), look: f, lens: 28, focus: f, fstop: 2.2 }; }, { zm: { preset: 'drift' } });
   shot(48.0, 49.7, 'pocket', 'pocketDark', (tv, u) => inPocket(tv, 0.35, { eyeOpen: 0.7, worry: 0.5 }),
-    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.7, 1.5, u), 0.7, 0.2), look: f.clone().add(V(0, -0.1, 0)), lens: 22, focus: f, fstop: 3 }; }, { zm: { push: 0.06 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.7, 1.5, u), 0.7, 0.2), look: f.clone().add(V(0, -0.1, 0)), lens: 22, focus: f, fstop: 3 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // ===== "Day one. Day two.": outside the wreck, the light above changes
-  shot(49.7, 51.2, 'bed', 'deep', (tv) => wreckAt(8, 0.6), (tv, u) => ({ pos: lv(V(22, 5, 26), V(19, 5.5, 23), u), look: V(0, 6, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6 }), { zm: { push: 0.08, pan: -0.1 } });
-  shot(51.2, 53.7, 'bed', 'deepNight', (tv) => wreckAt(8, 0.6), (tv, u) => ({ pos: lv(V(-24, 9, 32), V(-21, 8.5, 28), u), look: V(0, 5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6 }), { zm: { push: 0.08, tilt: -0.08 } });
+  shot(49.7, 51.2, 'bed', 'deep', (tv) => wreckAt(8, 0.6), (tv, u) => ({ pos: lv(V(22, 5, 26), V(19, 5.5, 23), u), look: V(0, 6, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6 }), { zm: { preset: 'drift' } });
+  shot(51.2, 53.7, 'bed', 'deepNight', (tv) => wreckAt(8, 0.6), (tv, u) => ({ pos: lv(V(-24, 9, 32), V(-21, 8.5, 28), u), look: V(0, 5, 0), lens: 22, focus: V(0, 6, 0), fstop: 5.6 }), { zm: { preset: 'drift', dir: -1 } });
   // ===== "Then... a light in the water.": the water glows; he turns to it
   shot(53.7, 56.4, 'pocket', 'pocketLight', (tv, u) => { wLight = ease(clamp01((tv - 54.3) / 1.6)); glowAt = 1; inPocket(tv, 0.35 - 0.5 * ease(u), { lookY: -0.5, pitch: -0.25, mouth: 'o', mouthOpen: 0.4, brow: 0.7, eyeOpen: 1.3, worry: 0.2 }); },
-    (tv, u) => { const f = face(hW); return { pos: front(hW, 1.25, 0.5, 0.15), look: f.clone().add(V(-0.2, -0.3, -0.2)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, roll: -2 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, 1.25, 0.5, 0.15), look: f.clone().add(V(-0.2, -0.3, -0.2)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "Divers.": two divers coming down the line, lamps on
   shot(56.4, 57.75, 'bed', 'deep', (tv, u) => { wreckAt(8, 0.6); swim(dv1, 6.2, lerp(20, 17, u), 9.6, Math.PI + 0.5, tv, 0.9); swim(dv2, 7.4, lerp(22.2, 19.2, u), 8.6, Math.PI + 0.3, tv + 1, 0.8); beamAt(0, lampOf(dv1), V(-0.3, -1, -0.5), 1); beamAt(1, lampOf(dv2), V(-0.2, -1, -0.6), 1); },
-    (tv, u) => { const h = head(dv1); return { pos: h.clone().add(V(-2.6, -1.4, 2.6)), look: h.clone().add(V(0.4, 0.9, -0.4)), lens: 24, focus: h, fstop: 3.5 }; }, { zm: { push: 0.1, tilt: 0.08 } });
+    (tv, u) => { const h = head(dv1); return { pos: h.clone().add(V(-2.6, -1.4, 2.6)), look: h.clone().add(V(0.4, 0.9, -0.4)), lens: 24, focus: h, fstop: 3.5 }; }, { zm: { preset: 'followFall', crane: -0.3 } });
   // ===== "They were sent to bring the crew home.": on the dive ship, a diver steps off; crew at the panel
   shot(57.75, 60.0, 'deck', 'day', (tv, u) => { place(dv1, 8, 0, 8.5, 0.2); dv1.set({ walk: tv * 2, walkAmt: 0.4, lookY: 0.1 }); place(c1, 2.5, 0, -1.27, Math.PI); c1.set({ armR: 1.3, elbowR: 1.2, crossR: 0.4, lookY: -0.1, mouth: 'line' }); c1.reach('R', V(2.3, 1.35, -1.53)); place(c2, 9.5, 0, 5.8, 2.6); c2.set({ armR: 0.6, elbowR: 0.8, mouth: 'open', mouthOpen: 0.2, talk: tv }); },
-    (tv, u) => ({ pos: lv(V(4.4, 1.8, 12.6), V(5.0, 1.75, 12.0), ease(u)), look: V(8, 1.3, 8.5), lens: 26, focus: V(8, 1.4, 8), fstop: 4 }), { zm: { push: 0.1, pan: 0.1 } });
+    (tv, u) => ({ pos: lv(V(4.4, 1.8, 12.6), V(5.0, 1.75, 12.0), ease(u)), look: V(8, 1.3, 8.5), lens: 26, focus: V(8, 1.4, 8), fstop: 4 }), { zm: { preset: 'slideFaces' } });
   // "They didn't expect to find anyone alive.": a diver swims through the flooded room, torch beam
   shot(60.0, 63.4, 'bed', 'deepNight', (tv, u) => { wreckAt(8, 0.6); swim(dv1, lerp(-9, -6, u), 6.5, lerp(5, 3.5, u), 2.2, tv, 0.1); beamAt(0, lampOf(dv1), V(0.8, -0.2, -0.5), 1); },
-    (tv, u) => { const h = head(dv1); return { pos: h.clone().add(V(-0.6, -1.5, 2.4)), look: h.clone().add(V(0.3, 0, -0.2)), lens: 22, focus: h, fstop: 3 }; }, { zm: { push: 0.08, pan: -0.1 } });
+    (tv, u) => { const h = head(dv1); return { pos: h.clone().add(V(-0.6, -1.5, 2.4)), look: h.clone().add(V(0.3, 0, -0.2)), lens: 22, focus: h, fstop: 3 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // ===== "A diver reaches into the dark... and a hand grabs his."
   shot(63.4, 66.05, 'bed', 'deepNight', (tv, u) => { dHand.visible = true; dHand.position.copy(HANDS).add(V(lerp(-1.4, -0.35, ease(u)), 0, 0)); dHand.rotation.set(0, -Math.PI / 2, 0); dHand.userData.curl(0.15); beamAt(0, HANDS.clone().add(V(-2.2, 0.6, 0.4)), V(1, -0.25, -0.1), 1); },
-    (tv, u) => ({ pos: HANDS.clone().add(V(0.3, 0.5, 1.5)), look: HANDS.clone().add(V(-0.3, 0, 0)), lens: 30, focus: HANDS.clone().add(V(-0.5, 0, 0)), fstop: 2.8 }), { zm: { push: 0.14 } });
+    (tv, u) => ({ pos: HANDS.clone().add(V(0.3, 0.5, 1.5)), look: HANDS.clone().add(V(-0.3, 0, 0)), lens: 30, focus: HANDS.clone().add(V(-0.5, 0, 0)), fstop: 2.8 }), { zm: { preset: 'pushFace' } });
   shot(66.05, 68.2, 'bed', 'deepNight', (tv, u) => { const g = ease(clamp01((tv - 66.4) / 0.25)); dHand.visible = true; dHand.position.copy(HANDS).add(V(-0.35 + g * 0.05, 0, 0)); dHand.rotation.set(0, -Math.PI / 2, 0); dHand.userData.curl(0.15 + 0.5 * g);
     hHand.visible = true; hHand.position.copy(HANDS).add(V(lerp(0.9, 0.12, g), lerp(0.3, 0.02, g), 0)); hHand.rotation.set(0, Math.PI / 2, Math.PI); hHand.userData.curl(0.9 * g); beamAt(0, HANDS.clone().add(V(-2.2, 0.6, 0.4)), V(1, -0.25, -0.1), 1); },
-    (tv, u) => ({ pos: HANDS.clone().add(V(0.1, 0.45, 1.3)), look: HANDS.clone().add(V(0, 0, 0)), lens: 32, focus: HANDS, fstop: 2.8, shake: tv > 66.5 && tv < 67.0 ? 0.02 : 0 }), { zm: { push: 0.12 } });
+    (tv, u) => ({ pos: HANDS.clone().add(V(0.1, 0.45, 1.3)), look: HANDS.clone().add(V(0, 0, 0)), lens: 32, focus: HANDS, fstop: 2.8, shake: tv > 66.5 && tv < 67.0 ? 0.02 : 0 }), { zm: { preset: 'crashFace' } });
   // ===== "He's alive!": the diver's head comes up into the pocket, the torch on Harrison
   shot(68.2, 69.9, 'pocket', 'torch', (tv, u) => { wLight = 1; inPocket(tv, 0.35, { lookX: 0.5, mouth: 'open', mouthOpen: 0.5, brow: 0.8, eyeOpen: 1.3 }); place(dv1, 0.7, PH.y + 0.05, 0.76, -2.4); dv1.set({ helmet: 1, shock: 0.7, mouth: 'o', mouthOpen: 0.7, brow: 0.8, eyeOpen: 1.4, armR: 1.4, elbowR: 0.3 }); dv1.reach('R', onSurf(nearShoulder(hW, chest(dv1)), chest(dv1))); },
-    (tv, u) => { const f = face(dv1); return { pos: front(dv1, 0.95, 0.6, 0.0), look: f.clone().add(V(0, -0.05, 0)), lens: 26, focus: f, fstop: 2.4 }; }, { zm: { push: 0.16, roll: 2 } });
+    (tv, u) => { const f = face(dv1); return { pos: front(dv1, 0.95, 0.6, 0.0), look: f.clone().add(V(0, -0.05, 0)), lens: 26, focus: f, fstop: 2.4 }; }, { zm: { preset: 'pushFace' } });
   // "About sixty hours under the sea.": two-shot, relief, warm torch light
   shot(69.9, 72.7, 'pocket', 'torch', (tv, u) => { wLight = 1; inPocket(tv, 0.6, { lookX: 0.6, mouth: 'open', mouthOpen: 0.3, brow: 0.6, eyeOpen: 0.95, worry: 0.2 }); place(dv1, 0.66, PH.y + 0.05, 0.74, -2.4); dv1.set({ helmet: 1, mouth: 'open', mouthOpen: 0.3, armR: 1.2, elbowR: 0.8, crossR: 0.5 }); dv1.reach('R', onSurf(nearShoulder(hW, chest(dv1)), chest(dv1))); },
-    (tv, u) => { const f = face(hW), h = face(dv1); const n = h.clone().sub(f).setY(0).normalize(); const side = V(n.z, 0, -n.x).multiplyScalar(SIDE2); return { pos: h.clone().addScaledVector(n, lerp(0.55, 0.45, u)).addScaledVector(side, 0.62).add(V(0, 0.3, 0)), look: f.clone().add(V(0, -0.02, 0)), lens: 26, focus: f, fstop: 3.5 }; }, { zm: { push: 0.08 } });
+    (tv, u) => { const f = face(hW), h = face(dv1); const n = h.clone().sub(f).setY(0).normalize(); const side = V(n.z, 0, -n.x).multiplyScalar(SIDE2); return { pos: h.clone().addScaledVector(n, lerp(0.55, 0.45, u)).addScaledVector(side, 0.62).add(V(0, 0.3, 0)), look: f.clone().add(V(0, -0.02, 0)), lens: 26, focus: f, fstop: 3.5 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "The only one who made it.": close on him, eyes closed
   shot(72.7, 74.7, 'pocket', 'torch', (tv, u) => { wLight = 1; inPocket(tv, 0.6, { eyeOpen: 0.05, worry: 0.7, pitch: 0.15, mouth: 'line' }); },
-    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.0, 0.8, u), -0.3, 0.02), look: f, lens: 30, focus: f, fstop: 2.2 }; }, { zm: { push: 0.12 } });
+    (tv, u) => { const f = face(hW); return { pos: front(hW, lerp(1.0, 0.8, u), -0.3, 0.02), look: f, lens: 30, focus: f, fstop: 2.2 }; }, { zm: { preset: 'pushFace' } });
   // ===== "They fit him with a diving helmet and bring him up.": up the line toward the light
   shot(74.7, 77.9, 'bed', 'deepTop', (tv, u) => { wreckAt(8, 0.6); const y = lerp(12, 17, u); place(hW, 6.04, y, 8.79, 0.4); hW.set({ helmet: 1, armR: 2.6, elbowR: 0.3, armL: 2.0, elbowL: 0.6, lookY: 0.6, pitch: 0.3 }); hW.reach('R', V(6, y + 1.8, 9)); hW.reach('L', V(6, y + 1.5, 9)); place(dv1, 6.42, y - 0.42, 9.12, -0.9); dv1.set({ helmet: 1, armL: 0.6, elbowL: 0.5, armR: 1.8, elbowR: 0.4, lookY: 0.4, walk: tv * 1.2, walkAmt: 0.3 }); { const w = chest(hW).add(V(0, -0.32, 0)); dv1.reach('R', onSurf(w, chest(dv1), 0.2)); } bed.group.userData.bubbles(tv, 0.5, 6, 9); },
-    (tv, u) => { const c = V(6, lerp(12.5, 17.5, u), 9); return { pos: c.clone().add(V(-2.4, -0.9, 2.2)), look: c.clone().add(V(0, 0.7, 0)), lens: 24, focus: c, fstop: 4 }; }, { zm: { push: 0.08, tilt: 0.08 } });
+    (tv, u) => { const c = V(6, lerp(12.5, 17.5, u), 9); return { pos: c.clone().add(V(-2.4, -0.9, 2.2)), look: c.clone().add(V(0, 0.7, 0)), lens: 24, focus: c, fstop: 4 }; }, { zm: { preset: 'craneUp' } });
   // ===== "Then another two and a half days in a pressure chamber,": the yellow chamber on deck
   shot(77.9, 80.0, 'deck', 'day', (tv, u) => { place(c1, 2.95, 0, -1.26, Math.PI - 0.15); c1.set({ armR: 1.4, elbowR: 1.2, crossR: 0.3, lookY: 0.1, mouth: 'line' }); c1.reach('R', V(2.9, 1.35, -1.53)); place(c2, -4.6, 0, -0.8, 0.8); c2.set({ armR: 0.4, armL: 0.4 }); },
-    (tv, u) => ({ pos: lv(V(-6.5, 2.6, 5.5), V(-5.2, 2.3, 4.6), ease(u)), look: V(-1.2, 1.2, -3), lens: 22, focus: V(-1.5, 1.4, -3), fstop: 4 }), { zm: { push: 0.1, pan: 0.1 } });
+    (tv, u) => ({ pos: lv(V(-6.5, 2.6, 5.5), V(-5.2, 2.3, 4.6), ease(u)), look: V(-1.2, 1.2, -3), lens: 22, focus: V(-1.5, 1.4, -3), fstop: 4 }), { zm: { preset: 'drift' } });
   // "so his body could adjust.": inside, sitting on the bench, a tired smile
   shot(80.0, 82.8, 'chin', 'chamber', (tv, u) => { place(hW, -0.6, 0, -0.6, 0); hW.set({ sit: 1, armR: 0.5, elbowR: 1.5, crossR: 0.6, armL: 0.5, elbowL: 1.5, crossL: 0.6, mouth: 'open', mouthOpen: 0.15, brow: 0.3, eyeOpen: 0.75, blink: blinkAt(tv, 9), pitch: 0.1 }); hW.sitOn(0.635); { const t = hW.point('seat').add(V(0, 0.16, 0.3)); hW.reach('R', t.clone().add(V(-0.09, 0, 0))); hW.reach('L', t.clone().add(V(0.09, 0, 0))); } },
-    (tv, u) => { const f = face(hW); return { pos: lv(V(0.9, 1.25, 0.5), V(0.6, 1.25, 0.45), ease(u)), look: f.clone().add(V(0, -0.15, 0)), lens: 22, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, roll: 2 } });
+    (tv, u) => { const f = face(hW); return { pos: lv(V(0.9, 1.25, 0.5), V(0.6, 1.25, 0.45), ease(u)), look: f.clone().add(V(0, -0.15, 0)), lens: 22, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
   // ===== "And the twist? Two years later... Harrison became a diver himself."
   shot(82.8, 84.35, 'deck', 'golden', (tv, u) => { place(hD, 6, 0, 10.6, Math.PI); hD.set({ helmet: 0, lookY: 0.1 }); },
-    (tv, u) => ({ pos: lv(V(4.6, 1.9, 6.0), V(4.9, 1.85, 6.8), u), look: V(7, 1.4, 14), lens: 24, focus: V(6, 1.5, 10.6), fstop: 3.5 }), { zm: { push: 0.1 } });
+    (tv, u) => ({ pos: lv(V(4.6, 1.9, 6.0), V(4.9, 1.85, 6.8), u), look: V(7, 1.4, 14), lens: 24, focus: V(6, 1.5, 10.6), fstop: 3.5 }), { zm: { preset: 'whipTo' } });
   shot(84.35, 86.0, 'deck', 'golden', (tv, u) => { const k = ease(u * 1.5); place(hD, 6, 0, 10.6, Math.PI - k * Math.PI * 0.85); hD.set({ helmet: 0, mouth: 'open', mouthOpen: 0.25, brow: 0.4, blink: blinkAt(tv, 10) }); },
-    (tv, u) => { const f = face(hD); return { pos: V(5.1, 1.75, 8.6), look: f.clone().add(V(0, -0.25, 0)), lens: 28, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, roll: -2 } });
+    (tv, u) => { const f = face(hD); return { pos: V(5.1, 1.75, 8.6), look: f.clone().add(V(0, -0.25, 0)), lens: 28, focus: f, fstop: 2.8 }; }, { zm: { preset: 'groundLookUp' } });
   shot(86.0, 88.2, 'bed', 'shallow', (tv, u) => { wreckAt(8, 0.6); swim(hD, lerp(-30, -26, u), 12, -26, 0.9, tv, -0.1); hD.set({ helmet: 1 }); },
-    (tv, u) => { const c = head(hD); return { pos: c.clone().add(V(2.4, 0.6, 2.6)), look: c.clone().add(V(0, -0.3, 0)), lens: 24, focus: c, fstop: 3.5 }; }, { zm: { push: 0.1, pan: 0.1 } });
+    (tv, u) => { const c = head(hD); return { pos: c.clone().add(V(2.4, 0.6, 2.6)), look: c.clone().add(V(0, -0.3, 0)), lens: 24, focus: c, fstop: 3.5 }; }, { zm: { preset: 'pullReveal' } });
   // ===== "Would you ever go back into the sea? Tell me below."
   shot(88.2, 90.1, 'deck', 'golden', (tv, u) => { place(hD, 6, 0, 10.6, -0.4); hD.set({ helmet: 0, brow: 0.6, mouth: 'open', mouthOpen: 0.2, lookY: 0.05, blink: blinkAt(tv, 11) }); },
-    (tv, u) => { const f = face(hD); return { pos: front(hD, lerp(2.4, 1.8, ease(u)), 0.5, -0.3), look: f.clone().add(V(0, -0.2, 0)), lens: 28, focus: f, fstop: 2.6 }; }, { zm: { push: 0.15, roll: 2 } });
+    (tv, u) => { const f = face(hD); return { pos: front(hD, lerp(2.4, 1.8, ease(u)), 0.5, -0.3), look: f.clone().add(V(0, -0.2, 0)), lens: 28, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pushFace' } });
   shot(90.1, 92.75, 'deck', 'golden', (tv, u) => { place(hD, 6, 0, 10.6, -0.4); const k = bump(u, 0.45, 0.45); hD.set({ helmet: 0, mouth: 'open', mouthOpen: 0.35, brow: 0.5, talk: tv, armR: 2.4 * k, elbowR: 1.6 * k, crossR: 0.25 * k, blink: blinkAt(tv, 12) }); },
-    (tv, u) => { const f = face(hD); return { pos: front(hD, 1.6, -0.2, -0.15), look: f.clone().add(V(0, -0.2, 0)), lens: 28, focus: f, fstop: 2.6 }; }, { zm: { push: 0.18 } });
+    (tv, u) => { const f = face(hD); return { pos: front(hD, 1.6, -0.2, -0.15), look: f.clone().add(V(0, -0.2, 0)), lens: 28, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pullReveal' } });
   // "Because this is the true story of...": back to the pocket, push in (loops to frame 0)
   shot(92.75, 120, 'pocket', 'pocket', (tv) => hook(tv), (tv, u) => hookCam(ease(clamp01((tv - 92.75) / 2.6)) * 0.6), { zm: 'still' });
 
@@ -364,7 +364,7 @@ export async function init(canvasEl, words) {
     camera.lookAt(c.look);
     const shk = 0.0015 + (c.shake || 0);
     camera.rotateX(noise(t, 0.7, 1) * shk); camera.rotateY(noise(t, 0.55, 2) * shk); camera.rotateZ((c.roll || 0) + noise(t, 0.4, 3) * shk * 0.6);
-    const zk = zelvaMove(camera, sh, u, t, si, c.lens);
+    const zk = zelvaMove(camera, sh, u, t, si, c.lens, c);
     const lens = c.lens * zk;
     camera.fov = (2 * Math.atan(18 / lens) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
