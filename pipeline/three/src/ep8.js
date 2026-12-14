@@ -32,7 +32,7 @@ const LIGHTS = {
   air: { key: [0.5, 0.8, 0.35], keyC: [1, 0.96, 0.88], shade: [0.5, 0.55, 0.7], rim: [1, 0.92, 0.8], fog: '#b8d4ea', dens: 0.0007, tint: [1, 1, 1], sky: ['#c8e0f0', '#6aa4d8', '#2a5aa0'], sun: [0.4, 0.4, 0.6] },
   wilts: { key: [0.55, 0.75, 0.5], keyC: [1, 0.95, 0.86], shade: [0.52, 0.56, 0.68], rim: [1, 0.95, 0.86], fog: '#d4e4ec', dens: 0.0018, tint: [1, 1, 1], sky: ['#f2e8cc', '#a8d4ec', '#5a92cc'], sun: [-0.5, 0.45, 0.6] },
   map: { key: [0.4, 0.85, 0.5], keyC: [1, 0.9, 0.76], shade: [0.5, 0.46, 0.5], rim: [1, 0.88, 0.7], fog: '#3a3028', dens: 0.02, tint: [1, 1, 1], clear: '#3a3028' },
-  gold: { key: [-0.7, 0.45, 0.55], keyC: [1, 0.82, 0.6], shade: [0.5, 0.46, 0.62], rim: [1, 0.78, 0.5], fog: '#f0c890', dens: 0.002, tint: [1, 0.97, 0.92], sky: ['#f8c890', '#e8a878', '#6a7ab8'], sun: [-0.7, 0.18, 0.5] },
+  gold: { key: [-0.6, 0.5, -0.5], keyC: [1, 0.84, 0.64], shade: [0.58, 0.52, 0.64], rim: [1, 0.78, 0.5], fog: '#f0c890', dens: 0.002, tint: [1, 0.97, 0.92], sky: ['#f8c890', '#e8a878', '#6a7ab8'], sun: [-0.7, 0.18, 0.5] },
 };
 
 export async function init(canvasEl, words) {
@@ -71,12 +71,9 @@ export async function init(canvasEl, words) {
   const blinkAt = (tv, seed) => { const ph = (tv + seed * 1.37) % 3.3; return bump(ph, 0.1, 0.08); };
   const front = (p, d, side = 0, up = 0) => { const a = p.root.rotation.y; return p.point('face').add(V(Math.sin(a) * d + Math.cos(a) * side, up, Math.cos(a) * d - Math.sin(a) * side)); };
   const face = (p) => p.point('face');
-  const hands = (p) => p.point('handR').lerp(p.point('handL'), 0.5);
   const HOLD = { armR: 0.75, armL: 0.75, elbowR: 1.45, elbowL: 1.45, crossR: 0.42, crossL: 0.42 };
   const SMILE = { mouth: 'line', brow: 0.25 };
   const LAUGH = { mouth: 'open', mouthOpen: 0.5, brow: 0.5, eyeOpen: 0.75 };
-  // a prop held in front of the chest, facing the way the person faces (+ extra yaw / tilt)
-  const holdProp = (o, p, { up = 0, fwd = 0.05, yaw = 0, tilt = 0, sc = 1 } = {}) => { const h = hands(p); const a = p.root.rotation.y; o.visible = true; o.position.copy(h).add(V(Math.sin(a) * fwd, up, Math.cos(a) * fwd)); o.rotation.set(tilt, a + yaw, 0, 'YXZ'); o.scale.setScalar(sc); };
   const walkTo = (p, A, B, u, speed = 9) => { const pos = lv(A, B, u); const d = B.clone().sub(A); place(p, pos.x, pos.y, pos.z, Math.atan2(d.x, d.z)); p.set({ walk: u * speed, walkAmt: 1 }); };
   // ---------- contact (HANDS_TOUCH): hands land ON what they hold, solved with person.reach ----------
   const fwdOf = (p) => { const a = p.root.rotation.y; return V(Math.sin(a), 0, Math.cos(a)); };
@@ -96,7 +93,8 @@ export async function init(canvasEl, words) {
 
   // ---------- balloon paths ----------
   const REL = GARDEN.RELEASE;
-  const relPos = (k) => V(REL.x + 0.25 + 0.45 * k, 1.75 + 1.5 * k + 0.32 * k * k, REL.z + 0.2 + 0.85 * k); // k s after she lets go
+  const RELD = V(0, 0, 0); // set at init: where the held balloon is at the release pose (no jump when she lets go)
+  const relPos = (k) => V(REL.x + 0.25 + 0.45 * k, 1.75 + 1.5 * k + 0.32 * k * k, REL.z + 0.2 + 0.85 * k).add(RELD); // k s after she lets go
   const balloon = (pos, tv, amp = 1, sq = 0) => { bl.visible = true; bl.position.copy(pos); bl.scale.setScalar(1); bl.userData.sway(tv, amp); bl.userData.squash(sq); bl.rotation.y = 0.3 * Math.sin(tv * 0.4); };
   // the ribbon point i (0 knot .. 16 end) in world space, and a move of the balloon so that point sits in the palm
   const ribPt = (i) => { bl.updateMatrixWorld(true); const rl = bl.userData.rib.children[0]; const pa = rl.geometry.attributes.position; return rl.localToWorld(V(pa.getX(i), pa.getY(i), pa.getZ(i))); };
@@ -180,14 +178,14 @@ export async function init(canvasEl, words) {
     (tv, u) => hookCam(LOOPK(tv)), { zm: { push: 0.12, roll: -3 } });
   // "fly away...": wide from behind her: tiny red dot over the roofs
   shot(1.68, 2.66, 'garden', 'day', (tv, u) => { L1rel(tv, 0.5, { lookY: 1 }); balloon(relPos(LOOPK(tv)), tv, 1); },
-    (tv, u) => ({ pos: lv(V(REL.x - 0.7, 0.95, REL.z - 1.7), V(REL.x - 0.8, 0.9, REL.z - 2.1), ease(u)), look: lv(relPos(LOOPK(tv)), V(REL.x + 3, 5, REL.z + 30), 0.45), lens: 22, focus: relPos(LOOPK(tv)), fstop: 8 }), { zm: { push: 0.1, tilt: 0.1 } });
+    (tv, u) => { const b = relPos(LOOPK(tv)); return { pos: b.clone().add(V(lerp(-1.5, -1.7, ease(u)), lerp(1.0, 1.3, ease(u)), lerp(-2.7, -3.0, ease(u)))), look: lv(b, V(REL.x, 0.5, REL.z), 0.22), lens: 24, focus: b, fstop: 6 }; }, { zm: { push: 0.1, tilt: 0.06 } });
   // "and it landed with another girl.": Wiltshire, Laura 2 at her door turns the popped balloon over in her hands
   const L2door = (tv, s = {}) => { place(L2, -1.4, 0, -3.2, 0.15); L2.set({ ...HOLD, blink: blinkAt(tv, 2), ...s }); };
   shot(2.66, 5.06, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.5 + 0.7 * ease(clamp01((tv - 3.9) / 0.6)), brow: 0.6 * clamp01((tv - 3.9) / 0.4), mouth: tv > 4.0 ? 'o' : 'line', mouthOpen: 0.3 });
-      holdProp(pop, L2, { up: -0.02, fwd: 0.12, yaw: 0, tilt: -0.3 }); },
+      hold2(pop, L2, { d: 0.26, h: -0.2, tilt: -0.3, half: 0.06 }); },
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(1.6, 1.25, ease(u)), 0.45, -0.25), look: f.clone().add(V(0, -0.22, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.12, pan: -0.12 } });
   // "With the same name.": the card in her fingers, LAURA BUXTON
-  shot(5.06, 6.96, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.6, brow: 0.7, mouth: 'o', mouthOpen: 0.3 }); holdProp(card, L2, { up: 0.08, fwd: 0.16, yaw: 0, tilt: -0.15, sc: 1.4 }); },
+  shot(5.06, 6.96, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.6, brow: 0.7, mouth: 'o', mouthOpen: 0.3 }); hold2(card, L2, { d: 0.27, h: -0.1, tilt: -0.15, sc: 1.4 }); },
     (tv, u) => { const c = card.position.clone(); const a = L2.root.rotation.y; return { pos: c.clone().add(V(Math.sin(a) * lerp(0.62, 0.5, ease(u)), 0.05, Math.cos(a) * lerp(0.62, 0.5, ease(u)))), look: c.clone().add(V(0, 0.02, 0)), lens: 30, focus: c, fstop: 2.2 }; }, { zm: { push: 0.14, roll: 2 } });
   // ===== "Laura Buxton.": Staffordshire, Laura 1 in her garden with the red balloon on a string
   const L1hold = (tv, x, z, ry, s = {}) => { place(L1, x, 0, z, ry); L1.set({ armR: 1.2, elbowR: 0.5, crossR: 0.05, blink: blinkAt(tv, 1), ...SMILE, ...s }); heldBalloon(L1, tv, 1.0); };
@@ -206,28 +204,33 @@ export async function init(canvasEl, words) {
   shot(13.48, 15.4, 'garden', 'day', (tv, u) => { walkTo(L1, V(-0.4, 0, 0.0), V(1.4, 0, -0.8), u, 8); L1.set({ ...SMILE, armR: 1.2, elbowR: 0.5 }); heldBalloon(L1, tv, 1.0); pet(dog1, lerp(-1.2, 0.6, u), 0, lerp(0.8, 0.0, u), 1.2, tv, { walk: 1 }); GU.seat.rotation.x = 0.25 * Math.sin(tv * 2.2); },
     (tv, u) => ({ pos: lv(V(1.5, 5.0, 11.0), V(1.2, 3.8, 10.0), ease(u)), look: V(0.4, 0.8, 0), lens: 22, focus: V(0.4, 1, 0), fstop: 6 }), { zm: { push: 0.1, roll: 2 } });
   // ===== "She writes on a little card:": at the garden table, pen in hand, tongue-out concentration
-  const TB = GARDEN.TABLE, CARD_T = V(TB.x, 0.748, TB.z + 0.28);
-  const L1table = (tv, s = {}) => { place(L1, TB.x, 0, TB.z + 0.78, Math.PI); L1.set({ armR: 0.95, elbowR: 0.95, crossR: 0.25, armL: 0.7, elbowL: 1.2, crossL: 0.35, lookY: -0.8, pitch: 0.25, blink: blinkAt(tv, 4), ...s }); };
+  const TB = GARDEN.TABLE, CARD_T = V(TB.x, 0.748, TB.z + 0.36), SEAT_Y = 0.47; // near chair: table-local (0, 0.74), faces -z
+  const L1table = (tv, s = {}) => { place(L1, TB.x, 0, TB.z + 0.72, Math.PI); L1.set({ sit: 1, armR: 0.95, elbowR: 0.95, crossR: 0.25, armL: 0.7, elbowL: 1.2, crossL: 0.35, lookY: -0.8, pitch: 0.25, blink: blinkAt(tv, 4), ...s }); L1.sitOn(SEAT_Y);
+    L1.reach('L', CARD_T.clone().add(V(-0.085, 0.016, 0.04))); }; // left fingers pin the card's lower-left corner
   const writeCard = (tv, k, onTable = true) => { card.visible = true; card.position.copy(CARD_T); card.rotation.set(-Math.PI / 2, 0, 0, 'YXZ'); card.scale.setScalar(1); card.userData.write(k); };
   const penAt = (k, tv) => { // pen tip follows the writing
     const line = k < 0.3 ? 0 : k < 0.62 ? 1 : 2; const f = line === 0 ? k / 0.3 : line === 1 ? (k - 0.3) / 0.32 : (k - 0.62) / 0.38;
     const lx = -0.07 + f * (line === 1 ? 0.13 : 0.11), ly = [0.03, 0.009, -0.02][line];
-    pen.visible = true; pen.position.copy(CARD_T).add(V(lx, 0.075, -ly)).add(V(0.004 * Math.sin(tv * 40), 0, 0.003 * Math.sin(tv * 33))); pen.rotation.set(0.35, 0, 0.3);
+    const tip = CARD_T.clone().add(V(lx, 0.003, -ly)).add(V(0.004 * Math.sin(tv * 40), 0, 0.003 * Math.sin(tv * 33)));
+    pen.visible = true; pen.rotation.set(0.35, 0, -0.3); pen.updateMatrixWorld(true); const ax = V(0, 1, 0).applyQuaternion(pen.quaternion);
+    pen.position.copy(tip).addScaledVector(ax, 0.09); // the tip (local y -0.09) touches the card
+    L1.reach('R', pen.position.clone().addScaledVector(ax, 0.02)); // the right hand grips the barrel
   };
-  shot(15.4, 17.2, 'garden', 'day', (tv, u) => { L1table(tv, { mouth: 'line' }); writeCard(tv, 0.12 * u); penAt(0.12 * u, tv); balloon(V(TB.x - 0.6, 1.75, TB.z - 0.1), tv, 0.3); },
+  shot(15.4, 17.2, 'garden', 'day', (tv, u) => { L1table(tv, { mouth: 'line' }); writeCard(tv, 0.12 * u); penAt(0.12 * u, tv); const knot = V(TB.x - 0.5, 0.745, TB.z - 0.2); balloon(knot.clone().add(V(0, 1.3, 0)), tv, 0.3); tieTo(knot, 16); },
     (tv, u) => { const f = face(L1); return { pos: lv(V(TB.x - 1.05, 1.25, TB.z - 0.35), V(TB.x - 0.9, 1.2, TB.z - 0.25), ease(u)), look: f.clone().add(V(0.1, -0.2, 0)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, pan: 0.12 } });
   // "Please return to Laura Buxton.": insert, the words appear as she writes
   shot(17.2, 19.28, 'garden', 'day', (tv, u) => { L1table(tv); const k = lerp(0.0, 0.62, clamp01((tv - 17.1) / 2.0)); writeCard(tv, k); penAt(k, tv); },
     (tv, u) => ({ pos: CARD_T.clone().add(V(0, lerp(0.3, 0.26, ease(u)), lerp(0.16, 0.12, ease(u)))), look: CARD_T.clone().add(V(0, 0, -0.005)), lens: 30, focus: CARD_T, fstop: 2.8 }), { zm: { push: 0.08, roll: 2 } });
   // "With her address.": the address goes on as a scribble, tilted closer
   shot(19.28, 20.76, 'garden', 'day', (tv, u) => { L1table(tv); const k = lerp(0.62, 1, clamp01((tv - 19.3) / 1.2)); writeCard(tv, k); penAt(Math.min(k, 0.999), tv); },
-    (tv, u) => ({ pos: CARD_T.clone().add(V(0.05, 0.25, 0.13)), look: CARD_T.clone().add(V(0.0, 0, -0.012)), lens: 34, focus: CARD_T, fstop: 2.4 }), { zm: { push: 0.12, pan: -0.12 } });
+    (tv, u) => ({ pos: CARD_T.clone().add(V(-0.07, 0.27, 0.11)), look: CARD_T.clone().add(V(0.0, 0, -0.008)), lens: 32, focus: CARD_T, fstop: 2.4 }), { zm: { push: 0.1, pan: -0.08 } });
   // "She ties it to a red balloon...": she holds the balloon string, the card on the end, proud smile
-  shot(20.76, 22.7, 'garden', 'day', (tv, u) => { place(L1, 0.8, 0, -0.4, Math.PI + 0.3); L1.set({ ...HOLD, armR: 1.4, elbowR: 0.8, lookY: 0.5, ...SMILE, blink: blinkAt(tv, 2) }); const hp = L1.point('handR'); balloon(hp.clone().add(V(0, 1.1 + 0.215, 0)), tv, 0.3); },
+  shot(20.76, 22.7, 'garden', 'day', (tv, u) => { place(L1, 0.8, 0, -0.4, Math.PI + 0.3); L1.set({ ...HOLD, lookY: 0.5, ...SMILE, blink: blinkAt(tv, 2) }); L1.reach('R', rel(L1, 0.24, 0.06, -0.08)); heldBalloon(L1, tv, 0.9, 0.3);
+      L1.reach('L', ribPt(13 + Math.round(1.2 * Math.sin(tv * 7) * (1 - ease(clamp01((tv - 21.9) / 0.4)))))); },
     (tv, u) => { const f = face(L1); return { pos: front(L1, lerp(2.3, 2.0, ease(u)), 0.6, -0.1), look: f.clone().add(V(0, 0.55, 0)), lens: 20, focus: f, fstop: 3 }; }, { zm: { push: 0.12, tilt: 0.1 } });
   // "and lets it go.": low angle, her hand opens, the balloon climbs past the lens
   const LET = 23.18;
-  shot(22.7, 24.14, 'garden', 'day', (tv, u) => { const k = tv - LET; L1rel(tv, 1, { lookY: k > 0 ? 0.9 : 0.5, ...(k > 0.2 ? LAUGH : SMILE) }); if (k < 0) { const hp = L1.point('handR'); balloon(hp.clone().add(V(0.05, 1.2 + 0.215, 0)), tv, 0.4); } else balloon(relPos(k), tv, 1); },
+  shot(22.7, 24.14, 'garden', 'day', (tv, u) => { const k = tv - LET; L1rel(tv, 1, { lookY: k > 0 ? 0.9 : 0.5, ...(k > 0.2 ? LAUGH : SMILE) }); if (k < 0) heldBalloon(L1, tv); else balloon(relPos(k), tv, 1); },
     (tv, u) => { const f = face(L1); return { pos: f.clone().add(V(0.9, -0.75, 1.15)), look: lv(f.clone().add(V(0, 0.4, 0)), relPos(Math.max(0, tv - LET)), 0.5), lens: 20, focus: f, fstop: 3.5 }; }, { zm: { push: 0.12, roll: -3 } });
   // ===== "Up over the roofs.": up beside the balloon, rows of roofs and chimneys below
   const roofB = (u) => V(lerp(1.5, 3.0, u), lerp(16, 22, u), lerp(10, 15, u));
@@ -264,54 +267,57 @@ export async function init(canvasEl, words) {
   shot(35.38, 37.26, 'wilts', 'wilts', (tv, u) => { popInHedge(); },
     (tv, u) => ({ pos: lv(V(4, 9, 26), V(-2, 16, 36), ease(u)), look: V(14, 0, -4), lens: 22, focus: V(12, 2, 0), fstop: 8 }), { zm: { push: -0.06, pan: 0.12 } });
   // ===== "A farmer finds it.": he walks the lane, stops, bends to the hedge
-  const FMA = V(10.6, 0, 2.0), FMB = V(10.9, 0, 6.6);
-  shot(37.26, 38.68, 'wilts', 'wilts', (tv, u) => { popInHedge(); const k = clamp01(u / 0.7); walkTo(fm, FMA, FMB, ease(k), 8); if (k >= 1) { place(fm, FMB.x, 0, FMB.z, 1.25); fm.set({ walk: 0, walkAmt: 0, hunch: 0.4, armR: 1.1, elbowR: 0.3, lookY: -0.5, brow: 0.3 }); } else fm.set({ lookX: 0.3, blink: blinkAt(tv, 5) }); },
+  const FMA = V(10.6, 0, 2.2), FMB = V(10.78, 0, 7.12);
+  shot(37.26, 38.68, 'wilts', 'wilts', (tv, u) => { popInHedge(); const k = clamp01(u / 0.62); walkTo(fm, FMA, FMB, ease(k), 8); if (k >= 1) { const w = ease(clamp01((u - 0.62) / 0.25)); place(fm, FMB.x, 0, FMB.z, lerp(0.05, Math.PI / 2, w)); fm.set({ walk: 0, walkAmt: 0, hunch: 0.25 * w, armR: 0.4, elbowR: 0.5, lookY: 0.2, lookX: 0.3 * w, brow: 0.3 }); reachW(fm, 'R', HH.clone().add(V(-0.04, 0.0, 0)), ease(clamp01((u - 0.72) / 0.22))); } else fm.set({ lookX: 0.3, blink: blinkAt(tv, 5) }); },
     (tv, u) => { const f = face(fm); return { pos: V(9.4, 1.35, 9.6), look: lv(f, HH, 0.35).add(V(0, -0.2, 0)), lens: 24, focus: f, fstop: 3.5 }; }, { zm: { push: 0.12, pan: -0.12 } });
   // "A popped balloon.": he holds the limp red rubber up, card dangling
   const fmLane = (tv, s = {}) => { place(fm, FMB.x, 0, FMB.z, -0.6); fm.set({ armR: 1.2, elbowR: 1.1, crossR: 0.3, lookY: 0.1, blink: blinkAt(tv, 5), ...s }); };
-  const popInHand = (p, up = 0.08) => { const hp = p.point('handR'); pop.visible = true; pop.position.copy(hp).add(V(0, up, 0)); pop.rotation.set(0.1, p.root.rotation.y + 0.4, 0.2); pop.scale.setScalar(1.3); };
-  shot(38.68, 39.84, 'wilts', 'wilts', (tv, u) => { fmLane(tv, { lookX: 0.25, brow: -0.2 }); popInHand(fm); },
+  const popInHand = (p, side = 'R', yaw = 0.4) => { const hp = p.point('hand' + side); pop.visible = true; pop.scale.setScalar(1.3); pop.rotation.set(0.1, p.root.rotation.y + yaw, 0.2); pop.position.set(0, 0, 0); pop.updateMatrixWorld(true); pop.position.copy(hp).sub(pop.localToWorld(V(0.06, 0, 0.02))); };
+  shot(38.68, 39.84, 'wilts', 'wilts', (tv, u) => { fmLane(tv, { lookX: 0.25, brow: -0.2 }); fm.reach('R', rel(fm, 0.34, 0.1, -0.22)); popInHand(fm); },
     (tv, u) => { const f = face(fm); const p = pop.position.clone(); return { pos: front(fm, lerp(1.25, 1.0, ease(u)), 0.15, -0.15), look: lv(f, p, 0.5), lens: 26, focus: p, fstop: 2.8 }; }, { zm: { push: 0.12, roll: 2 } });
   // "Just rubbish.": deadpan face, a shrug
-  shot(39.84, 40.88, 'wilts', 'wilts', (tv, u) => { fmLane(tv, { armR: 0.75, elbowR: 0.9, armL: 0.6, elbowL: 1.2, crossL: -0.3, brow: -0.35, worry: 0.2, mouth: 'line', lookX: 0.1 }); popInHand(fm); },
+  shot(39.84, 40.88, 'wilts', 'wilts', (tv, u) => { fmLane(tv, { armL: 0.6, elbowL: 1.2, crossL: -0.3, brow: -0.35, worry: 0.2, mouth: 'line', lookX: 0.1 }); fm.reach('R', rel(fm, 0.3, 0.2, -0.32)); popInHand(fm); },
     (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(1.1, 0.95, ease(u)), -0.25, -0.05), look: f.clone().add(V(0, -0.08, 0)), lens: 28, focus: f, fstop: 2.4 }; }, { zm: { push: 0.12, pan: 0.12 } });
   // "He's about to throw it in the bin...": at the farm gate, lid up, his hand over the bin
   const BN = WILTS.BIN;
-  const fmBin = (tv, s = {}) => { place(fm, BN.x - 0.8, 0, BN.z + 0.15, Math.PI / 2); fm.set({ armR: 1.25, elbowR: 0.15, crossR: 0.0, lookY: -0.45, blink: blinkAt(tv, 5), ...s }); };
-  shot(40.88, 42.84, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { brow: -0.2 }); popInHand(fm, -0.02); },
+  const FB = V(BN.x - 0.6, 0, BN.z - 0.12), OVER_BIN = V(BN.x - 0.1, 1.22, BN.z + 0.05); // the bin is 0.72 deep along x (front face at BN.x - 0.36)
+  const fmBin = (tv, s = {}, hand = OVER_BIN) => { place(fm, FB.x, 0, FB.z, Math.PI / 2); fm.set({ armR: 1.25, elbowR: 0.15, crossR: 0.0, lookY: -0.45, blink: blinkAt(tv, 5), ...s }); if (hand) fm.reach('R', hand); };
+  shot(40.88, 42.84, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { brow: -0.2 }); popInHand(fm); },
     (tv, u) => { const f = face(fm); return { pos: lv(V(BN.x + 1.2, 1.05, BN.z + 1.9), V(BN.x + 1.0, 1.1, BN.z + 1.6), ease(u)), look: lv(f, BN.clone().add(V(0, 1.0, 0)), 0.45), lens: 22, focus: f, fstop: 3.2 }; }, { zm: { push: 0.14, roll: -2 } });
   // "Then he reads the card.": he stops, lifts the card to his eyes
-  shot(42.84, 44.0, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { armR: lerp(1.25, 1.0, ease(u)), elbowR: lerp(0.15, 1.15, ease(u)), crossR: 0.2, lookY: lerp(-0.45, -0.15, ease(u)), brow: 0.2 }); popInHand(fm, 0.0); },
+  shot(42.84, 44.0, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { lookY: lerp(-0.45, -0.15, ease(u)), brow: 0.2 }, null); fm.reach('R', lv(OVER_BIN, rel(fm, 0.36, 0.08, 0.02), ease(u))); popInHand(fm); },
     (tv, u) => { const f = face(fm); return { pos: front(fm, 1.25, -0.55, -0.1), look: lv(f, pop.position, 0.5), lens: 26, focus: f, fstop: 2.6 }; }, { zm: { push: 0.14, pan: -0.12 } });
   // over his shoulder: the card, LAURA BUXTON
-  shot(44.0, 45.18, 'wilts', 'wilts', (tv, u) => { fmBin(tv, { armR: 1.0, elbowR: 1.15, crossR: 0.2, lookY: -0.15, brow: 0.4 }); const hp = fm.point('handR'); card.visible = true; card.position.copy(hp).add(V(0.12, 0.08, 0)); card.rotation.set(0.1, Math.PI / 2 + Math.PI, 0, 'YXZ'); card.scale.setScalar(1.3); card.userData.write(1); },
+  shot(44.0, 45.18, 'wilts', 'wilts', (tv, u) => { fmBin(tv, { lookY: -0.15, brow: 0.4 }, null); hold2(card, fm, { d: 0.36, h: 0.14, yaw: Math.PI, tilt: 0.1, sc: 1.3 }); card.userData.write(1); },
     (tv, u) => { const c = card.position.clone(); return { pos: c.clone().add(V(lerp(-0.42, -0.34, ease(u)), 0.14, 0.3)), look: c, lens: 30, focus: c, fstop: 2.2 }; }, { zm: { push: 0.12, roll: 2 } });
   // "Laura Buxton?": his eyebrows go up
-  shot(45.18, 46.1, 'wilts', 'wilts', (tv, u) => { fmBin(tv, { armR: 1.0, elbowR: 1.15, crossR: 0.2, lookY: -0.1, brow: 1.0, mouth: 'o', mouthOpen: 0.35, eyeOpen: 1.25 }); popInHand(fm, 0.0); },
+  shot(45.18, 46.1, 'wilts', 'wilts', (tv, u) => { fmBin(tv, { lookY: -0.1, brow: 1.0, mouth: 'o', mouthOpen: 0.35, eyeOpen: 1.25 }, null); fm.reach('R', rel(fm, 0.36, 0.08, 0.02)); popInHand(fm); },
     (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(0.95, 0.8, ease(u)), 0.2, 0.0), look: f, lens: 28, focus: f, fstop: 2.2 }; }, { zm: { push: 0.16 } });
   // "He knows a Laura Buxton.": he turns and looks across the lane at the thatched cottage
-  shot(46.1, 47.84, 'wilts', 'wilts', (tv, u) => { place(fm, BN.x - 0.8, 0, BN.z + 0.15, lerp(Math.PI / 2, -Math.PI / 2 + 0.9, ease(clamp01(u * 1.5)))); fm.set({ armR: 1.0, elbowR: 1.15, crossR: 0.2, brow: 0.5, ...SMILE, blink: blinkAt(tv, 5) }); popInHand(fm, 0.0); },
+  shot(46.1, 47.84, 'wilts', 'wilts', (tv, u) => { place(fm, FB.x, 0, FB.z, lerp(Math.PI / 2, -Math.PI / 2 + 0.9, ease(clamp01(u * 1.5)))); fm.set({ armR: 1.0, elbowR: 1.15, crossR: 0.2, brow: 0.5, ...SMILE, blink: blinkAt(tv, 5) }); fm.reach('R', rel(fm, 0.3, 0.14, -0.1)); popInHand(fm); },
     (tv, u) => { const f = face(fm); const d = V(-1, 1.6, -6).sub(f).normalize(); const sd = V(-d.z, 0, d.x).normalize(); return { pos: f.clone().add(d.clone().multiplyScalar(-lerp(1.2, 1.0, ease(u)))).add(sd.multiplyScalar(0.45)).add(V(0, 0.12, 0)), look: f.clone().add(d.clone().multiplyScalar(2.5)), lens: 22, focus: f, fstop: 5 }; }, { zm: { push: 0.1, pan: -0.12 } });
   // "The girl next door.": over the hedge, Laura 2 at the rabbit hutch, rabbit on the lawn
-  const L2hutch = (tv, s = {}) => { place(L2, -2.9, 0, 3.0, Math.PI / 2 - 0.2); L2.set({ armR: 0.9, elbowR: 0.6, lookY: -0.6, ...SMILE, blink: blinkAt(tv, 2), ...s }); pet(rab2, -2.1, 0.02, 3.4, -1.6, tv, { hop: 0.2 }); };
+  const L2hutch = (tv, s = {}) => { place(L2, -2.9, 0, 3.0, Math.PI / 2 - 0.2); L2.set({ ...HOLD, lookY: -0.6, ...SMILE, blink: blinkAt(tv, 2), ...s }); rab2.userData.anim(tv, { hop: 0 }); hold2(rab2, L2, { d: 0.26, h: -0.3, half: 0.1, lift: 0.1, yaw: 0.5, inset: 0.0 }); };
   shot(47.84, 49.28, 'wilts', 'wilts', (tv, u) => { L2hutch(tv); pet(dog2, -1.2, 0, 1.4, -0.5, tv, { sit: 1 }); },
     (tv, u) => { const f = face(L2); return { pos: lv(V(8.2, 2.5, 5.8), V(8.0, 2.4, 5.4), ease(u)), look: f.clone().add(V(0, -0.15, 0)), lens: 34, focus: f, fstop: 3.2 }; }, { zm: { push: 0.12, roll: 2 } });
   // ===== "So he takes it to her house.": through the garden gate, up the stepping stones
-  shot(49.28, 51.4, 'wilts', 'wilts', (tv, u) => { WU.gate.rotation.y = 1.4; walkTo(fm, V(7.2, 0, 3.0), V(0.6, 0, 1.4), u, 9); fm.set({ armR: 0.5, elbowR: 1.3, crossR: 0.2, ...SMILE }); popInHand(fm, 0.0); },
+  const gatePt = (a, r = 0.62, y = 1.08) => V(6.5 + r * Math.sin(a), y, 2.2 + r * Math.cos(a)); // a point on the gate (hinge at z 2.2)
+  shot(49.28, 51.4, 'wilts', 'wilts', (tv, u) => { const a = -1.45 * ease(clamp01(u / 0.34)); WU.gate.rotation.y = a; walkTo(fm, V(6.9, 0, 3.0), V(1.4, 0, 1.6), u, 9); fm.set({ armR: 0.5, elbowR: 0.6, crossR: 0.1, armL: 0.4, elbowL: 1.3, crossL: 0.2, ...SMILE });
+      const w = 1 - ease(clamp01((u - 0.12) / 0.08)); if (w > 0) reachW(fm, 'R', gatePt(a), w); fm.reach('L', rel(fm, 0.2, -0.22, -0.36)); popInHand(fm, 'L', -0.4); },
     (tv, u) => { const f = face(fm); return { pos: lv(V(3.2, 1.6, 7.8), V(1.5, 1.6, 7.0), ease(u)), look: lv(f, V(-1.4, 1.6, -4), 0.35), lens: 22, focus: f, fstop: 4 }; }, { zm: { push: 0.1, pan: 0.12 } });
   // "She's ten years old.": the door opens, Laura 2 looks up at him
   const fmDoor = (tv) => { place(fm, -1.0, 0, -1.6, Math.PI + 0.25); fm.set({ armR: 1.1, elbowR: 0.9, crossR: 0.2, lookY: -0.4, ...SMILE }); };
-  shot(51.4, 52.74, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = lerp(0.2, 1.3, ease(clamp01(u * 2))); fmDoor(tv); popInHand(fm, 0.0); place(L2, -1.4, 0, -3.3, 0.1); L2.set({ lookY: 0.45, lookX: 0.15, brow: 0.4, blink: blinkAt(tv, 2), mouth: 'o', mouthOpen: 0.2 }); },
+  shot(51.4, 52.74, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = lerp(1.0, 1.3, ease(clamp01(u * 2))); fmDoor(tv); fm.reach('R', rel(fm, 0.3, 0.12, -0.2)); popInHand(fm); place(L2, -1.2, 0, -3.62, 0.1); L2.set({ lookY: 0.45, lookX: 0.15, brow: 0.4, blink: blinkAt(tv, 2), mouth: 'o', mouthOpen: 0.2 }); L2.reach('L', V(-0.87, 0.98, -3.9)); },
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(1.45, 1.2, ease(u)), -0.45, -0.05), look: f.clone().add(V(0, -0.15, 0)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, tilt: -0.1 } });
   // "And her name...": slow push, the card in her hands
-  shot(52.74, 53.7, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.3, brow: 0.3 }); holdProp(card, L2, { up: 0.02, fwd: 0.13, yaw: 0, tilt: -0.2, sc: 1.4 }); card.userData.write(1); },
+  shot(52.74, 53.7, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.3, brow: 0.3 }); hold2(card, L2, { d: 0.27, h: -0.14, tilt: -0.2, sc: 1.4 }); card.userData.write(1); },
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(1.0, 0.8, ease(u)), 0.15, -0.12), look: f.clone().add(V(0, -0.12, 0)), lens: 26, focus: f, fstop: 2.2 }; }, { zm: { push: 0.18 } });
   // "is Laura Buxton.": she lifts the card beside her beaming face, sparkle
-  shot(53.7, 55.1, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { armR: 1.45, elbowR: 1.75, crossR: 0.5, armL: 0.6, elbowL: 1.4, ...LAUGH }); const hp = L2.point('handR'); card.visible = true; card.position.copy(hp).add(V(0.03, 0.06, 0.06)); card.rotation.set(0, L2.root.rotation.y, 0, 'YXZ'); card.scale.setScalar(1.6); card.userData.write(1);
+  shot(53.7, 55.1, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { armR: 1.45, elbowR: 1.75, crossR: 0.5, armL: 0.6, elbowL: 1.4, ...LAUGH }); const hp = rel(L2, 0.2, 0.36, 0.22); L2.reach('R', hp); card.visible = true; card.rotation.set(0, L2.root.rotation.y, 0, 'YXZ'); card.scale.setScalar(1.6); card.position.copy(L2.point('handR')).addScaledVector(rightOf(L2), -(0.08 * 1.6 - 0.012)); card.userData.write(1);
       sparkle.visible = true; sparkle.position.copy(card.position); sparkle.material.opacity = 0.35 * bump(tv, 54.0, 0.45); },
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(0.95, 1.1, ease(u)), -0.1, -0.05), look: lv(f, card.position, 0.3), lens: 26, focus: f, fstop: 2.6 }; }, { zm: { push: -0.06, roll: 3 } });
   // "The two families can't believe it.": her mum and dad stare at the card, mouths open
-  shot(55.1, 56.88, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; place(mW, -1.9, 0, -2.6, 0.3); mW.set({ ...HOLD, mouth: 'o', mouthOpen: 0.45, brow: 0.9, eyeOpen: 1.25, lookY: -0.4, blink: blinkAt(tv, 3) }); place(dW, -0.6, 0, -2.4, -0.4); dW.set({ armR: 0.4, elbowR: 2.2, crossR: 0.6, mouth: 'o', mouthOpen: 0.5, brow: 1, eyeOpen: 1.3, lookY: -0.3 }); holdProp(card, mW, { up: 0.04, fwd: 0.1, yaw: 0, tilt: -0.3, sc: 1.4 }); place(L2, -1.3, 0, -1.6, 0.15); L2.set({ ...LAUGH, lookY: 0.4 }); },
+  shot(55.1, 56.88, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; place(mW, -1.9, 0, -2.6, 0.3); mW.set({ ...HOLD, mouth: 'o', mouthOpen: 0.45, brow: 0.9, eyeOpen: 1.25, lookY: -0.4, blink: blinkAt(tv, 3) }); place(dW, -0.6, 0, -2.4, -0.4); dW.set({ armR: 0.4, elbowR: 2.2, crossR: 0.6, mouth: 'o', mouthOpen: 0.5, brow: 1, eyeOpen: 1.3, lookY: -0.3 }); dW.reach('R', dW.point('face').addScaledVector(fwdOf(dW), 0.05).add(V(0, -0.05, 0))); hold2(card, mW, { d: 0.3, h: -0.06, tilt: -0.3, sc: 1.4 }); place(L2, -1.3, 0, -1.6, 0.15); L2.set({ ...LAUGH, lookY: 0.4 }); },
     (tv, u) => ({ pos: lv(V(-1.0, 1.45, 0.8), V(-1.1, 1.5, 0.3), ease(u)), look: V(-1.2, 1.4, -2.5), lens: 22, focus: face(mW), fstop: 3.5 }), { zm: { push: 0.1, pan: -0.12 } });
   // ===== "So the girls meet.": a car in the lane, Laura 1 walks through the gate, Laura 2 waits on the lawn
   const carLane = () => { car.visible = true; car.position.set(9.75, 0, -1.5); car.rotation.set(0, -Math.PI / 2, 0); };
@@ -320,51 +326,60 @@ export async function init(canvasEl, words) {
   // "And it gets stranger.": side by side, facing us, an eerie slow push + roll
   const twins = (tv, sL = {}, sR = {}) => { place(L1, 0.42, 0, 4.0, -0.08); L1.set({ blink: blinkAt(tv, 1), ...SMILE, ...sL }); place(L2, -0.42, 0, 4.0, 0.08); L2.set({ blink: blinkAt(tv, 2.4), ...SMILE, ...sR }); };
   const TW = V(0, 1.0, 4.0);
+  const DG = [V(0.84, 0, 4.02), V(-0.84, 0, 4.02)]; // the two Labs sit at the girls' outer sides
+  const dogsSit = (tv) => { pet(dog1, DG[0].x, 0, DG[0].z, 0.15, tv, { sit: 1 }); pet(dog2, DG[1].x, 0, DG[1].z, -0.15, tv, { sit: 1 }); };
+  const headTop = (d) => { d.updateMatrixWorld(true); return d.userData.head.localToWorld(V(0, 0.1, -0.01)); };
+  const stroke = (tv, w = 1) => { reachW(L1, 'L', headTop(dog1).add(V(0, 0, 0.03 * Math.sin(tv * 5))), w); reachW(L2, 'R', headTop(dog2).add(V(0, 0, 0.03 * Math.sin(tv * 5 + 1))), w); };
   shot(58.26, 60.06, 'wilts', 'wilts', (tv, u) => { twins(tv, { mouth: 'line', lookX: -0.3 }, { mouth: 'line', lookX: 0.3 }); },
     (tv, u) => ({ pos: lv(V(0, 1.05, 6.6), V(0, 1.0, 5.9), ease(u)), look: TW.clone().add(V(0, 0.05, 0)), lens: 24, focus: TW, fstop: 2.8 }), { zm: { push: 0.16, roll: -5 } });
   // "Both have a black Labrador.": two black Labs bound in and sit, one by each girl
-  shot(60.06, 61.98, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookY: -0.5, lookX: 0.3, ...LAUGH }, { lookY: -0.5, lookX: -0.3, ...LAUGH }); const k = ease(clamp01(u / 0.45)); pet(dog1, lerp(3.0, 1.15, k), 0, lerp(6.5, 4.4, k), lerp(-2.2, 0.15, k), tv, { walk: 1 - k, sit: k, pant: 1 }); pet(dog2, lerp(-3.0, -1.15, k), 0, lerp(6.6, 4.4, k), lerp(2.2, -0.15, k), tv, { walk: 1 - k, sit: k, pant: 1, tilt: -0.3 }); },
+  shot(60.06, 61.98, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookY: -0.5, lookX: 0.3, ...LAUGH }, { lookY: -0.5, lookX: -0.3, ...LAUGH }); const k = ease(clamp01(u / 0.45)); pet(dog1, lerp(3.0, DG[0].x, k), 0, lerp(6.5, DG[0].z, k), lerp(-2.2, 0.15, k), tv, { walk: 1 - k, sit: k, pant: 1 }); pet(dog2, lerp(-3.0, DG[1].x, k), 0, lerp(6.6, DG[1].z, k), lerp(2.2, -0.15, k), tv, { walk: 1 - k, sit: k, pant: 1, tilt: -0.3 }); stroke(tv, ease(clamp01((u - 0.5) / 0.25))); },
     (tv, u) => ({ pos: lv(V(0, 0.85, 8.4), V(0, 0.8, 7.8), ease(u)), look: V(0, 0.75, 4.2), lens: 20, focus: V(0, 0.7, 4.3), fstop: 4 }), { zm: { push: 0.1, tilt: 0.1 } });
   // "Both have a grey rabbit.": low on the grass, two grey rabbits, the girls blurred behind
-  shot(61.98, 63.64, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookY: -0.8, ...SMILE }, { lookY: -0.8, ...SMILE }); pet(rab1, 0.28, 0.03, 5.15, -0.35, tv, { hop: 0.3 * (1 - u) }); pet(rab2, -0.28, 0.03, 5.2, 0.35, tv + 0.7, { hop: 0.3 * u }); pet(dog1, 1.15, 0, 4.4, 0.15, tv, { sit: 1 }); pet(dog2, -1.15, 0, 4.4, -0.15, tv, { sit: 1 }); },
+  shot(61.98, 63.64, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookY: -0.8, ...SMILE }, { lookY: -0.8, ...SMILE }); pet(rab1, 0.28, 0.03, 5.15, -0.35, tv, { hop: 0.3 * (1 - u) }); pet(rab2, -0.28, 0.03, 5.2, 0.35, tv + 0.7, { hop: 0.3 * u }); dogsSit(tv); stroke(tv); },
     (tv, u) => ({ pos: lv(V(0.05, 0.32, 6.8), V(0, 0.3, 6.5), ease(u)), look: V(0, 0.4, 4.6), lens: 22, focus: V(0, 0.15, 5.0), fstop: 2.4 }), { zm: { push: 0.12, roll: 2 } });
   // "Both have a guinea pig.": each girl holds one up
-  shot(63.64, 65.5, 'wilts', 'wilts', (tv, u) => { twins(tv, { ...HOLD, lookY: -0.4, ...LAUGH }, { ...HOLD, lookY: -0.4, ...LAUGH }); [[gp1, L1], [gp2, L2]].forEach(([g, p]) => { g.visible = true; g.position.copy(hands(p)).add(V(0, -0.06, 0.12)); g.rotation.set(0, 0.2 * Math.sin(tv), 0); g.userData.anim(tv); }); pet(dog1, 1.15, 0, 4.4, 0.15, tv, { sit: 1 }); pet(dog2, -1.15, 0, 4.4, -0.15, tv, { sit: 1 }); },
+  shot(63.64, 65.5, 'wilts', 'wilts', (tv, u) => { twins(tv, { ...HOLD, lookY: -0.4, ...LAUGH }, { ...HOLD, lookY: -0.4, ...LAUGH }); [[gp1, L1], [gp2, L2]].forEach(([g, p]) => { g.userData.anim(tv); hold2(g, p, { d: 0.27, h: -0.16, half: 0.085, lift: 0.07, yaw: 0.15 * Math.sin(tv), inset: 0.0 }); }); dogsSit(tv); },
     (tv, u) => ({ pos: lv(V(0.1, 1.0, 6.4), V(0.05, 0.98, 6.0), ease(u)), look: V(0, 0.9, 4.0), lens: 22, focus: V(0, 0.9, 4.1), fstop: 2.8 }), { zm: { push: 0.12, pan: 0.12 } });
   // "Same name.": slide across the two faces
   shot(65.5, 66.46, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookX: -0.4, ...LAUGH }, { lookX: 0.4, ...LAUGH }); },
     (tv, u) => ({ pos: V(lerp(0.35, -0.35, ease(u)), 1.12, 5.9), look: V(lerp(0.15, -0.15, ease(u)), 1.1, 4.0), lens: 26, focus: V(0, 1.1, 4.1), fstop: 2.6 }), { zm: { push: 0.1 } });
   // "Same pets.": wide, the whole gang on the lawn
-  shot(66.46, 67.6, 'wilts', 'wilts', (tv, u) => { twins(tv, { ...LAUGH }, { ...LAUGH }); pet(dog1, 1.15, 0, 4.4, 0.15, tv, { sit: 1 }); pet(dog2, -1.15, 0, 4.4, -0.15, tv, { sit: 1 }); pet(rab1, 0.5, 0.03, 5.0, -0.3, tv); pet(rab2, -0.5, 0.03, 5.0, 0.3, tv + 1); [[gp1, 0.25], [gp2, -0.25]].forEach(([g, x]) => { g.visible = true; g.position.set(x, 0.03, 5.4); g.rotation.set(0, -x, 0); g.userData.anim(tv); }); },
+  shot(66.46, 67.6, 'wilts', 'wilts', (tv, u) => { twins(tv, { ...LAUGH }, { ...LAUGH }); dogsSit(tv); stroke(tv); pet(rab1, 0.5, 0.03, 5.0, -0.3, tv); pet(rab2, -0.5, 0.03, 5.0, 0.3, tv + 1); [[gp1, 0.25], [gp2, -0.25]].forEach(([g, x]) => { g.visible = true; g.position.set(x, 0.03, 5.4); g.rotation.set(0, -x, 0); g.userData.anim(tv); }); },
     (tv, u) => ({ pos: lv(V(0, 1.4, 7.2), V(0.4, 2.3, 8.6), ease(u)), look: V(0, 0.6, 4.4), lens: 22, focus: V(0, 0.7, 4.5), fstop: 5 }), { zm: { push: -0.08, roll: 2 } });
   // "A hundred and forty miles apart.": the map, both pins, the dashed route between them
   shot(67.6, 69.7, 'map', 'map', (tv, u) => { mapK(1, 2); MU.balloonPin.visible = false; },
     (tv, u) => ({ pos: lv(V(-0.3, 1.25, 0.55), V(-0.15, 1.55, 0.9), ease(u)), look: MC.clone().add(V(0, 0, 0.02)), lens: 26, focus: MC, fstop: 4 }), { zm: { push: -0.06, roll: -2 } });
   // ===== "And the twist?": the bin lid slams shut
   const SLAM = 70.2;
-  shot(69.7, 70.8, 'wilts', 'wilts', (tv, u) => { const k = clamp01((tv - 69.75) / (SLAM - 69.75)); WU.bin.userData.lid.rotation.x = -1.8 * (1 - k * k) + (tv > SLAM ? -0.08 * Math.max(0, Math.sin((tv - SLAM) * 30)) * Math.exp(-(tv - SLAM) * 6) : 0); },
+  const lidHandle = () => { const l = WU.bin.userData.lid; l.updateMatrixWorld(true); return l.localToWorld(V(0, 0.06, 0.8)); };
+  shot(69.7, 70.8, 'wilts', 'wilts', (tv, u) => { const k = clamp01((tv - 69.75) / (SLAM - 69.75)); const lid = WU.bin.userData.lid; lid.rotation.x = -1.25 * (1 - k * k) + (tv > SLAM ? -0.08 * Math.max(0, Math.sin((tv - SLAM) * 30)) * Math.exp(-(tv - SLAM) * 6) : 0);
+      place(fm, BN.x - 0.5, 0, BN.z - 0.22, Math.PI / 2); fm.set({ armR: 1.6, elbowR: 0.4, hunch: 0.15 * k, lookY: -0.3 - 0.3 * k, brow: -0.3, mouth: 'line' }); fm.reach('R', lidHandle().add(V(0, 0.035, 0))); },
     (tv, u) => ({ pos: BN.clone().add(V(-1.2, 1.25, 1.0)), look: BN.clone().add(V(0, 0.95, 0)), lens: 24, focus: BN.clone().add(V(0, 1, 0)), fstop: 3, shake: tv > SLAM && tv < SLAM + 0.25 ? 0.02 : 0 }), { zm: { push: 0.16 } });
   // "That balloon almost ended up in the bin.": slow motion, his hand over the open bin, the card hanging over the dark
-  shot(70.8, 73.38, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { brow: -0.2, blink: 0 }); popInHand(fm, -0.02); },
+  shot(70.8, 73.38, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { brow: -0.2, blink: 0 }); popInHand(fm); },
     (tv, u) => { const p = pop.position.clone(); return { pos: lv(BN.clone().add(V(-0.2, 1.15, 1.7)), BN.clone().add(V(-0.25, 1.1, 1.45)), ease(u)), look: lv(p, face(fm), 0.45), lens: 24, focus: p, fstop: 3.2 }; }, { zm: { push: 0.12, roll: -3 } });
   // ===== "Instead...": golden hour in the garden, the two girls with the dogs and the swing of the evening
   const best = (tv, sL = {}, sR = {}) => { place(L1, 0.27, 0, 8.6, Math.PI - 0.35); L1.set({ blink: blinkAt(tv, 1), ...LAUGH, lookX: 0.4, ...sL }); place(L2, -0.27, 0, 8.6, Math.PI + 0.35); L2.set({ blink: blinkAt(tv, 2), ...LAUGH, lookX: -0.4, ...sR }); pet(dog1, 1.1, 0, 8.2, Math.PI - 0.2, tv, { sit: 1, pant: 1 }); pet(dog2, -1.1, 0, 8.2, Math.PI + 0.2, tv, { sit: 1, pant: 1, tilt: 0.3 }); pet(rab1, 1.0, 0.03, 8.0, Math.PI - 0.4, tv, { hop: 0.2 }); };
   shot(73.38, 74.8, 'wilts', 'gold', (tv, u) => { best(tv); },
-    (tv, u) => ({ pos: lv(V(1.5, 2.2, 3.2), V(1.0, 1.6, 4.4), ease(u)), look: V(0, 0.9, 8.6), lens: 22, focus: V(0, 1, 8.6), fstop: 4 }), { zm: { push: 0.1, pan: -0.12 } });
+    (tv, u) => ({ pos: lv(V(1.25, 1.75, 5.3), V(0.85, 1.45, 6.1), ease(u)), look: V(0, 0.82, 8.5), lens: 24, focus: V(0, 1, 8.6), fstop: 4 }), { zm: { push: 0.1, pan: -0.1 } });
   // "the two Lauras became good friends.": close, two laughing faces, warm backlight
   shot(74.8, 76.46, 'wilts', 'gold', (tv, u) => { best(tv); },
     (tv, u) => ({ pos: lv(V(0.2, 1.15, 6.8), V(0.1, 1.12, 7.1), ease(u)), look: V(0, 1.1, 8.6), lens: 24, focus: V(0, 1.1, 8.5), fstop: 2.4 }), { zm: { push: 0.12, roll: 2 } });
   // "Would you call it luck, or fate?": they look at us, the card held between them
-  shot(76.46, 78.46, 'wilts', 'gold', (tv, u) => { best(tv, { lookX: 0, ...SMILE, armL: 0.8, elbowL: 1.3, crossL: 0.4 }, { lookX: 0, ...SMILE, armR: 0.8, elbowR: 1.3, crossR: 0.4 }); const m = L1.point('handL').lerp(L2.point('handR'), 0.5); card.visible = true; card.position.copy(m).add(V(0, 0.03, -0.05)); card.rotation.set(-0.15, Math.PI, 0, 'YXZ'); card.scale.setScalar(2.2); card.userData.write(1); },
+  shot(76.46, 78.46, 'wilts', 'gold', (tv, u) => { best(tv, { lookX: 0, ...SMILE, armL: 0.8, elbowL: 1.3, crossL: 0.4 }, { lookX: 0, ...SMILE, armR: 0.8, elbowR: 1.3, crossR: 0.4 }); const m = L1.point('chest').lerp(L2.point('chest'), 0.5).add(V(0, -0.12, -0.2)); card.visible = true; card.position.copy(m); card.rotation.set(-0.15, Math.PI, 0, 'YXZ'); card.scale.setScalar(2.2); card.userData.write(1);
+      const e = 0.08 * 2.2 - 0.014; L1.reach('L', m.clone().add(V(e, 0, 0))); L2.reach('R', m.clone().add(V(-e, 0, 0))); },
     (tv, u) => ({ pos: lv(V(0, 1.05, 6.6), V(0, 1.03, 7.0), ease(u)), look: V(0, 1.0, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: 0.12, tilt: 0.1 } });
   // "Tell me below.": both wave
   shot(78.46, 79.6, 'wilts', 'gold', (tv, u) => { best(tv, { lookX: 0, armR: 2.5, elbowR: 0.4 + 0.35 * Math.sin(tv * 10), crossR: -0.2 }, { lookX: 0, armL: 2.5, elbowL: 0.4 + 0.35 * Math.sin(tv * 10 + 1), crossL: -0.2 }); },
     (tv, u) => ({ pos: lv(V(0, 1.1, 6.7), V(0, 1.08, 7.1), ease(u)), look: V(0, 1.05, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: 0.1, roll: -2 } });
   // "Because this is the true story of...": back in Staffordshire, Laura lets the balloon go (loops to the start)
   const ENDREL = DURATION - O - 1.6; // she lets go 1.6 s before the end, matching LOOPK at the start
-  shot(79.6, DURATION - O + 0.01, 'garden', 'day', (tv, u) => { const k = tv - ENDREL; L1rel(tv, 1, { lookY: 0.9, ...(k > 0 ? LAUGH : SMILE) }); if (k < 0) { const hp = L1.point('handR'); balloon(hp.clone().add(V(0.05, 1.2 + 0.215, 0)), tv, 0.4); } else balloon(relPos(k), tv, 1); },
+  shot(79.6, DURATION - O + 0.01, 'garden', 'day', (tv, u) => { const k = tv - ENDREL; L1rel(tv, 1, { lookY: 0.9, ...(k > 0 ? LAUGH : SMILE) }); if (k < 0) heldBalloon(L1, tv); else balloon(relPos(k), tv, 1); },
     (tv, u) => { const f = face(L1); const k = Math.max(0, tv - ENDREL); const h = hookCam(k), w = ease(clamp01(k / 1.6)); return { pos: lv(f.clone().add(V(0.5, 0.1, 1.5)), h.pos, w), look: lv(f.clone().add(V(0, 0.5, 0)), h.look, w), lens: 20, focus: k > 0.5 ? h.focus : f, fstop: 4 }; }, { zm: 'still' });
 
+  // the release point: the balloon flies on from where it was held (no jump at the let-go)
+  { L1rel(0); heldBalloon(L1, 0); const b0 = bl.position.clone(); RELD.set(0, 0, 0); RELD.copy(b0.sub(relPos(0))); }
   const CUTS = S.slice(1).map((s) => s.s + O);
   const tmp = new THREE.Vector3();
   function noise(t, f, seed) { return Math.sin(t * f * 6.283 + seed) * 0.6 + Math.sin(t * f * 2.71 * 6.283 + seed * 1.7) * 0.4; }
