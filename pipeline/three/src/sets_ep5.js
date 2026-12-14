@@ -252,11 +252,11 @@ export function makePocket() {
       void main(){ float r = length(vW.xz); float ring = 0.5+0.5*sin(r*18.0 - uTime*2.0); ring *= exp(-r*1.2);
         float s = 0.5+0.5*sin(vW.x*9.0+uTime*0.9)*sin(vW.z*11.0-uTime*0.7);
         vec3 col = mix(vec3(0.03,0.12,0.15), vec3(0.10,0.30,0.34), s*0.5 + ring*0.4);
-        float L = uLight * exp(-length(vW.xz - uLightPos.xz)*1.4);
+        float L = uLight * exp(-length(vW.xz - uLightPos.xz)*0.7);
         col += vec3(0.9,0.85,0.7) * L * (0.4 + 0.6*s);
         gl_FragColor = vec4(col, 0.9); }`,
   }));
-  water.rotation.x = -Math.PI / 2; water.position.y = POCKET_WATER; g.add(water);
+  water.material.side = THREE.DoubleSide; water.rotation.x = -Math.PI / 2; water.position.y = POCKET_WATER; g.add(water);
   // a few bubbles rising to the surface
   const bubbles = new THREE.Group(); g.add(bubbles);
   for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(G.sphere(0.012 + R() * 0.02, 8, 6), glow('#bfe6f0', 0.7)); b.userData.b = [(R() - 0.5) * 3, (R() - 0.5) * 2.6, R() * 6]; bubbles.add(b); }

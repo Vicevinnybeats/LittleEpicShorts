@@ -273,9 +273,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   let helmG = null, tankG = null;
   if (o.diveHelmet) {
     helmG = new THREE.Group(); H.add(helmG); helmG.position.set(0, 0.01, 0);
-    put(helmG, tmesh(G.sphere(0.235, 36, 26), o.diveHelmet, { outline: 1.1 }), 0, 0.02, -0.01, 0, 0, 0, 1, 1.05, 1.02);
-    put(helmG, tmesh(G.sphere(0.13, 28, 20), '#1d2a33', { outline: 0.6 }), 0, 0.0, 0.17, 0, 0, 0, 1, 0.95, 0.55);
-    put(helmG, tmesh(G.sphere(0.04, 12, 10), '#bfe6f0', { outline: 0 }), -0.05, 0.05, 0.225, 0, 0, 0, 1, 0.7, 0.4);
+    { const P = Math.PI, w = 0.75, t0 = 0.95, t1 = 2.05; // shell with a front window (face shows through the visor)
+      const pieces = [new THREE.SphereGeometry(0.235, 36, 26, P / 2 + w, 2 * P - 2 * w), new THREE.SphereGeometry(0.235, 12, 8, P / 2 - w, 2 * w, 0, t0), new THREE.SphereGeometry(0.235, 12, 8, P / 2 - w, 2 * w, t1, P - t1)];
+      for (const pg of pieces) { const m = put(helmG, tmesh(pg, o.diveHelmet, { outline: 0 }), 0, 0.02, -0.01, 0, 0, 0, 1, 1.05, 1.02); m.userData.mesh.material.side = THREE.DoubleSide; } }
+    put(helmG, tmesh(G.torus(0.17, 0.025), '#4a4f58', { outline: 0.4 }), 0, 0.0, 0.17, 0, 0, 0, 1, 0.95, 1);
+    put(helmG, new THREE.Mesh(G.circle ? G.circle(0.17) : new THREE.CircleGeometry(0.17, 28), new THREE.MeshBasicMaterial({ color: '#bfe6f0', transparent: true, opacity: 0.16, depthWrite: false })), 0, 0.0, 0.2, 0, 0, 0, 1, 0.95, 1);
     put(helmG, tmesh(G.cyl(0.04, 0.05, 0.09, 16), '#2a2a30', { outline: 0.5 }), 0.13, 0.17, 0.06, 0.2, 0, -0.5);
     put(helmG, tmesh(G.sphere(0.035, 12, 10), '#fff6c8', { outline: 0 }), 0.15, 0.2, 0.1);
     put(helmG, tmesh(G.cyl(0.25, 0.24, 0.06, 30), '#4a4f58', { outline: 0.6 }), 0, -0.2, -0.01);
