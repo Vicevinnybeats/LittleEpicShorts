@@ -147,10 +147,36 @@ def credits_for_post():
     return [u['line'] for u in USED.values() if u['license'] == 'by']
 
 
+def loop_fill(x, n, xf, s0=0):
+    """n samples of x from s0 on, looping with equal-power crossfades of xf samples."""
+    out = np.zeros((2, n + xf), np.float32); pos = 0; s = s0
+    ramp = np.sin(np.linspace(0, np.pi / 2, xf)) if xf else None
+    while pos < n:
+        seg = x[:, s:]
+        if seg.shape[1] <= xf: s = 0; continue
+        seg = seg.copy()
+        if pos > 0 and xf:
+            seg[:, :xf] *= ramp; out[:, pos:pos + xf] *= ramp[::-1]
+        L = min(seg.shape[1], out.shape[1] - pos)
+        out[:, pos:pos + L] += seg[:, :L]
+        pos += seg.shape[1] - xf if xf else seg.shape[1]; s = 0
+    return out[:, :n]
+
+
+def lufs_of(x):
+    import pyloudnorm as pyln
+    seg = x[:, :min(x.shape[1], 90 * SR)].T.astype(np.float64)
+    return pyln.Meter(SR).integrated_loudness(seg)
+
+
+MUSIC_BASE = -30.0  # LUFS of the music bed under the voice (Zelva: quiet, almost absent); lifts go to about -22
+
+
 class Mix:
     def __init__(self, dur, seed=1):
         self.N = int(round(dur * SR)); self.dur = dur
         self.layers = {k: np.zeros((2, self.N), np.float32) for k in ['bed', 'shot', 'hit']}  # 'hit' is never ducked
+        self.music_x = np.zeros((2, self.N), np.float32); self.music_db = np.zeros(self.N, np.float32); self.music_used = []
         self.cues = []; self.rng = np.random.default_rng(seed)
 
     def _add(self, layer, x, i0):
@@ -184,22 +210,28 @@ class Mix:
             s0 = int(np.clip(np.argmax(en) - n // 2, 0, max(0, x.shape[1] - n)))
         else:
             s0 = int(self.rng.uniform(0, max(1, x.shape[1] - xf - 1))) if start is None else int(start * SR)
-        out = np.zeros((2, n + xf), np.float32); pos = 0; s = s0
-        ramp = np.sin(np.linspace(0, np.pi / 2, xf)) if xf else None
-        while pos < n:
-            seg = x[:, s:]
-            if seg.shape[1] <= xf: s = 0; continue
-            seg = seg.copy()
-            if pos > 0 and xf:
-                seg[:, :xf] *= ramp; out[:, pos:pos + xf] *= ramp[::-1]
-            L = min(seg.shape[1], out.shape[1] - pos)
-            out[:, pos:pos + L] += seg[:, :L]
-            pos += seg.shape[1] - xf if xf else seg.shape[1]; s = 0
-        out = out[:, :n]
+        out = loop_fill(x, n, xf, s0)
         f = min(int(fade * SR), n // 2)
         if f: out[:, :f] *= np.linspace(0, 1, f); out[:, n - f:] *= np.linspace(1, 0, f)
         self._add('bed', out * 10 ** (db / 20), int(a * SR))
         self.cues.append({'t': round(a, 3), 'end': round(b, 3), 'kind': kind, 'src': clip.name, 'db': db})
+
+    def music(self, clip, a, b, start=0.0, fade_in=2.0, fade_out=2.5, xfade=3.0, db=0.0):
+        """A music piece on the music stem over scene times a..b, from `start` s into the piece, loudness-matched to
+        MUSIC_BASE (+db), looping with long crossfades if the piece is short; soft fades, never a hard end."""
+        a = max(a, 0.0); b = min(b, self.dur); n = int((b - a) * SR)
+        x = clip.x * 10 ** ((MUSIC_BASE - lufs_of(clip.x)) / 20)
+        out = loop_fill(x, n, min(int(xfade * SR), x.shape[1] // 3), int(start * SR))
+        fi, fo = min(int(fade_in * SR), n // 2), min(int(fade_out * SR), n // 2)
+        if fi: out[:, :fi] *= np.sin(np.linspace(0, np.pi / 2, fi)) ** 2
+        if fo: out[:, n - fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
+        i0 = int(a * SR); self.music_x[:, i0:i0 + n] += out * 10 ** (db / 20)
+        self.music_used.append({'t': round(a, 3), 'end': round(b, 3), 'src': clip.name, 'start': start, 'db': db})
+
+    def music_level(self, a, b, db, ramp=1.5):
+        """Music automation in dB over a..b with smooth ramps (lift at the twist and the outro: about +8 dB)."""
+        g = np.zeros(self.N, np.float32); g[int(max(a, 0) * SR):int(min(b, self.dur) * SR)] = db
+        self.music_db += movavg(g, max(1, int(ramp * SR))).astype(np.float32)
 
     def swell(self, clip, t_end, db=0.0, kind='rise', layer='shot'):
         """A rise (reversed or natural) that ENDS on t_end (a cut or a hit)."""
@@ -214,7 +246,7 @@ class Mix:
         g = movavg(g, max(f, 1)).astype(np.float32)
         self.layers[layer] *= g
 
-    def duck(self, voice_path, bed_db=-8.0, shot_db=-3.0, attack=0.06, release=0.35):
+    def duck(self, voice_path, bed_db=-8.0, shot_db=-3.0, attack=0.06, release=0.35, music_db=-4.0):
         """Voice-aware level plan: under speech the beds drop bed_db and the one-shots shot_db."""
         v = load(voice_path).x.mean(0)
         v = np.pad(v, (0, max(0, self.N - len(v))))[:self.N]
@@ -229,15 +261,20 @@ class Mix:
         g = np.clip(np.maximum(up, dn), 0, 1)
         for layer, db in [('bed', bed_db), ('shot', shot_db)]:
             self.layers[layer] *= (1 - g * (1 - 10 ** (db / 20))).astype(np.float32)
+        self.music_x *= (1 - g * (1 - 10 ** (music_db / 20))).astype(np.float32)
         self.speech = g
 
-    def write(self, path):
+    def write(self, path, music_path=None):
+        if music_path and self.music_used:  # the music stem keeps its absolute level (MUSIC_BASE + automation)
+            mx = self.music_x * (10 ** (self.music_db / 20))[None, :]
+            sf.write(music_path, np.clip(mx, -1, 1).T, SR, subtype='FLOAT')
+            print(f'wrote {music_path}: {len(self.music_used)} pieces, {lufs_of(mx):.1f} LUFS')
         x = self.layers['bed'] + self.layers['shot'] + self.layers['hit']
         pk = np.abs(x).max() + 1e-9; x = x / pk * 0.89
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         sf.write(path, x.T, SR, subtype='PCM_16')
         rep = {'dur': self.dur, 'cues': sorted(self.cues, key=lambda c: c['t']),
-               'openverse': {k: v for k, v in USED.items()},
+               'music': self.music_used, 'openverse': {k: v for k, v in USED.items()},
                'post_credits': credits_for_post()}
         json.dump(rep, open(os.path.splitext(path)[0] + '_cues.json', 'w'), indent=1)
         n_ov = sum(1 for c in self.cues if c['src'].startswith('openverse'))
