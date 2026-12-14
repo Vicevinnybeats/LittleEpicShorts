@@ -45,10 +45,10 @@ for at, k in [(17.35, 5), (17.85, 7)]:
     m.seq(lambda i: es('gunshot/rifle', seed=i % 6 + 1).lp(3500), [V(at) + i * 0.07 for i in range(k)], db=-6, jitter_db=2.5,
           kind='gun-burst', layer='hit')
 
-# ---- fire catches: whoomph ----
-m.swell(es('rise/reverse', seed=61), V(18.1), db=-8, kind='suck', layer='hit')
-m.at(es('fire/whoosh', seed=2), V(18.1), db=0, kind='whoomph', layer='hit')
-m.at(es('impact/deep', seed=6).lp(600), V(18.1), db=-6, kind='whoomph-body', layer='hit')
+# ---- fire catches: whoomph on the flash (shot 18.15 + flash bump at u 0.05) ----
+m.swell(es('rise/reverse', seed=61), V(18.25), db=-8, kind='suck', layer='hit')
+m.at(es('fire/whoosh', seed=2), V(18.25), db=0, kind='whoomph', layer='hit')
+m.at(es('impact/deep', seed=6).lp(600), V(18.25), db=-6, kind='whoomph-body', layer='hit')
 
 # ---- the turret doors slide open (metal scrape) ----
 m.at(es('door/slide', seed=6).lp(3000), V(20.7), db=-6, kind='turret-doors')

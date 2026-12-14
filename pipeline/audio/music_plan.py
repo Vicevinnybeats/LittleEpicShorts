@@ -25,12 +25,13 @@ def _p(key, a, b, start, kw):
     return (q, oid, a, b, start, kw)
 
 
+# start offsets avoid the dropouts measured in the pieces (fb89c7f5 at 48 s, ef6aadad 159-165 s)
 PLAN = {
-    1: {'pieces': [_p('tension', 0, 74.0, 20, IN), _p('uplift', 71.0, 93.2, 40, OUT)], 'swell': (72.5, 79.0, 6)},
+    1: {'pieces': [_p('thriller', 0, 74.0, 405, IN), _p('uplift', 71.0, 93.2, 40, OUT)], 'swell': (72.5, 79.0, 6)},
     2: {'pieces': [_p('thriller', 0, 80.0, 30, IN), _p('uplift', 77.5, 102.4, 60, OUT)], 'swell': (78.3, 84.8, 6)},
     3: {'pieces': [_p('tension', 0, 72.5, 70, IN), _p('piano', 69.5, 84.6, 0, OUT)], 'swell': (71.3, 77.3, 6)},
-    4: {'pieces': [_p('thriller', 0, 64.0, 120, IN), _p('uplift', 61.0, 85.7, 45, OUT)], 'swell': (62.5, 69.0, 6)},
-    5: {'pieces': [_p('tension', 0, 68.5, 120, IN), _p('piano', 65.5, 95.7, 10, OUT)], 'swell': (67.0, 73.0, 6)},
+    4: {'pieces': [_p('thriller', 0, 64.0, 300, IN), _p('uplift', 61.0, 85.7, 45, OUT)], 'swell': (62.5, 69.0, 6)},
+    5: {'pieces': [_p('tension', 0, 68.5, 52, IN), _p('piano', 65.5, 95.7, 10, OUT)], 'swell': (67.0, 73.0, 6)},
     6: {'pieces': [_p('thriller', 0, 53.0, 200, IN), _p('uplift', 50.0, 87.7, 80, OUT)], 'swell': (69.5, 76.0, 6)},
     7: {'pieces': [_p('wide', 0, 63.0, 25, IN), _p('piano', 60.0, 77.6, 20, OUT)], 'swell': (62.8, 69.5, 6)},
     8: {'pieces': [_p('spirit', 0, 55.0, 40, IN), _p('uplift', 52.0, 82.1, 40, OUT)], 'swell': (70.3, 76.8, 6)},

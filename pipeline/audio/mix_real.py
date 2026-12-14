@@ -46,8 +46,12 @@ def main():
     m *= 10 ** ((-14 - lufs(m)) / 20)  # linear gain to -14 LUFS (keeps the music swells and the hits as mixed)
     sf.write(pre, m, SR, subtype='FLOAT')
     # peaks: a transparent limiter at -1.5 dBFS (only the loudest hits touch it)
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'alimiter=limit=0.84:attack=2:release=60:level=false',
-                    '-ar', '48000', '-c:a', 'pcm_s16le', mixp], check=True)
+    for _ in range(3):  # the limiter shaves the hits: re-aim the gain until the limited mix is at -14 (+-0.2)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'alimiter=limit=0.84:attack=2:release=60:level=false',
+                        '-ar', '48000', '-c:a', 'pcm_s16le', mixp], check=True)
+        d = -14 - lufs(read(mixp))
+        if abs(d) <= 0.2: break
+        m *= 10 ** (d / 20); sf.write(pre, m, SR, subtype='FLOAT')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', vin, '-i', mixp, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
                     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', vout], check=True)
     for name in ['v_n.wav', 'fx_n.wav'] + (['music.wav'] if mus is not None else []) + ['mix.wav']:

@@ -229,7 +229,7 @@ class Mix:
         # ride: a slow level rider keeps the bed steady (Zelva's bed barely moves; pieces have quiet and loud parts)
         env = np.sqrt(np.maximum(movavg(out.mean(0) ** 2, 3 * SR), 1e-12))
         ref = np.sqrt(np.mean(out.mean(0) ** 2) + 1e-12)
-        g = movavg(np.clip(20 * np.log10(ref / env), -9, 9), 2 * SR)
+        g = movavg(np.clip(20 * np.log10(ref / env), -12, 12), 2 * SR)
         out = out * (10 ** (g / 20)).astype(np.float32)[None, :]
         fi, fo = min(int(fade_in * SR), n // 2), min(int(fade_out * SR), n // 2)  # equal-power: crossfades do not dip
         if fi: out[:, :fi] *= np.sin(np.linspace(0, np.pi / 2, fi))
