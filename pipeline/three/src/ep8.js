@@ -307,7 +307,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(fm); return { pos: lv(V(3.2, 1.6, 7.8), V(1.5, 1.6, 7.0), ease(u)), look: lv(f, V(-1.4, 1.6, -4), 0.15), lens: 22, focus: f, fstop: 4 }; }, { zm: { push: 0.1, pan: 0.06 } });
   // "She's ten years old.": the door opens, Laura 2 looks up at him
   const fmDoor = (tv) => { place(fm, -1.0, 0, -1.6, Math.PI + 0.25); fm.set({ armR: 1.1, elbowR: 0.9, crossR: 0.2, lookY: -0.4, ...SMILE }); };
-  shot(51.4, 52.74, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = lerp(1.0, 1.3, ease(clamp01(u * 2))); fmDoor(tv); fm.reach('R', rel(fm, 0.3, 0.12, -0.2)); popInHand(fm); place(L2, -1.14, 0, -3.74, 0.1); L2.set({ lookY: 0.45, lookX: 0.15, brow: 0.4, blink: blinkAt(tv, 2), mouth: 'o', mouthOpen: 0.2 }); L2.reach('L', V(-0.87, 0.98, -3.9)); },
+  shot(51.4, 52.74, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = lerp(1.0, 1.3, ease(clamp01(u * 2))); fmDoor(tv); fm.reach('R', rel(fm, 0.3, 0.12, -0.2)); popInHand(fm); place(L2, -1.2, 0, -3.92, 0.1); L2.set({ lookY: 0.45, lookX: 0.15, brow: 0.4, blink: blinkAt(tv, 2), mouth: 'o', mouthOpen: 0.2 }); L2.reach('L', V(-0.87, 0.8, -3.9)); },
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(1.45, 1.2, ease(u)), -0.45, -0.05), look: f.clone().add(V(0, -0.15, 0)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, tilt: -0.1 } });
   // "And her name...": slow push, the card in her hands
   shot(52.74, 53.7, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.3, brow: 0.3 }); hold2(card, L2, { d: 0.27, h: -0.14, tilt: -0.2, sc: 1.4 }); card.userData.write(1); },
@@ -326,7 +326,7 @@ export async function init(canvasEl, words) {
   // "And it gets stranger.": side by side, facing us, an eerie slow push + roll
   const twins = (tv, sL = {}, sR = {}) => { place(L1, 0.42, 0, 4.0, -0.08); L1.set({ blink: blinkAt(tv, 1), ...SMILE, ...sL }); place(L2, -0.42, 0, 4.0, 0.08); L2.set({ blink: blinkAt(tv, 2.4), ...SMILE, ...sR }); };
   const TW = V(0, 1.0, 4.0);
-  const DG = [V(0.76, 0, 4.06), V(-0.76, 0, 4.06)]; // the two Labs sit at the girls' outer sides
+  const DG = [V(0.95, 0, 4.06), V(-0.95, 0, 4.06)]; // the two Labs sit at the girls' outer sides
   const dogsSit = (tv) => { pet(dog1, DG[0].x, 0, DG[0].z, 0.15, tv, { sit: 1 }); pet(dog2, DG[1].x, 0, DG[1].z, -0.15, tv, { sit: 1 }); };
   const headTop = (d) => { d.updateMatrixWorld(true); return d.userData.head.localToWorld(V(0, 0.1, -0.01)); };
   const stroke = (tv, w = 1) => { reachW(L1, 'L', headTop(dog1).add(V(0, 0, 0.03 * Math.sin(tv * 5))), w); reachW(L2, 'R', headTop(dog2).add(V(0, 0, 0.03 * Math.sin(tv * 5 + 1))), w); };
@@ -353,8 +353,8 @@ export async function init(canvasEl, words) {
   // ===== "And the twist?": the bin lid slams shut
   const SLAM = 70.2;
   const lidHandle = () => { const l = WU.bin.userData.lid; l.updateMatrixWorld(true); return l.localToWorld(V(0, 0.06, 0.8)); };
-  shot(69.7, 70.8, 'wilts', 'wilts', (tv, u) => { const k = clamp01((tv - 69.75) / (SLAM - 69.75)); const lid = WU.bin.userData.lid; lid.rotation.x = -1.25 * (1 - k * k) + (tv > SLAM ? -0.08 * Math.max(0, Math.sin((tv - SLAM) * 30)) * Math.exp(-(tv - SLAM) * 6) : 0);
-      place(fm, BN.x - 0.5, 0, BN.z - 0.22, Math.PI / 2); fm.set({ armR: 1.6, elbowR: 0.4, hunch: 0.15 * k, lookY: -0.3 - 0.3 * k, brow: -0.3, mouth: 'line' }); fm.reach('R', lidHandle().add(V(0, 0.035, 0))); },
+  shot(69.7, 70.8, 'wilts', 'wilts', (tv, u) => { const k = clamp01((tv - 69.92) / (SLAM - 69.92)); const lid = WU.bin.userData.lid; lid.rotation.x = -0.8 * (1 - k * k) + (tv > SLAM ? -0.08 * Math.max(0, Math.sin((tv - SLAM) * 30)) * Math.exp(-(tv - SLAM) * 6) : 0);
+      place(fm, BN.x - 0.5, 0, BN.z - 0.22, Math.PI / 2); fm.set({ armR: 1.6, elbowR: 0.4, hunch: 0.15 * k, lookY: -0.3 - 0.3 * k, brow: -0.3, mouth: 'line' }); reachW(fm, 'R', lidHandle().add(V(0, 0.035, 0)), ease(clamp01((tv - 69.72) / 0.18))); }, // the hand comes onto the open lid, then slams it
     (tv, u) => ({ pos: BN.clone().add(V(-1.45, 1.35, 1.3)), look: BN.clone().add(V(-0.22, 1.12, 0)), lens: 24, focus: BN.clone().add(V(0, 1, 0)), fstop: 3, shake: tv > SLAM && tv < SLAM + 0.25 ? 0.02 : 0 }), { zm: { push: 0.1 } });
   // "That balloon almost ended up in the bin.": slow motion, his hand over the open bin, the card hanging over the dark
   shot(70.8, 73.38, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { brow: -0.2, blink: 0 }); popInHand(fm); },
