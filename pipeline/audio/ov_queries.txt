@@ -1,5 +1,5 @@
-# Openverse searches the episode cue lists use (one per line; run: python3 pipeline/audio/ov_batch.py). Cached.
-# Only what earshot lacks or does worse; earshot covers steps, doors, paper, impacts, rain, wind, waves, fire, sirens.
+# Openverse searches the episode cue lists use (one per line, options after |: category=music by=1 source=...).
+# Run: python3 pipeline/audio/ov_batch.py. Cached. Only what earshot lacks or does worse.
 cicadas
 propeller airplane
 airplane cabin interior
@@ -7,15 +7,20 @@ train interior
 jet engine
 seagulls harbour
 metal creak groan
-hand clap
+cinematic piano | category=music by=1 source=freesound,wikimedia_audio
+ambient tension | category=music by=1 source=freesound,wikimedia_audio
+uplifting orchestral | category=music by=1 source=freesound,wikimedia_audio
+emotional piano | category=music by=1 source=freesound,wikimedia_audio
+suspense | category=music by=1 source=freesound,wikimedia_audio
+hopeful strings | category=music by=1 source=freesound,wikimedia_audio
+storm sea waves
 ship creaking
 crowd murmur
-storm sea waves
-diver breathing
 underwater bubbles
-bomber
+diver breathing
 machine gun
 radio static
+hand clap
 debris falling
 flash bulb
 guinea pig

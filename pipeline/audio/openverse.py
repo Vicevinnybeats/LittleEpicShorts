@@ -37,12 +37,13 @@ def _fetch(url, tries=8):
     raise RuntimeError('openverse: gave up on ' + url)
 
 
-def search(q, by=False, n=20, min_dur=None, max_dur=None, category=None):
+def search(q, by=False, n=20, min_dur=None, max_dur=None, category=None, source=None):
     """Results (cached) with a usable licence, as dicts: id, title, creator, license, license_version, url,
     foreign_landing_url, duration (s), filetype, source."""
     lic = 'cc0,pdm,by' if by else 'cc0,pdm'
     params = {'q': q, 'license': lic, 'page_size': str(max(n, 20))}
     if category: params['category'] = category
+    if source: params['source'] = source  # e.g. 'freesound,wikimedia_audio' (hosts this environment can reach)
     url = API + '?' + urllib.parse.urlencode(params)
     cache = _path('search', hashlib.sha1(url.encode()).hexdigest()[:16] + '.json')
     if os.path.exists(cache):
