@@ -113,7 +113,6 @@ export async function init(canvasEl, words) {
   ].map(([s, e, text]) => ({ s: s + O, e: e + O, text }));
   const LOWER = [{ s: 6.45 + O, e: 8.35 + O, text: 'ROY SULLIVAN', sub: 'PARK RANGER, SHENANDOAH' }];
   const STRIKES = [17.1, 24.6, 30.9, 36.95, 49.0, 55.6, 61.35];
-  const COUNT = [[19.96, 1], [27.14, 2], [32.44, 3], [38.38, 4], [50.92, 5], [56.74, 6], [62.92, 7]].map(([s, n]) => ({ s: s + O, e: s + O + 1.25, n }));
   let capKey = '';
   function bolt2d(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.moveTo(8, -50); g.lineTo(-22, 6); g.lineTo(-2, 6); g.lineTo(-12, 50); g.lineTo(22, -8); g.lineTo(2, -8); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 6; g.strokeStyle = PAL.ink; g.stroke(); g.restore(); }
   function drawText(t) {
@@ -121,15 +120,12 @@ export async function init(canvasEl, words) {
     const ch = capChunks.find((c) => t >= c.s && t < c.e);
     const cd = CARDS.find((c) => t >= c.s && t < c.e);
     const lo = LOWER.find((c) => t >= c.s && t < c.e);
-    const cn = COUNT.find((c) => t >= c.s && t < c.e);
     const tally = tv > 17.1 && tv < 64.1 ? STRIKES.filter((s) => tv >= s).length : 0;
-    const tallyPop = tally ? Math.min(1, (tv - STRIKES[tally - 1]) / 0.25) : 1;
+    const tallyAge = tally ? tv - STRIKES[tally - 1] : 9; // seconds since the newest mark
     const pop = ch ? Math.min(1, (t - ch.s) / 0.12) : 1;
     const cpop = cd ? Math.min(1, (t - cd.s) / 0.16) : 1;
     const lpop = lo ? Math.min(1, (t - lo.s) / 0.3) : 1;
-    const npop = cn ? Math.min(1, (t - cn.s) / 0.22) : 1;
-    const nout = cn ? clamp01((cn.e - t) / 0.2) : 1;
-    const key = (ch ? ch.text + pop.toFixed(2) : '') + '|' + (cd ? cd.text + cpop.toFixed(2) : '') + '|' + (lo ? lo.text + lpop.toFixed(2) : '') + '|' + (cn ? cn.n + npop.toFixed(2) + nout.toFixed(2) : '') + '|' + tally + tallyPop.toFixed(2);
+    const key = (ch ? ch.text + pop.toFixed(2) : '') + '|' + (cd ? cd.text + cpop.toFixed(2) : '') + '|' + (lo ? lo.text + lpop.toFixed(2) : '') + '|' + tally + (tallyAge < 1 ? tallyAge.toFixed(2) : '');
     if (key === capKey) return;
     capKey = key;
     const g = post.capCanvas.getContext('2d');
@@ -165,17 +161,27 @@ export async function init(canvasEl, words) {
       g.fillStyle = PAL.butter; g.fillRect(x - 24, y + 52, w2 + 48, 56); g.fillStyle = PAL.ink; g.fillText(lo.sub, x, y + 82);
       g.textAlign = 'center';
     }
-    if (cn) { // big strike number in the middle: bolt + number in a yellow disc
-      g.save(); g.translate(W / 2, H * 0.6); const s = (1.6 - 0.6 * expoOut(npop)) * (0.6 + 0.4 * nout); g.scale(s, s); g.globalAlpha = nout; g.rotate(-0.05);
-      g.beginPath(); g.arc(0, 0, 170, 0, 7); g.fillStyle = PAL.butter; g.fill(); g.lineWidth = 16; g.strokeStyle = PAL.ink; g.stroke();
-      bolt2d(g, -78, 0, 1.6, PAL.tangerine);
-      g.font = '900 230px Poppins'; g.lineWidth = 18; g.strokeStyle = PAL.ink; g.strokeText(String(cn.n), 42, 12); g.fillStyle = PAL.cream; g.fillText(String(cn.n), 42, 12);
-      g.restore();
-    }
-    if (tally && !cn) { // running tally bottom-left: 7 small bolts, lit ones yellow
-      g.save(); g.translate(78, H * 0.685);
-      g.fillStyle = 'rgba(26,23,32,0.82)'; g.fillRect(-36, -40, 7 * 56 + 30, 80);
-      for (let i = 0; i < 7; i++) { const lit = i < tally; const s = lit && i === tally - 1 ? 0.55 + 0.25 * (1 - tallyPop) : 0.55; bolt2d(g, i * 56 + 6, 0, s, lit ? PAL.butter : '#4a4652'); }
+    if (tally) { // hand-drawn tally marks (4 strokes + a slash for 5, then 6 and 7), each one scratched on as the bolt hits
+      const draw = clamp01(tallyAge / 0.2), glow = clamp01(1 - (tallyAge - 0.25) / 0.6), pump = tallyAge < 0.35 ? 1 + 0.18 * Math.sin(clamp01(tallyAge / 0.35) * Math.PI) : 1;
+      g.save(); g.translate(W - 390, H * 0.285); g.rotate(-0.06); g.scale(1.35 * pump, 1.35 * pump); g.lineCap = 'round';
+      const mark = (i) => { // returns [x0,y0,x1,y1] of mark i (0-based)
+        const wob = [3, -4, 5, -2, 0, 4, -3][i];
+        if (i === 4) return [-26, 48, 4 * 34 - 8, -42];
+        const x = (i < 4 ? i : i - 5) * 34 + (i > 4 ? 190 : 0);
+        return [x + wob, -62, x - wob * 0.6 + 6, 62];
+      };
+      for (let i = 0; i < tally; i++) {
+        let [x0, y0, x1, y1] = mark(i); const isNew = i === tally - 1;
+        if (isNew) { x1 = x0 + (x1 - x0) * draw; y1 = y0 + (y1 - y0) * draw; }
+        const mx = (x0 + x1) / 2 + 4, my = (y0 + y1) / 2;
+        const path = () => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); };
+        path(); g.lineWidth = 26; g.strokeStyle = PAL.ink; g.stroke();
+        path(); g.lineWidth = 13; g.strokeStyle = isNew && glow > 0 ? PAL.butter : PAL.cream; g.stroke();
+        if (isNew && tallyAge < 0.45) { // spark where the stroke is being scratched
+          const k = 1 - tallyAge / 0.45; g.strokeStyle = PAL.butter; g.lineWidth = 7;
+          for (let r = 0; r < 7; r++) { const an = r * 0.9 + i; const r0 = 18 + 30 * (1 - k), r1 = r0 + 26 * k; g.beginPath(); g.moveTo(x1 + Math.cos(an) * r0, y1 + Math.sin(an) * r0); g.lineTo(x1 + Math.cos(an) * r1, y1 + Math.sin(an) * r1); g.stroke(); }
+        }
+      }
       g.restore();
     }
     post.capTex.needsUpdate = true;

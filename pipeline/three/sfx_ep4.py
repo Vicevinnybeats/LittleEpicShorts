@@ -128,11 +128,15 @@ for s, e, st, light in SETS[1:]:
     place(fx, whoosh(0.26, 0.18), V(s) - 0.16)
 for c in CARDS:
     place(fx, add(click(1800, 0.05, 0.1), thump(0.15, 120, 0.13)), V(c))
-# ---- strike counter: a bright ding + low hit on every number ----
-for s in [19.96, 27.14, 32.44, 38.38, 50.92, 56.74, 62.92]:
-    dt_ = np.arange(int(0.6 * SR)) / SR
-    ding = (np.sin(2 * np.pi * 1320 * dt_) + 0.5 * np.sin(2 * np.pi * 1980 * dt_)) * np.exp(-dt_ * 7) * 0.12
-    place(fx, add(ding, thump(0.3, 80, 0.35)), V(s))
+# ---- tally marks: a short chalk scratch + tiny spark tick as each mark is drawn on (at every strike) ----
+for i, s in enumerate([17.1, 24.6, 30.9, 36.95, 49.0, 55.6, 61.35]):
+    n = int(0.22 * SR); dt_ = np.arange(n) / SR
+    rng = np.random.default_rng(31 + i)
+    nz = rng.standard_normal(n); hp = nz - lp(nz, 0.6)  # bright noise
+    grain = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * (38 + 6 * i) * dt_))  # stick-slip chatter
+    scratch = hp * grain * np.minimum(1, dt_ / 0.02) * np.exp(-dt_ * 9) * 0.1
+    tick = np.sin(2 * np.pi * 2600 * dt_) * np.exp(-dt_ * 40) * 0.05
+    place(fx, add(scratch, tick), V(s) + 0.02)
 
 # ---- lightning: crack (bright noise burst) + thunder (long low rumble); far bolts = rumble only ----
 def thunder(dur, gain, seed):
