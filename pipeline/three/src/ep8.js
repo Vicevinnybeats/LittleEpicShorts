@@ -178,7 +178,7 @@ export async function init(canvasEl, words) {
     (tv, u) => hookCam(LOOPK(tv)), { zm: { push: 0.12, roll: -3 } });
   // "fly away...": wide from behind her: tiny red dot over the roofs
   shot(1.68, 2.66, 'garden', 'day', (tv, u) => { L1rel(tv, 0.5, { lookY: 1 }); balloon(relPos(LOOPK(tv)), tv, 1); },
-    (tv, u) => { const b = relPos(LOOPK(tv)); return { pos: b.clone().add(V(lerp(-1.5, -1.7, ease(u)), lerp(1.0, 1.3, ease(u)), lerp(-2.7, -3.0, ease(u)))), look: lv(b, V(REL.x, 0.5, REL.z), 0.22), lens: 24, focus: b, fstop: 6 }; }, { zm: { push: 0.1, tilt: 0.06 } });
+    (tv, u) => { const b = relPos(LOOPK(tv)); return { pos: b.clone().add(V(lerp(-1.5, -1.7, ease(u)), lerp(1.0, 1.3, ease(u)), lerp(-2.7, -3.0, ease(u)))), look: lv(b, V(REL.x, 0.5, REL.z), 0.22), lens: 24, focus: b, fstop: 6 }; }, { zm: { push: -0.12, tilt: 0.06 } });
   // "and it landed with another girl.": Wiltshire, Laura 2 at her door turns the popped balloon over in her hands
   const L2door = (tv, s = {}) => { place(L2, -1.4, 0, -3.2, 0.15); L2.set({ ...HOLD, blink: blinkAt(tv, 2), ...s }); };
   shot(2.66, 5.06, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.5 + 0.7 * ease(clamp01((tv - 3.9) / 0.6)), brow: 0.6 * clamp01((tv - 3.9) / 0.4), mouth: tv > 4.0 ? 'o' : 'line', mouthOpen: 0.3 });
@@ -190,7 +190,7 @@ export async function init(canvasEl, words) {
   // ===== "Laura Buxton.": Staffordshire, Laura 1 in her garden with the red balloon on a string
   const L1hold = (tv, x, z, ry, s = {}) => { place(L1, x, 0, z, ry); L1.set({ armR: 1.2, elbowR: 0.5, crossR: 0.05, blink: blinkAt(tv, 1), ...SMILE, ...s }); heldBalloon(L1, tv, 1.0); };
   shot(6.96, 8.32, 'garden', 'day', (tv, u) => { L1hold(tv, 0.2, 2.2, 0.35, { lookX: -0.1 }); pet(dog1, 1.0, 0, 2.9, 0.2, tv, { sit: 1, pant: 1, tilt: 0.3 }); },
-    (tv, u) => { const f = face(L1); return { pos: front(L1, lerp(1.3, 1.05, ease(u)), -0.3, -0.12), look: f.clone().add(V(0, -0.1, 0)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: 0.12, pan: 0.12 } });
+    (tv, u) => { const f = face(L1); return { pos: front(L1, lerp(1.3, 1.05, ease(u)), -0.3, -0.12), look: f.clone().add(V(0, -0.1, 0)), lens: 24, focus: f, fstop: 2.6 }; }, { zm: { push: -0.1, pan: 0.12 } });
   // "Nearly ten years old.": low angle, she looks up at the balloon and laughs
   shot(8.32, 9.96, 'garden', 'day', (tv, u) => { L1hold(tv, 0.2, 2.2, 0.35, { lookY: 0.9, ...LAUGH }); pet(dog1, 1.0, 0, 2.9, 0.2, tv, { sit: 1, pant: 1, lookY: 0.6 }); },
     (tv, u) => { const f = face(L1); return { pos: front(L1, 1.6, -0.55, -0.75), look: f.clone().add(V(0, 0.45, 0)), lens: 20, focus: f, fstop: 3.2 }; }, { zm: { push: 0.1, roll: -2 } });
@@ -202,7 +202,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: lv(V(1.6, 1.3, 4.2), V(1.4, 1.35, 3.6), ease(u)), look: V(-1.2, 1.7, -3.8), lens: 22, focus: face(L1), fstop: 4 }), { zm: { push: 0.1, pan: -0.12 } });
   // "A sunny day in the garden.": high corner, she crosses the lawn with the dog, washing turning, swing
   shot(13.48, 15.4, 'garden', 'day', (tv, u) => { walkTo(L1, V(-0.4, 0, 0.0), V(1.4, 0, -0.8), u, 8); L1.set({ ...SMILE, armR: 1.2, elbowR: 0.5 }); heldBalloon(L1, tv, 1.0); pet(dog1, lerp(-1.2, 0.6, u), 0, lerp(0.8, 0.0, u), 1.2, tv, { walk: 1 }); GU.seat.rotation.x = 0.25 * Math.sin(tv * 2.2); },
-    (tv, u) => ({ pos: lv(V(1.5, 5.0, 11.0), V(1.2, 3.8, 10.0), ease(u)), look: V(0.4, 0.8, 0), lens: 22, focus: V(0.4, 1, 0), fstop: 6 }), { zm: { push: 0.1, roll: 2 } });
+    (tv, u) => ({ pos: lv(V(1.5, 5.0, 11.0), V(1.2, 3.8, 10.0), ease(u)), look: V(0.4, 0.8, 0), lens: 22, focus: V(0.4, 1, 0), fstop: 6 }), { zm: { push: -0.12, roll: 2 } });
   // ===== "She writes on a little card:": at the garden table, pen in hand, tongue-out concentration
   const TB = GARDEN.TABLE, CARD_T = V(TB.x, 0.748, TB.z + 0.42), SEAT_Y = 0.47, CS = 1.6; // CS: the card on the table is drawn big enough to read around her hands; near chair: table-local (0, 0.74), faces -z
   const L1table = (tv, s = {}) => { place(L1, TB.x - 0.08, 0, TB.z + 0.72, Math.PI); L1.set({ sit: 1, armR: 0.95, elbowR: 0.95, crossR: 0.25, armL: 0.7, elbowL: 1.2, crossL: 0.35, lookY: -0.8, pitch: 0.25, blink: blinkAt(tv, 4), ...s }); L1.sitOn(SEAT_Y);
@@ -227,7 +227,7 @@ export async function init(canvasEl, words) {
   // "She ties it to a red balloon...": she holds the balloon string, the card on the end, proud smile
   shot(20.76, 22.7, 'garden', 'day', (tv, u) => { place(L1, 0.8, 0, -0.4, Math.PI + 0.3); L1.set({ ...HOLD, lookY: 0.5, ...SMILE, blink: blinkAt(tv, 2) }); L1.reach('R', rel(L1, 0.24, 0.06, -0.08)); heldBalloon(L1, tv, 0.9, 0.3);
       L1.reach('L', ribPt(13 + Math.round(1.2 * Math.sin(tv * 7) * (1 - ease(clamp01((tv - 21.9) / 0.4)))))); },
-    (tv, u) => { const f = face(L1); return { pos: front(L1, lerp(2.3, 2.0, ease(u)), 0.6, -0.1), look: f.clone().add(V(0, 0.55, 0)), lens: 20, focus: f, fstop: 3 }; }, { zm: { push: 0.12, tilt: 0.1 } });
+    (tv, u) => { const f = face(L1); return { pos: front(L1, lerp(2.3, 2.0, ease(u)), 0.6, -0.1), look: f.clone().add(V(0, 0.55, 0)), lens: 20, focus: f, fstop: 3 }; }, { zm: { push: -0.1, tilt: 0.1 } });
   // "and lets it go.": low angle, her hand opens, the balloon climbs past the lens
   const LET = 23.18;
   shot(22.7, 24.14, 'garden', 'day', (tv, u) => { const k = tv - LET; L1rel(tv, 1, { lookY: k > 0 ? 0.9 : 0.5, ...(k > 0.2 ? LAUGH : SMILE) }); if (k < 0) heldBalloon(L1, tv); else balloon(relPos(k), tv, 1); },
@@ -235,7 +235,7 @@ export async function init(canvasEl, words) {
   // ===== "Up over the roofs.": up beside the balloon, rows of roofs and chimneys below
   const roofB = (u) => V(lerp(1.5, 3.0, u), lerp(16, 22, u), lerp(10, 15, u));
   shot(24.14, 25.62, 'garden', 'day', (tv, u) => { balloon(roofB(u), tv, 1); },
-    (tv, u) => { const b = roofB(u); return { pos: b.clone().add(V(-1.6, 0.9, -2.2)), look: lv(b, V(14, 0, 46), 0.33), lens: 20, focus: b, fstop: 5.6 }; }, { zm: { push: 0.1, roll: 2 } });
+    (tv, u) => { const b = roofB(u); return { pos: b.clone().add(V(-1.6, 0.9, -2.2)), look: lv(b, V(14, 0, 46), 0.33), lens: 20, focus: b, fstop: 5.6 }; }, { zm: { push: -0.12, roll: 2 } });
   // "Over the fields.": the country from the air, patchwork, hedgerows
   const airB = (y0, y1, z0, z1, u) => V(0, lerp(y0, y1, u), lerp(z0, z1, u));
   shot(25.62, 27.02, 'country', 'air', (tv, u) => { balloon(airB(110, 125, -300, -280, u), tv, 1); },
@@ -277,7 +277,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(fm); const p = pop.position.clone(); return { pos: front(fm, lerp(1.3, 1.1, ease(u)), 0.15, -0.15), look: lv(f, p, 0.4), lens: 26, focus: p, fstop: 2.8 }; }, { zm: { push: 0.08, roll: 2 } });
   // "Just rubbish.": deadpan face, a shrug
   shot(39.84, 40.88, 'wilts', 'wilts', (tv, u) => { fmLane(tv, { armL: 0.6, elbowL: 1.2, crossL: -0.3, brow: -0.35, worry: 0.2, mouth: 'line', lookX: 0.1 }); fm.reach('R', rel(fm, 0.26, 0.2, -0.26)); popInHand(fm); },
-    (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(1.1, 0.95, ease(u)), -0.25, -0.05), look: f.clone().add(V(0, -0.08, 0)), lens: 28, focus: f, fstop: 2.4 }; }, { zm: { push: 0.12, pan: 0.12 } });
+    (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(1.1, 0.95, ease(u)), -0.25, -0.05), look: f.clone().add(V(0, -0.08, 0)), lens: 28, focus: f, fstop: 2.4 }; }, { zm: { push: -0.1, pan: 0.12 } });
   // "He's about to throw it in the bin...": at the farm gate, lid up, his hand over the bin
   const BN = WILTS.BIN;
   const FB = V(BN.x - 0.6, 0, BN.z - 0.12), OVER_BIN = V(BN.x - 0.1, 1.22, BN.z + 0.05); // the bin is 0.72 deep along x (front face at BN.x - 0.36)
@@ -286,7 +286,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(fm); return { pos: lv(V(BN.x + 1.2, 1.05, BN.z + 1.9), V(BN.x + 1.0, 1.1, BN.z + 1.6), ease(u)), look: lv(f, BN.clone().add(V(0, 1.0, 0)), 0.45), lens: 22, focus: f, fstop: 3.2 }; }, { zm: { push: 0.14, roll: -2 } });
   // "Then he reads the card.": he stops, lifts the card to his eyes
   shot(42.84, 44.0, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { lookY: lerp(-0.45, -0.15, ease(u)), brow: 0.2 }, null); fm.reach('R', lv(OVER_BIN, rel(fm, 0.36, 0.08, 0.02), ease(u))); popInHand(fm); },
-    (tv, u) => { const f = face(fm); return { pos: front(fm, 0.85, 1.1, -0.1), look: lv(f, pop.position, 0.4), lens: 26, focus: f, fstop: 2.6 }; }, { zm: { push: 0.1, pan: -0.06 } });
+    (tv, u) => { const f = face(fm); return { pos: front(fm, 0.85, 1.1, -0.1), look: lv(f, pop.position, 0.4), lens: 26, focus: f, fstop: 2.6 }; }, { zm: { push: -0.1, pan: -0.06 } });
   // over his shoulder: the card, LAURA BUXTON
   shot(44.0, 45.18, 'wilts', 'wilts', (tv, u) => { fmBin(tv, { lookY: -0.15, brow: 0.4 }, null); hold2(card, fm, { d: 0.36, h: 0.14, yaw: Math.PI, tilt: 0.1, sc: 1.3 }); card.userData.write(1); },
     (tv, u) => { const c = card.position.clone(); return { pos: c.clone().add(V(lerp(-0.42, -0.34, ease(u)), 0.14, 0.3)), look: c, lens: 30, focus: c, fstop: 2.2 }; }, { zm: { push: 0.12, roll: 2 } });
@@ -295,7 +295,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(0.95, 0.8, ease(u)), 0.2, 0.0), look: f, lens: 28, focus: f, fstop: 2.2 }; }, { zm: { push: 0.16 } });
   // "He knows a Laura Buxton.": he turns and looks across the lane at the thatched cottage
   shot(46.1, 47.84, 'wilts', 'wilts', (tv, u) => { place(fm, FB.x, 0, FB.z, lerp(Math.PI / 2, -Math.PI / 2 + 0.9, ease(clamp01(u * 1.5)))); fm.set({ armR: 1.0, elbowR: 1.15, crossR: 0.2, brow: 0.5, ...SMILE, blink: blinkAt(tv, 5) }); fm.reach('R', rel(fm, 0.3, 0.14, -0.1)); popInHand(fm); },
-    (tv, u) => { const f = face(fm); const d = V(-1, 1.6, -6).sub(f).normalize(); const sd = V(-d.z, 0, d.x).normalize(); return { pos: f.clone().add(d.clone().multiplyScalar(-lerp(1.2, 1.0, ease(u)))).add(sd.multiplyScalar(0.45)).add(V(0, 0.12, 0)), look: f.clone().add(d.clone().multiplyScalar(2.5)), lens: 22, focus: f, fstop: 5 }; }, { zm: { push: 0.1, pan: -0.12 } });
+    (tv, u) => { const f = face(fm); const d = V(-1, 1.6, -6).sub(f).normalize(); const sd = V(-d.z, 0, d.x).normalize(); return { pos: f.clone().add(d.clone().multiplyScalar(-lerp(1.2, 1.0, ease(u)))).add(sd.multiplyScalar(0.45)).add(V(0, 0.12, 0)), look: f.clone().add(d.clone().multiplyScalar(2.5)), lens: 22, focus: f, fstop: 5 }; }, { zm: { push: -0.12, pan: -0.12 } });
   // "The girl next door.": over the hedge, Laura 2 at the rabbit hutch, rabbit on the lawn
   const L2hutch = (tv, s = {}) => { place(L2, -2.9, 0, 3.0, Math.PI / 2 - 0.2); L2.set({ ...HOLD, lookY: -0.6, ...SMILE, blink: blinkAt(tv, 2), ...s }); rab2.userData.anim(tv, { hop: 0 }); hold2(rab2, L2, { d: 0.26, h: -0.3, half: 0.1, lift: 0.1, yaw: 0.5, inset: 0.0 }); };
   shot(47.84, 49.28, 'wilts', 'wilts', (tv, u) => { L2hutch(tv); pet(dog2, -1.2, 0, 1.4, -0.5, tv, { sit: 1 }); },
@@ -304,7 +304,7 @@ export async function init(canvasEl, words) {
   const gatePt = (a, r = 0.62, y = 1.08) => V(6.5 + r * Math.sin(a), y, 2.2 + r * Math.cos(a)); // a point on the gate (hinge at z 2.2)
   shot(49.28, 51.4, 'wilts', 'wilts', (tv, u) => { const a = -1.45 * ease(clamp01(u / 0.34)); WU.gate.rotation.y = a; walkTo(fm, V(6.9, 0, 3.0), V(1.4, 0, 1.6), u, 9); fm.set({ armR: 0.5, elbowR: 0.6, crossR: 0.1, armL: 0.4, elbowL: 1.3, crossL: 0.2, ...SMILE });
       const w = 1 - ease(clamp01((u - 0.12) / 0.08)); if (w > 0) reachW(fm, 'R', gatePt(a), w); fm.reach('L', rel(fm, 0.2, -0.2, -0.28)); popInHand(fm, 'L', -0.4); },
-    (tv, u) => { const f = face(fm); return { pos: lv(V(3.4, 1.6, 5.8), V(1.5, 1.6, 6.6), ease(u)), look: lv(f, V(-1.4, 1.6, -4), 0.15), lens: 22, focus: f, fstop: 4 }; }, { zm: { push: 0.1, pan: 0.06 } });
+    (tv, u) => { const f = face(fm); return { pos: lv(V(3.4, 1.6, 5.8), V(1.5, 1.6, 6.6), ease(u)), look: lv(f, V(-1.4, 1.6, -4), 0.15), lens: 22, focus: f, fstop: 4 }; }, { zm: { push: -0.12, pan: 0.06 } });
   // "She's ten years old.": the door opens, Laura 2 looks up at him
   const fmDoor = (tv) => { place(fm, -1.0, 0, -1.6, Math.PI + 0.25); fm.set({ armR: 1.1, elbowR: 0.9, crossR: 0.2, lookY: -0.4, ...SMILE }); };
   shot(51.4, 52.74, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = lerp(1.0, 1.3, ease(clamp01(u * 2))); fmDoor(tv); fm.reach('R', rel(fm, 0.3, 0.12, -0.2)); popInHand(fm); place(L2, -1.2, 0, -3.92, 0.1); L2.set({ lookY: 0.45, lookX: 0.15, brow: 0.4, blink: blinkAt(tv, 2), mouth: 'o', mouthOpen: 0.2 }); L2.reach('L', V(-0.87, 0.8, -3.9)); },
@@ -318,7 +318,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(0.95, 1.1, ease(u)), -0.1, -0.05), look: lv(f, card.position, 0.3), lens: 26, focus: f, fstop: 2.6 }; }, { zm: { push: -0.06, roll: 3 } });
   // "The two families can't believe it.": her mum and dad stare at the card, mouths open
   shot(55.1, 56.88, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; place(mW, -1.9, 0, -2.6, 0.3); mW.set({ ...HOLD, mouth: 'o', mouthOpen: 0.45, brow: 0.9, eyeOpen: 1.25, lookY: -0.4, blink: blinkAt(tv, 3) }); place(dW, -0.6, 0, -2.4, -0.4); dW.set({ armR: 0.4, elbowR: 2.2, crossR: 0.6, mouth: 'o', mouthOpen: 0.5, brow: 1, eyeOpen: 1.3, lookY: -0.3 }); dW.reach('R', dW.point('face').addScaledVector(fwdOf(dW), 0.05).add(V(0, -0.05, 0))); hold2(card, mW, { d: 0.3, h: -0.06, tilt: -0.3, sc: 1.4 }); place(L2, -1.3, 0, -1.6, 0.15); L2.set({ ...LAUGH, lookY: 0.4 }); },
-    (tv, u) => ({ pos: lv(V(-1.0, 1.45, 0.8), V(-1.1, 1.5, 0.3), ease(u)), look: V(-1.2, 1.4, -2.5), lens: 22, focus: face(mW), fstop: 3.5 }), { zm: { push: 0.1, pan: -0.12 } });
+    (tv, u) => ({ pos: lv(V(-1.0, 1.45, 0.8), V(-1.1, 1.5, 0.3), ease(u)), look: V(-1.2, 1.4, -2.5), lens: 22, focus: face(mW), fstop: 3.5 }), { zm: { push: -0.1, pan: -0.12 } });
   // ===== "So the girls meet.": a car in the lane, Laura 1 walks through the gate, Laura 2 waits on the lawn
   const carLane = () => { car.visible = true; car.position.set(9.75, 0, -1.5); car.rotation.set(0, -Math.PI / 2, 0); };
   shot(56.88, 58.26, 'wilts', 'wilts', (tv, u) => { carLane(); WU.gate.rotation.y = 1.4; walkTo(L1, V(4.2, 0, 3.0), V(1.3, 0, 3.0), ease(u), 8); L1.set({ ...SMILE }); place(L2, 0.4, 0, 3.0, Math.PI / 2); L2.set({ ...SMILE, armL: 0.3, blink: blinkAt(tv, 2) }); place(mB, 7.6, 0, 2.6, -Math.PI / 2); mB.set({ ...SMILE }); place(dB, 8.2, 0, 3.6, -Math.PI / 2 - 0.3); dB.set({ ...SMILE }); place(mW, -1.6, 0, -1.2, 0.6); mW.set({ ...SMILE }); },
@@ -334,7 +334,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: lv(V(0, 1.05, 6.7), V(0, 1.0, 6.2), ease(u)), look: TW.clone().add(V(0, 0.05, 0)), lens: 24, focus: TW, fstop: 2.8 }), { zm: { push: 0.1, roll: -4 } });
   // "Both have a black Labrador.": two black Labs bound in and sit, one by each girl
   shot(60.06, 61.98, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookY: -0.5, lookX: 0.3, ...LAUGH }, { lookY: -0.5, lookX: -0.3, ...LAUGH }); const k = ease(clamp01(u / 0.45)); pet(dog1, lerp(3.0, DG[0].x, k), 0, lerp(6.5, DG[0].z, k), lerp(-2.2, 0.15, k), tv, { walk: 1 - k, sit: k, pant: 1 }); pet(dog2, lerp(-3.0, DG[1].x, k), 0, lerp(6.6, DG[1].z, k), lerp(2.2, -0.15, k), tv, { walk: 1 - k, sit: k, pant: 1, tilt: -0.3 }); stroke(tv, ease(clamp01((u - 0.5) / 0.25))); },
-    (tv, u) => ({ pos: lv(V(0, 0.85, 8.4), V(0, 0.8, 7.8), ease(u)), look: V(0, 0.75, 4.2), lens: 20, focus: V(0, 0.7, 4.3), fstop: 4 }), { zm: { push: 0.1, tilt: 0.1 } });
+    (tv, u) => ({ pos: lv(V(0, 0.85, 8.4), V(0, 0.8, 7.8), ease(u)), look: V(0, 0.75, 4.2), lens: 20, focus: V(0, 0.7, 4.3), fstop: 4 }), { zm: { push: -0.1, tilt: 0.1 } });
   // "Both have a grey rabbit.": low on the grass, two grey rabbits, the girls blurred behind
   shot(61.98, 63.64, 'wilts', 'wilts', (tv, u) => { twins(tv, { lookY: -0.8, ...SMILE }, { lookY: -0.8, ...SMILE }); pet(rab1, 0.28, 0.03, 5.15, -0.35, tv, { hop: 0.3 * (1 - u) }); pet(rab2, -0.28, 0.03, 5.2, 0.35, tv + 0.7, { hop: 0.3 * u }); dogsSit(tv); stroke(tv); },
     (tv, u) => ({ pos: lv(V(0.05, 0.32, 6.8), V(0, 0.3, 6.5), ease(u)), look: V(0, 0.4, 4.6), lens: 22, focus: V(0, 0.15, 5.0), fstop: 2.4 }), { zm: { push: 0.12, roll: 2 } });
@@ -362,7 +362,7 @@ export async function init(canvasEl, words) {
   // ===== "Instead...": golden hour in the garden, the two girls with the dogs and the swing of the evening
   const best = (tv, sL = {}, sR = {}) => { place(L1, 0.27, 0, 8.6, Math.PI - 0.35); L1.set({ blink: blinkAt(tv, 1), ...LAUGH, lookX: 0.4, ...sL }); place(L2, -0.27, 0, 8.6, Math.PI + 0.35); L2.set({ blink: blinkAt(tv, 2), ...LAUGH, lookX: -0.4, ...sR }); pet(dog1, 1.1, 0, 8.2, Math.PI - 0.2, tv, { sit: 1, pant: 1 }); pet(dog2, -1.1, 0, 8.2, Math.PI + 0.2, tv, { sit: 1, pant: 1, tilt: 0.3 }); pet(rab1, 1.0, 0.03, 8.0, Math.PI - 0.4, tv, { hop: 0.2 }); };
   shot(73.38, 74.8, 'wilts', 'gold', (tv, u) => { best(tv); },
-    (tv, u) => ({ pos: lv(V(1.25, 1.75, 5.3), V(0.85, 1.45, 6.1), ease(u)), look: V(0, 0.82, 8.5), lens: 24, focus: V(0, 1, 8.6), fstop: 4 }), { zm: { push: 0.1, pan: -0.1 } });
+    (tv, u) => ({ pos: lv(V(1.25, 1.75, 5.3), V(0.85, 1.45, 6.1), ease(u)), look: V(0, 0.82, 8.5), lens: 24, focus: V(0, 1, 8.6), fstop: 4 }), { zm: { push: -0.12, pan: -0.1 } });
   // "the two Lauras became good friends.": close, two laughing faces, warm backlight
   shot(74.8, 76.46, 'wilts', 'gold', (tv, u) => { best(tv); },
     (tv, u) => ({ pos: lv(V(0.2, 1.15, 6.8), V(0.1, 1.12, 7.1), ease(u)), look: V(0, 1.1, 8.6), lens: 24, focus: V(0, 1.1, 8.5), fstop: 2.4 }), { zm: { push: 0.12, roll: 2 } });
@@ -372,7 +372,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: lv(V(0, 1.05, 6.6), V(0, 1.03, 7.0), ease(u)), look: V(0, 1.0, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: 0.12, tilt: 0.1 } });
   // "Tell me below.": both wave
   shot(78.46, 79.6, 'wilts', 'gold', (tv, u) => { best(tv, { lookX: 0, armR: 2.5, elbowR: 0.4 + 0.35 * Math.sin(tv * 10), crossR: -0.2 }, { lookX: 0, armL: 2.5, elbowL: 0.4 + 0.35 * Math.sin(tv * 10 + 1), crossL: -0.2 }); },
-    (tv, u) => ({ pos: lv(V(0, 1.1, 6.7), V(0, 1.08, 7.1), ease(u)), look: V(0, 1.05, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: 0.1, roll: -2 } });
+    (tv, u) => ({ pos: lv(V(0, 1.1, 6.7), V(0, 1.08, 7.1), ease(u)), look: V(0, 1.05, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: -0.14, roll: -2 } });
   // "Because this is the true story of...": back in Staffordshire, Laura lets the balloon go (loops to the start)
   const ENDREL = DURATION - O - 1.6; // she lets go 1.6 s before the end, matching LOOPK at the start
   shot(79.6, DURATION - O + 0.01, 'garden', 'day', (tv, u) => { const k = tv - ENDREL; L1rel(tv, 1, { lookY: 0.9, ...(k > 0 ? LAUGH : SMILE) }); if (k < 0) heldBalloon(L1, tv); else balloon(relPos(k), tv, 1); },
