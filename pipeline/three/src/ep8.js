@@ -372,7 +372,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: lv(V(0, 1.05, 6.6), V(0, 1.03, 7.0), ease(u)), look: V(0, 1.0, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: 0.12, tilt: 0.1 } });
   // "Tell me below.": both wave
   shot(78.46, 79.6, 'wilts', 'gold', (tv, u) => { best(tv, { lookX: 0, armR: 2.5, elbowR: 0.4 + 0.35 * Math.sin(tv * 10), crossR: -0.2 }, { lookX: 0, armL: 2.5, elbowL: 0.4 + 0.35 * Math.sin(tv * 10 + 1), crossL: -0.2 }); },
-    (tv, u) => ({ pos: lv(V(0, 1.1, 6.7), V(0, 1.08, 7.1), ease(u)), look: V(0, 1.05, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: -0.14, roll: -2 } });
+    (tv, u) => ({ pos: lv(V(0, 1.08, 7.05), V(0, 1.15, 6.55), ease(u)), look: V(0, 1.05, 8.6), lens: 24, focus: V(0, 1.05, 8.5), fstop: 2.8 }), { zm: { push: -0.14, roll: -2 } });
   // "Because this is the true story of...": back in Staffordshire, Laura lets the balloon go (loops to the start)
   const ENDREL = DURATION - O - 1.6; // she lets go 1.6 s before the end, matching LOOPK at the start
   shot(79.6, DURATION - O + 0.01, 'garden', 'day', (tv, u) => { const k = tv - ENDREL; L1rel(tv, 1, { lookY: 0.9, ...(k > 0 ? LAUGH : SMILE) }); if (k < 0) heldBalloon(L1, tv); else balloon(relPos(k), tv, 1); },
