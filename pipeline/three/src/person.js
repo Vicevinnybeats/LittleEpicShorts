@@ -273,7 +273,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   const state = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0,
-    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
+    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, ikR: 0, ikL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
 
   function apply() {
     const e = state, ph = e.walk * Math.PI * 2, a = e.walkAmt;
@@ -295,7 +295,8 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       const sg = i ? 1 : -1, sw = Math.sin(ph) * sg;
       const raise = i ? e.armL : e.armR, elb = i ? e.elbowL : e.elbowR;
       A.sh.rotation.x = sw * 0.38 * a - raise;
-      const cross = Math.min(i ? e.crossL : e.crossR, 0.08 + Math.max(0, raise) * 0.7); // hands may only cross in front of the body
+      const crossIn = i ? e.crossL : e.crossR; // hands may only cross in front of the body (reach() solves without the cap)
+      const cross = (i ? e.ikL : e.ikR) ? crossIn : Math.min(crossIn, 0.08 + Math.max(0, raise) * 0.7);
       A.sh.rotation.z = sg * (0.13 + e.shock * 0.35 + (o.longSkirt || o.skirt ? 0.03 : 0)) + (i ? -cross : cross);
       A.el.rotation.x = -0.15 - elb - a * 0.25 - e.sit * 0.6;
     });
@@ -343,7 +344,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
 
   return {
     root, state, head: H, briefcase, skirt,
-    set(s) { Object.assign(state, s); apply(); },
+    set(s) { for (const S of ['R', 'L']) if (('arm' + S in s || 'cross' + S in s || 'elbow' + S in s) && !('ik' + S in s)) state['ik' + S] = 0; Object.assign(state, s); apply(); },
     point(name) {
       root.updateMatrixWorld(true);
       const v = new THREE.Vector3();
@@ -355,10 +356,45 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       else if (name === 'chest') torso.localToWorld(v.set(0, 0.35, 0.1));
       else if (name === 'handR') arms[0].hand.getWorldPosition(v);
       else if (name === 'handL') arms[1].hand.getWorldPosition(v);
+      else if (name === 'seat') hips.localToWorld(v.set(0, -0.075, -0.02)); // underside of the seated thighs/bottom
       else if (name === 'feet') root.getWorldPosition(v);
       else if (name === 'footR') legs[0].knee.localToWorld(v.set(0, -0.345, 0.06)); // top of the right shoe
       else if (name === 'footL') legs[1].knee.localToWorld(v.set(0, -0.345, 0.06));
       return v;
     },
+    // IK: bend the arm so the hand (palm centre) lands ON a world point. side 'R' | 'L'. Solves armX, crossX, elbowX
+    // by coordinate descent from the current pose (so a rough pose given first picks the elbow direction).
+    // Returns the miss in metres; warns when the target is out of reach (> 3 cm) - move the person, not the hand.
+    reach(side, target, { tol = 0.03, quiet = false } = {}) {
+      const k = ['arm' + side, 'cross' + side, 'elbow' + side], lo = [-0.9, -1.3, 0], hi = [3.2, 1.5, 2.7];
+      state['ik' + side] = 1;
+      const get = () => k.map((x) => state[x]), put3 = (q) => k.forEach((x, j) => { state[x] = Math.min(hi[j], Math.max(lo[j], q[j])); });
+      const err = (q) => { put3(q); apply(); return this.point('hand' + side).distanceTo(target); };
+      // seeds: the given pose + a coarse grid; refine the 3 best with a pattern search (axis + diagonal steps)
+      const seeds = [get()];
+      for (const a of [-0.3, 0.6, 1.3, 2.0, 2.8]) for (const c of [-0.6, 0.2, 0.9]) for (const e of [0.2, 1.0, 1.9]) seeds.push([a, c, e]);
+      const scored = seeds.map((q) => [err(q), q]).sort((x, y) => x[0] - y[0]).slice(0, 3);
+      const dirs = [];
+      for (let i = 0; i < 3; i++) { const d = [0, 0, 0]; d[i] = 1; dirs.push(d); }
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) for (const sj of [1, -1]) { const d = [0, 0, 0]; d[i] = 1; d[j] = sj; dirs.push(d); }
+      let best = Infinity, bq = null;
+      for (let [e0, q] of scored) {
+        q = q.slice(); let step = 0.3;
+        while (step > 0.001) {
+          let moved = false;
+          for (const d of dirs) for (const sg of [1, -1]) { const t = q.map((v, j) => v + d[j] * step * sg); const e = err(t); if (e < e0 - 1e-6) { e0 = e; q = t; moved = true; } }
+          if (!moved) step *= 0.5;
+        }
+        if (e0 < best) { best = e0; bq = q; }
+      }
+      put3(bq); apply();
+      if (best > tol && !quiet && (globalThis.__reachWarn = (globalThis.__reachWarn || 0) + 1) < 40) {
+        const sh = new THREE.Vector3(); arms[side === 'R' ? 0 : 1].sh.getWorldPosition(sh);
+        console.warn(`reach ${preset} ${side} misses by ${best.toFixed(3)} m (shoulder-target ${sh.distanceTo(target).toFixed(2)} m, arm 0.54)`);
+      }
+      return best;
+    },
+    // sit ON a seat: call after set({ sit: 1 }); moves the root up/down so the bottom rests on a surface at world y
+    sitOn(seatY) { const dy = seatY - this.point('seat').y; root.position.y += dy / (root.parent ? root.parent.getWorldScale(new THREE.Vector3()).y : 1); root.updateMatrixWorld(true); return dy; },
   };
 }

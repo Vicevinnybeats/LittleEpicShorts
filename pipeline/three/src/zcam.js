@@ -13,6 +13,10 @@ export function zelvaDefaults(i) {
 export function zelvaMove(camera, shot, u, t, i, lens) {
   if (shot.zm === 'still') return 1;
   const z = { ...zelvaDefaults(i), ...(shot.zm || {}) };
+  // pan/tilt are fractions of the frame swept over the whole shot (0.1 = 10 %), NOT direction flags: pan: 1 swept a full
+  // frame width and pushed the subject out of shot (owner: "camera movements out of sight"). Cap so the subject stays in.
+  const cap = (v, m) => Math.max(-m, Math.min(m, v));
+  z.pan = cap(z.pan, 0.15); z.tilt = cap(z.tilt, 0.12);
   const e = easeZ(u);
   const vfov = 2 * Math.atan(18 / lens), hfov = 2 * Math.atan(Math.tan(vfov / 2) * (1080 / 1920));
   camera.rotateY(-z.pan * hfov * (e - 0.5));
