@@ -5,6 +5,7 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio'))
 from realsfx import Mix, es, ovx  # noqa: E402
+from music_plan import score  # noqa: E402
 
 DUR, O = 102.4, 0.3
 V = lambda x: x + O
@@ -67,10 +68,10 @@ m.at(es('pencil/write', seed=3, dur=1.4), V(25.3), db=-12, align='start', kind='
 m.bed(ovx('jet engine', min_dur=6, fallback=es('rocket/launch', seed=3)), V(32.35), V(33.6), db=-4, fade=0.4, kind='takeoff', start='peak')
 
 # ---- the bomb: air sucked in, the blast, the plane breaks up: metal groans and debris ----
-m.swell(es('rise/reverse', seed=3), V(BOOM), db=-4, kind='suck')
-m.at(es('impact/blast', seed=3), V(BOOM), db=0, kind='blast')
-m.at(es('explosion/big', seed=3), V(BOOM) + 0.05, db=-4, kind='blast')
-m.at(ovx('metal creak groan', fallback=es('gate/metal', seed=1)), V(SPLIT), db=-5, kind='groan')
+m.swell(es('rise/reverse', seed=3), V(BOOM), db=-4, kind='suck', layer='hit')
+m.at(es('impact/blast', seed=3), V(BOOM), db=6, kind='blast', layer='hit')
+m.at(es('explosion/big', seed=3), V(BOOM) + 0.05, db=1, kind='blast', layer='hit')
+m.at(ovx('metal creak groan', fallback=es('gate/metal', seed=1)), V(SPLIT), db=-3, kind='groan', layer='hit')
 m.bed(es('rumble/quake', seed=3), V(SPLIT), V(45.6), db=-4, fade=0.3, kind='break-up')
 m.seq(lambda i: es(['metal/drop', 'chain/rattle', 'hit/metal'][i % 3], seed=i + 1),
       [V(SPLIT) + 0.2 + k * 0.3 + 0.05 * (k % 3) for k in range(9)], db=-12, kind='debris')
@@ -78,11 +79,11 @@ m.seq(lambda i: es(['metal/drop', 'chain/rattle', 'hit/metal'][i % 3], seed=i + 
 # ---- the tail falls: rumble in the cabin, then the wind roar outside, rising into the impact ----
 m.bed(es('rumble/quake', seed=4), V(45.6), V(50.0), db=-7, fade=0.2, kind='fall-rumble')
 m.bed(es('wind/gale', seed=4), V(50.0), V(HIT), db=-2, fade=0.3, kind='fall-wind')
-m.swell(es('rise/air', seed=3), V(HIT), db=-5, kind='fall-rise')
+m.swell(es('rise/air', seed=3), V(HIT), db=-3, kind='fall-rise', layer='hit')
 
 # ---- impact in the snow, branches breaking ----
-m.at(es('land/heavy', seed=1), V(HIT), db=0, kind='impact')
-m.at(es('step/powder', seed=1), V(HIT) + 0.02, db=-5, kind='impact-snow')
+m.at(es('land/heavy', seed=1), V(HIT), db=4, kind='impact', layer='hit')
+m.at(es('step/powder', seed=1), V(HIT) + 0.02, db=-2, kind='impact-snow', layer='hit')
 m.seq(lambda i: es('twigs/snap', seed=i + 1), [V(HIT) + 0.1 + k * 0.17 for k in range(5)], db=-9, kind='branches')
 
 # ---- ambulance siren, far and soft ----
@@ -97,4 +98,5 @@ m.seq(lambda i: es('paper/page', seed=i + 9), [V(89.3), V(89.6)], db=-8, align='
 m.swell(es('rise/air', seed=4), DUR - 0.02, db=-7, kind='loop-rise')
 
 m.duck(sys.argv[1], bed_db=-8, shot_db=-3)
-m.write(sys.argv[2])
+score(m, 2)
+m.write(sys.argv[2], music_path=sys.argv[3] if len(sys.argv) > 3 else None)

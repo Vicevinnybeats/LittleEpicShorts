@@ -5,6 +5,7 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio'))
 from realsfx import Mix, es, ovx, ring  # noqa: E402
+from music_plan import score  # noqa: E402
 
 DUR, O = 93.2, 0.3
 V = lambda x: x + O
@@ -106,4 +107,5 @@ m.at(ring(3150, 1.6), V(69.2), db=-27, align='start', norm=False, kind='ring')
 m.swell(es('rise/air', seed=2), DUR - 0.02, db=-7, kind='loop-rise')
 
 m.duck(sys.argv[1], bed_db=-8, shot_db=-3)
-m.write(sys.argv[2])
+score(m, 1)
+m.write(sys.argv[2], music_path=sys.argv[3] if len(sys.argv) > 3 else None)
