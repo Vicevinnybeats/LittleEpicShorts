@@ -201,7 +201,7 @@ export async function init(canvasEl, words) {
     on(roy, Hs, RX, RZ, Math.atan2(RX, RZ) + 0.25);
     const d = tv - ts;
     roy.set({ lookY: d < 0 ? 0.55 : 0.1, lookX: -0.1, pitch: d < 0 ? 0.35 : 0, worry: d < 0 ? 0.6 : 0.2, eyeOpen: d < 0 ? 1.1 : 1.3, mouth: d < 0 ? 'line' : 'o', mouthOpen: 0.5, shock: d > 0 ? Math.min(1, d * 6) * 0.8 : 0, blink: blinkAt(tv, 1) });
-    if (d > -0.05) { strike(0, tv, ts, sky0(head(roy), -40, -30), head(roy).add(V(0, 0.26, 0)), 11, 0.34); smokeAt(smoke, head(roy).add(V(0, 0.32, 0)), tv, clamp01(d * 3)); }
+    if (d > -0.05) { const hb = head(roy).clone().sub(front(roy, 1, 0, 0)).setY(0).normalize(); strike(0, tv, ts, head(roy).add(hb.multiplyScalar(90)).add(V(-20, 260, 0)), head(roy).add(V(0, 0.26, 0)), 11, 0.1); bolts[0].userData.off(); /* close-up: flash + smoke only, a bolt this near the lens reads as a white slab */ smokeAt(smoke, head(roy).add(V(0, 0.32, 0)), tv, clamp01(d * 3)); }
   };
   shot(-1, 2.04, 'summit', 'storm', (tv, u) => hook(tv),
     (tv, u) => { const f = face(roy); return { pos: lv(front(roy, 1.4, -0.35, -0.45), front(roy, 1.1, -0.3, -0.4), ease(u)), look: f.clone().add(V(0, 0.25, 0)), lens: 26, focus: f, fstop: 2.8, shake: tv > 1.0 && tv < 1.5 ? 0.02 : 0 }; }, { zm: { push: 0.12, roll: -2 } });
