@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { tmesh, G, rbox } from './toon.js';
 
-const SKIN = '#f2a98a', SKIN_D = '#e08f72', INK = '#1a1720';
+const SKIN0 = '#f2a98a', SKIN_D0 = '#e08f72', INK = '#1a1720';
 
 function piv(parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
 function put(parent, obj, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
@@ -35,11 +35,17 @@ export const PRESETS = {
   royFish: { shirt: '#6a7a8a', trousers: '#4a4436', shoes: '#3a2a1e', hair: '#8a8478', jacket: '#5a6a4a', ranger: '#6a5a44', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.6 },
   officer: { shirt: '#f4efe6', trousers: '#1d2433', shoes: '#14121a', hair: '#4a3328', jacket: '#1d2433', tie: '#14121a', peaked: '#1d2433', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3 },
   mother: { shirt: '#6a3a4a', trousers: '#6a3a4a', shoes: '#2a1f1c', hair: '#2a1a14', jacket: '#4a3a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.1, female: true, skirt: true, longSkirt: true, bun: false, shawl: '#9a7a5a' },
+  harrison: { shirt: '#ecebe4', trousers: '#39404c', shoes: '#22201f', hair: '#141018', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.05, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a' },
+  harrisonWet: { shirt: '#c9cdc9', trousers: '#2c323c', shoes: '#22201f', hair: '#141018', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.05, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a' },
+  harrisonDiver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#141018', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.15, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a', tank: true },
+  diver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#3a2a22', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#e0a07e', skinD: '#c8866a', diveHelmet: '#e8b83a', tank: true },
+  crew: { shirt: '#d9682a', trousers: '#d9682a', shoes: '#2a1f1c', hair: '#141018', jacket: '#d9682a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#7a4a30', skinD: '#603a26' },
   old: { shirt: '#e8dfcf', trousers: '#5a5f66', shoes: '#3b2b24', hair: '#e9e6e0', jacket: '#7c5a48', glasses: true, moustache: false, briefcase: false, watch: false, bandage: false, age: 1 },
 };
 
 export function makePerson(preset = 'tsutomu', extra = {}) {
   const o = { ...PRESETS[preset], ...extra };
+  const SKIN = o.skin || SKIN0, SKIN_D = o.skinD || SKIN_D0; // per-person skin tone
   const root = new THREE.Group();
   const body = piv(root, 0, 0, 0);
   const hips = piv(body, 0, 0.84, 0);
@@ -218,7 +224,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   const state = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0,
-    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
+    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
 
   function apply() {
     const e = state, ph = e.walk * Math.PI * 2, a = e.walkAmt;
@@ -256,11 +262,30 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       E.brow.rotation.z = E.s * (-e.worry * 0.35 + e.brow * 0.05);
     });
     if (hatG) { hatG.visible = !e.hatOff; }
+    if (helmG) helmG.visible = e.helmet > 0.5;
     mLine.visible = e.mouth === 'line'; mO.visible = e.mouth === 'o'; mOpen.visible = e.mouth === 'open';
     const talk = e.talk > 0 ? (0.5 + 0.5 * Math.sin(e.talk * 40)) : 0;
     mO.scale.set(1 + e.mouthOpen * 0.3, 1.2 + e.mouthOpen * 0.9, 0.4);
     mOpen.scale.set(1, 0.6 + e.mouthOpen * 0.8 + talk * 0.4, 1);
     if (e.talk > 0 && e.mouth === 'line') { mLine.visible = talk < 0.5; mOpen.visible = talk >= 0.5; mOpen.scale.y = 0.5 + talk * 0.4; }
+  }
+  // commercial diving helmet (yellow shell, dark faceplate, lamp) + back tank; shown with state.helmet
+  let helmG = null, tankG = null;
+  if (o.diveHelmet) {
+    helmG = new THREE.Group(); H.add(helmG); helmG.position.set(0, 0.01, 0);
+    put(helmG, tmesh(G.sphere(0.235, 36, 26), o.diveHelmet, { outline: 1.1 }), 0, 0.02, -0.01, 0, 0, 0, 1, 1.05, 1.02);
+    put(helmG, tmesh(G.sphere(0.13, 28, 20), '#1d2a33', { outline: 0.6 }), 0, 0.0, 0.17, 0, 0, 0, 1, 0.95, 0.55);
+    put(helmG, tmesh(G.sphere(0.04, 12, 10), '#bfe6f0', { outline: 0 }), -0.05, 0.05, 0.225, 0, 0, 0, 1, 0.7, 0.4);
+    put(helmG, tmesh(G.cyl(0.04, 0.05, 0.09, 16), '#2a2a30', { outline: 0.5 }), 0.13, 0.17, 0.06, 0.2, 0, -0.5);
+    put(helmG, tmesh(G.sphere(0.035, 12, 10), '#fff6c8', { outline: 0 }), 0.15, 0.2, 0.1);
+    put(helmG, tmesh(G.cyl(0.25, 0.24, 0.06, 30), '#4a4f58', { outline: 0.6 }), 0, -0.2, -0.01);
+    helmG.visible = false;
+  }
+  if (o.tank) {
+    tankG = new THREE.Group(); torso.add(tankG); tankG.position.set(0, 0.32, -0.2);
+    put(tankG, tmesh(G.capsule(0.075, 0.32), '#d8d6cf', { outline: 0.8 }), -0.06, 0, 0);
+    put(tankG, tmesh(G.capsule(0.075, 0.32), '#d8d6cf', { outline: 0.8 }), 0.06, 0, 0);
+    put(tankG, tmesh(G.cyl(0.02, 0.02, 0.08, 10), '#3a3a40', { outline: 0.4 }), 0, 0.26, 0);
   }
   apply();
 
