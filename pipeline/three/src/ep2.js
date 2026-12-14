@@ -2,6 +2,7 @@
 // 3D toon characters (person.js), dressed 3D sets (sets_ep2.js). Shot times are VOICE times; scene time = voice + O.
 // No-gore rule: the other people on board are only seen before the bomb, alive and calm; after it, no one but Vesna.
 import * as THREE from 'three';
+import { zelvaMove } from './zcam.js';
 THREE.ColorManagement.enabled = false;
 import { PAL } from './draw.js';
 import { SCENE_U } from './layer.js';
@@ -210,12 +211,13 @@ export async function init(canvasEl, words) {
   // 12 "The route goes through Copenhagen.": map, the red route from Stockholm reaches Copenhagen
   shot(25.0, 27.2, 'desk', 'desk', (tv, u) => { desk.travel(desk.kAt('COPENHAGEN') * ease(clamp01((u - 0.05) / 0.7))); desk.X.visible = false; desk.news.visible = false; desk.book.visible = false; },
     (tv, u) => { const m = desk.marker.position.clone().lerp(desk.pts[0], 0.4); return { pos: m.clone().add(V(lerp(0.4, 0.1, u), lerp(2.6, 2.0, ease(u)), lerp(1.9, 1.4, u))), look: m, lens: 32, focus: m, roll: lerp(0.06, -0.02, u) }; });
+  const HX = 3; // harbour: Vesna stands between the lamp posts (x = 0 and 6 on the quay), not in front of one
   // 13 "She's thrilled.": Copenhagen harbour in the snow, she laughs, looks up at the lights
-  shot(27.2, 28.3, 'harbour', 'harbour', (tv, u) => { place(ves, 0, 0.05, 5.0, Math.PI * 0.5 + 0.4); ves.set({ eyeOpen: 1.1, brow: 0.6, mouth: 'open', mouthOpen: 0.5, lookY: 0.4, pitch: -0.25, armR: 0.4, armL: 0.4, elbowR: 0.6, elbowL: 0.6 }); },
+  shot(27.2, 28.3, 'harbour', 'harbour', (tv, u) => { place(ves, HX, 0.05, 5.0, Math.PI * 0.5 + 0.4); ves.set({ eyeOpen: 1.1, brow: 0.6, mouth: 'open', mouthOpen: 0.5, lookY: 0.4, pitch: -0.25, armR: 0.4, armL: 0.4, elbowR: 0.6, elbowL: 0.6 }); },
     (tv, u) => { const f = face(ves); return { pos: f.clone().add(off(ves, lerp(-0.3, -0.15, u), -0.25, lerp(1.2, 0.95, u))), look: f, lens: 36, focus: f }; });
   // 14 "She's never seen Denmark.": wide crane over the canal, she is small on the quay
-  shot(28.3, 30.0, 'harbour', 'harbour', (tv, u) => { place(ves, 0, 0.05, 5.0, Math.PI * 0.5 + 0.4); ves.set({ lookY: 0.2, pitch: -0.1, yaw: -0.3 }); },
-    (tv, u) => ({ pos: lv(V(-6, 2.2, 1.0), V(-9, 7, -2.5), ease(u)), look: lv(V(0, 1.5, 5), V(4, 3, -6), ease(u)), lens: 26, focus: V(0, 1.5, 5) }));
+  shot(28.3, 30.0, 'harbour', 'harbour', (tv, u) => { place(ves, HX, 0.05, 5.0, Math.PI * 0.5 + 0.4); ves.set({ lookY: 0.2, pitch: -0.1, yaw: -0.3 }); },
+    (tv, u) => ({ pos: lv(V(HX - 6, 2.2, 1.0), V(HX - 9, 7, -2.5), ease(u)), look: lv(V(HX, 1.5, 5), V(HX + 4, 3, -6), ease(u)), lens: 26, focus: V(HX, 1.5, 5) }));
   // 15 "January twenty-sixth.": the DC-9 at Copenhagen, low dolly under the nose
   shot(30.0, 32.35, 'apron', 'apron', (tv, u) => { apron.sign.visible = true; apron.crew.forEach((c, i) => c.userData.walk(tv * 5 + i, 0.6)); },
     (tv, u) => ({ pos: V(lerp(-10, -7, u), lerp(1.0, 1.6, u), lerp(-22, -14, ease(u))), look: V(-2, 3, lerp(-8, -2, u)), lens: 24, focus: V(-3, 3, -14) }));
@@ -299,7 +301,7 @@ export async function init(canvasEl, words) {
   shot(90.8, 93.9, 'desk', 'desk', (tv, u) => { desk.travel(1); desk.news.visible = true; desk.book.visible = true; desk.book.userData.open(1); },
     (tv, u) => { const p = desk.book.position.clone().add(V(0.31, 0, 0.02)); return { pos: p.clone().add(V(lerp(0.15, 0.02, u), lerp(1.0, 0.62, ease(u)), lerp(0.55, 0.18, ease(u)))), look: p, lens: 36, focus: p, fstop: 8 }; });
   // 41 "So... luck?": at the harbour, happy, the lights behind her
-  shot(93.9, 96.3, 'harbour', 'harbour', (tv, u) => { place(ves, 0, 0.05, 5.0, Math.PI * 0.5 + 0.4); ves.set({ eyeOpen: 1, brow: 0.35, lookX: 0.1, blink: blinkAt(tv, 7) }); },
+  shot(93.9, 96.3, 'harbour', 'harbour', (tv, u) => { place(ves, HX, 0.05, 5.0, Math.PI * 0.5 + 0.4); ves.set({ eyeOpen: 1, brow: 0.35, lookX: 0.1, blink: blinkAt(tv, 7) }); },
     (tv, u) => { const f = face(ves); return { pos: f.clone().add(off(ves, lerp(0.35, 0.15, u), -0.1, lerp(1.3, 0.95, ease(u)))), look: f, lens: 38, focus: f }; });
   // 42 "Or a miracle?": the tail resting in the snowy trees, warm light breaks through
   shot(96.3, 98.0, 'hill', 'dusk', (tv, u) => { wreckRest(); }, (tv, u) => { const w = V(WRECK.x, hillY(WRECK.x, WRECK.z) + 2, WRECK.z); return { pos: w.clone().add(V(lerp(-14, -11, u), lerp(2, 3, u), lerp(10, 8, u))), look: w, lens: 30, focus: w }; });
@@ -313,6 +315,58 @@ export async function init(canvasEl, words) {
     const tw = tailWorld();
     return { pos: lv(tw.clone().add(V(-60, 120, 80)), near.pos, k), look: tw, lens: lerp(40, 28, k), focus: tw, zoomBlur: k * 0.08, shake: 0.008 };
   });
+
+  // Zelva camera grammar, one preset per shot in shot order (brain/zelva-camera-v2.md).
+  // Sky / hill shots sit far from their subject, so dolly / crane are kept small there (they scale with the distance).
+  const CAM = [
+    { zm: { preset: 'followFall', dolly: 0, crane: -0.2 } },            // 0 hook: tail tumbles, fall with it
+    { zm: { preset: 'groundLookUp', crane: 0 } },                       // 1 "no parachute", below the tail
+    { zm: { preset: 'drift' } },                                        // 2 hospital, eyes open
+    { zm: { preset: 'drift', roll: 0.4 } },                             // 3 roster board
+    { zm: { preset: 'craneUp', dolly: 0, crane: 0.12 } },               // 4 DC-9 on the apron, context
+    { zm: { preset: 'pullReveal', dolly: 0, crane: 0, push: -0.12 } },  // 5 "January 1972", back into the room
+    { zm: { preset: 'pushFace', dolly: 0.05 } },                        // 6 portrait, cap on
+    { zm: { preset: 'drift' } },                                        // 7 walks toward us
+    { zm: { preset: 'drift', roll: 1.0 } },                             // 8 globe, rack to her
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0 } },            // 9 crew office
+    { zm: { preset: 'slideFaces', slide: 0.15, aim: 1 } },              // 10 two VESNA cards
+    { zm: { preset: 'pushFace', dolly: 0 } },                           // 11 the cards swap
+    { zm: { preset: 'topDownSpin', roll: 8 } },                         // 12 map to Copenhagen
+    { zm: { preset: 'pushFace', dolly: 0.05 } },                        // 13 "she's thrilled"
+    { zm: { preset: 'craneUp', dolly: 0, crane: 0.1 } },                // 14 over the canal, she is small
+    { zm: { preset: 'groundLookUp' } },                                 // 15 "January 26th", under the nose
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0.04 } },         // 16 top of the stairs, waves
+    { zm: { preset: 'drift' } },                                        // 17 cabin, walks toward us
+    { zm: { preset: 'orbitHero', orbit: 14, crane: 0 } },               // 18 jet over the clouds
+    { zm: { preset: 'pullReveal', dolly: 0, crane: 0, push: -0.15 } },  // 19 "ten kilometres up"
+    { zm: { preset: 'drift', roll: 0.4 } },                             // 20 bomb in the hold
+    { zm: { preset: 'crashFace', dolly: 0.08 } },                       // 21 "explodes"
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0.04 } },         // 22 the plane breaks apart
+    { zm: { preset: 'pushFace', dolly: 0.04 } },                        // 23 rear galley, red light
+    { zm: { preset: 'drift', roll: 1.2 } },                             // 24 pinned by the cart
+    { zm: { preset: 'followFall', dolly: 0, crane: -0.12 } },           // 25 above the tail, falling
+    { zm: { preset: 'rushAtLens', push: 0.3, dolly: 0 } },              // 26 it hits the mountain
+    { zm: { preset: 'pullReveal', dolly: -0.12, crane: 0.04 } },        // 27 quiet aftermath
+    { zm: { preset: 'drift' } },                                        // 28 Bruno Honke trudges up
+    { zm: { preset: 'drift', roll: 0.4 } },                             // 29 kneels, opens his bag
+    { zm: { preset: 'slideFaces', slide: 0.12, aim: 1 } },              // 30 over his shoulder, ambulance
+    { zm: { preset: 'craneUp', dolly: -0.04, crane: 0.1 } },            // 31 "the only one who survives"
+    { zm: { preset: 'pushFace', dolly: 0.04 } },                        // 32 wakes from the coma
+    { zm: { preset: 'pullReveal', dolly: -0.1, crane: 0.04 } },         // 33 "remembers nothing"
+    { zm: { preset: 'drift' } },                                        // 34 paralysed, legs to face
+    { zm: { preset: 'groundLookUp' } },                                 // 35 "but she fights"
+    { zm: { preset: 'orbitHero', orbit: 14, crane: 0 } },               // 36 walks again
+    { zm: { preset: 'pullReveal', dolly: -0.12 } },                     // 37 back to work
+    { zm: { preset: 'drift' } },                                        // 38 newspaper claims
+    { zm: { preset: 'drift', roll: 0.3 } },                             // 39 the Guinness book
+    { zm: { preset: 'craneDown', crane: -0.15 } },                      // 40 onto the page
+    { zm: { preset: 'pullReveal', dolly: -0.15 } },                     // 41 "so... luck?"
+    { zm: { preset: 'groundLookUp', crane: 0.04 } },                    // 42 "or a miracle?"
+    { zm: { preset: 'drift' } },                                        // 43 "tell me below"
+    { zm: { preset: 'followFall', dolly: 0, crane: 0, push: 0.1 } },    // 44 loop: dive back into the clouds
+  ];
+  if (CAM.length !== S.length) console.warn(`ep2 CAM table ${CAM.length} != shots ${S.length}`);
+  S.forEach((sh, i) => Object.assign(sh, CAM[i] || {}));
 
   const CUTS = S.slice(1).map((s) => s.s + O);
   const tmp = new THREE.Vector3();
@@ -347,7 +401,7 @@ export async function init(canvasEl, words) {
     // living background: smoke from chimneys, people walking on the quay, crew working, snow
     room.smoke.forEach((s, i) => { const k = ((tv * 0.25 + i / 10) % 1); s.position.set(-4 + (i % 3) * 9 + k * 2, 9 + k * 6, -12 - (i % 3) * 4); s.scale.setScalar(0.5 + k * 1.4); });
     hill.smoke.forEach((s) => { const k = ((tv * 0.2 + s.userData.k / 4) % 1); s.position.copy(s.userData.base).add(V(k * 2, k * 6, 0)); s.scale.setScalar(0.5 + k * 1.5); });
-    if (sh.set === 'harbour') harb.people.forEach((p, i) => { p.position.x = p.userData.x0 + ((tv * 1.1 * p.userData.dir + 60) % 8) - 4; p.userData.walk(tv * 6 + i, 1); });
+    if (sh.set === 'harbour') harb.people.forEach((p, i) => { p.position.x = p.userData.x0 + ((tv * 1.1 * p.userData.dir + 60) % 8) - 4; if (p.userData.z0 === undefined) p.userData.z0 = p.position.z; const nr = clamp01(1 - Math.abs(p.position.x - HX - 0.8) / 3); p.position.z = lerp(p.userData.z0, 6.7, nr * nr * (3 - 2 * nr)); p.userData.walk(tv * 6 + i, 1); }); // walkers step round Vesna and the close camera
     if (sh.set === 'apron') apron.crew.forEach((c, i) => c.userData.walk(tv * 5 + i, 0.5));
 
     // camera
@@ -356,7 +410,11 @@ export async function init(canvasEl, words) {
     camera.lookAt(c.look);
     const shk = 0.0025 + (c.shake || 0);
     camera.rotateX(noise(t, 0.7, 1) * shk); camera.rotateY(noise(t, 0.55, 2) * shk); camera.rotateZ((c.roll || 0) + noise(t, 0.4, 3) * shk * 0.6);
-    camera.fov = (2 * Math.atan(18 / c.lens) * 180) / Math.PI; camera.updateProjectionMatrix();
+    // Zelva camera grammar (zcam.js presets): dolly / orbit / crane / slide pivot around c.look
+    const si = Math.max(0, S.indexOf(sh));
+    const zk = zelvaMove(camera, sh, u, t, si, c.lens, c);
+    const lens = c.lens * zk;
+    camera.fov = (2 * Math.atan(18 / lens) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
     snowA.userData.update(t, camera); snowH.userData.update(t, camera); snowK.userData.update(t, camera);
@@ -375,7 +433,7 @@ export async function init(canvasEl, words) {
     if (c.focusMix !== undefined) fd = 1 / ((1 - c.focusMix) / dist(c.focusA) + c.focusMix / dist(c.focusB));
     else fd = dist(c.focus);
     const du = post.dof.uniforms;
-    du.uFocus.value = fd; du.uF.value = c.lens / 1000; du.uA.value = c.lens / 1000 / (c.fstop || 2.8); du.uSeed.value = (t * 37.1) % 100;
+    du.uFocus.value = fd; du.uF.value = lens / 1000; du.uA.value = lens / 1000 / (c.fstop || 2.8); du.uSeed.value = (t * 37.1) % 100;
 
     const dir = new THREE.Vector2();
     CUTS.forEach((ct, i) => { const k = Math.exp(-(((t - ct) / 0.05) ** 2)); dir.x += k * (i % 2 ? 0.05 : -0.05); });
