@@ -348,7 +348,7 @@ export function makeGarden() {
 // ===================== WILTSHIRE: thatched cottage + garden, the lane, the hedgerow, the farm next door =====================
 // Cottage back wall at z -4 (garden on +z, x -6..6), gate in the right hedge at x 6, lane x 8..11 along z,
 // hedgerow along the lane's east side (x 12.4) with the farm gate at z -6..-2, farmhouse at x 22 z -9, barn, field + sheep.
-export const WILTS = { HEDGE_HIT: V(11.75, 1.55, 7.5), BIN: V(14.3, 0, -4.6), FARM_DOOR: V(20.0, 0, -4.6), DOOR: V(-1.4, 0, -4.0), GATE: V(6.0, 0, 3.0), HUTCH: V(-4.2, 0, 3.0), RUN: V(-3.2, 0, 7.5), BENCH: V(2.8, 0, 9.8) };
+export const WILTS = { HEDGE_HIT: V(11.15, 1.75, 7.5), BIN: V(14.3, 0, -4.6), FARM_DOOR: V(20.0, 0, -4.6), DOOR: V(-1.4, 0, -4.0), GATE: V(6.0, 0, 3.0), HUTCH: V(-4.2, 0, 3.0), RUN: V(-3.2, 0, 7.5), BENCH: V(2.8, 0, 9.8) };
 const Hw = (x, z) => { const d = Math.hypot(x - 10, z); return d < 70 ? 0 : (d - 70) * 0.06 + 10 * Math.sin(x * 0.006 + 1) * Math.cos(z * 0.008) * Math.min(1, (d - 70) / 200) + 30 * Math.max(0, (d - 400) / 600); };
 export function makeWilts() {
   const g = new THREE.Group(), R = rng(91);
@@ -393,7 +393,7 @@ export function makeWilts() {
   put(run, tmesh(G.box(0.5, 0.3, 0.4), '#a8784a', { outline: 0.4 }), -0.6, 0.15, 0); // little hide
   const bench = new THREE.Group(); bench.position.copy(WILTS.BENCH); bench.rotation.y = Math.PI; g.add(bench);
   put(bench, tmesh(G.box(1.6, 0.06, 0.45), '#a8784a', { outline: 0.5 }), 0, 0.45, 0); put(bench, tmesh(G.box(1.6, 0.4, 0.05), '#a8784a', { outline: 0.5 }), 0, 0.75, -0.22, -0.12); for (const x of [-0.7, 0.7]) put(bench, tmesh(G.box(0.07, 0.45, 0.45), '#8a5e3c', { outline: 0.3 }), x, 0.22, 0);
-  const bb = new THREE.Group(); bb.position.set(0.5, 0, 6.0); g.add(bb); put(bb, tmesh(G.cyl(0.08, 0.14, 0.8, 10), '#c8c0b0', { outline: 0.4 }), 0, 0.4, 0); put(bb, tmesh(G.cyl(0.4, 0.25, 0.12, 16), '#c8c0b0', { outline: 0.5 }), 0, 0.85, 0); put(bb, tmesh(G.cyl(0.33, 0.33, 0.02, 16), '#8ab0c8', { outline: 0 }), 0, 0.9, 0);
+  const bb = new THREE.Group(); bb.position.set(3.7, 0, 6.6); g.add(bb); put(bb, tmesh(G.cyl(0.08, 0.14, 0.8, 10), '#c8c0b0', { outline: 0.4 }), 0, 0.4, 0); put(bb, tmesh(G.cyl(0.4, 0.25, 0.12, 16), '#c8c0b0', { outline: 0.5 }), 0, 0.85, 0); put(bb, tmesh(G.cyl(0.33, 0.33, 0.02, 16), '#8ab0c8', { outline: 0 }), 0, 0.9, 0);
   tree(g, -4.6, 10.5, 1.0, 31, ['#4f7a3e', '#5e8a45', '#3d6b45']); tree(g, 4.3, -1.0, 0.7, 32, ['#6a8f4a', '#5e8a45'], '#e8c84a');
   // the hedgerow along the lane (wild, with hawthorn blossom), the farm gate gap, field gate, oak trees in it
   hedgeLine(g, 12.4, -60, 12.4, -6.2, 2.0, 1.3, 41, '#3f6a3a', 1); hedgeLine(g, 12.4, -1.8, 12.4, 60, 2.0, 1.3, 42, '#3f6a3a', 1);
