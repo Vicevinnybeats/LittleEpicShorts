@@ -202,7 +202,7 @@ export async function init(canvasEl, words) {
   const SKY_A = V(-200, 150, -260), SKY_B = V(140, 80, -240);
   const streak = (tv, k) => { const d = SKY_B.clone().sub(SKY_A).normalize(); aim(TU.meteor, lv(SKY_A, SKY_B, k), d, 10); TU.meteor.userData.flicker(tv); };
   shot(16.02, 17.5, 'town', 'day', (tv, u) => { TU.crowd.visible = true; streak(tv, 0.1 + 0.15 * u); place(rp2, -1.2, 0, 9.2, Math.PI + 0.3); rp2.set({ armR: 2.6, elbowR: 0.1, crossR: 0.1, lookY: 0.9, lookX: 0.3, mouth: 'open', mouthOpen: 0.4, brow: 0.9 }); place(doc, 0.4, 0, 9.6, Math.PI - 0.2); doc.set({ lookY: 0.9, mouth: 'o', mouthOpen: 0.4, brow: 0.8, armL: 0.6, elbowL: 1.4 }); },
-    (tv, u) => { const f = face(rp2); return { pos: front(rp2, lerp(1.9, 1.6, ease(u)), 0.3, -0.6), look: f.clone().add(V(0, 0.15, 0)), lens: 22, focus: f, fstop: 4 }; }, { zm: { push: 0.12, tilt: 1 } });
+    (tv, u) => { const f = face(rp2); return { pos: lv(V(-0.6, 0.85, 6.0), V(-0.5, 0.9, 6.6), ease(u)), look: V(-0.3, 2.3, 9.6), lens: 20, focus: f, fstop: 5 }; }, { zm: { push: 0.12, tilt: 1 } });
   // "see a bright light streak across the sky.": low on the road, the fireball crosses over the rooftops
   shot(17.5, 20.28, 'town', 'day', (tv, u) => { TU.crowd.visible = true; streak(tv, 0.25 + 0.55 * u); place(rp2, -1.2, 0, 9.2, Math.PI + 0.3); rp2.set({ armR: 2.6, elbowR: 0.1, crossR: 0.1, lookY: 0.9 }); },
     (tv, u) => ({ pos: V(-0.6, 1.0, 12.5), look: lv(V(-40, 40, -250), lv(SKY_A, SKY_B, 0.25 + 0.55 * u), 0.75), lens: 20, focus: 200, fstop: 8 }), { zm: { push: 0.06, pan: 1 } });
@@ -291,7 +291,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(lady); return { pos: front(lady, lerp(1.6, 1.3, ease(u)), 0.5, 0.0), look: f.clone().add(V(0, -0.1, 0)), lens: 24, focus: f, fstop: 3 }; }, { zm: { push: 0.12, pan: 1 } });
   // "It fell on her house.": she jabs a finger up at the hole in the roof
   shot(55.22, 56.44, 'town', 'day', (tv, u) => { townBusy(); place(lady, 0.2, 0.0, -8.4, Math.PI - 0.3); lady.set({ armR: 2.5, elbowR: 0.1, crossR: -0.1, brow: -0.7, lookY: 0.6, mouth: 'open', mouthOpen: 0.25 }); },
-    (tv, u) => ({ pos: lv(V(-0.45, 1.45, -7.2), V(-0.4, 1.5, -7.45), ease(u)), look: lv(V(0.2, 1.8, -8.4), HOLE_W, 0.35), lens: 20, focus: V(0.2, 1.6, -8.4), fstop: 5 }), { zm: { push: 0.1, tilt: 1 } });
+    (tv, u) => ({ pos: lv(V(-2.2, 1.3, -1.6), V(-2.0, 1.35, -2.2), ease(u)), look: V(0.8, 2.2, -10), lens: 32, focus: V(0.2, 1.6, -8.4), fstop: 5 }), { zm: { push: 0.1, tilt: 1 } });
   // ===== "So she sues.": in the law office, the lawyer slaps the paper on the desk
   const SUE = 56.9;
   shot(56.44, 58.16, 'law', 'office', (tv, u) => { place(lw, 0, 0.06, -2.0, 0); lw.set({ sit: 1, armR: 1.0 + 0.3 * bump(tv, SUE, 0.25), elbowR: 1.0, crossR: 0.3, brow: -0.4, mouth: 'line' }); place(lady, 0.6, 0.06, 0.15, Math.PI); lady.set({ sit: 1, brow: -0.6, armL: 0.6, elbowL: 1.4 });
@@ -317,7 +317,7 @@ export async function init(canvasEl, words) {
   // ===== "But a farmer found a smaller piece the next day...": the rock on the dirt road, his boots stop; he picks it up
   const FR = V(-0.9, 0.1, 3);
   shot(67.64, 68.9, 'farm', 'farm', (tv, u) => { place(fm, -0.9, 0, lerp(6.0, 3.6, clamp01(u * 1.3)), Math.PI); fm.set({ walk: tv * 1.5, walkAmt: 0.6 * (1 - clamp01(u * 1.3)), lookY: -0.6, pitch: 0.2 }); },
-    (tv, u) => ({ pos: FR.clone().add(V(0.5, 0.18, -0.9)), look: FR.clone().add(V(0, 0.25, 1.0)), lens: 22, focus: FR, fstop: 3.5 }), { zm: { push: 0.1, roll: 2 } });
+    (tv, u) => ({ pos: FR.clone().add(V(0.5, 0.45, -1.0)), look: FR.clone().add(V(0, 0.85, 1.8)), lens: 20, focus: FR, fstop: 3.5 }), { zm: { push: 0.1, roll: 2 } });
   shot(68.9, 70.06, 'farm', 'farm', (tv, u) => { farm.userData.rock.visible = false; place(fm, -0.9, 0, 3.6, Math.PI); fm.set({ armR: 1.6, elbowR: 0.7, crossR: 0.25, lookY: 0.1, lookX: 0.1, brow: 0.9, mouth: 'o', mouthOpen: 0.35, eyeOpen: 1.2 }); hr.visible = true; hr.position.copy(fm.point('handR')).add(V(0, 0.06, 0)); hr.scale.setScalar(0.6); },
     (tv, u) => { const f = face(fm); return { pos: front(fm, lerp(1.4, 1.15, ease(u)), 0.4, -0.1), look: lv(f, hr.position, 0.4), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { push: 0.14, pan: -1 } });
   // "sold it...": a man in a suit by a black car hands over notes, the farmer hands over the rock
