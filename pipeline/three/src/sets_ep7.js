@@ -37,11 +37,11 @@ export function makeRock(seed = 7, r = 0.11) {
 export function makeMeteor() {
   const g = new THREE.Group();
   const rock = makeRock(3, 0.6); g.add(rock);
-  const head = new THREE.Mesh(G.sphere(1.3, 18, 14), glow('#ffd88a', 0.55, true)); g.add(head);
-  const halo = new THREE.Mesh(G.sphere(3.2, 18, 14), glow('#ff9a4a', 0.22, true)); g.add(halo);
+  const head = new THREE.Mesh(G.sphere(1.1, 18, 14), glow('#ffc060', 0.6, true)); g.add(head);
+  const halo = new THREE.Mesh(G.sphere(2.2, 18, 14), glow('#ff7a2a', 0.12, true)); g.add(halo);
   const trail = new THREE.Group(); g.add(trail);
-  const cols = ['#fff2c8', '#ffb45a', '#ff6a3a'];
-  cols.forEach((c, i) => { const len = 26 + i * 16, rr = 1.1 + i * 0.6; const m = new THREE.Mesh(new THREE.ConeGeometry(rr, len, 16, 1, true), glow(c, 0.5 - i * 0.12, true)); m.rotation.x = -Math.PI / 2; m.position.z = len / 2 + 0.4; trail.add(m); });
+  const cols = ['#ffd080', '#ff8a3a', '#ff5a2a'];
+  cols.forEach((c, i) => { const len = 26 + i * 16, rr = 1.1 + i * 0.6; const m = new THREE.Mesh(new THREE.ConeGeometry(rr, len, 16, 1, true), glow(c, 0.42 - i * 0.12, true)); m.rotation.x = Math.PI / 2; m.position.z = len / 2 + 0.4; trail.add(m); });
   const smoke = new THREE.Group(); g.add(smoke);
   for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(G.sphere(1, 10, 8), new THREE.MeshBasicMaterial({ color: '#cfc8c0', transparent: true, opacity: 0.45 * (1 - i / 26), depthWrite: false })); m.position.set(Math.sin(i * 1.7) * 0.6, Math.cos(i * 2.3) * 0.6, 6 + i * 4.2); m.scale.setScalar(1.4 + i * 0.22); smoke.add(m); }
   g.userData = { rock, head, halo, trail, smoke, flicker: (t) => { const k = 1 + 0.12 * Math.sin(t * 41) + 0.08 * Math.sin(t * 67); head.scale.setScalar(k); halo.scale.setScalar(1 + 0.06 * Math.sin(t * 29)); trail.scale.set(1, 1, k); rock.rotation.set(t * 3, t * 2.2, 0); } };
@@ -52,13 +52,13 @@ export function makeMeteor() {
 export function makeDust(n = 34, seed = 5) {
   const g = new THREE.Group(), R = rng(seed);
   const puffs = [], chunks = [];
-  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(G.sphere(1, 10, 8), new THREE.MeshBasicMaterial({ color: '#e8e0d0', transparent: true, opacity: 0.7, depthWrite: false })); m.userData.d = V((R() - 0.5) * 2, R() * 1.2 - 0.4, (R() - 0.5) * 2); m.userData.s = 0.2 + R() * 0.25; g.add(m); puffs.push(m); }
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(G.sphere(1, 10, 8), new THREE.MeshBasicMaterial({ color: '#e8e0d0', transparent: true, opacity: 0.7, depthWrite: false })); m.userData.d = V((R() - 0.5) * 1.4, R() * 0.8 - 0.3, (R() - 0.5) * 1.4); m.userData.s = 0.1 + R() * 0.14; g.add(m); puffs.push(m); }
   for (let i = 0; i < 18; i++) { const m = tmesh(G.box(0.05 + R() * 0.06, 0.02 + R() * 0.02, 0.04 + R() * 0.05), R() < 0.5 ? '#efe6d4' : '#b89a72', { outline: 0.2 }); m.userData.v = V((R() - 0.5) * 2.4, -R() * 1.5, (R() - 0.5) * 2.4); m.userData.r = V(R() * 9, R() * 9, R() * 9); g.add(m); chunks.push(m); }
   g.userData = {
     puffs, chunks,
     // kD = dust age (0..1), kC = chunk fall time (s), floorY = local floor height
     update(kD, kC, floorY = -3) {
-      puffs.forEach((m) => { m.visible = kD > 0 && kD < 1; m.position.copy(m.userData.d).multiplyScalar(0.3 + 1.6 * (1 - Math.pow(1 - kD, 3))); m.position.y -= kD * 0.6; m.scale.setScalar(m.userData.s * (1 + 2.6 * kD)); m.material.opacity = 0.75 * (1 - kD) * Math.min(1, kD * 12); });
+      puffs.forEach((m) => { m.visible = kD > 0 && kD < 1; m.position.copy(m.userData.d).multiplyScalar(0.3 + 1.6 * (1 - Math.pow(1 - kD, 3))); m.position.y -= kD * 0.6; m.scale.setScalar(m.userData.s * (1 + 2.0 * kD)); m.material.opacity = 0.45 * (1 - kD) * Math.min(1, kD * 12); });
       chunks.forEach((m) => { m.visible = kC > 0; const tt = Math.max(0, kC); const p = m.userData.v.clone().multiplyScalar(tt); p.y = Math.max(floorY, m.userData.v.y * tt - 4.9 * tt * tt); m.position.copy(p); const r = m.userData.r; m.rotation.set(r.x * Math.min(tt, 0.6), r.y * Math.min(tt, 0.6), r.z * Math.min(tt, 0.6)); });
     },
   };
@@ -99,7 +99,7 @@ export function makeLivingRoom() {
   const ceilDraw = (holed) => (c) => {
     c.fillStyle = '#f2ece0'; c.fillRect(-3.2, -3.2, 6.4, 6.4); c.strokeStyle = '#ded6c6'; c.lineWidth = 0.01; for (let x = -3.2; x < 3.2; x += 0.8) { c.beginPath(); c.moveTo(x, -3.2); c.lineTo(x, 3.2); c.stroke(); }
     c.fillStyle = '#e4dccb'; c.beginPath(); c.arc(0, 0.6, 0.25, 0, 7); c.fill();
-    if (holed) { const hx = ROOM.HOLE.x, hz = -ROOM.HOLE.z; const Rr = rng(4);
+    if (holed) { const hx = ROOM.HOLE.x, hz = ROOM.HOLE.z; const Rr = rng(4);
       c.fillStyle = '#d8cdb8'; c.beginPath(); for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283, r = 0.36 + Rr() * 0.12; c.lineTo(hx + Math.cos(a) * r, hz + Math.sin(a) * r); } c.fill();
       c.fillStyle = '#5a4430'; c.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, r = 0.2 + Rr() * 0.1; c.lineTo(hx + Math.cos(a) * r, hz + Math.sin(a) * r); } c.fill();
       c.fillStyle = '#a8d0ea'; c.beginPath(); for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283, r = 0.13 + Rr() * 0.05; c.lineTo(hx + Math.cos(a) * r, hz + Math.sin(a) * r); } c.fill();
@@ -120,7 +120,7 @@ export function makeLivingRoom() {
   for (const s of [-1, 1]) put(couch, tmesh(rbox(0.22, 0.5, 0.85, 0.1), ccD, { outline: 0.9 }), s * 1.18, 0.5, 0);
   for (let i = 0; i < 6; i++) put(couch, tmesh(G.sphere(0.018, 8, 6), '#3e5a3e', { outline: 0 }), -0.85 + i * 0.34, 0.8, -0.22);
   for (const x of [-0.9, 0.9]) put(couch, tmesh(G.box(0.07, 0.1, 0.07), '#4a3424', { outline: 0.3 }), x, 0.05, 0.3);
-  put(couch, tmesh(rbox(0.42, 0.3, 0.14, 0.06), '#d8a84a', { outline: 0.6 }), -0.88, 0.66, -0.12, -0.2, 0.3, 0); // pillow
+  put(couch, tmesh(rbox(0.4, 0.14, 0.32, 0.06), '#d8a84a', { outline: 0.6 }), -0.92, 0.6, 0.05, 0, 0, 0.25); // pillow under her head
   // the quilt (patchwork top) - ep7 places it over Ann; userData.quilt
   const quilt = new THREE.Group(); g.add(quilt);
   put(quilt, tmesh(rbox(1.35, 0.14, 0.62, 0.06), '#c8604a', { outline: 0.7 }), 0, 0, 0);
