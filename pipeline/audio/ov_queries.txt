@@ -7,12 +7,12 @@ train interior
 jet engine
 seagulls harbour
 metal creak groan
-cinematic piano | category=music by=1 source=freesound,wikimedia_audio
-ambient tension | category=music by=1 source=freesound,wikimedia_audio
-uplifting orchestral | category=music by=1 source=freesound,wikimedia_audio
-emotional piano | category=music by=1 source=freesound,wikimedia_audio
-suspense | category=music by=1 source=freesound,wikimedia_audio
-hopeful strings | category=music by=1 source=freesound,wikimedia_audio
+cinematic piano | by=1 source=freesound
+ambient tension | by=1 source=freesound
+uplifting orchestral | by=1 source=freesound
+emotional piano | by=1 source=freesound
+suspense | by=1 source=freesound
+hopeful strings | by=1 source=freesound
 storm sea waves
 ship creaking
 crowd murmur

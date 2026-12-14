@@ -306,3 +306,29 @@ def ring(freq=3300, dur=2.0, fade=0.4):
     x = np.sin(2 * np.pi * freq * t) * (1 + 0.15 * np.sin(2 * np.pi * 5 * t))
     c = Clip(np.vstack([x, x]).astype(np.float32), f'tone:ring {freq} Hz').fade(fade, fade * 1.5)
     return c
+
+
+SILENT = Clip(np.zeros((2, SR), np.float32), 'silence')
+
+
+def shots_from(js_path, dur=None, O=0.3):
+    """(start, end, set, light) of every shot and the card start times (voice times) from an epN.js source."""
+    import re
+    src = open(js_path).read()
+    sets = []
+    for a, b, s, l in re.findall(r"shot\((-?[\d.]+), ([\d.]+|DURATION[^,]*), '(\w+)', '(\w+)'", src):
+        sets.append((float(a), (dur - O + 0.01) if b.startswith('DURATION') else float(b), s, l))
+    i0 = src.index('const CARDS'); i1 = src.index('const LOWER', i0) if 'const LOWER' in src[i0:] else i0 + 3000
+    cards = [float(a) for a in re.findall(r"\[([\d.]+), [\d.]+, '[^']+'", src[i0:i1])]
+    return sets, cards
+
+
+WHOOSHES = ['whoosh/airy', 'swoosh/out', 'pass/air', 'whoosh/sweep', 'whoosh_fast/whistle']
+
+
+def cuts_and_cards(m, cut_times, card_times, V, seed=0, cut_db=-15, card_db=-15):
+    """The house style: a soft real whoosh peaking on every cut, a paper card flick on every title card."""
+    for i, c in enumerate(cut_times):
+        m.at(es(WHOOSHES[i % len(WHOOSHES)], seed=seed + i + 1), V(c) - 0.03, db=cut_db, align='peak', kind='cut')
+    for i, c in enumerate(card_times):
+        m.at(es('paper/card', seed=seed + i + 1), V(c), db=card_db, kind='card')

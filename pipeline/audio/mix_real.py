@@ -1,6 +1,6 @@
 """Mix the voice stem with the real-sound fx stem and put the audio on an EXISTING video without re-encoding the picture.
 Targets as pipeline/three/mix.sh: voice -15 LUFS, effects --fx LUFS (default -26: 11 LU under the voice, never less
-than 10 LU under), final mix -14 LUFS / -1.5 dBTP. Gains on voice and fx are linear (measured, not dynamic).
+than 10 LU under), final mix -14 LUFS (linear gain) with a -1.5 dBFS peak limiter. All gains are linear (measured, not dynamic).
 Music (optional, --music stem.wav) is added at the level it was written with (realsfx.MUSIC_BASE + its automation).
 --keep DIR keeps the final stems: v_n.wav (voice), fx_n.wav (effects), music.wav, mix.wav.
 usage: python3 pipeline/audio/mix_real.py <voice.wav> <fx.wav> <video_in.mp4> <video_out.mp4> [--fx -26] [--music m.wav] [--keep dir]"""
@@ -43,9 +43,11 @@ def main():
     pre = os.path.join(tmp, 'mix_pre.wav'); mixp = os.path.join(tmp, 'mix.wav')
     sf.write(os.path.join(tmp, 'v_n.wav'), v, SR, subtype='PCM_16'); sf.write(os.path.join(tmp, 'fx_n.wav'), f, SR, subtype='PCM_16')
     if mus is not None: sf.write(os.path.join(tmp, 'music.wav'), mus, SR, subtype='PCM_16')
-    pk = np.abs(m).max(); m = m / max(1.0, pk / 0.99)
+    m *= 10 ** ((-14 - lufs(m)) / 20)  # linear gain to -14 LUFS (keeps the music swells and the hits as mixed)
     sf.write(pre, m, SR, subtype='FLOAT')
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', mixp], check=True)
+    # peaks: a transparent limiter at -1.5 dBFS (only the loudest hits touch it)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'alimiter=limit=0.84:attack=2:release=60:level=false',
+                    '-ar', '48000', '-c:a', 'pcm_s16le', mixp], check=True)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', vin, '-i', mixp, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
                     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', vout], check=True)
     for name in ['v_n.wav', 'fx_n.wav'] + (['music.wav'] if mus is not None else []) + ['mix.wav']:
