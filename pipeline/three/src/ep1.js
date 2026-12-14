@@ -2,6 +2,7 @@
 // the 1945 street (sets.js), 3D puff clouds. One shot every ~2 s, the camera never stops.
 // Shot times are VOICE times (words.json); scene time = voice time + O.
 import * as THREE from 'three';
+import { zelvaMove } from './zcam.js';
 THREE.ColorManagement.enabled = false;
 import { PAL, rng } from './draw.js';
 import { part, SCENE_U } from './layer.js';
@@ -313,8 +314,8 @@ export async function init(canvasEl, words) {
     place(tsu, CX, 0, zHere, Math.PI); tsu.set({ pitch: 1, lookY: 1 });
   }, (tv, u) => {
     const base = V(CX, 1.75, zHere);
-    const look = base.clone().add(skyDir.clone().multiplyScalar(150)).add(V(lerp(-6, 4, u), lerp(-4, 3, u), 0));
-    return { pos: base.clone().add(V(0, u * 0.4, 0.15)), look, lens: lerp(34, 60, ease(u)), roll: lerp(-0.06, 0.05, u), focusMix: ease(u / 0.5), focusA: 3, focusB: 125, zoomBlur: 0.015 };
+    const look = base.clone().add(skyDir.clone().multiplyScalar(150)).add(V(lerp(0, 4, u), lerp(4, 3, u), 0));
+    return { pos: base.clone().add(V(0, 0.3 + u * 0.25, 0.15)), look, lens: lerp(34, 60, ease(u)), roll: lerp(-0.06, 0.05, u), focusMix: ease(u / 0.5), focusA: 3, focusB: 125, zoomBlur: 0.015 };
   });
   // 24 "Then a flash": crash zoom into his eye; the flash hits from the left
   shot(38.02, 38.9, 'street', 'day', (tv, u) => {
@@ -359,7 +360,7 @@ export async function init(canvasEl, words) {
   shot(49.36, 51.46, 'shelter', 'shelter', (tv, u) => {
     place(tsuB, -0.4, -0.18, -0.05, 0.25); tsuB.set({ sit: 1, knee: 0.35, eyeOpen: 0.55, worry: 0.6, pitch: 0.15, yaw: 0.3, lookX: 0.35, hunch: 0.25, blink: blinkAt(tv, 3) });
     shelter.lantern.rotation.z = Math.sin(tv * 1.4) * 0.06;
-  }, (tv, u) => { const f = face(tsuB); return { pos: lv(V(0.6, 1.25, 2.6), V(0.25, 1.15, 1.2), ease(u)), look: f.clone().add(V(0, -0.15, 0)), lens: 35, focus: f }; });
+  }, (tv, u) => { const f = face(tsuB); return { pos: lv(V(0.3, 1.18, 1.35), V(0.55, 1.25, 2.3), ease(u)), look: f.clone().add(V(0, -0.15, 0)), lens: 35, focus: f }; });
   // 32 "Next day, covered in bandages, he takes a train.": track up the aisle to him
   const trainSeat = V(0.95, 0, 0.78);
   shot(51.46, 53.98, 'train', 'train', (tv, u) => {
@@ -368,7 +369,7 @@ export async function init(canvasEl, words) {
   // 33 "Home.": close profile by the window, fields sliding past behind
   shot(53.98, 55.02, 'train', 'train', (tv, u) => {
     place(tsuB, trainSeat.x, 0.03, trainSeat.z, 0); tsuB.set({ sit: 1, eyeOpen: 0.75, worry: 0.2, yaw: 1.0, lookX: 0.6, brow: 0.1 });
-  }, (tv, u) => { const f = face(tsuB); return { pos: f.clone().add(V(lerp(-0.8, -0.65, u), 0.04, lerp(0.5, 0.38, u))), look: f.clone().add(V(0.22, -0.02, 0)), lens: 42, focus: f, shake: 0.003 }; });
+  }, (tv, u) => { const f = face(tsuB); return { pos: f.clone().add(V(lerp(-0.8, -0.65, u), 0.04, lerp(0.5, 0.38, u))), look: f.clone().add(V(0.12, -0.02, 0)), lens: 42, focus: f, shake: 0.003 }; });
   // 34 "Home... is Nagasaki.": the map, the line back to Nagasaki, the pin bounces
   shot(55.02, 57.24, 'map', 'map', (tv, u) => {
     miniM.forEach((m) => (m.visible = false)); map.pinN.visible = map.pinH.visible = true; map.ring3.visible = false;
@@ -389,7 +390,7 @@ export async function init(canvasEl, words) {
   // 37 "He tells his boss": over the boss's shoulder to him talking
   shot(59.66, 61.14, 'office', 'office', (tv, u) => {
     sitBoss(tv); standTalk(tv, 0.6);
-  }, (tv, u) => { const f = face(tsuB); return { pos: V(lerp(1.2, 1.12, u), 1.3, lerp(-2.62, -2.52, u)), look: f.clone().add(V(0.12, -0.1, 0)), lens: 32, focus: f }; });
+  }, (tv, u) => { const f = face(tsuB); return { pos: V(lerp(1.58, 1.5, u), 1.32, lerp(-2.62, -2.52, u)), look: f.clone().add(V(0.12, -0.1, 0)), lens: 32, focus: f }; });
   // 38 "one bomb": close on him, one finger up
   shot(61.14, 62.04, 'office', 'office', (tv, u) => {
     sitBoss(tv); standTalk(tv, 1.0); tsuB.set({ armR: 1.55, elbowR: 1.2, crossR: 0.15, brow: 0.6, worry: 0.8, eyeOpen: 1.05 });
@@ -401,7 +402,7 @@ export async function init(canvasEl, words) {
   shot(64.22, 66.28, 'office', 'office', (tv, u) => {
     sitBoss(tv); boss.set({ yaw: Math.sin((tv - 64.4) * 9) * 0.35 * clamp01((tv - 64.4) * 3) * (1 - ease((tv - 65.6) / 0.4)), brow: -0.4, worry: -0.4, eyeOpen: 0.78, mouth: 'line', pitch: -0.1 });
     standTalk(tv, 0);
-  }, (tv, u) => { const f = face(boss); return { pos: f.clone().add(V(lerp(-0.45, -0.3, u), 0.08, lerp(1.35, 1.0, ease(u)))), look: f.clone().add(V(0.05, -0.02, 0)), lens: 42, focus: f }; });
+  }, (tv, u) => { const f = face(boss); return { pos: f.clone().add(V(lerp(-0.4, -0.3, u), 0.08, lerp(1.08, 0.88, ease(u)))), look: f.clone().add(V(0.05, -0.02, 0)), lens: 42, focus: f }; });
   // 41 "Eleven oh two.": the wall clock, rack to the window
   shot(66.28, 67.44, 'office', 'office', (tv, u) => { sitBoss(tv); standTalk(tv, 0.5); },
     (tv, u) => { const c = V(-3.98, 2.45, -1.2); return { pos: lv(V(-3.25, 2.5, -1.0), V(-3.1, 2.3, -0.55), ease(u)), look: lv(c, V(-1.6, 1.9, -2.2), ease((u - 0.55) / 0.45)), lens: 40, focusMix: ease((u - 0.55) / 0.4), focusA: c, focusB: V(0.6, 1.6, -1.6) }; });
@@ -418,7 +419,7 @@ export async function init(canvasEl, words) {
     map.travel(0, 1); map.pinH.visible = true; map.pinN.visible = false; miniM[0].visible = false; miniM[1].visible = true;
     miniM[1].userData.grow(0.3 + 0.7 * expoOut(clamp01(u / 0.6)), tv); map.pulse(map.ringN, -1); map.pulse(map.ringH, -1);
     map.ring3.visible = true; map.ring3.scale.setScalar(0.05 + 0.6 * ease(u / 0.5)); map.ring3.material.opacity = 0.95;
-  }, (tv, u) => ({ pos: map.a.clone().add(V(lerp(1.9, 1.3, u), lerp(3.0, 2.3, ease(u)), lerp(3.4, 2.7, u))), look: map.a.clone().add(V(0, 0.7, 0)), lens: 32, focus: map.a, roll: lerp(-0.05, 0.03, u) }));
+  }, (tv, u) => ({ pos: map.a.clone().add(V(lerp(1.4, 1.8, u), lerp(2.4, 2.9, ease(u)), lerp(2.8, 3.3, u))), look: map.a.clone().add(V(0, 0.7, 0)), lens: 32, focus: map.a, roll: lerp(-0.05, 0.03, u) }));
   // 45 "And again... he survives.": the room in dust, he rises from behind his desk
   shot(72.78, 75.48, 'office', 'after', (tv, u) => {
     office.debris.visible = true; office.debris.children.forEach((d) => (d.position.y = 0.02));
@@ -449,7 +450,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(tsu); return { pos: f.clone().add(V(lerp(0.5, 0.25, u), lerp(-0.2, -0.05, u), lerp(1.6, 1.0, ease(u)))), look: f.clone().add(V(0, -0.05, 0)), lens: 38, focus: f }; });
   // 51 "Or the unluckiest?": bandaged, in the dust
   shot(87.16, 89.18, 'street', 'dust', (tv, u) => { place(tsuB, CX, 0, zHere, Math.PI); tsuB.set({ eyeOpen: 0.7, worry: 0.9, brow: 0.2, lookX: -0.2, blink: blinkAt(tv, 7) }); },
-    (tv, u) => { const f = face(tsuB); return { pos: f.clone().add(off(tsuB, lerp(-0.5, -0.25, u), lerp(-0.2, -0.05, u), lerp(1.6, 1.0, ease(u)))), look: f.clone().add(V(0, -0.05, 0)), lens: 38, focus: f }; });
+    (tv, u) => { const f = face(tsuB); return { pos: f.clone().add(off(tsuB, lerp(-0.3, -0.45, u), lerp(-0.05, -0.15, u), lerp(1.0, 1.35, ease(u)))), look: f.clone().add(V(0, -0.05, 0)), lens: 38, focus: f }; });
   // 52 "Tell me below.": the old man looks into the lens and smiles
   shot(89.18, 90.54, 'home', 'home', (tv, u) => { sitOld(tv, 0); old.set({ eyeOpen: 0.78, brow: 0.35, pitch: -0.05 + bump(u, 0.6, 0.3) * 0.12 }); },
     (tv, u) => { const f = face(old); return { pos: f.clone().add(V(0.04, -0.02, lerp(0.9, 0.62, ease(u)))), look: f, lens: 45, focus: f }; });
@@ -462,6 +463,67 @@ export async function init(canvasEl, words) {
     const e = eye(tsu);
     return { pos: e.clone().add(off(tsu, lerp(0.35, 0.02, kk), lerp(0.12, 0.0, kk), lerp(1.3, 0.085, kk))), look: lv(face(tsu), e, kk), lens: lerp(34, 90, kk), focus: e, focusMix: 1 - kk, focusA: e, focusB: face(tsu), zoomBlur: kk * 0.12 };
   }, { flashRamp: [91.2, 92.9, 0.55] });
+
+  // ---------- Zelva camera grammar (brain/zelva-camera-v2.md, zcam.js presets), one entry per shot in order ----------
+  // Built-in moves of a shot stay; a preset that would double them (crash zooms, orbits, far looks) is scaled down.
+  // Far-away looks (the clouds) get no dolly/crane: those pivot around c.look and would travel hundreds of metres.
+  const CAM = [
+    /* 1 hook eye, crash OUT */          { zm: { preset: 'pullReveal', push: -0.06, dolly: 0, crane: 0 } },
+    /* 2 two bombs, map */               { zm: { preset: 'drift' } },
+    /* 3 three days apart */             { zm: { preset: 'whipTo' } },
+    /* 4 he forgot */                    { zm: { preset: 'pushFace', push: 0.1, dolly: 0, whip: 'in' } },
+    /* 5 a tiny stamp */                 { zm: { preset: 'drift' } },
+    /* 6 August 1945 establishing */     { zm: { preset: 'drift', roll: 1.2 } },
+    /* 7 Tsutomu Yamaguchi, 29 */        { zm: { preset: 'pushFace', dolly: 0.05 } },
+    /* 8 designs ships */                { zm: { preset: 'drift', pan: 0.02 } },
+    /* 9 map to Hiroshima */             { zm: { preset: 'pullReveal' } },
+    /* 10 three months of work */        { zm: { preset: 'drift' } },
+    /* 11 August sixth */                { zm: { preset: 'pushFace', push: 0.12, dolly: 0 } },
+    /* 12 his last day */                { zm: { preset: 'pullReveal' } },
+    /* 13 tomorrow he goes home */       { zm: { preset: 'pullReveal', dolly: -0.2, crane: 0.05 } },
+    /* 14 he stops */                    { zm: { preset: 'pushFace', push: 0.12, dolly: 0 } },
+    /* 15 his name stamp (shock) */      { zm: { preset: 'crashFace', push: 0.25, dolly: 0 } },
+    /* 16 the seal */                    { zm: { preset: 'drift' } },
+    /* 17 left it at the office */       { zm: { preset: 'drift', push: 0.06 } },
+    /* 18 so he walks back */            { zm: { preset: 'pullReveal' } },
+    /* 19 alone */                       { zm: { preset: 'craneUp', crane: 0.15, dolly: -0.05 } },
+    /* 20 eight fifteen */               { zm: { preset: 'drift' } },
+    /* 21 he hears a plane */            { zm: { preset: 'groundLookUp' } },
+    /* 22 he looks up (built-in circle) */ { zm: { preset: 'orbitHero', orbit: 0, crane: 0 } },
+    /* 23 two tiny parachutes */         { zm: { preset: 'drift' } },
+    /* 24 then a flash (shock) */        { zm: { preset: 'crashFace', push: 0.15, dolly: 0 } },
+    /* 25 brighter than 1000 suns */     { zm: { preset: 'drift', roll: 0.3 } },
+    /* 26 three kilometres away */       { zm: { preset: 'craneUp', crane: 0, dolly: 0, push: -0.15 } },
+    /* 27 the blast throws him */        { zm: { preset: 'rushAtLens', push: 0.15, dolly: 0 } },
+    /* 28 face and arm burned */         { zm: { preset: 'pushFace', dolly: 0.06 } },
+    /* 29 ears ringing */                { zm: { preset: 'drift' } },
+    /* 30 but he's alive (low) */        { zm: { preset: 'groundLookUp' } },
+    /* 31 night in a shelter */          { zm: { preset: 'pullReveal' } },
+    /* 32 takes a train */               { zm: { preset: 'drift' } },
+    /* 33 home (profile) */              { zm: { preset: 'pushFace', push: 0.1, dolly: 0, pan: 0 } },
+    /* 34 home is Nagasaki, map */       { zm: { preset: 'pullReveal' } },
+    /* 35 August ninth */                { zm: { preset: 'whipTo' } },
+    /* 36 back to work */                { zm: { preset: 'drift', whip: 'in' } },
+    /* 37 tells his boss (OTS) */        { zm: { preset: 'slideFaces', slide: 0.12, aim: 1 } },
+    /* 38 one bomb */                    { zm: { preset: 'pushFace' } },
+    /* 39 one whole city. Gone. */       { zm: { preset: 'pullReveal', dolly: 0, crane: 0, push: -0.2 } },
+    /* 40 boss doesn't believe */        { zm: { preset: 'pushFace', dolly: 0.06 } },
+    /* 41 eleven oh two */               { zm: { preset: 'drift' } },
+    /* 42 window turns white */          { zm: { preset: 'rushAtLens', push: 0.35, dolly: 0.1 } },
+    /* 43 the second bomb */             { zm: { preset: 'drift', roll: 0.4 } },
+    /* 44 again 3 km, map */             { zm: { preset: 'pullReveal' } },
+    /* 45 he survives, rises */          { zm: { preset: 'groundLookUp' } },
+    /* 46 lives to 93 (built-in orbit) */ { zm: { preset: 'pullReveal', crane: 0.05 } },
+    /* 47 never again */                 { zm: { preset: 'pushFace', dolly: 0.06 } },
+    /* 48 Japan makes it official */     { zm: { preset: 'craneUp', crane: 0.25 } },
+    /* 49 only person (built-in orbit) */ { zm: { preset: 'orbitHero', orbit: 0 } },
+    /* 50 luckiest man alive? */         { zm: { preset: 'pushFace' } },
+    /* 51 or the unluckiest? */          { zm: { preset: 'pullReveal' } },
+    /* 52 tell me below */               { zm: { preset: 'drift' } },
+    /* 53 loop: crash into the eye */    { zm: { preset: 'crashFace', push: 0.12, dolly: 0 } },
+  ];
+  if (CAM.length !== S.length) console.warn(`ep1 CAM has ${CAM.length} entries for ${S.length} shots`);
+  S.forEach((sh, i) => Object.assign(sh, CAM[i] || {}));
 
   function hideDeskExtras() { desk.hanko.visible = false; hand.visible = false; desk.hanko.scale.setScalar(1); hand.scale.setScalar(1); desk.setSeal(0); desk.setCertSeal(0); }
   function sitBoss(tv) {
@@ -530,7 +592,11 @@ export async function init(canvasEl, words) {
     camera.lookAt(c.look);
     const shk = 0.0025 + (c.shake || 0);
     camera.rotateX(noise(t, 0.7, 1) * shk); camera.rotateY(noise(t, 0.55, 2) * shk); camera.rotateZ((c.roll || 0) + noise(t, 0.4, 3) * shk * 0.6);
-    camera.fov = (2 * Math.atan(18 / c.lens) * 180) / Math.PI; camera.updateProjectionMatrix();
+    // Zelva camera grammar (zcam.js presets): dolly / orbit / crane / slide pivot around c.look
+    const si = Math.max(0, S.indexOf(sh));
+    const zk = zelvaMove(camera, sh, u, t, si, c.lens, c);
+    const lens = c.lens * zk;
+    camera.fov = (2 * Math.atan(18 / lens) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
     sdust.userData.update(t, camera); odust.userData.update(t, camera);
@@ -555,7 +621,7 @@ export async function init(canvasEl, words) {
     if (c.focusMix !== undefined) fd = 1 / ((1 - c.focusMix) / dist(c.focusA) + c.focusMix / dist(c.focusB));
     else fd = dist(c.focus);
     const du = post.dof.uniforms;
-    du.uFocus.value = fd; du.uF.value = c.lens / 1000; du.uA.value = c.lens / 1000 / (c.fstop || 2.8); du.uSeed.value = (t * 37.1) % 100;
+    du.uFocus.value = fd; du.uF.value = lens / 1000; du.uA.value = lens / 1000 / (c.fstop || 2.8); du.uSeed.value = (t * 37.1) % 100;
 
     // whip blur around every cut
     const dir = new THREE.Vector2();
