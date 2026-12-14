@@ -16,6 +16,49 @@ function put(parent, obj, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 
   obj.position.set(x, y, z); obj.rotation.set(rx, ry, rz); obj.scale.set(sx, sy, sz); parent.add(obj); return obj;
 }
 
+// Zelva-style body parts (brain/zelva-characters.md): shaped limbs (lathe: rounded ends, taper, slight bulge),
+// ink crease lines drawn as thin dark arcs/strokes on the clothes, real 5-finger hands with poses.
+const geoCache = new Map();
+function limbGeo(r0, r1, len, bulge = 0) { // r0 at the top (+y), r1 at the bottom, rounded caps; centred on 0
+  const key = [r0, r1, len, bulge].join('_');
+  if (geoCache.has(key)) return geoCache.get(key);
+  const pts = [];
+  for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; pts.push(new THREE.Vector2(r1 * Math.sin(a), -len / 2 - r1 * Math.cos(a))); }
+  for (let i = 1; i < 8; i++) { const t = i / 8; pts.push(new THREE.Vector2(r1 + (r0 - r1) * t + bulge * Math.sin(Math.PI * t), -len / 2 + len * t)); }
+  for (let i = 0; i <= 6; i++) { const a = Math.PI / 2 - (i / 6) * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(1e-4, r0 * Math.sin(a)), len / 2 + r0 * Math.cos(a))); }
+  const g = new THREE.LatheGeometry(pts, 18);
+  g.computeVertexNormals();
+  geoCache.set(key, g);
+  return g;
+}
+const INKL = '#231c22';
+// a thin ink arc wrapped around the y axis of `parent` at height y: radius rx/rz (ellipse), arc length `arc` (rad),
+// centred on direction c (0 = front +z, PI/2 = +x). Used for hems, cuffs and crease lines.
+function inkArc(parent, rx, rz, y, arc, c = 0, tube = 0.0028, tilt = 0) {
+  const g = new THREE.Group(); g.position.set(0, y, 0); g.rotation.set(tilt, 0, 0); parent.add(g);
+  const r = new THREE.Group(); r.rotation.y = arc / 2 - (Math.PI / 2 - c); g.add(r);
+  const m = tmesh(G.torus(1, tube / Math.max(rx, rz), arc), INKL, { outline: 0, flat: 1, hatch: 0 });
+  m.rotation.x = Math.PI / 2; m.scale.set(rx, rz, (rx + rz) / 2); r.add(m);
+  return g;
+}
+// a short straight ink stroke (crease) from a to b (local points of `parent`)
+function inkLine(parent, a, b, w = 0.0028) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length();
+  const m = tmesh(G.cyl(w, w * 0.6, L, 6), INKL, { outline: 0, flat: 1, hatch: 0 });
+  m.position.copy(A).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  parent.add(m); return m;
+}
+// hand poses: per finger [base curl, tip curl] (index..pinky), thumb [fold across the palm, bend]
+const HAND_POSES = {
+  relax: { f: [[0.3, 0.35], [0.4, 0.4], [0.48, 0.45], [0.55, 0.5]], t: [0.35, 0.25] },
+  open: { f: [[0.05, 0.05], [0.04, 0.04], [0.06, 0.05], [0.1, 0.06]], t: [0.0, 0.05], spread: 1 },
+  flat: { f: [[0.02, 0.0], [0.02, 0.0], [0.02, 0.0], [0.03, 0.0]], t: [0.25, 0.0] },
+  grip: { f: [[1.05, 1.0], [1.1, 1.05], [1.15, 1.1], [1.2, 1.1]], t: [0.85, 0.5] },
+  fist: { f: [[1.55, 1.6], [1.6, 1.6], [1.6, 1.6], [1.6, 1.55]], t: [1.15, 0.7] },
+  point: { f: [[0.02, 0.0], [1.6, 1.6], [1.6, 1.6], [1.6, 1.55]], t: [1.1, 0.6] },
+};
+
 export const PRESETS = {
   tsutomu: { shirt: '#eee5d3', trousers: '#3a4752', shoes: '#5e3020', hair: '#1d1a24', jacket: null, glasses: false, moustache: false, briefcase: true, watch: true, bandage: false, age: 0 },
   boss: { shirt: '#e9e2d4', trousers: '#4b4e5a', shoes: '#2a1f1c', hair: '#3a3436', jacket: '#56606b', tie: '#b8533a', glasses: true, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.5 },
@@ -71,7 +114,7 @@ export const PRESETS = {
   dadB: { shirt: '#5a7a5a', trousers: '#4a5260', shoes: '#2a1f1c', hair: '#3a2a22', jacket: null, glasses: true, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.2 },
   mumW: { shirt: '#e8dcc4', trousers: '#5a4a6a', shoes: '#2a1f1c', hair: '#b88a50', jacket: '#6a8a6a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.15, female: true, skirt: true, bun: true },
   dadW: { shirt: '#d8d0c0', trousers: '#5a4a3a', shoes: '#2a1f1c', hair: '#6a4a30', jacket: '#8a5a3a', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.25 },
-  ukFarmer: { shirt: '#c8b89a', trousers: '#4a4a3a', shoes: '#2e3a2a', hair: '#7a6a5a', jacket: '#4a5a3a', scarf: null, flatcap: '#6a5a44', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.5 },
+  ukFarmer: { shirt: '#c8b89a', trousers: '#4a4a3a', shoes: '#2e3a2a', boots: true, hair: '#7a6a5a', jacket: '#4a5a3a', scarf: null, flatcap: '#6a5a44', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.5 },
 };
 
 export function makePerson(preset = 'tsutomu', extra = {}) {
@@ -82,15 +125,28 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   const body = piv(root, 0, 0, 0);
   const hips = piv(body, 0, 0.84, 0);
 
-  // legs: hip -> knee -> foot
+  // legs: hip -> knee -> foot. Zelva: wide straight trousers with a hem and a few creases, calves for bare legs,
+  // simple rounded shoes on a flat dark sole (boots: a shaft)
   const legs = [];
+  const bare = o.skirt && !o.longSkirt, legCol = o.longSkirt ? '#2a2226' : o.skirt ? SKIN_D : o.trousers;
+  const soleCol = o.sole || '#1c1719';
   for (const s of [-1, 1]) {
     const hip = piv(hips, s * 0.09, 0, 0);
-    const legCol = o.longSkirt ? '#2a2226' : o.skirt ? '#d99a80' : o.trousers;
-    const thigh = put(hip, tmesh(G.capsule(o.skirt ? 0.058 : 0.068, 0.26), legCol), 0, -0.19, 0);
+    const thigh = put(hip, tmesh(o.skirt ? limbGeo(0.06, 0.048, 0.3, 0.004) : limbGeo(0.08, 0.068, 0.3, 0.006), legCol), 0, -0.2, 0); // overlaps the shin: no gap ring at the knee
     const knee = piv(hip, 0, -0.4, 0);
-    const shin = put(knee, tmesh(G.capsule(o.skirt ? 0.05 : 0.06, 0.26), legCol), 0, -0.17, 0);
-    put(knee, tmesh(G.sphere(0.07, 20, 14), o.shoes), 0, -0.38, 0.045, 0, 0, 0, 0.85, 0.55, 1.45);
+    const shin = put(knee, tmesh(o.skirt ? limbGeo(0.048, 0.033, 0.29, 0.01) : limbGeo(0.068, 0.064, 0.29, 0.0), legCol), 0, -0.16, 0);
+    if (!o.skirt) { // trouser creases: two at the front of the knee, bunching at the ankle, the hem
+      inkArc(knee, 0.07, 0.07, 0.035, 0.9, s * 0.25, 0.0026, 0.25);
+      inkArc(knee, 0.069, 0.069, -0.015, 0.6, -s * 0.2, 0.0024, -0.2);
+      inkArc(knee, 0.067, 0.067, -0.27, 0.7, s * 0.3, 0.0024, 0.3);
+      put(knee, tmesh(G.cyl(0.069, 0.071, 0.028, 18), o.trousers, { outline: 0.7 }), 0, -0.322, 0);
+    }
+    const foot = piv(knee, 0, -0.385, 0);
+    if (o.boots) put(knee, tmesh(limbGeo(0.068, 0.064, 0.12), o.shoes, { outline: 0.8 }), 0, -0.3, 0.0);
+    else if (!o.longSkirt && !bare) put(foot, tmesh(G.cyl(0.036, 0.04, 0.05, 12), o.trousers, { outline: 0.5 }), 0, 0.02, 0.0);
+    put(foot, tmesh(G.sphere(0.062, 20, 14), o.shoes, { outline: 0.9 }), 0, 0.006, 0.05, 0, 0, 0, 0.92, 0.62, 1.62);
+    put(foot, tmesh(rbox(0.108, 0.024, 0.235, 0.011), soleCol, { outline: 0.6 }), 0, -0.024, 0.05);
+    if (!o.boots) inkArc(foot, 0.052, 0.09, 0.012, 1.3, 0, 0.0022, -0.15); // the toe-cap line
     legs.push({ hip, knee, thigh, shin });
   }
   // torso
@@ -131,6 +187,21 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
   // collar
   for (const s of [-1, 1]) put(torso, tmesh(G.box(0.07, 0.045, 0.012), o.collar || o.shirt, { outline: 0.6 }), s * 0.045, 0.565, 0.1, -0.5, 0, s * 0.5);
+  // Zelva clothing lines: shirt placket + waist folds, jacket opening, lapels, hip pockets with flaps
+  const zf = (x, y = 0.3) => 0.1287 * Math.sqrt(Math.max(0, 1 - (x / 0.185) ** 2)) * (y < 0.15 ? Math.sqrt(Math.max(0, 1 - ((0.15 - y) / 0.165) ** 2)) : 1) + 0.003;
+  if (!o.gown && !o.apron && !o.harness) {
+    if (o.jacket) {
+      inkLine(torso, [0.0, 0.43, zf(0) + 0.002], [0.0, 0.1, zf(0, 0.1) + 0.002], 0.0026);
+      for (const sx of [-1, 1]) {
+        inkLine(torso, [sx * 0.05, 0.555, zf(0.05) + 0.004], [sx * 0.012, 0.42, zf(0.012) + 0.004], 0.0024);
+        if (!o.female) { const px = sx * 0.1, py = 0.17; put(torso, tmesh(G.box(0.085, 0.022, 0.012), o.jacket, { outline: 0.55 }), px, py, zf(px, py) + 0.002, -0.1, sx * 0.45, 0); }
+        inkLine(torso, [sx * 0.13, 0.36, zf(0.13) + 0.002], [sx * 0.11, 0.3, zf(0.11) + 0.002], 0.0022); // a crease at the side
+      }
+    } else if (!o.female) {
+      inkLine(torso, [0.0, 0.5, zf(0) + 0.001], [0.0, 0.12, zf(0, 0.12) + 0.001], 0.0022);
+      for (const sx of [-1, 1]) { inkLine(torso, [sx * 0.085, 0.115, zf(0.085, 0.115) + 0.002], [sx * 0.12, 0.2, zf(0.12, 0.2) + 0.002], 0.0024); inkLine(torso, [sx * 0.13, 0.12, zf(0.13, 0.12) + 0.002], [sx * 0.145, 0.17, zf(0.145, 0.17) + 0.002], 0.0022); }
+    }
+  }
   if (o.fur) put(torso, tmesh(G.torus(0.105, 0.05), o.fur, { outline: 0.8 }), 0, 0.57, 0.01, Math.PI / 2 + 0.25, 0, 0, 1.2, 1.0, 1);
   if (o.harness) { // parachute harness: two shoulder straps, a chest strap, a belly strap, the round quick-release box
     for (const sx of [-1, 1]) put(torso, tmesh(G.box(0.035, 0.42, 0.012), o.harness, { outline: 0.4 }), sx * 0.07, 0.33, 0.142, -0.05);
@@ -146,22 +217,52 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(torso, tmesh(G.cyl(0.028, 0.028, 0.01, 5), '#e0b84a', { outline: 0.4 }), -0.075, 0.42, 0.13, Math.PI / 2 - 0.12, 0, 0);
     put(torso, tmesh(G.cyl(0.035, 0.05, 0.012, 3), '#6a4a2a', { outline: 0.4 }), 0.2, 0.46, 0.0, 0, 0, Math.PI / 2);
   }
-  // arms: shoulder -> elbow -> hand
+  // arms: shoulder -> elbow -> hand. Zelva: tapered arms (thin wrist), short sleeves with a wide hem, long sleeves
+  // with a cuff and a crease at the elbow; big hands (~0.47 head) with 4 fingers + a thumb, knuckle and nail lines.
   const arms = [];
+  const nailCol = '#' + new THREE.Color(SKIN).lerp(new THREE.Color('#fff4ea'), 0.35).getHexString();
   for (const s of [-1, 1]) { // s = -1: his right (screen-left from the front)
     const sh = piv(torso, s * 0.215, 0.5, 0);
-    put(sh, tmesh(G.sphere(0.072, 20, 14), shirtCol), 0, -0.02, 0, 0, 0, 0, 1, 1.1, 1);
-    put(sh, tmesh(G.capsule(o.jacket ? 0.058 : 0.047, 0.18), o.jacket ? o.jacket : SKIN), 0, -0.14, 0);
-    if (!o.jacket) put(sh, tmesh(G.cyl(0.066, 0.07, 0.1), o.shirt), 0, -0.06, 0);
+    put(sh, tmesh(G.sphere(0.074, 20, 14), shirtCol), 0, -0.02, 0, 0, 0, 0, 1, 1.1, 1);
+    if (o.jacket) {
+      put(sh, tmesh(limbGeo(0.063, 0.056, 0.2, 0.003), o.jacket), 0, -0.135, 0);
+      inkArc(sh, 0.058, 0.058, -0.235, 1.1, 0, 0.0026, -0.25); inkArc(sh, 0.057, 0.057, -0.21, 0.7, 0.35, 0.0024, -0.3); // elbow creases
+    } else {
+      put(sh, tmesh(limbGeo(0.047, 0.041, 0.2, 0.004), SKIN), 0, -0.135, 0);
+      put(sh, tmesh(G.cyl(0.07, 0.074, 0.12, 20), o.shirt), 0, -0.06, 0); // short sleeve, wide opening
+      inkArc(sh, 0.074, 0.074, -0.1, 0.8, s * 0.9, 0.0024, 0.2); // a fold on the sleeve
+    }
     const el = piv(sh, 0, -0.27, 0);
-    put(el, tmesh(G.capsule(o.jacket ? 0.052 : 0.043, 0.18), o.jacket ? o.jacket : SKIN), 0, -0.12, 0);
-    if (o.jacket) put(el, tmesh(G.cyl(0.03, 0.04, 0.05), SKIN), 0, -0.235, 0);
+    if (o.jacket) {
+      put(el, tmesh(limbGeo(0.055, 0.05, 0.17), o.jacket), 0, -0.1, 0);
+      put(el, tmesh(G.cyl(0.054, 0.056, 0.035, 18), o.jacket, { outline: 0.7 }), 0, -0.2, 0); // cuff
+      put(el, tmesh(limbGeo(0.033, 0.031, 0.05), SKIN, { outline: 0.6 }), 0, -0.235, 0);
+    } else put(el, tmesh(limbGeo(0.042, 0.031, 0.2, 0.004), SKIN), 0, -0.125, 0);
     const hand = piv(el, 0, -0.27, 0);
-    put(hand, tmesh(G.sphere(0.05, 18, 14), SKIN), 0, -0.01, 0, 0, 0, 0, 0.8, 1.05, 0.7);
-    put(hand, tmesh(G.capsule(0.018, 0.03), SKIN), -s * 0.04, 0.01, 0.015, 0, 0, s * 0.6);
-    if (o.watch && s < 0) put(el, tmesh(G.torus(0.045, 0.011), '#5e3020', { outline: 0.5 }), 0, -0.2, 0, Math.PI / 2);
+    // palm (thickness along x, width along z): palm centre = the hand pivot, so reach() lands the palm on the target
+    const hg = piv(hand, 0, 0, 0); hg.scale.setScalar(1.15); // Zelva hands are big (~0.55 head)
+    put(hg, tmesh(rbox(0.036, 0.085, 0.078, 0.016), SKIN, { outline: 0.75 }), 0, -0.012, 0);
+    inkLine(hg, [s * 0.019, -0.038, 0.03], [s * 0.019, -0.042, -0.03], 0.0018); // knuckle line on the back
+    const fingers = [];
+    const fz = [0.027, 0.009, -0.009, -0.026], fl = [0.038, 0.041, 0.039, 0.031];
+    for (let f = 0; f < 4; f++) {
+      const k1 = piv(hg, 0, -0.052, fz[f]);
+      const r = f === 3 ? 0.0105 : 0.0122, l1 = fl[f], l2 = fl[f] * 0.82;
+      put(k1, tmesh(G.capsule(r, l1 - r), SKIN, { outline: 0.5 }), 0, -l1 / 2, 0);
+      const k2 = piv(k1, 0, -l1, 0);
+      put(k2, tmesh(G.capsule(r * 0.94, l2 - r), SKIN, { outline: 0.5 }), 0, -l2 / 2, 0);
+      put(k2, tmesh(G.sphere(0.0085, 10, 8), nailCol, { outline: 0.3 }), s * r * 0.85, -l2 + 0.012, 0, 0, 0, 0, 0.35, 1.0, 0.85); // nail on the back
+      fingers.push({ k1, k2 });
+    }
+    // thumb: from the front-inner corner of the palm, pointing forward-down
+    const t1 = piv(hg, -s * 0.012, -0.005, 0.036); t1.rotation.set(-0.75, 0, 0);
+    put(t1, tmesh(G.capsule(0.0135, 0.022), SKIN, { outline: 0.5 }), 0, -0.022, 0);
+    const t2 = piv(t1, 0, -0.042, 0);
+    put(t2, tmesh(G.capsule(0.0125, 0.016), SKIN, { outline: 0.5 }), 0, -0.016, 0);
+    put(t2, tmesh(G.sphere(0.008, 10, 8), nailCol, { outline: 0.3 }), s * 0.01, -0.022, 0.004, 0, 0, 0, 0.35, 1.0, 0.85);
+    if (o.watch && s < 0) put(el, tmesh(G.torus(0.037, 0.01), '#5e3020', { outline: 0.5 }), 0, -0.215, 0, Math.PI / 2);
     if (o.bandage && s > 0) for (let i = 0; i < 3; i++) put(el, tmesh(G.torus(0.046, 0.016), '#f4efe6', { outline: 0.5 }), 0, -0.07 - i * 0.05, 0, Math.PI / 2 + (i - 1) * 0.15);
-    arms.push({ sh, el, hand });
+    arms.push({ sh, el, hand, fingers, t1, t2, s });
   }
   let briefcase = null;
   if (o.briefcase) {
@@ -278,7 +379,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   const state = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0,
-    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, ikR: 0, ikL: 0, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
+    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, ikR: 0, ikL: 0, handR: null, handL: null, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
 
   function apply() {
     const e = state, ph = e.walk * Math.PI * 2, a = e.walkAmt;
@@ -304,6 +405,12 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       const cross = (i ? e.ikL : e.ikR) ? crossIn : Math.min(crossIn, 0.08 + Math.max(0, raise) * 0.7);
       A.sh.rotation.z = sg * (0.13 + e.shock * 0.35 + (o.longSkirt || o.skirt ? 0.03 : 0)) + (i ? -cross : cross);
       A.el.rotation.x = -0.15 - elb - a * 0.25 - e.sit * 0.6;
+      // hand pose: given (handR/handL), else a grip when the arm reaches/holds (IK or briefcase), else relaxed
+      const pn = (i ? e.handL : e.handR) || ((i ? e.ikL : e.ikR) || (i === 1 && briefcase) ? 'grip' : 'relax');
+      const P = HAND_POSES[pn] || HAND_POSES.relax, s = A.s;
+      A.fingers.forEach((F, f) => { F.k1.rotation.set((f - 1.5) * 0.1 * (P.spread || 0), 0, -s * P.f[f][0]); F.k2.rotation.z = -s * P.f[f][1]; });
+      A.t1.rotation.set(-0.75 + P.t[0] * 0.25, 0, -s * P.t[0] * 0.95);
+      A.t2.rotation.set(0, 0, -s * P.t[1]);
     });
     head.rotation.set(-e.pitch * 0.55, e.yaw * 0.6, e.roll);
     const open = Math.max(0.02, e.eyeOpen * (1 - e.blink));
