@@ -390,7 +390,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       put3(bq); apply();
       if (best > tol && !quiet && (globalThis.__reachWarn = (globalThis.__reachWarn || 0) + 1) < 40) {
         const sh = new THREE.Vector3(); arms[side === 'R' ? 0 : 1].sh.getWorldPosition(sh);
-        console.warn(`reach ${preset} ${side} misses by ${best.toFixed(3)} m (shoulder-target ${sh.distanceTo(target).toFixed(2)} m, arm 0.54)`);
+        console.warn(`reach ${preset} ${side} misses by ${best.toFixed(3)} m (shoulder-target ${sh.distanceTo(target).toFixed(2)} m, arm 0.54 x scale) t=${globalThis.__renderT ?? '?'}`);
       }
       return best;
     },

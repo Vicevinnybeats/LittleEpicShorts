@@ -12,6 +12,7 @@ const { init } = await import(`./src/${mod}.js`);
 const ep = new URLSearchParams(location.search).get('words') || '/build/three/voice/words.json';
 const words = await (await fetch(ep)).json();
 const app = await init(document.getElementById('c'), words);
+const r0 = app.renderAt; app.renderAt = (t) => { globalThis.__renderT = +(+t).toFixed(2); return r0(t); }; // warnings (reach misses) name the time
 window.app = app;
 if (!new URLSearchParams(location.search).has('record')) {
   const t0 = performance.now();
