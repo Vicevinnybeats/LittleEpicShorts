@@ -39,6 +39,7 @@ export function makeCarrot({ len = 0.17, r = 0.022, odd = false, top = true } = 
   const g = new THREE.Group();
   const pts = []; const n = 12;
   for (let i = 0; i <= n; i++) { const t = i / n; let w = r * (1 - t) ** 0.8; if (odd) w *= 1 - 0.45 * Math.exp(-(((t - 0.28) / 0.07) ** 2)) + 0.25 * Math.exp(-(((t - 0.55) / 0.15) ** 2)); pts.push(new THREE.Vector2(Math.max(0.0015, w), -t * len)); }
+  pts.reverse(); // bottom to top: outward-facing lathe normals
   const geo = new THREE.LatheGeometry(pts, 14);
   if (odd) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + Math.sin(-y * 22) * 0.008); } geo.computeVertexNormals(); }
   put(g, tmesh(geo, '#e8782a', { outline: 0.35, fog: 0.4 }), 0, 0, 0);
@@ -161,7 +162,7 @@ export function makeKitchen() {
   const xmas = [advent, baking, flourTop];
   const restore = { stove: KI.STOVE.clone() };
   g.userData = {
-    bowl, stove, table, viewW, viewA, pin, advent,
+    bowl, stove, table, viewW, viewA, pin, advent, baking,
     state(st) { // '1995' | 'reno' | '2011'
       const is95 = st === '1995', isR = st === 'reno', is11 = st === '2011';
       xmas.forEach((m) => { m.visible = is95; }); reno.visible = isR; modern.visible = is11; stove.visible = !is11;
@@ -264,7 +265,7 @@ export function makeFarm() {
 // ===================== THE SOIL CUTAWAY (the carrot grows through the ring) =====================
 // A block of garden soil cut open at the front (z = 0.3); the ring lies at SO.RING; grow(k) pushes the carrot down
 // through it; season(winter/summer/autumn) changes the surface.
-export const SO = { RING: V(0.02, -0.14, 0.33), TOP: 0.0 };
+export const SO = { RING: V(0.02, -0.14, 0.35), TOP: 0.0 };
 export function makeSoil() {
   const g = new THREE.Group();
   const face = part(-0.6, -0.6, 0.6, 0.02, 900, (c) => { c.fillStyle = '#4a3624'; c.fillRect(-0.6, -0.6, 1.2, 0.62); const r = rng(13); for (let i = 0; i < 22; i++) { c.fillStyle = ['#5a4430', '#3a2a1c', '#6a5038'][i % 3]; c.fillRect(-0.6, -0.6 + i * 0.03 + r() * 0.01, 1.2, 0.012); } for (let i = 0; i < 300; i++) { c.fillStyle = ['#8a7a6a', '#a89a8a', '#2a1e14', '#6a5a4a'][i % 4]; c.beginPath(); c.ellipse(-0.6 + r() * 1.2, -0.6 + r() * 0.6, 0.004 + r() * 0.012, 0.003 + r() * 0.008, r() * 3, 0, 7); c.fill(); } c.strokeStyle = '#c8b89a'; c.lineWidth = 0.002; for (let i = 0; i < 14; i++) { c.beginPath(); let x = -0.6 + r() * 1.2, y = -0.02; c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 0.06; y -= 0.02 + r() * 0.03; c.lineTo(x, y); } c.stroke(); } }, { fog: 0.3 });
