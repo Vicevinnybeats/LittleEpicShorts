@@ -129,7 +129,7 @@ export async function init(canvasEl, words) {
     () => cam(K.f, V(1.8, 0.2, 2.2), 24, 3.5, V(-0.6, -0.3, -0.5)), { zm: { preset: 'drift' } });
   // "On floating ice that can crack open any night.": night, top-down, the crack splits open between the tents
   shot(29.58, 32.36, 'ice', 'night', (tv, u) => { IU.crack(ease(u)); onIce(shack, C.x + 2.2, C.z + 1.4, -2.4, tv, 1, { ...SHOCK, shock: 0.3, lookY: -0.5 }); K.c = V(C.x + 0.5, 0, C.z); },
-    () => ({ pos: K.c.clone().add(V(0.4, 12, 0.6)), look: K.c, lens: 24, focus: K.c, fstop: 6 }), { zm: { preset: 'topDownSpin' } });
+    () => { const f = face(shack); const l = lv(f, K.c, 0.35); return { pos: l.clone().add(V(1.6, 4.2, 2.4)), look: l, lens: 24, focus: f, fstop: 5 }; }, { zm: { preset: 'topDownSpin' } });
   // ===== "Months later, they climb into three small lifeboats...": the three boats pushing out among the floes
   shot(32.36, 35.38, 'sea', 'grey', (tv, u) => { boatsAt(tv, [[0, 10 - u * 4, 0.1], [-7, 16 - u * 4, 0.05], [6, 20 - u * 4, -0.1]]); K.b = lboats[0].position.clone(); },
     () => cam(K.b, V(8, 4, 12), 24, 6), { zm: { preset: 'craneUp', dist: 20 } });
@@ -142,7 +142,7 @@ export async function init(canvasEl, words) {
   // "But nobody will ever look for them there.": high and wide, the island alone in the grey sea
   shot(39.91, 42.12, 'island', 'grey', (tv) => { crowdAt(EI.HUT.x - 1, EI.h(EI.HUT.x, EI.HUT.z + 5), EI.HUT.z + 5, Math.PI); }, () => cam(V(-4, 4, 4), V(60, 30, 90), 24, 10, V(0, 10, -30)), { zm: { preset: 'craneUp', dist: 120 } });
   // ===== "So Shackleton takes five men...": on the beach before the small boat, five men behind him
-  const beach = (tv, s = {}) => { const y = (x, z) => EI.h(x, z); stand(shack, -1, 9.5, Math.PI - 0.2, tv, 1, { ...CALM, brow: 0.2, ...s }); M.forEach((p, i) => stand(p, -2.6 + i * 1.0, 8.2 - (i % 2) * 0.6, Math.PI + 0.1 * (i - 2), tv, i + 2, CALM)); cairdAt(tv, 0, 15.5, 0.3, 0.2); };
+  const beach = (tv, s = {}) => { const y = (x, z) => EI.h(x, z); stand(shack, -1, 9.5, Math.PI - 0.2, tv, 1, { ...CALM, brow: 0.2, ...s }); M.forEach((p, i) => stand(p, -3.2 + i * 1.1, 11.0 + (i % 2) * 0.5, Math.PI + 0.1 * (i - 2), tv, i + 2, CALM)); cairdAt(tv, 0, 15.5, 0.3, 0.2); };
   shot(42.12, 43.98, 'island', 'grey', (tv) => beach(tv), () => camP(shack, 1.6, 0.4, 0.05, 28, 3), { zm: { preset: 'pushFace' } });
   // "and one tiny boat.": the little boat in the sea under the cliffs
   shot(43.98, 45.52, 'island', 'grey', (tv, u) => { cairdAt(tv, 0, 16 + u * 6, Math.PI + 0.1, 0.35); K.b = caird.position.clone(); }, () => cam(K.b, V(4, 2.4, 7), 24, 6), { zm: { preset: 'pullReveal', dolly: -0.2 } });
@@ -150,7 +150,7 @@ export async function init(canvasEl, words) {
   const wild = (tv, s = {}) => { AMP = 2.6; cairdAt(tv, 0, -tv * 1.5, 0, 2.6); atHelm(tv, s); storm.visible = true; rain.userData.update(tv, caird.position, 0.8); K.b = caird.position.clone(); };
   shot(45.52, 47.52, 'sea', 'storm', (tv) => wild(tv), () => ({ ...cam(K.b, V(9, 2.5, 8), 24, 6, V(0, 1, 0)), shake: 0.003 }), { zm: { preset: 'drift' } });
   // "across the wildest sea on Earth.": Shackleton at the tiller, spray, eyes narrowed
-  shot(47.52, 49.37, 'sea', 'storm', (tv) => wild(tv, { eyeOpen: 0.6, brow: 0.4 }), () => camP(shack, 1.2, 0.35, 0.1, 28, 2.6), { zm: { preset: 'pushFace' } });
+  shot(47.52, 49.37, 'sea', 'storm', (tv) => wild(tv, { eyeOpen: 0.6, brow: 0.4 }), () => camP(shack, 1.1, -0.4, 0.15, 28, 2.6), { zm: { preset: 'pushFace' } });
   // "Sixteen days.": the light runs day - dusk - night - day while the boat sails on
   const daysL = (tv) => (tv < 49.7 ? 'grey' : tv < 50.0 ? 'dusk' : tv < 50.3 ? 'moon' : 'grey');
   shot(49.37, 50.57, 'sea', daysL, (tv) => { AMP = 1.2; cairdAt(tv, 0, -tv * 1.5, 0, 1.2); atHelm(tv); K.b = caird.position.clone(); }, () => cam(K.b, V(-6, 4, 9), 24, 6), { zm: { preset: 'craneUp', dist: 18 } });
@@ -190,11 +190,11 @@ export async function init(canvasEl, words) {
   // "Three kilometres deep.": straight down from high above, the ship small in the dark
   shot(72.44, 73.8, 'deep', 'deep', (tv) => { subAt(V(4, 9, 14), 0.1); }, () => cam(V(0, 0, 0), V(6, 34, 10), 24, 10), { zm: { preset: 'craneUp', dist: 20 } });
   // "Almost perfect.": along the deck in the lamp light: the wheel, the rail
-  shot(73.8, 74.94, 'deep', 'deep', (tv) => { subAt(DU.wreck.localToWorld(V(3, 6, 20)), 2.6); }, () => { const w = DU.wreck.localToWorld(V(0, EN.DECK_Y + 2.5, 16.6)); return cam(w, V(4, 1.6, 4), 24, 3.5); }, { zm: { preset: 'drift' } });
+  shot(73.8, 74.94, 'deep', 'deep', (tv) => { subAt(DU.wreck.localToWorld(V(-4, EN.DECK_Y + 5, 9)), 2.6); }, () => { const w = DU.wreck.localToWorld(V(0, EN.DECK_Y + 2.5, 16.6)); return cam(w, V(4, 1.6, 4), 24, 3.5); }, { zm: { preset: 'drift' } });
   // "Her name still on the back.": the stern, the letters in the light
   shot(74.94, 76.56, 'deep', 'deep', (tv) => { subAt(DU.wreck.localToWorld(V(-2, EN.DECK_Y, EN.L / 2 + 6)), 0.3); }, () => { const n = DU.wreck.localToWorld(V(0, EN.DECK_Y - 0.3, EN.L / 2)); const p = DU.wreck.localToWorld(V(1.2, EN.DECK_Y + 0.2, EN.L / 2 + 6.5)); return { pos: p, look: n, lens: 26, focus: n, fstop: 4 }; }, { zm: { preset: 'pushFace' } });
   // "Would you have followed him? Tell me below.": Shackleton on the ice by his ship, looking at us
-  shot(76.56, 78.24, 'ice', 'polar', (tv) => { shipIce(0); onIce(shack, 9.5, 12, Math.PI + 0.8, tv, 1, { ...CALM, mouth: 'line', brow: 0.1 }); K.face = face(shack); }, () => camP(shack, 1.3, 0.25, 0.05, 30, 2.6), { zm: { preset: 'pushFace' } });
+  shot(76.56, 78.24, 'ice', 'polar', (tv) => { shipIce(0); onIce(shack, -3, 25, 0.2, tv, 1, { ...CALM, mouth: 'line', brow: 0.1 }); K.face = face(shack); }, () => camP(shack, 1.3, 0.25, 0.05, 30, 2.6), { zm: { preset: 'pushFace' } });
   // ===== LOOP "Because this is the true story of...": back to the crushing ice
   shot(78.24, 81.2, 'ice', 'grey', (tv, u) => crush(tv, 0.55 + 0.1 * u), () => ({ pos: ship.localToWorld(V(EN.B / 2 + 9, 1.6, 4)), look: ship.localToWorld(V(EN.B / 2, 1.8, -4)), lens: 22, focus: ship.localToWorld(V(EN.B / 2, 1.8, -4)), fstop: 6, shake: 0.003 }), { zm: { preset: 'rushAtLens' } });
 
