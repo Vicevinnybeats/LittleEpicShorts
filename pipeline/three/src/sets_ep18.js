@@ -55,7 +55,7 @@ export function makeOneEleven({ ol = 2, fog = 0.3 } = {}) {
   const bits = []; for (let i = 0; i < 2; i++) { const b = tmesh(rbox(0.34, 0.4, 0.03, 0.02), '#3a4652', { outline: 0.6, fog }); g.add(b); bits.push(b); }
   const doBurst = (k) => {
     burst.visible = k > 0.001 && k < 1; bits.forEach((b) => (b.visible = k > 0.001 && k < 1));
-    burst.children.forEach((m) => { const o = m.userData.o; m.position.copy(HOLE).add(V(o.x * (0.4 + k * 2), o.y * (0.5 + k * 3), o.z + k * 9 + o.y * k * 3)); m.scale.setScalar(0.12 + k * 0.5); });
+    burst.children.forEach((m) => { const o = m.userData.o; m.position.copy(HOLE).addScaledVector(HOLE_N, (0.3 + o.y * 2.2) * Math.min(1, k * 3)).add(V(o.x * (0.3 + k * 1.5), 0, k * k * 7 * (0.5 + o.y))); m.scale.setScalar(0.1 + k * 0.4); });
     bits.forEach((b, i) => { b.position.copy(HOLE).add(V(-0.2 - i * 0.5 * k, 0.3 + k * (2.5 + i), k * (6 + i * 3))); b.rotation.set(k * 7 + i, k * 5, k * 3 * (i ? -1 : 1)); });
   };
   doBurst(0);
@@ -244,7 +244,7 @@ export function makeBolts18() {
     b.add(tinst(G.cyl(1, 1, 1, 14), '#9aa2aa', th, null, { outline: 0 }));
     return b;
   };
-  const thin = bolt(0.0034 * 0.86, 0.05, -0.022), good = bolt(0.0034, 0.05, 0.022);
+  const thin = bolt(0.0034 * 0.8, 0.05, -0.022), good = bolt(0.0034, 0.05, 0.022);
   return Object.assign(g, { userData: { thin, good } });
 }
 
