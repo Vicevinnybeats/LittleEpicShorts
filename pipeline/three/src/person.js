@@ -425,11 +425,13 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     });
     if (hatG) { hatG.visible = !e.hatOff; }
     if (helmG) helmG.visible = e.helmet > 0.5;
-    mLine.visible = e.mouth === 'line'; mO.visible = e.mouth === 'o'; mOpen.visible = e.mouth === 'open';
+    mLine.visible = e.mouth === 'line' || e.mouth === 'flat'; mO.visible = e.mouth === 'o'; mOpen.visible = e.mouth === 'open';
+    // 'flat': the mouth arc turned over and flattened (a set, worried mouth instead of the default smile)
+    if (e.mouth === 'flat') { mLine.rotation.z = Math.PI * 0.15; mLine.position.y = -0.03; mLine.scale.set(1.1, 0.45, 1); } else { mLine.rotation.z = Math.PI * 1.15; mLine.position.y = 0.012; mLine.scale.set(1, 1, 1); }
     const talk = e.talk > 0 ? (0.5 + 0.5 * Math.sin(e.talk * 40)) : 0;
     mO.scale.set(1 + e.mouthOpen * 0.3, 1.2 + e.mouthOpen * 0.9, 0.4);
     mOpen.scale.set(1, 0.6 + e.mouthOpen * 0.8 + talk * 0.4, 1);
-    if (e.talk > 0 && e.mouth === 'line') { mLine.visible = talk < 0.5; mOpen.visible = talk >= 0.5; mOpen.scale.y = 0.5 + talk * 0.4; }
+    if (e.talk > 0 && (e.mouth === 'line' || e.mouth === 'flat')) { mLine.visible = talk < 0.5; mOpen.visible = talk >= 0.5; mOpen.scale.y = 0.5 + talk * 0.4; }
   }
   // commercial diving helmet (yellow shell, dark faceplate, lamp) + back tank; shown with state.helmet
   let helmG = null, tankG = null;
