@@ -88,7 +88,7 @@ export async function init(canvasEl, words) {
   if (cur.length) chunks.push(cur);
   const capChunks = chunks.map((c, i) => ({ text: c.map((w) => w.w).join(' '), s: c[0].s + O, e: Math.min((chunks[i + 1] ? chunks[i + 1][0].s : c[c.length - 1].e + 0.6) + O, c[c.length - 1].e + O + 0.9) }));
   const CARDS = [
-    [2.4, 3.3, 'TITANIC'], [4.2, 5.6, 'NOT THE ONLY ONE'], [7.6, 10.2, 'ARGENTINA, 1887'], [14.1, 15.5, '1911'], [16.0, 18.7, 'OLYMPIC'],
+    [0.75, 1.65, 'TITANIC'], [4.2, 5.6, 'NOT THE ONLY ONE'], [7.6, 10.2, 'ARGENTINA, 1887'], [14.1, 15.5, '1911'], [16.0, 18.7, 'OLYMPIC'],
     [20.4, 21.7, 'HMS HAWKE'], [23.6, 25.3, 'STILL AFLOAT'], [27.2, 28.9, 'APRIL 1912'], [32.1, 33.3, 'TITANIC'], [33.4, 34.6, '4 NIGHTS LATER'],
     [43.6, 45.4, 'CARPATHIA'], [49.3, 50.8, 'WORLD WAR I'], [53.1, 55.5, 'BRITANNIC'], [55.6, 57.1, 'NOVEMBER 1916'], [58.9, 61.3, 'UNDER AN HOUR'],
     [70.8, 71.9, '3 SISTER SHIPS'], [71.9, 73.0, '3 DISASTERS'], [76.3, 78.5, 'MISS UNSINKABLE'], [79.1, 79.7, 'LUCK?'], [79.8, 80.8, 'MIRACLE?'],
