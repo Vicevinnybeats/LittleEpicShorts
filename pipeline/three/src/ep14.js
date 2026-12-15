@@ -84,6 +84,23 @@ export async function init(canvasEl, words) {
   const son2 = makePerson('dadW', { shirt: '#3a6a5a', jacket: null, hair: '#8a6a40', age: 0.0 });
   const PEOPLE = { mike, mikeD, mikeG, mike01, mate, wife, son1, son2 };
   Object.values(PEOPLE).forEach((p) => { p.root.rotation.order = 'YXZ'; scene.add(p.root); });
+  // hands REALLY touch: every reach() of this frame is remembered per person; when a hand cannot land on its target,
+  // the whole person is moved by the miss (a few cm) and all of that frame's hands are solved again, so no grip floats.
+  Object.values(PEOPLE).forEach((p) => {
+    const solve = p.reach.bind(p); p.touches = [];
+    p.reach = (side, target, o = {}) => {
+      const T = p.touches.filter((x) => x[0] !== side); T.push([side, target.clone()]); p.touches = T;
+      let e = 0;
+      for (let it = 0; it < 8; it++) {
+        const d = V(0, 0, 0); let n = 0; e = 0;
+        for (const [sd, tg] of T) { const m = solve(sd, tg, { quiet: true }); e = Math.max(e, m); if (m > 0.012) { d.add(tg.clone().sub(p.point('hand' + sd))); n++; } }
+        if (!n) break;
+        p.root.position.addScaledVector(d, 1 / T.length); p.root.updateMatrixWorld(true);
+      }
+      if (e > 0.012 && !o.quiet) console.warn(`reach ${side} still misses by ${e.toFixed(3)} m t=${globalThis.__renderT}`);
+      return e;
+    };
+  });
   const DEF = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0, mouth: 'line', mouthOpen: 0, sit: 0, knee: null, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, shock: 0, bodyYaw: 0, hunch: 0, noBrows: 0, hatOff: 0, handR: null, handL: null, scuba: 1, hood: 1 };
   let GROUND = () => 0;
   const place = (p, x, y, z, ry = 0) => { p.root.visible = true; p.root.position.set(x, y + GROUND(x, z), z); p.root.rotation.set(0, ry, 0); };
@@ -404,7 +421,7 @@ export async function init(canvasEl, words) {
     const sh = S[si];
     const u = clamp01((tv - Math.max(sh.s, -O)) / (sh.e - Math.max(sh.s, -O)));
     Object.values(SETS).forEach((g) => { g.visible = false; }); SETS[sh.set].visible = true;
-    Object.values(PEOPLE).forEach((p) => { p.root.visible = false; p.root.position.y = 0; p.set({ ...DEF }); });
+    Object.values(PEOPLE).forEach((p) => { p.root.visible = false; p.root.position.y = 0; p.touches = []; p.set({ ...DEF }); });
     PROPS.forEach((p) => { p.visible = false; });
     beam.material.opacity = 0.16; MU.squeeze(0); MU.open(0);
     for (const oc of [BU.ocean, HU.ocean]) { oc.userData.u.uTime.value = tv; oc.userData.u.uAmp.value = 0.4; }
