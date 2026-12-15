@@ -396,7 +396,7 @@ export async function init(canvasEl, words) {
   // "Because this is the true story of...": back down on the bottom, blending into the hook framing (loop)
   const ENDK0 = 75.78;
   shot(75.78, DURATION - O + 0.01, 'sea', 'sea', (tv) => hookCast(tv),
-    (tv) => { const h = hookCam(), w = ease(clamp01((tv - ENDK0) / 1.6)); const f = face(mike); const a = { pos: f.clone().add(V(4, 1.2, 6)), look: f.clone().add(V(-1, 1.2, -1)) }; return { pos: lv(a.pos, h.pos, w), look: lv(a.look, h.look, w), lens: lerp(18, 20, w), focus: f, fstop: 3.2 }; }, { zm: 'still' });
+    (tv) => { const h = hookCam(), w = ease(clamp01((tv - ENDK0) / 1.6)); const f = face(mike); const d = h.pos.clone().sub(h.look).setY(0).normalize(); const a = { pos: h.pos.clone().addScaledVector(d, 5).add(V(0, 1.4, 0)), look: h.look.clone().add(V(0, 0.4, 0)) }; /* pull back along the hook line so the move never crosses the whale */ return { pos: lv(a.pos, h.pos, w), look: lv(a.look, h.look, w), lens: lerp(18, 20, w), focus: f, fstop: 3.2 }; }, { zm: 'still' });
 
   const CUTS = S.slice(1).map((s) => s.s + O);
   const tmp = new THREE.Vector3();
