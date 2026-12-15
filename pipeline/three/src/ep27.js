@@ -234,7 +234,7 @@ export async function init(canvasEl, words) {
     () => { const f = fwdOf(beck), r = rightOf(beck); return camAt(K.c.clone().addScaledVector(f, 1.6).addScaledVector(r, 1.1).add(V(0, 0.25, 0)), K.c.clone().add(V(0, 0.2, 0)), 22, 3.2, K.c, { shake: 0.003 }); }, { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
   // "He falls in the snow...": down to his knees, then forward onto his hands
   shot(36.06, 37.6, 'col', 'storm', (tv, u) => {
-    camp(tv, 1); ctx.GROUND = gSC; const k = ease(clamp01(u * 1.6)), k2 = ease(clamp01((u - 0.55) / 0.45));
+    camp(tv, 1); ctx.GROUND = gSC; const k = ease(clamp01(u * 2.2)), k2 = ease(clamp01((u - 0.3) / 0.55));
     const P = V(1.2, 0, 0.6); place(beck, P.x, -0.25 * k, P.z, 2.2); beck.set({ blink: 0, ...TENSE, worry: 0.9, eyeOpen: 0.3, sit: 0.55 * k, knee: 1.05 * k, hunch: 0.3 * k + 0.4 * k2 });
     beck.root.rotation.set(0.7 * k2, 2.2, 0); beck.root.updateMatrixWorld(true);
     const f = fwdOf(beck), c = beck.point('chest'); beck.set({ handR: 'open', handL: 'open' });

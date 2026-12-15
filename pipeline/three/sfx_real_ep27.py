@@ -23,9 +23,9 @@ SETS.sort()
 
 m = Mix(DUR, seed=27)
 # ---- real recordings (Openverse CC0/PD), each with an earshot fallback ----
-gale = ovx('blizzard wind', fallback=es('wind/gale', seed=27)).lp(6000)
-heliRec = ovx('helicopter', fallback=es('helicopter/rotor', seed=27)).lp(6000)
-clockRec = ovx('clock ticking', fallback=es('clock/ticktock', seed=27)).lp(6000)
+gale = ovx('blizzard wind', id='915dead1-c329-4f8d-8cfa-c696b8422db3', fallback=es('wind/gale', seed=27)).lp(6000)
+heliRec = ovx('helicopter', id='e4c52a93-1d40-44e5-acab-c8cf722987e6', fallback=es('helicopter/rotor', seed=27)).lp(6000)
+clockRec = ovx('clock ticking', id='e145fc8d-5502-48c2-9046-4cc8431d5e12', fallback=es('clock/ticktock', seed=27)).lp(6000)
 # ---- earshot ----
 mount = es('wind/mountain', seed=27)
 windHi = es('wind/open', seed=28).hp(300)
