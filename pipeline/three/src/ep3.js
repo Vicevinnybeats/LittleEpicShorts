@@ -11,7 +11,7 @@ import { makePost } from './post.js';
 import { makePerson } from './person.js';
 import { LIGHT_U } from './toon.js';
 import { makeSky2 } from './sets_ep2.js';
-import { makeSeaSet, makeDeck, makeCorridor, makeDock, makeWard, makePampas, makeMapDesk3, makeUnder, seaY, atl, PLACES, floatBoat, oceanHoles } from './sets_ep3.js';
+import { makeSeaSet, makeBigBerg, makeDeck, makeCorridor, makeDock, makeWard, makePampas, makeMapDesk3, makeUnder, seaY, atl, PLACES, floatBoat, oceanHoles } from './sets_ep3.js';
 
 const W = 1080, H = 1920;
 const O = 0.3;
@@ -50,6 +50,9 @@ export async function init(canvasEl, words) {
 
   // ---------- sets ----------
   const sea = makeSeaSet(); scene.add(sea.group);
+  // QA 2026-12-15: real-size icebergs (makeIceberg's lumps were pebble-size): same places, makeBigBerg shapes
+  { const old = sea.bergs.children.slice(); old.forEach((o) => sea.bergs.remove(o)); sea.berg = makeBigBerg(3, 24); sea.bergs.add(sea.berg);
+    old.slice(1).forEach((o, i) => { const b = makeBigBerg(10 + i, 12 + (i % 3) * 10, 4); b.position.copy(o.position); sea.bergs.add(b); }); }
   const deck = makeDeck(); scene.add(deck.group);
   const corr = makeCorridor(); scene.add(corr.group);
   const dock = makeDock(); scene.add(dock.group);
@@ -218,7 +221,7 @@ export async function init(canvasEl, words) {
   shot(33.35, 34.65, 'sea', 'night', (tv, u) => { sail(L, 0, 40, 10, tv - 33.35); setNight(true); props(L, tv); sea.wake.visible = true; sea.wake.position.copy(L.position); },
     (tv, u) => { const p = L.position; return { pos: p.clone().add(V(lerp(220, 200, u), 30, lerp(-230, -190, u))), look: p.clone().add(V(0, 15, -20)), lens: 30, focus: p, fstop: 11 }; });
   // 16 "it hits an iceberg.": the iceberg looms at the bow, scrape + ice chunks + shake
-  shot(34.65, 36.45, 'sea', 'night', (tv, u) => { sail(L, 0, 40, 10, tv - 33.35); setNight(true); props(L, tv); sea.berg.visible = true; sea.berg.position.set(28, 0, L.position.z - 90 + 30 * u); sea.berg.rotation.y = 0.6; sea.splash.visible = tv > 35.2; const b = clamp01((tv - 35.2) / 1.2); sea.splash.children.forEach((m) => { m.position.copy(L.position).add(V(16, 0, -100)).add(m.userData.o.clone().multiplyScalar(3 + b * 8)).add(V(0, b * 4 - b * b * 4, 0)); m.scale.setScalar(1 + b * 2); }); },
+  shot(34.65, 36.45, 'sea', 'night', (tv, u) => { sail(L, 0, 40, 10, tv - 33.35); setNight(true); props(L, tv); sea.bergs.visible = true; sea.berg.visible = true; sea.berg.position.set(29, 0, L.position.z - 104 + 14 * u); /* QA: bergs group shown (it was hidden, so only the ice-chunk splash showed); berg at the bow beside the splash, x 28 -> 29, z -90+30u -> -104+14u */ sea.berg.rotation.y = 0.6; sea.splash.visible = tv > 35.2; const b = clamp01((tv - 35.2) / 1.2); sea.splash.children.forEach((m) => { m.position.copy(L.position).add(V(16, 0, -100)).add(m.userData.o.clone().multiplyScalar(3 + b * 8)).add(V(0, b * 4 - b * b * 4, 0)); m.scale.setScalar(0.35 + b * 0.6); }); }, /* QA: smaller ice chunks (they read as a pile of balls) */
     (tv, u) => { const p = L.position; return { pos: p.clone().add(V(lerp(60, 50, u), lerp(6, 9, u), -180)), look: p.clone().add(V(14, 14, -100)), lens: 28, focus: p.clone().add(V(20, 10, -100)), fstop: 5.6, shake: bump(tv, 35.3, 0.6) * 0.05 + 0.004 }; });
   // 17 "Violet is ordered into a lifeboat.": boat deck at night, an officer points, she steps toward the boat
   shot(36.45, 38.55, 'deck', 'night', (tv, u) => { place(off, 2.5, 0, 0.6, -Math.PI / 2 - 0.4); off.set({ armR: 1.6, elbowR: 0.1, crossR: -0.5, mouth: 'open', talk: tv, lookX: 0.3, brow: 0.4 }); const k = ease(u); place(vioC, lerp(0.3, 1.5, k), 0, lerp(-0.6, -0.1, k), Math.PI / 2 + 0.4); vioC.set({ walk: tv * 5, walkAmt: 0.7 * (1 - k * 0.6), lookX: -0.2, lookY: 0.1, eyeOpen: 1.15, worry: 0.6, brow: 0.3, blink: blinkAt(tv, 1) }); deckPeople(tv, 'night'); },

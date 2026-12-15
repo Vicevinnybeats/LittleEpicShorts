@@ -398,7 +398,7 @@ export async function init(canvasEl, words) {
   // ===== "And the twist?": the empty cabin, water on the floor, Sully in the aisle
   const sinkCab = (tv, k) => { cab.pax.forEach((m) => { m.visible = false; }); water.visible = true; water.position.y = lerp(0.12, 0.42, k) + 0.01 * Math.sin(tv * 2); };
   const sullyAisle = (tv, z, ry, s = {}, hands = true) => { const p = C(-0.03, 0, z); place(sully, p.x, p.y, p.z, ry); sully.set({ ...CALM, blink: blinkAt(tv, 1), armR: 0.4, elbowR: 0.6, armL: 0.4, elbowL: 0.6, ...s });
-    if (hands) { const fw = Math.cos(ry) > 0 ? 1 : -1; const row = Math.round((0.42 - z - 0.2 * fw) / 0.85); const zr = 0.42 - 0.85 * row; sully.reach('R', C(fw > 0 ? -0.42 : 0.35, 1.13, zr)); sully.reach('L', C(fw > 0 ? 0.35 : -0.42, 1.13, zr)); } };
+    if (hands) { const fw = Math.cos(ry) > 0 ? 1 : -1; const row = Math.round((0.42 - z - 0.2 * fw) / 0.85); const zr = 0.42 - 0.85 * row; if (sully.reach('R', C(fw > 0 ? -0.42 : 0.35, 1.13, zr), { quiet: true }) > 0.03) sully.set({ armR: 0.4, elbowR: 0.6, crossR: 0 }); if (sully.reach('L', C(fw > 0 ? 0.35 : -0.42, 1.13, zr), { quiet: true }) > 0.03) sully.set({ armL: 0.4, elbowL: 0.6, crossL: 0 }); } }; // QA 2026-12-15: a hand that cannot reach the seat back hangs relaxed (was hovering 5-11 cm off it)
   shot(72.56, 73.78, 'cabin', 'sink', (tv, u) => { sinkCab(tv, 0.2); sullyAisle(tv, -9.4, 0, { lookX: 0.2 }, false); },
     (tv, u) => { const f = face(sully); return { pos: C(0.1, 1.5, -6.4), look: f.clone().add(V(0, -0.2, 0)), lens: 24, focus: f, fstop: 3.2 }; }, { zm: { preset: 'drift' } });
   // "Before he leaves, Sully": at the front galley, he looks back down the empty aisle

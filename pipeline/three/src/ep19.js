@@ -72,8 +72,8 @@ export async function init(canvasEl, words) {
   const c2 = ctx.person('c2', 'cook', {});
   const rep = ctx.person('rep', 'reporter', {});
   const tan = { skin: '#b07850', skinD: '#8e5e3c' };
-  const f1 = ctx.person('f1', 'farmer', { ...tan, shirt: '#e8dcc0', apron: null, fedora: null, straw: '#d8c08a', trousers: '#3e5a7a' });
-  const f2 = ctx.person('f2', 'villager2', { ...tan, jacket: null, shirt: '#6a8aa0', scarf: null, flatcap: null, hair: '#1a1416' });
+  const f1 = ctx.person('f1', 'farmer', { ...tan, shirt: '#e8dcc0', apron: null, fedora: '#d8c08a', straw: true, trousers: '#3e5a7a' });
+  const f2 = ctx.person('f2', 'villager2', { ...tan, jacket: null, shirt: '#6a8aa0', scarf: null, flatcap: null, fedora: '#c8b080', straw: true, hair: '#1a1416' });
   const f3 = ctx.person('f3', 'crew', { ...tan, shirt: '#c8885a', trousers: '#4a4a52', jacket: null, hair: '#2a2024' });
 
   // ---------- helpers ----------
@@ -138,7 +138,7 @@ export async function init(canvasEl, words) {
     () => ({ ...cam(V(0, 10, -200), V(150, 8, 160), 24, 10), flashWhite: K.k * 0.45, shake: 0.004 * K.k }), { zm: { preset: 'crashFace', push: 0.35 } });
   // "The ship goes down": the deck leans, he holds on to the rail
   shot(19.7, 21.1, 'deck', 'grey', (tv, u) => atRail(lim, 4.5, tv, { ...SHOCK, lookY: -0.1 }),
-    () => ({ ...cam(face(lim), V(-2.4, 0.4, 2.6), 22, 3.5, V(0.6, -0.2, 0)), roll: -0.08 - 0.1 * u, shake: 0.002 }), { zm: { preset: 'drift' } });
+    (tv, u) => ({ ...cam(face(lim), V(-2.4, 0.4, 2.6), 22, 3.5, V(0.6, -0.2, 0)), roll: -0.08 - 0.1 * u, shake: 0.002 }), { zm: { preset: 'drift' } });
   // "in about two minutes.": wide, the ship slides under bow first
   shot(21.1, 22.45, 'sea', 'grey', (tv, u) => shipAt(0, -200, 1.2, 0.2 + 0.5 * u, tv),
     () => cam(V(0, 4, -200), V(140, 22, 150), 24, 10), { zm: { preset: 'pullReveal', dolly: -0.2 } });

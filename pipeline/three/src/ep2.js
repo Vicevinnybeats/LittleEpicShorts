@@ -162,7 +162,7 @@ export async function init(canvasEl, words) {
   }
   const tailWorld = () => { jet.updateMatrixWorld(true); return jet.userData.tail.localToWorld(V(0, 0, 9)); };
   // Vesna lying in the hospital bed (face up, head on the pillow)
-  const lieBed = (p, tv) => { place(p, -0.6, 0.72, 0.62, 0, -Math.PI / 2); p.set({ eyeOpen: 0, armR: 0, armL: 0, blink: 0 }); hosp.blanket.position.set(0, 0.84, 0.5); }; // QA 2026-12-15: blanket rests on her (was 0.95: floating slab, hands and feet poking out under it)
+  const lieBed = (p, tv) => { place(p, -0.6, 0.72, 0.62, 0, -Math.PI / 2); p.set({ eyeOpen: 0, armR: 0, armL: 0, blink: 0 }); hosp.blanket.position.set(0, 0.82, 0.5); hosp.blanket.scale.set(1, 2.6, 1); }; // QA 2026-12-15: the blanket is a duvet block from the mattress (0.69) to over her toes (0.95), so nothing shows under it (was a thin slab at 0.95: floating, hands and feet poking out under it)
   // seated Vesna (crew desk)
   const deskSit = (tv) => { place(ves, 1.6, 0.02, 0.18, Math.PI + 0.2); ves.set({ sit: 1, armR: 1.0, elbowR: 0.6, armL: 1.0, elbowL: 0.6, blink: blinkAt(tv, 3), eyeOpen: 0.95 }); };
   const hillY = (x, z) => hill.slope(x, z);
@@ -393,7 +393,7 @@ export async function init(canvasEl, words) {
     hill.snowPuffs.forEach((m) => (m.visible = false)); hill.amb.visible = false; hill.coat.visible = false; hill.bag.visible = false; hill.wreckG.visible = false;
     hill.near.forEach((t2) => (t2.rotation.z = 0));
     cabin.pax.forEach((p) => (p.visible = true)); cabin.alarm.visible = false; cabin.cart.position.set(0, 0, -0.5); cabin.cart.rotation.y = 0;
-    hosp.blanket.position.set(0, 0.74, 0.3); hosp.nurse.position.set(1.9, 0, 1.4); hosp.nurse.rotation.y = -2.4; hosp.nurse.userData.arms.forEach((a, i) => { a.rotation.set(0, 0, (i ? -1 : 1) * 0.1); });
+    hosp.blanket.position.set(0, 0.74, 0.3); hosp.blanket.scale.set(1, 1, 1); hosp.nurse.position.set(1.9, 0, 1.4); hosp.nurse.rotation.y = -2.4; hosp.nurse.userData.arms.forEach((a, i) => { a.rotation.set(0, 0, (i ? -1 : 1) * 0.1); });
     apron.sign.visible = true;
     applyLight(sh.light, sh);
     sh.cast(tv, u);

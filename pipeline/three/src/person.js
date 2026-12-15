@@ -127,6 +127,13 @@ export const PRESETS = {
   // Day 12: Chilean miners (plain work clothes, boots, plain hard hats with a cap lamp: no company logos)
   miner: { shirt: '#7a8a96', trousers: '#3e4048', shoes: '#3a2a1e', boots: true, hair: '#2a2426', jacket: null, hardhat: '#ece6d6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3, skin: '#c8906a', skinD: '#a8745a' },
   rescuer: { shirt: '#d9682a', trousers: '#d9682a', shoes: '#2a1f1c', boots: true, hair: '#2a2426', jacket: '#d9682a', hardhat: '#f2f0ea', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.35, skin: '#c8906a', skinD: '#a8745a' },
+  // Day 18: BA 5390 crew, 1990 (plain uniforms: no wings, no badges, no airline marks)
+  lancaster: { shirt: '#f2f0ea', trousers: '#1d2433', shoes: '#14121a', hair: '#3a2a22', jacket: null, tie: '#1d2433', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.35 },
+  lancasterJacket: { shirt: '#f2f0ea', trousers: '#1d2433', shoes: '#14121a', hair: '#3a2a22', jacket: '#1d2433', tie: '#1d2433', peaked: '#1d2433', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.4 },
+  atchison: { shirt: '#f2f0ea', trousers: '#1d2433', shoes: '#14121a', hair: '#8a6a4a', jacket: null, tie: '#1d2433', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.3 },
+  ogden: { shirt: '#f2f0ea', trousers: '#262a36', shoes: '#14121a', hair: '#6a4a30', jacket: '#262a36', tie: '#8a2a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3 },
+  steward: { shirt: '#f2f0ea', trousers: '#262a36', shoes: '#14121a', hair: '#2a2220', jacket: '#262a36', tie: '#8a2a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2 },
+  mechanic: { shirt: '#3a4a6a', trousers: '#3a4a6a', shoes: '#2a1f1c', boots: true, hair: '#4a3a2c', jacket: '#3a4a6a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4 },
 };
 
 export function makePerson(preset = 'tsutomu', extra = {}) {

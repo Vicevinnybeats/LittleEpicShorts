@@ -29,6 +29,19 @@ export function rod(parent, r, c, ol = 0.25) {
   m.userData.move = (a, b) => { const d = b.clone().sub(a), L = Math.max(1e-4, d.length()); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / L)); m.scale.set(1, L, 1); };
   return m;
 }
+// merge indexed geometries (each already moved by its matrix) into one
+function merge(parts) {
+  const pos = [], nor = [], idx = []; let off = 0;
+  for (const [geo, m] of parts) { const g = geo.clone().applyMatrix4(m); const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); } const I = g.index; for (let i = 0; i < I.count; i++) idx.push(I.getX(i) + off); off += P.count; }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setIndex(idx); return out;
+}
+// one ant, about 3.4 units long along +z: head, thorax, abdomen, six legs, two feelers (scale it by ~0.006)
+function antGeo() {
+  const P = [[G.sphere(0.5, 8, 6), M4(0, 0.15, 1.05, 1, 0.8, 1.0)], [G.sphere(0.42, 8, 6), M4(0, 0.2, 0.2, 0.9, 0.8, 1.3)], [G.sphere(0.75, 9, 7), M4(0, 0.25, -1.1, 0.9, 0.75, 1.25)]];
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) P.push([G.box(0.09, 0.09, 1.0), M4(s * 0.55, 0.05, 0.2 + (i - 1) * 0.35, 1, 1, 1, s * (0.9 + (i - 1) * 0.5), 0, s * 0.4)]);
+  for (const s of [-1, 1]) P.push([G.box(0.06, 0.06, 0.8), M4(s * 0.25, 0.35, 1.7, 1, 1, 1, s * 0.4, -0.4, 0)]);
+  return merge(P);
+}
 const setInst = (g, i, m) => g.children.forEach((c) => { if (c.isInstancedMesh) c.setMatrixAt(i, m); });
 const doneInst = (g) => g.children.forEach((c) => { if (c.isInstancedMesh) { c.instanceMatrix.needsUpdate = true; c.computeBoundingSphere(); } });
 
@@ -82,9 +95,10 @@ export function makeJumpPlane({ ol = 0.9, fog = 0.3 } = {}) {
   put(g, tmesh(G.box(1.28, 0.06, 2.3), '#4a4a50', O), 0, -0.03, -0.15);
   put(g, tmesh(rbox(1.34, 0.08, 2.4, 0.03), W, O), 0, 1.22, -0.15);
   put(g, tmesh(G.box(0.06, 1.22, 2.3), W, O), -0.64, 0.61, -0.15);
-  put(g, tmesh(G.box(0.06, 1.22, 0.42), W, O), PL.DOOR_X, 0.61, -1.09);
-  put(g, tmesh(G.box(0.06, 1.22, 0.55), W, O), PL.DOOR_X, 0.61, 0.69);
-  put(g, tmesh(G.box(0.06, 0.2, 0.95), W, O), PL.DOOR_X, 1.12, -0.085);
+  put(g, tmesh(G.box(0.06, 1.22, 0.75), W, O), PL.DOOR_X, 0.61, -0.925);
+  put(g, tmesh(G.box(0.06, 1.22, 0.62), W, O), PL.DOOR_X, 0.61, 0.69);
+  put(g, tmesh(G.box(1.28, 1.22, 0.05), '#e2ded4', O), 0, 0.61, -1.28);
+  put(g, tmesh(G.box(0.06, 0.22, 0.93), W, O), PL.DOOR_X, 1.11, -0.085);
   for (const s of [-1, 1]) put(g, tmesh(G.box(0.07, 0.09, 2.3), BL, { ...O, outline: 0.3 }), s * 0.66, 0.42, -0.15);
   // door frame + the roll-up door at the top, the step outside
   put(g, tmesh(G.box(0.08, 1.0, 0.05), '#5a5e66', O), PL.DOOR_X + 0.01, 0.5, PL.DOOR_Z1);
@@ -193,7 +207,7 @@ export function makeField20() {
   g.add(tinst(G.cyl(0, 1, 1, 5), '#ffffff', tu, tc, { outline: 0.3 }));
   const fl = []; for (let i = 0; i < 400; i++) { const a = R() * 6.28, r = 2 + R() * 30, x = Math.cos(a) * r, z = Math.sin(a) * r; fl.push(M4(x, fdH(x, z) + 0.14, z, 0.03, 0.03, 0.03)); }
   g.add(tinst(G.sphere(1, 6, 5), ['#f2e070'][0], fl, null, { outline: 0.2 }));
-  const tr = []; for (let i = 0; i <= 40; i++) { const p = FD.TRACK(i / 40 * 1.25 - 0.1); tr.push(M4(p.x, fdH(p.x, p.z) + 0.02, p.z, 2.6, 0.04, 1.6, Math.atan2(28.5, -15.5) + Math.PI / 2)); }
+  const tr = []; for (let i = 0; i <= 40; i++) { const p = FD.TRACK(i / 40 * 1.25 - 0.1); tr.push(M4(p.x, fdH(p.x, p.z) + 0.02, p.z, 2.0, 0.04, 2.8, Math.atan2(15.5, 28.5))); }
   g.add(tinst(G.box(1, 1, 1), '#b09a70', tr, null, { outline: 0 }));
   // the ant mound: a dome of loose red-brown soil, granules, entry holes
   put(g, tmesh(G.sphere(1, 28, 14), '#8a5034', { outline: 0.6 }), FD.MOUND.x, 0, FD.MOUND.z, 0, 0, 0, FD.MR, FD.MH, FD.MR);
@@ -203,7 +217,7 @@ export function makeField20() {
   // the ants: 420 instanced little bodies; ants(tv, targets, k) swarms them over the mound and toward targets
   const NA = 420, am = [];
   for (let i = 0; i < NA; i++) am.push(M4(0, -5, 0, 0.001, 0.001, 0.001));
-  const ants = tinst(G.sphere(1, 7, 5), '#7a2414', am, null, { outline: 0.25 }); g.add(ants);
+  const ants = tinst(antGeo(), '#3a1a10', am, null, { outline: 0.12 }); g.add(ants);
   const seeds = []; for (let i = 0; i < NA; i++) seeds.push([R(), R(), R(), R()]);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   // fence posts + wire along the far edge, a tree line round the field, a barn and silo, the drop zone hangar far off
@@ -216,7 +230,7 @@ export function makeField20() {
   put(g, tmesh(G.cyl(2, 2, 11, 18), '#c8ccd0', { outline: 1, fog: 0.5 }), 42, 5.5, -40);
   put(g, tmesh(G.sphere(2, 18, 10), '#a8acb0', { outline: 1, fog: 0.5 }), 42, 11, -40, 0, 0, 0, 1, 0.6, 1);
   put(g, tmesh(G.box(22, 7, 14), '#b8bcc0', { outline: 1, fog: 0.5 }), -48, 3.5, -46, 0, -0.3, 0);
-  const van = makeVan(); van.position.copy(FD.VAN1); g.add(van);
+  const van = makeVan(); van.position.copy(FD.VAN1); van.rotation.y = Math.atan2(28.5, -15.5); g.add(van);
   g.userData = {
     van, ants,
     // k: 0 = ants on the mound only; >0 = that share of them crawls out onto the target points (her sleeve, hand, leg)
@@ -225,13 +239,13 @@ export function makeField20() {
         const s = seeds[i]; let x, y, z, yaw;
         const onT = targets.length && s[3] < k;
         if (onT) {
-          const T = targets[i % targets.length], a = s[0] * 6.28 + tv * (0.6 + s[2]), r = 0.03 + s[1] * 0.13;
-          x = T.x + Math.cos(a) * r; z = T.z + Math.sin(a) * r; y = T.y + 0.01 + 0.03 * s[2]; yaw = -a;
+          const T = targets[i % targets.length], a = s[0] * 6.28 + tv * (0.5 + s[2] * 0.6), r = 0.04 + s[1] * 0.12;
+          x = T.x + Math.cos(a) * r; z = T.z + Math.sin(a) * r; y = T.y + 0.006 + 0.02 * s[2]; yaw = -a;
         } else {
           const a = s[0] * 6.28 + tv * (0.3 + s[2] * 0.5) * (s[3] < 0.5 ? 1 : -1), r = Math.sqrt(s[1]) * FD.MR * (0.95 + 0.25 * k);
           x = FD.MOUND.x + Math.cos(a) * r; z = FD.MOUND.z + Math.sin(a) * r; y = moundY(x, z) + 0.008; yaw = -a + (s[3] < 0.5 ? 0 : Math.PI);
         }
-        e.set(0, yaw, 0); q.setFromEuler(e); m.compose(V(x, y, z), q, V(0.009, 0.007, 0.02)); setInst(ants, i, m);
+        e.set(0, yaw, 0); q.setFromEuler(e); m.compose(V(x, y, z), q, V(0.0065, 0.0065, 0.0065)); setInst(ants, i, m);
       }
       doneInst(ants);
     },
@@ -298,7 +312,7 @@ export function makeDZ() {
 }
 
 // ===================== HER BANK OFFICE (1999): desk, a beige computer, papers, a window over a city of plain towers =====================
-export const OFF = { DESK: V(0, 0.78, -0.4), CHAIR: V(0, 0, -1.15), SEAT_Y: 0.5, WIN_Z: -2.9, PHOTO: V(-2.38, 1.55, -1.2) };
+export const OFF = { DESK: V(0, 0.78, -0.4), CHAIR: V(0, 0, -1.02), SEAT_Y: 0.5, WIN_Z: -2.9, PHOTO: V(-2.38, 1.55, -1.2) };
 export function makeOffice20() {
   const g = new THREE.Group(), R = rng(209), O = { outline: 0.7, fog: 0.3 };
   const floor = part(-4, -4, 4, 4, 40, (c) => { c.fillStyle = '#7a6a5a'; c.fillRect(-4, -4, 8, 8); c.fillStyle = 'rgba(40,30,20,0.12)'; for (let i = 0; i < 40; i++) c.fillRect(-4, -4 + i * 0.2, 8, 0.012); }, { fog: 0.2 });
@@ -321,12 +335,12 @@ export function makeOffice20() {
   // desk with papers, a beige monitor + keyboard, a phone, a pen cup, a plain nameplate, an in-tray
   put(g, tmesh(rbox(2.0, 0.08, 0.95, 0.02), '#6a4a34', O), OFF.DESK.x, OFF.DESK.y - 0.04, OFF.DESK.z);
   for (const s of [-1, 1]) put(g, tmesh(G.box(0.5, 0.74, 0.88), '#5a3e2c', O), s * 0.72, 0.37, OFF.DESK.z);
-  put(g, tmesh(rbox(0.42, 0.36, 0.4, 0.04), '#d8d0bc', O), -0.55, OFF.DESK.y + 0.22, OFF.DESK.z - 0.05);
-  plane(g, 0.32, 0.24, 400, (c) => { c.fillStyle = '#2a4a6a'; c.fillRect(-0.16, -0.12, 0.32, 0.24); c.fillStyle = '#8ab0d0'; for (let i = 0; i < 7; i++) c.fillRect(-0.13, 0.08 - i * 0.03, 0.12 + (i % 3) * 0.05, 0.012); }, -0.55, OFF.DESK.y + 0.24, OFF.DESK.z + 0.152, 0, { fog: 0 });
-  put(g, tmesh(rbox(0.42, 0.03, 0.15, 0.01), '#d8d0bc', { outline: 0.3 }), -0.45, OFF.DESK.y + 0.015, OFF.DESK.z + 0.3);
+  put(g, tmesh(rbox(0.42, 0.36, 0.4, 0.04), '#d8d0bc', O), -0.55, OFF.DESK.y + 0.22, OFF.DESK.z - 0.0);
+  plane(g, 0.32, 0.24, 400, (c) => { c.fillStyle = '#2a4a6a'; c.fillRect(-0.16, -0.12, 0.32, 0.24); c.fillStyle = '#8ab0d0'; for (let i = 0; i < 7; i++) c.fillRect(-0.13, 0.08 - i * 0.03, 0.12 + (i % 3) * 0.05, 0.012); }, -0.55, OFF.DESK.y + 0.24, OFF.DESK.z - 0.202, Math.PI, { fog: 0 });
+  put(g, tmesh(rbox(0.42, 0.03, 0.15, 0.01), '#d8d0bc', { outline: 0.3 }), -0.4, OFF.DESK.y + 0.015, OFF.DESK.z - 0.32);
   put(g, tmesh(rbox(0.2, 0.08, 0.22, 0.03), '#2a2a2e', { outline: 0.4 }), 0.7, OFF.DESK.y + 0.04, OFF.DESK.z - 0.1);
   put(g, tmesh(G.cyl(0.04, 0.04, 0.1, 12), '#3a5a6a', { outline: 0.3 }), 0.45, OFF.DESK.y + 0.05, OFF.DESK.z - 0.3);
-  const papers = []; for (let i = 0; i < 4; i++) papers.push(put(g, tmesh(G.box(0.21, 0.004, 0.29), '#f6f2e8', { outline: 0.15 }), 0.15 + i * 0.03, OFF.DESK.y + 0.003 + i * 0.002, OFF.DESK.z + 0.18 - i * 0.01, 0, 0.1 - i * 0.12, 0));
+  const papers = []; for (let i = 0; i < 4; i++) papers.push(put(g, tmesh(G.box(0.21, 0.004, 0.29), '#f6f2e8', { outline: 0.15 }), 0.15 + i * 0.03, OFF.DESK.y + 0.003 + i * 0.002, OFF.DESK.z - 0.12 - i * 0.01, 0, 0.1 - i * 0.12, 0));
   put(g, tmesh(rbox(0.3, 0.06, 0.24, 0.01), '#4a4a50', { outline: 0.3 }), 0.72, OFF.DESK.y + 0.03, OFF.DESK.z + 0.22);
   plane(g, 0.3, 0.07, 600, (c) => { c.fillStyle = '#3a2e22'; c.fillRect(-0.15, -0.035, 0.3, 0.07); txt(c, 'J. MURRAY', 0, 0, 0.03, '#e8d8a8'); }, 0.0, OFF.DESK.y + 0.04, OFF.DESK.z + 0.47, 0, { fog: 0 });
   // her chair (seat at SEAT_Y), two guest chairs, a bookcase, a file cabinet, a plant, a framed photo of a canopy (her hobby)
@@ -387,13 +401,14 @@ export function makeHosp20() {
   put(bed, tmesh(rbox(0.6, 0.14, 0.38, 0.07), '#f4f6f8', O), 0, 0.74, HO.PILLOW_Z);
   for (const s of [-1, 1]) put(bed, tmesh(G.box(0.03, 0.18, 0.9), '#c8ccd0', { outline: 0.3 }), s * 0.5, 0.82, -0.3);
   const blanket = put(bed, tmesh(rbox(1.0, 0.08, 1.35, 0.04), '#9cc7cf', O), 0, 0.74, 0.32);
+  const foot = put(bed, tmesh(rbox(1.02, 0.26, 0.42, 0.08), '#9cc7cf', O), 0, 0.86, 0.86); foot.visible = false; // the blanket over her feet
   // monitor on a stand (canvas screen), IV pole + bag, side table with flowers and cards, a chair, a curtain, a clock
   put(g, tmesh(G.cyl(0.025, 0.025, 1.4, 8), '#8f9aa0', { outline: 0.3 }), HO.MON.x, 0.7, HO.MON.z);
   put(g, tmesh(G.cyl(0.25, 0.25, 0.03, 5), '#8f9aa0', { outline: 0.3 }), HO.MON.x, 0.02, HO.MON.z);
-  put(g, tmesh(rbox(0.48, 0.36, 0.14, 0.03), '#d8dcd8', O), HO.MON.x, HO.MON.y, HO.MON.z - 0.04);
+  const mon = new THREE.Group(); mon.position.copy(HO.MON); mon.rotation.y = 0.5; g.add(mon);
+  put(mon, tmesh(rbox(0.48, 0.36, 0.14, 0.03), '#d8dcd8', O), 0, 0, -0.04);
   const screen = part(-0.2, -0.14, 0.2, 0.14, 1200, (c) => drawMonitor(c, 0, 0), { fog: 0 });
-  screen.position.set(HO.MON.x, HO.MON.y, HO.MON.z + 0.035); screen.rotation.y = 0.5; g.add(screen);
-  screen.parent.children.at(-2).rotation.y = 0.5;
+  screen.position.set(0, 0, 0.035); mon.add(screen);
   put(g, tmesh(G.cyl(0.015, 0.015, 1.9), '#8f9aa0', { outline: 0.4 }), 0.75, 0.95, -0.95);
   put(g, tmesh(rbox(0.14, 0.22, 0.05, 0.03), '#e3ecef', { outline: 0.4 }), 0.75, 1.75, -0.95);
   put(g, tmesh(rbox(0.5, 0.6, 0.45, 0.02), '#e3ddd0', O), 1.0, 0.3, -1.6);
@@ -413,6 +428,6 @@ export function makeHosp20() {
   put(frame, tmesh(G.cyl(0.015, 0.015, 0.5, 8), '#a8acb0', { outline: 0.3 }), 0, 0.84, -0.2, 0, 0, Math.PI / 2);
   put(g, tmesh(G.box(1.2, 0.7, 0.35), '#e8ecea', O), -1.4, 2.1, -2.3);
   put(g, tmesh(rbox(0.6, 0.15, 0.45, 0.03), '#f4f6f8', O), -1.85, 0.85, 2.8);
-  g.userData = { bed, blanket, screen, frame };
+  g.userData = { bed, blanket, foot, screen, frame };
   return g;
 }
