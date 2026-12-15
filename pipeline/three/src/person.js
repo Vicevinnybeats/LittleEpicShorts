@@ -134,6 +134,14 @@ export const PRESETS = {
   ogden: { shirt: '#f2f0ea', trousers: '#262a36', shoes: '#14121a', hair: '#6a4a30', jacket: '#262a36', tie: '#8a2a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3 },
   steward: { shirt: '#f2f0ea', trousers: '#262a36', shoes: '#14121a', hair: '#2a2220', jacket: '#262a36', tie: '#8a2a3a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2 },
   mechanic: { shirt: '#3a4a6a', trousers: '#3a4a6a', shoes: '#2a1f1c', boots: true, hair: '#4a3a2c', jacket: '#3a4a6a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.4 },
+  // Day 21 (Saroo Brierley): Saroo as a small boy, his big brother Guddu, Saroo grown up, his mother, his Australian parents
+  sarooKid: { shirt: '#e8b84a', trousers: '#5a4a3a', shoes: '#3a2a22', hair: '#1a1416', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, kid: true, skin: '#c98e62', skinD: '#a8704a' },
+  guddu: { shirt: '#6a8ab0', trousers: '#4a4038', shoes: '#3a2a22', hair: '#1a1416', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0, kid: true, skin: '#c08458', skinD: '#9e6a44' },
+  saroo: { shirt: '#3e5e80', trousers: '#3a3a44', shoes: '#2a1f1c', hair: '#1a1416', jacket: null, collar: '#3e5e80', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.15, skin: '#c98e62', skinD: '#a8704a' },
+  sarooJacket: { shirt: '#e8e2d4', trousers: '#3a3a44', shoes: '#2a1f1c', hair: '#1a1416', jacket: '#5a6a4a', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.15, skin: '#c98e62', skinD: '#a8704a' },
+  kamla: { shirt: '#d8843a', trousers: '#c8642a', shoes: '#4a3424', hair: '#2a2024', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.6, female: true, skirt: true, longSkirt: true, bun: true, shawl: '#b84a3a', skin: '#b47a50', skinD: '#94603c' },
+  sue: { shirt: '#c87a6a', trousers: '#4a5468', shoes: '#2a1f1c', hair: '#b88a5a', jacket: '#e8dcc8', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.25, female: true, skirt: false, bun: false },
+  john: { shirt: '#6a8aa8', trousers: '#4a4a40', shoes: '#2a1f1c', hair: '#6a5a4a', jacket: null, glasses: true, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.3 },
 };
 
 export function makePerson(preset = 'tsutomu', extra = {}) {
