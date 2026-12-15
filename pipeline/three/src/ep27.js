@@ -266,7 +266,7 @@ export async function init(canvasEl, words) {
   shot(44.68, 47.34, 'home', 'home', (tv, u) => atPhone(peach, tv, clamp01(u * 1.6), { mouth: 'open', mouthOpen: 0.15, lookX: 0.2 }),
     () => camAt(V(HM.PHONE.x + 2.3, 1.45, HM.PHONE.z + 1.9), V(HM.PHONE.x + 0.2, 1.15, HM.PHONE.z + 0.35), 24, 3.2, K.face), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
   // "Her husband is dead.": her face, the handset at her ear; her other hand comes up to her mouth
-  shot(47.34, 49.26, 'home', 'home', (tv, u) => { atPhone(peach, tv, 1, { ...SHOCK, shock: 0.4, mouthOpen: 0.3, worry: 0.9, brow: 0.6, eyeOpen: 1.0 }); peach.set({ handR: 'open' }); peach.reach('R', lv(rel(peach, 0.25, 0.15, -0.3), face(peach).addScaledVector(fwdOf(peach), 0.1).add(V(0, -0.08, 0)), ease(u * 1.5))); },
+  shot(47.34, 49.26, 'home', 'home', (tv, u) => { atPhone(peach, tv, 1, { ...SHOCK, shock: 0.4, mouthOpen: 0.3, worry: 0.9, brow: 0.6, eyeOpen: 1.0 }); peach.set({ handR: 'open' }); peach.reach('R', lv(rel(peach, 0.25, 0.15, -0.3), face(peach).addScaledVector(fwdOf(peach), 0.16).add(V(0.0, -0.36, 0)), ease(u * 1.5))); /* hand to her chest, not her mouth: the open palm hid her face */ },
     () => camFace(peach, 0.95, 0.2, 0.02, 28, 2.4), { zm: { preset: 'pushFace', dolly: 0 } });
 
   // ===== "But on the mountain...": the col in the afternoon, him alone in the snow
