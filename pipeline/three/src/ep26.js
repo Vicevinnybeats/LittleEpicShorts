@@ -159,7 +159,7 @@ export async function init(canvasEl, words) {
     () => camFace(joan93, 0.85, -0.12, 0.0, 28, 2.6), { zm: { preset: 'crashFace', dolly: 0 } });
   // "Five point four million dollars.": the slip in her hands, she laughs
   shot(13.6, 16.1, 'tvroom', 'tvroom', (tv) => { draw93(tv, 6); sofa93(tv, { ...JOY, mouthOpen: 0.55, lookY: -0.4 }); },
-    () => { const s = slip.position; return camAt(s.clone().add(V(0.25, 0.25, -0.6)), s.clone().add(V(0, 0.15, 0)), 26, 3.2, s); }, { zm: { preset: 'pullReveal', dolly: -0.3 } });
+    () => { const s = slip.position; return camAt(s.clone().add(V(0.25, 0.45, -0.6)), s.clone().add(V(0, 0.42, 0)), 26, 3.2, s); }, { zm: { preset: 'pullReveal', dolly: -0.2 } });   /* look higher: her face sat under the $5.4 MILLION title */
   // "She takes it in yearly payments.": at her mailbox, an envelope, year after year
   shot(16.1, 18.3, 'house', 'house', (tv, u) => {
     HU.press.visible = false; HU.light(false);
