@@ -216,7 +216,7 @@ export function makeMouth30() {
   // jungle: broadleaf trees on the slopes around and on top of the hill, banana-like big leaves near the path
   g.add(forest(OT.h, 90, [-40, 40, -40, -12], null, 3033, { scale: 1.5, pineShare: 0 }));
   g.add(forest(OT.h, 60, [-40, 40, -8, 30], (x, z) => Math.abs(x - 0.6 * Math.sin(z * 0.08)) < 5.5 || (Math.abs(x) < 14 && z < 6 && z > -8), 3034, { scale: 1.2, pineShare: 0 }));
-  const lv = [], lc = []; for (let i = 0; i < 90; i++) { const z = 12 - R() * 19, side = R() < 0.5 ? -1 : 1, x = side * (2.4 + R() * 5); const y = OT.h(x, z); for (let k = 0; k < 4; k++) { const a = R() * 6.28; lv.push(M4(x + Math.cos(a) * 0.3, y + 0.5 + R() * 0.6, z + Math.sin(a) * 0.3, 0.22, 0.02, 0.9, a, -0.5, 0)); lc.push(col(['#4e8a3a', '#5e9a44', '#6aa04a'][k % 3])); } }
+  const lv = [], lc = []; for (let i = 0; i < 90; i++) { const z = 12 - R() * 19, side = R() < 0.5 ? -1 : 1, x = side * (2.4 + R() * 5); if (z < 1.5) continue; const y = OT.h(x, z); for (let k = 0; k < 4; k++) { const a = R() * 6.28; lv.push(M4(x + Math.cos(a) * 0.3, y + 0.5 + R() * 0.6, z + Math.sin(a) * 0.3, 0.22, 0.02, 0.9, a, -0.5, 0)); lc.push(col(['#4e8a3a', '#5e9a44', '#6aa04a'][k % 3])); } }
   g.add(tinst(G.sphere(1, 10, 6), '#ffffff', lv, lc, { outline: 0.4, fog: 0.4 }));
   // a wooden fence rail along the path (plain, no signs)
   for (let z = 6; z > -6; z -= 2) { const x = -2.2; put(g, tmesh(G.box(0.1, 0.9, 0.1), '#7a5a3a', { outline: 0.4, fog: 0.4 }), x, OT.h(x, z) + 0.45, z); }
@@ -246,8 +246,9 @@ export function makeMouth30() {
   for (let i = 0; i < 6; i++) put(camp, tmesh(rbox(0.6, 0.4, 0.45, 0.04), ['#3a4a5a', '#4a5a3a', '#5a4a3a'][i % 3], { outline: 0.5, fog: 0.4 }), 5 + (i % 3) * 0.7, 0.2 + Math.floor(i / 3) * 0.4, 7 + (i % 2) * 0.2);
   // helpers: soldiers in plain olive (no insignia), rescuers in orange, divers in black, people in rain ponchos
   const crowd = [];
-  const kinds = [{ coat: '#5a6a44', trousers: '#4a5a3a', hat: '#4a5a3a' }, { coat: '#e8742a', trousers: '#3a3a40' }, { coat: '#22262c', trousers: '#22262c' }, { coat: '#2a6ab0', trousers: '#3a4048' }, { coat: '#c8a040', trousers: '#4a4a40' }];
-  const spots = [[-3.6, 3], [-4.6, 5.4], [-2.4, 11], [4.2, 3.6], [5.6, 7], [2.6, 12.5], [-6.6, 9.5], [7.8, 12], [-9.5, 12.5], [9.5, 8], [-1.8, 15], [1.8, 16.5], [-5, 15.5], [4.8, 15], [0.5, 20], [-7.6, 19], [8, 17.5], [-10.4, 6.5], [11, 4], [-3, 18.5]];
+  const OL = { coat: '#5a6a44', trousers: '#4a5a3a', hat: '#4a5a3a' };
+  const kinds = [OL, { coat: '#e8742a', trousers: '#3a3a40' }, OL, { coat: '#22262c', trousers: '#22262c' }, OL, { coat: '#2a6ab0', trousers: '#3a4048' }];
+  const spots = [[-2.1, 1.6], [-2.7, 4.4], [-2.4, 11], [2.3, 2.2], [3.0, 5.2], [2.6, 12.5], [-6.6, 9.5], [7.8, 12], [-9.5, 12.5], [9.5, 8], [-1.8, 15], [1.8, 16.5], [-5, 15.5], [4.8, 15], [0.5, 20], [-7.6, 19], [8, 17.5], [-10.4, 6.5], [11, 4], [-3, 18.5]];
   spots.forEach(([x, z], i) => { const k = kinds[i % kinds.length]; const e = makeExtra(3100 + i, { coat: k.coat, trousers: k.trousers, hat: k.hat || null, hair: '#1a1416' }); e.position.set(x, OT.h(x, z), z); e.rotation.y = Math.atan2(-x, -9 - z) + (R() - 0.5) * 0.8; e.userData.walk(i, 0); camp.add(e); crowd.push(e); });
   // an ambulance (plain white van with an orange stripe, no emblem) near the path
   const amb = makeTruck('#f2f0ea', 0.8); amb.position.set(-3.6, 0, 22); amb.rotation.y = Math.PI + 0.2; camp.add(amb);
