@@ -212,7 +212,7 @@ export async function init(canvasEl, words) {
   shot(24.0, 25.4, 'sky', 'sky', (tv0) => { SU.alt(SKY.HIGH - 60); SU.rush(tv0, 40); arch(joanJ, C0, 0.3, tv0, { ...SHOCK, shock: 0.3 }); stream(tv0); },
     () => ({ pos: K.c.clone().addScaledVector(K.r, -1.6).addScaledVector(K.f, -2.2).add(V(0, 0.1, 0)), look: K.c.clone().add(V(0, 1.6, 0)), lens: 18, focus: K.c.clone().add(V(0, 1.5, 0)), fstop: 6 }), { zm: { preset: 'drift' } });
   // "It doesn't open.": her face in the wind
-  shot(25.4, 26.4, 'sky', 'sky', (tv0) => { SU.alt(SKY.HIGH - 80); SU.rush(tv0, 40); arch(joanJ, C0, 0.3, tv0, { ...SHOCK, shock: 0.6, mouth: 'o', mouthOpen: 0.5, lookY: 0.3 }); stream(tv0); },
+  shot(25.4, 26.4, 'sky', 'sky', (tv0) => { SU.alt(SKY.HIGH - 80); SU.rush(tv0, 40, false); /* QA: no wisps - one flew through the close camera (white flash at 26.5) */ arch(joanJ, C0, 0.3, tv0, { ...SHOCK, shock: 0.6, mouth: 'o', mouthOpen: 0.5, lookY: 0.3 }); stream(tv0); },
     () => ({ pos: K.face.clone().addScaledVector(K.f, 0.75).add(V(0, -0.35, 0)), look: K.face.clone().add(V(0, 0.05, 0)), lens: 26, focus: K.face, fstop: 2.6 }), { zm: { preset: 'crashFace', dolly: 0 } });
   shot(26.4, 28.4, 'sky', 'sky', (tv0) => { SU.alt(SKY.HIGH - 100); SU.rush(tv0, 40); arch(joanJ, C0, 0.3 + 0.3 * Math.sin(tv0), tv0, { ...SHOCK, shock: 0.5 }); stream(tv0); },
     () => camAt(V(3.2, -1.2, 3.0), V(0, 1.2, 0), 22, 6, C0), { zm: { preset: 'pullReveal', dolly: -0.2 } });
