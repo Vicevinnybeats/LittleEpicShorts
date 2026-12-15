@@ -112,7 +112,7 @@ export function makeSeatRow({ c = '#6a7a9a' } = {}) {
 
 // ===================== THE CABIN (turboprop, 1971: rows of three + two, small windows, the storm outside) =====================
 // userData.storm(k) sets the window light (0 = grey day, 1 = lightning white); SEAT = the window seat Juliane sits in.
-export const CB = { SEAT: V(1.15, 0, -3.4), MUM: V(0.62, 0, -3.4) };
+export const CB = { SEAT: V(1.15, 0, -3.12), MUM: V(0.62, 0, -3.12) }; // row 6 (z = 2.4 - 6 * 0.92)
 export function makeCabin16() {
   const g = new THREE.Group(), R = rng(161);
   const RA = 1.75;
