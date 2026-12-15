@@ -339,18 +339,18 @@ export async function init(canvasEl, words) {
     () => camAt(V(TR.BOARD.x + 0.9, 1.55, TR.BOARD.z + 1.6), V(TR.BOARD.x + 0.1, 1.45, TR.BOARD.z), 26, 3, V(TR.BOARD.x, 1.45, TR.BOARD.z)), { zm: { preset: 'crashFace', dolly: 0 } });
   // "Window washers are taught exactly that.": the class on the roof, the city all round
   shot(56.7, 59.2, 'roof', 'roof', (tv) => { board29(tv, { mouthOpen: 0.4 }); class3(tv); },
-    () => camAt(V(1.5, 2.0, 4.3), V(-1.5, 1.25, 0.3), 22, 5, V(-1.2, 1.2, 0.6)), { zm: { preset: 'pullReveal', dolly: -0.2 } });
+    () => camAt(V(-3.3, 2.1, 3.3), V(-2.6, 1.2, -1.2), 22, 5, V(-2.6, 1.2, -1.2)), { zm: { preset: 'pullReveal', dolly: -0.2 } });   /* from the left of the class: the rig post hid the board and the instructor */
   // "If the platform falls...": the trainee on the training deck, the instructor points
   shot(59.2, 60.7, 'roof', 'roof', (tv) => {
     const w = tplat.localToWorld(V(-0.2, 0, 0)); stand(trainee, w.x, w.z, 0, tv, 4, { ...CALM, lookX: 0.4 }, w.y);
     trainee.set({ handR: 'grip', handL: 'grip' }); trainee.reach('R', tplat.localToWorld(V(-0.45, PF.RAIL_Y + 0.02, PF.OUT_Z - 0.01))); trainee.reach('L', tplat.localToWorld(V(0.05, PF.RAIL_Y + 0.02, PF.OUT_Z - 0.01)));
     stand(instr, 1.6, 1.3, -Math.PI / 2 - 0.5, tv, 3, { ...JOY, mouthOpen: 0.35 }); instr.set({ handR: 'point' }); instr.reach('R', instr.point('chest').add(V(-0.45, 0.05, -0.3)));
-  }, () => camAt(V(0.6, 3.4, 3.6), V(0.2, 1.1, 0.3), 22, 5, V(0, 1.2, 0)), { zm: { preset: 'craneDown', crane: -0.3 } });
+  }, () => camAt(V(1.0, 3.6, 4.2), V(0.6, 1.1, 0.5), 22, 5, V(0.4, 1.2, 0.3)), { zm: { preset: 'craneDown', crane: -0.3 } });   /* aimed between the trainee and the instructor: he was cut off at the right edge */
   // "...lie down and hold on.": flat on the deck, both hands holding the edges; the instructor checks
   shot(60.7, 62.35, 'roof', 'roof', (tv) => {
     lieFlat(trainee, tplat.localToWorld(V(-0.95, 0.15, 0.0)), tv, { ...CALM, eyeOpen: 0.7, lookY: 0.3 }, (c) => { const lc = tplat.worldToLocal(c.clone()); return [tplat.localToWorld(V(lc.x + 0.32, 0.14, PF.OUT_Z - 0.02)), tplat.localToWorld(V(lc.x + 0.32, 0.04, PF.IN_Z + 0.02))]; });
     const c = trainee.point('chest'); kneel(instr, c.x + 0.3, c.z + 0.95, Math.PI, tv, 3, { ...JOY, mouthOpen: 0.2, lookY: -0.5 }, 0); instr.set({ handR: 'grip' }); instr.reach('R', tplat.localToWorld(V(tplat.worldToLocal(c.clone()).x + 0.3, PF.RAIL_Y + 0.02, PF.OUT_Z)));
-  }, () => { const f = K.face; return camAt(f.clone().add(V(0.55, 1.0, -0.9)), f.clone().add(V(0.3, 0, 0.1)), 24, 3, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
+  }, () => { const f = K.face; return camAt(f.clone().add(V(0.4, 0.9, -1.3)), f.clone().add(V(0.3, 0.25, 0.3)), 21, 3, f); } /* lower, further and wider: the instructor's head was cut at the top */, { zm: { preset: 'pushFace', dolly: 0 } });
 
   // ===== "Would you work forty-seven floors up?": up on the glass, a washer looks out over the city
   shot(62.35, 64.65, 'tower', 'high', (tv) => { hang(TW.PY); atRail(trainee, tv, { ...JOY, mouthOpen: 0.25, lookY: 0.15 }, -0.3); },

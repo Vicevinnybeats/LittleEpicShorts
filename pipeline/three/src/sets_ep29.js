@@ -309,7 +309,7 @@ export function makeOR29() {
 }
 
 // ===================== THE TRAINING ROOF: a low roof, the training platform on blocks, a whiteboard, coils of rope; the skyline =====================
-export const TR = { PLAT: V(0, 0.45, 0), BOARD: V(-3.2, 0, -1.6) };
+export const TR = { PLAT: V(0, 0.45, 0), BOARD: V(-3.8, 0, -2.2) };   // board 0.6 m clear of the rig's yellow post (it covered a third of the twist shot)
 export function drawBoard29(c) {
   c.fillStyle = '#f6f6f2'; c.fillRect(-0.6, -0.4, 1.2, 0.8);
   c.strokeStyle = '#2a4a8a'; c.lineWidth = 0.012; c.lineCap = 'round';
