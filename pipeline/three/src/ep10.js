@@ -291,9 +291,9 @@ export async function init(canvasEl, words) {
   // "An oxygen tank explodes.": wider: the panel tumbling away, debris, the white spray
   shot(15.86, 18.03, 'space', 'space', (tv, u) => { stackAt(SP, 0, Math.PI / 2); SU.blow(expoOut(blowK(tv)) * (1 + clamp01(tv - 17))); SU.vent(tv, 1); },
     (tv, u) => cv(ST(22, -6, 0), ST(4, 0, 5), 24, 9, null, { shake: 0.006 }), { zm: { preset: 'pullReveal' } });
-  // "Warning lights everywhere.": the panel lights up amber and red, the crew look up
+  // "Warning lights everywhere.": the panel lights up amber and red, the crew look up (camera below the panel: it hid their faces)
   shot(18.03, 19.39, 'cm', 'cmWarn', (tv, u) => { couches(tv, [{ ...WORRY, lookY: 0.4 }, { ...WORRY, lookY: 0.35 }, { ...WORRY, lookY: 0.4 }]); CMU.warn(Math.sin(tv * 14) > -0.3); },
-    (tv, u) => cv(CW(0.55, 1.75, -0.6), CW(-0.3, 1.25, 0.1), 17, 4, null, { shake: 0.006 }), { zm: { preset: 'pushFace', dolly: 0 } });
+    (tv, u) => cv(CW(0.55, 1.45, -0.75), CW(-0.3, 1.35, 0.1), 17, 4, null, { shake: 0.006 }), { zm: { preset: 'pushFace', dolly: 0 } });
   // '"Houston, we've had a problem here."': Swigert on the radio (hand mic), warnings blinking behind
   const micAt = (tv) => { const m = CMU.mic; const f = face(swigert); m.position.copy(cmCab.worldToLocal(f.clone().add(V(0.06, -0.13, -0.02)))); m.rotation.set(0.3, 0, 0); };
   shot(19.39, 21.30, 'cm', 'cmWarn', (tv, u) => { couches(tv, [{ ...WORRY }, { brow: 0.2, talk: tv, mouth: 'line', lookY: 0.2 }, { ...WORRY, lookX: -0.3 }], [1, 0, 1]); swigert.set({ handR: 'fist' }); swigert.reach('R', front(swigert, 0.3, 0.1, -0.16)); CMU.mic.position.copy(cmCab.worldToLocal(swigert.point('handR').add(V(0, 0.05, 0)))); CMU.mic.rotation.set(0.3, 0, 0); CMU.warn(Math.sin(tv * 14) > -0.3); },
