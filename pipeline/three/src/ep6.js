@@ -174,7 +174,7 @@ export async function init(canvasEl, words) {
 
   // ===== "Nicholas Alkemade.": in his rear turret, looking out over the guns
   shot(6.2, 7.55, 'turret', 'turret', (tv, u) => { fly(tv); seat(nk, { lookX: Math.sin(tv * 0.8) * 0.4, brow: 0.2, blink: blinkAt(tv, 2) }); },
-    (tv, u) => { const f = face(nk); return { pos: f.clone().add(V(lerp(0.55, 0.4, ease(u)), 0.08, 1.15)), look: f.clone().add(V(0, -0.05, 0)), lens: 26, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift' } });
+    (tv, u) => { const f = face(nk); return { pos: f.clone().add(V(lerp(0.32, 0.22, ease(u)), 0.06, lerp(0.85, 0.8, ease(u)))), look: f.clone().add(V(0, -0.05, 0)), lens: 26, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift' } }); // QA 2026-12-15: camera inside the perspex dome (was outside: a dome frame rib covered his face on the name card)
   // "A tail gunner in a British bomber.": the bomber passes the moon, the camera slides to the tail turret
   shot(7.55, 9.5, 'sky', 'night', (tv, u) => { fly(tv); },
     (tv, u) => ({ pos: lv(V(-18, 4, -4), V(-9, 2, 18), ease(u)), look: lv(V(0, 0, -2), TUR, ease(u)), lens: 22, focus: lv(V(0, 0, 0), TUR, ease(u)), fstop: 5.6 }), { zm: { preset: 'pullReveal' } });

@@ -162,7 +162,7 @@ export async function init(canvasEl, words) {
   }
   const tailWorld = () => { jet.updateMatrixWorld(true); return jet.userData.tail.localToWorld(V(0, 0, 9)); };
   // Vesna lying in the hospital bed (face up, head on the pillow)
-  const lieBed = (p, tv) => { place(p, -0.6, 0.72, 0.62, 0, -Math.PI / 2); p.set({ eyeOpen: 0, armR: 0, armL: 0, blink: 0 }); hosp.blanket.position.set(0, 0.95, 0.5); };
+  const lieBed = (p, tv) => { place(p, -0.6, 0.72, 0.62, 0, -Math.PI / 2); p.set({ eyeOpen: 0, armR: 0, armL: 0, blink: 0 }); hosp.blanket.position.set(0, 0.84, 0.5); }; // QA 2026-12-15: blanket rests on her (was 0.95: floating slab, hands and feet poking out under it)
   // seated Vesna (crew desk)
   const deskSit = (tv) => { place(ves, 1.6, 0.02, 0.18, Math.PI + 0.2); ves.set({ sit: 1, armR: 1.0, elbowR: 0.6, armL: 1.0, elbowL: 0.6, blink: blinkAt(tv, 3), eyeOpen: 0.95 }); };
   const hillY = (x, z) => hill.slope(x, z);
