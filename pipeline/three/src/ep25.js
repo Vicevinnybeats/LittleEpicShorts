@@ -137,7 +137,7 @@ export async function init(canvasEl, words) {
   shot(18.82, 20.12, 'sea', 'golden', (tv) => { boatAt(tv, 0, 0); atMotor(alv, tv, { lookY: 0.05 }); K.b = B(0, 1, 0); }, () => cam(K.b, V(-4, 1.6, -7), 24, 8, V(0, 0.4, 0)), { zm: { preset: 'craneUp', dist: 12 } });
   // ===== "Then a storm hits.": black clouds, rain, a flash; he grips the tiller
   const stormy = (tv, p, s = {}) => { boatAt(tv, 0, 0, { tilt: 0.12 * Math.sin(tv * 1.7), motor: s.motor }); atMotor(p, tv, { ...SHOCK, shock: 0.3, ...s }); storm.visible = true; rain.userData.update(tv, K.face, 1); };
-  shot(20.12, 21.96, 'sea', 'storm', (tv) => { stormy(tv, alv, { motor: true }); K.fl = Math.max(0, 1 - Math.abs(tv - 20.9) / 0.12); }, () => ({ ...camP(alv, 1.3, 0.35, 0.05, 28, 2.6), flashWhite: K.fl * 0.4 }), { zm: { preset: 'crashFace', push: 0.3 } });
+  shot(20.12, 21.96, 'sea', 'storm', (tv) => { stormy(tv, alv, { motor: true }); K.fl = Math.min(1, Math.max(0, 1.25 - Math.abs(tv - 20.9) / 0.16));  /* flat-topped lightning: a sharp triangle peak read as a one-frame flicker spike */ }, () => ({ ...camP(alv, 1.3, 0.35, 0.05, 28, 2.6), flashWhite: K.fl * 0.4 }), { zm: { preset: 'crashFace', push: 0.3 } });
   // "Huge waves.": low and wide, the boat climbing a big swell
   shot(21.96, 23.06, 'sea', 'storm', (tv) => { stormy(tv, alv, { motor: true }); K.b = boat.position.clone(); }, () => ({ ...cam(K.b, V(7, 0.6, -6), 22, 6, V(0, 1.2, 0)), shake: 0.003 }), { zm: { preset: 'drift' } });
   // "And the motor dies.": close on the motor, the propeller stops; he pulls at the cord
