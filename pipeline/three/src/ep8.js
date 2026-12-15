@@ -184,9 +184,9 @@ export async function init(canvasEl, words) {
   shot(2.66, 5.06, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.5 + 0.7 * ease(clamp01((tv - 3.9) / 0.6)), brow: 0.6 * clamp01((tv - 3.9) / 0.4), mouth: tv > 4.0 ? 'o' : 'line', mouthOpen: 0.3 });
       hold2(pop, L2, { d: 0.26, h: -0.2, tilt: -0.3, half: 0.06 }); },
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(1.6, 1.25, ease(u)), 0.45, -0.25), look: f.clone().add(V(0, -0.22, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
-  // "With the same name.": the card in her fingers, LAURA BUXTON
+  // "With the same name.": the card in her fingers, LAURA BUXTON (wide enough that her face clears the SAME NAME title)
   shot(5.06, 6.96, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.6, brow: 0.7, mouth: 'o', mouthOpen: 0.3 }); hold2(card, L2, { d: 0.27, h: -0.1, tilt: -0.15, sc: 1.4 }); },
-    (tv, u) => { const c = card.position.clone(); const a = L2.root.rotation.y; return { pos: c.clone().add(V(Math.sin(a) * lerp(0.62, 0.5, ease(u)), 0.05, Math.cos(a) * lerp(0.62, 0.5, ease(u)))), look: c.clone().add(V(0, 0.02, 0)), lens: 30, focus: c, fstop: 2.2 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
+    (tv, u) => { const c = card.position.clone(); const a = L2.root.rotation.y; return { pos: c.clone().add(V(Math.sin(a) * lerp(1.05, 0.9, ease(u)), 0.12, Math.cos(a) * lerp(1.05, 0.9, ease(u)))), look: c.clone().add(V(0, 0.16, 0)), lens: 30, focus: c, fstop: 2.2 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // ===== "Laura Buxton.": Staffordshire, Laura 1 in her garden with the red balloon on a string
   const L1hold = (tv, x, z, ry, s = {}) => { place(L1, x, 0, z, ry); L1.set({ armR: 1.2, elbowR: 0.5, crossR: 0.05, blink: blinkAt(tv, 1), ...SMILE, ...s }); heldBalloon(L1, tv, 1.0); };
   shot(6.96, 8.32, 'garden', 'day', (tv, u) => { L1hold(tv, 0.2, 2.2, 0.35, { lookX: -0.1 }); pet(dog1, 1.0, 0, 2.9, 0.2, tv, { sit: 1, pant: 1, tilt: 0.3 }); },
