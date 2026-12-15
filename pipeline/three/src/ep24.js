@@ -201,7 +201,7 @@ export async function init(canvasEl, words) {
   shot(28.4, 29.8, 'sky', 'sky', (tv) => { SU.alt(SKY.MID - 14); hang(mike, C0, 0.4 + 0.6 * (tv - 28.7), tv, main, 0.85, 0.6, { ...SHOCK, shock: 0.4, lookY: -0.7 }, 0.15 * Math.sin(tv * 4)); },
     () => ({ pos: K.face.clone().addScaledVector(K.f, 0.9).add(V(0.3, 0.2, 0)), look: K.face.clone().add(V(0, 1.3, 0)), lens: 20, focus: K.face.clone().add(V(0, 1, 0)), fstop: 4 }), { zm: { preset: 'drift', push: -0.05 } });
   // "...and he starts to spin.": from above, round and round over the shore
-  shot(29.8, 31.7, 'sky', 'sky', (tv, u) => { SU.alt(SKY.MID - 20); spin(tv, 1.5 + 1.5 * u); },
+  shot(29.8, 31.7, 'sky', 'sky', (tv, u) => { SU.alt(SKY.MID - 20); const d = Math.max(0, tv - 29.8); spin(tv, 1.5 + 0.75 * d * d / Math.max(tv, 1)); },   // angle = 1.5 tv + 0.75 d^2: speeds up 1.5 -> ~4.4 rad/s (rate * tv with a rising rate spun ~26 rad/s = strobing canopy)
     () => camAt(V(1.2, 6.0, 0.8), V(0, 0, 0), 24, 6, C0), { zm: { preset: 'topDownSpin', roll: 14, dolly: 0 } });
   // "He tries to cut it free.": his hand on the cutaway handle, pulling
   shot(31.7, 33.26, 'sky', 'sky', (tv, u) => { SU.alt(SKY.MID - 30); spin(tv, 2.6, { ...TENSE, worry: 0.7, lookY: 0.45 }, 'cut', Math.abs(Math.sin(u * 9))); },
