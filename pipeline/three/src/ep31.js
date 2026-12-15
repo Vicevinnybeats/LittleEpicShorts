@@ -192,9 +192,9 @@ export async function init(canvasEl, words) {
   // Day 30: the thai cave boys
   shot(71.40, 73.74, 'hall', 'hall', (tv) => cast(tv, 29), () => camH(29, 2.0, 0.3, 0.15, 24, 3.5), { zm: { preset: 'craneUp', dist: 1.5 } });
   // ===== "So who was the luckiest?": high over the hall, all thirty at once
-  shot(73.74, 75.38, 'hall', 'hall', (tv) => all(tv), () => ({ ...aisle(-30.5, 4.0, -36, 0.3, 20, 10), pos: V(1.3, 4.0, -30.5) }), { zm: { preset: 'pullReveal', dolly: -0.25 } });
+  shot(73.74, 75.38, 'hall', 'hall', (tv) => all(tv), () => ({ ...aisle(-40, 2.9, -44, 0.6, 20, 10), pos: V(1.6, 2.9, -27.5) }), { zm: { preset: 'pullReveal', dolly: -0.15, crane: 0 } });
   // "Pick a number... and tell me below.": low by the plates of the last ones
-  shot(75.38, 76.98, 'hall', 'hall', (tv) => all(tv), () => ({ pos: V(0.3, 0.9, HL.Z(26) + 1), look: V(1.3, 1.0, HL.Z(29)), lens: 22, focus: HL.P(28), fstop: 4 }), { zm: { preset: 'slideFaces' } });
+  shot(75.38, 76.98, 'hall', 'hall', (tv) => all(tv), () => ({ pos: V(0.3, 0.9, HL.Z(26) + 1), look: V(1.3, 1.0, HL.Z(29)), lens: 22, focus: HL.P(28), fstop: 4 }), { zm: { preset: 'slideFaces', slide: 0.12 } });
   // "And the twist?": whip down the hall to its far end
   shot(76.98, 78.64, 'hall', 'dusk', (tv) => all(tv), () => aisle(HL.Z(29), 1.4, HL.Z(35), 0.8, 24, 5), { zm: { preset: 'whipTo' } });
   // "There are many more true stories like these.": the six empty plinths with their "?" plates
