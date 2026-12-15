@@ -73,7 +73,7 @@ export async function init(canvasEl, words) {
   const camFace = (p, d, side = 0, up = 0, lens = 26, fstop = 2.8, lookUp = 0) => { const f = face(p); return { pos: front(p, d, side, up), look: f.clone().add(V(0, lookUp, 0)), lens, focus: f, fstop }; };
   const CY = SH.COUNTER_Y;
   // a card lying on the counter, face up, top towards the clerk
-  const cardAt = (c, x, z) => { c.visible = true; c.position.set(x, CY + 0.003, z); c.rotation.set(-Math.PI / 2, 0, 0); c.updateMatrixWorld(true); };
+  const cardAt = (c, x, z) => { c.visible = true; c.position.set(x, CY + 0.003, z); c.rotation.set(-Math.PI / 2, 0, Math.PI); c.updateMatrixWorld(true); }; // top towards Joan: reads right way up from the clerk's side
   const spot = (c, i) => { const s = c.scale.x; return c.localToWorld(V((-0.027 + (i % 3) * 0.027), 0.008 - Math.floor(i / 3) * 0.03, 0.004 / s)); };
   const shopIn = (tv) => { SU.fan(tv); };
   const clerkAt = (tv, s = {}) => { stand(clerk, SH.CLERK.x, SH.CLERK.z, 0, tv, 5, { ...JOY, mouthOpen: 0.25, ...s }); clerk.set({ handR: 'flat', handL: 'flat' }); clerk.reach('R', V(SH.CLERK.x - 0.25, CY + 0.012, -1.3)); clerk.reach('L', V(SH.CLERK.x + 0.25, CY + 0.012, -1.3)); };
@@ -83,17 +83,17 @@ export async function init(canvasEl, words) {
     cardAt(c, SH.CARD.x, SH.CARD.z); c.userData.set(k);
     const i = Math.min(5, Math.floor(k * 6)), f = k * 6 - i, p = spot(c, i).add(V(0.008 * Math.sin(tv * 26), 0.003, (f - 0.5) * 0.02 * c.scale.x));
     coin.visible = true; coin.position.copy(p); coin.rotation.set(0.25, 0, 0.1);
-    joan.set({ handR: 'grip', handL: 'flat' }); joan.reach('R', p.clone().add(V(0.012, 0.014, 0.012)));
-    joan.reach('L', c.localToWorld(V(-0.05 - 0.035, -0.02, 0.0)).add(V(0, 0.01, 0)));
+    joan.set({ handR: 'grip', handL: 'flat' }); joan.reach('R', p.clone().add(V(0.055, 0.03, 0.045)));
+    joan.reach('L', c.position.clone().add(V(-0.14 * c.scale.x, 0.012, 0.05)));
     K.face = face(joan); K.c = c.position.clone();
   };
   // Joan holds a card up in both hands, face to the lens side (she faces -z, the card faces -z too)
   const showCard = (tv, c, s = {}, lit = 1) => {
     stand(joan, SH.BUYER.x, SH.BUYER.z, Math.PI, tv, 2, { ...JOY, ...s });
     const sc = c.scale.x; c.visible = true; c.userData.set(1, lit);
-    c.position.copy(rel(joan, 0.3, 0, 0.12)); c.rotation.set(0, Math.PI, 0); c.rotateX(-0.25); c.updateMatrixWorld(true);
+    c.position.copy(rel(joan, 0.32, 0, 0.2)); c.rotation.set(0, Math.PI, 0); c.rotateX(-0.2); c.updateMatrixWorld(true);
     joan.set({ handR: 'grip', handL: 'grip' });
-    joan.reach('R', c.localToWorld(V(-0.05, -0.03, -0.004)).clone(), { fixed: true }); joan.reach('L', c.localToWorld(V(0.05, -0.03, -0.004)).clone(), { fixed: true });
+    joan.reach('R', c.localToWorld(V(-0.045, -0.068, -0.004)).clone(), { fixed: true }); joan.reach('L', c.localToWorld(V(0.045, -0.068, -0.004)).clone(), { fixed: true });
     K.face = face(joan); K.c = c.position.clone(); void sc;
   };
   const mainStreet = (tv) => { TU.pump(tv); TU.press.visible = false; };
@@ -129,7 +129,7 @@ export async function init(canvasEl, words) {
 
   // ===== HOOK "She won the lottery...": a scratch card on the counter, a coin scratching the silver off
   const hookCast = (tv, k = 0.35) => { shopIn(tv); scratch(tv, card06, k); clerkAt(tv); };
-  const hookCam = () => camAt(SH.CARD.clone().add(V(0.36, 0.3, -0.06)), SH.CARD.clone().add(V(-0.01, 0, 0.0)), 28, 3.2, SH.CARD.clone());
+  const hookCam = () => camAt(SH.CARD.clone().add(V(0.02, 0.44, -0.2)), SH.CARD.clone().add(V(0.0, 0, 0.0)), 28, 3.2, SH.CARD.clone());
   shot(-1, 1.55, 'store', 'shop', (tv, u) => hookCast(tv, 0.2 + 0.3 * u), () => hookCam(), { zm: { preset: 'craneDown', crane: -0.2, dolly: 0 } });
   // "not once...": she lifts the card, three gold stars in a row
   shot(1.55, 2.7, 'store', 'shop', (tv) => { shopIn(tv); showCard(tv, card06, { mouthOpen: 0.3 }); clerkAt(tv); },
@@ -142,15 +142,15 @@ export async function init(canvasEl, words) {
   shot(4.4, 5.55, 'store', 'shop', (tv) => { shopIn(tv); stand(joan, SH.BUYER.x, SH.BUYER.z, Math.PI, tv, 2, { ...CALM, mouth: 'line', lookY: -0.05 }); joan.set({ handR: 'flat', handL: 'flat' }); joan.reach('R', V(SH.BUYER.x + 0.2, CY + 0.012, -0.72)); joan.reach('L', V(SH.BUYER.x - 0.2, CY + 0.012, -0.72)); },
     () => camFace(joan, 0.85, 0.15, 0.02, 28, 2.6), { zm: { preset: 'pushFace', dolly: 0 } });
   // "She grew up in Bishop,": a little girl leaning on the fence by the cotton fields
-  shot(5.55, 7.2, 'town', 'town', (tv) => { mainStreet(tv); stand(girl, TOWN.GIRL.x, TOWN.GIRL.z + 0.15, 0, tv, 4, { ...JOY, mouthOpen: 0.25, lookY: 0.1 }); girl.set({ handR: 'flat', handL: 'flat' }); girl.reach('R', V(TOWN.GIRL.x - 0.18, 1.06, TOWN.FENCE_Z + 0.0)); girl.reach('L', V(TOWN.GIRL.x + 0.18, 1.06, TOWN.FENCE_Z + 0.0)); },
-    () => { const f = face(girl); return camAt(f.clone().add(V(0.45, 0.02, 0.95)), f.clone().add(V(0.05, -0.08, 0)), 28, 2.8, f); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+  shot(5.55, 7.2, 'town', 'town', (tv) => { mainStreet(tv); stand(girl, TOWN.GIRL.x, TOWN.GIRL.z + 0.15, 0, tv, 4, { ...JOY, mouthOpen: 0.25, lookY: 0.1 }); girl.set({ handR: 'flat', handL: 'flat' }); girl.reach('R', V(TOWN.GIRL.x - 0.18, 0.86, TOWN.FENCE_Z + 0.0)); girl.reach('L', V(TOWN.GIRL.x + 0.18, 0.86, TOWN.FENCE_Z + 0.0)); },
+    () => { const f = face(girl); return camAt(f.clone().add(V(0.45, 0.25, 0.95)), f.clone().add(V(0.05, -0.08, 0)), 28, 2.8, f); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "a tiny farm town in Texas.": up over main street: the little shop, the water tower, the grain elevator, the fields
   shot(7.2, 9.15, 'town', 'town', (tv) => { mainStreet(tv); toShop(tv, 0.2); },
-    () => camAt(V(2, 5.5, 20), V(0, 3.5, -6), 22, 10, V(0, 2, 0)), { zm: { preset: 'craneUp', crane: 0.4 } });
+    () => camAt(V(2, 8, 21), V(0, 3.0, -6), 22, 10, V(0, 2, 0)), { zm: { preset: 'craneUp', crane: 0.4 } });
 
   // ===== "1993.": a living room in 1993, the draw on the TV
   shot(9.15, 10.85, 'tvroom', 'tvroom', (tv) => { draw93(tv, 2); sofa93(tv, { ...CALM, mouth: 'line' }); },
-    () => camAt(V(1.0, 1.55, 2.9), V(-0.1, 0.8, -1.4), 24, 5, V(0, 0.9, 1.3)), { zm: { preset: 'drift', push: -0.1, dolly: 0 } });
+    () => camAt(V(0.38, 1.3, 2.8), V(-0.1, 0.85, -1.4), 24, 5, V(0, 0.9, 1.3)), { zm: { preset: 'drift', push: -0.1, dolly: 0 } });
   // "Her first big win:": close on the TV, the drum turns, the balls come out one by one
   shot(10.85, 12.3, 'tvroom', 'tvroom', (tv, u) => { draw93(tv, 3 + Math.floor(u * 3.99)); sofa93(tv); },
     () => camAt(V(0.05, 0.85, -1.0), TVR.SCREEN.clone().add(V(-0.08, 0, 0)), 26, 4, TVR.SCREEN.clone()), { zm: { preset: 'rushAtLens', push: 0.35, dolly: 0 } });
@@ -167,7 +167,7 @@ export async function init(canvasEl, words) {
     HU.lid.position.set(0, 1.03, 0.28); HU.lid.rotation.set(Math.PI / 2, 0, 0);
     env.visible = true; env.position.copy(lv(m.clone().add(V(0, 1.15, 0.12)), rel(joan, 0.32, 0.05, -0.05), ease(clamp01(u * 1.6)))); env.rotation.set(-0.3, 0, 0.1);
     joan.set({ handR: 'grip', handL: 'flat' }); joan.reach('R', env.position.clone().add(V(0.08, 0.0, 0.02))); joan.reach('L', m.clone().add(V(-0.04, 1.27, -0.05)));
-  }, () => camAt(V(HS.MAILBOX.x - 1.1, 1.5, HS.MAILBOX.z - 1.0), V(HS.MAILBOX.x - 0.05, 1.3, HS.MAILBOX.z + 0.45), 26, 4, V(HS.MAILBOX.x, 1.35, HS.MAILBOX.z + 0.55)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+  }, () => camAt(V(HS.MAILBOX.x + 1.2, 1.5, HS.MAILBOX.z - 0.8), V(HS.MAILBOX.x, 1.3, HS.MAILBOX.z + 0.45), 26, 4, V(HS.MAILBOX.x, 1.35, HS.MAILBOX.z + 0.55)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "For most people, that would be the luck of a lifetime.": round her on main street, neighbours on the bench wave
   shot(18.3, 21.4, 'town', 'town', (tv, u) => { mainStreet(tv); benchFolk(tv, { ...JOY, mouthOpen: 0.3 }); const A = V(-6.0, 0.16, 1.3), B = V(-4.6, 0.16, 1.3); walkTo(joan, A, B, u, 6, { ...JOY, mouthOpen: 0.25, lookX: -0.3 }); joan.root.position.y = 0.16; joan.set({ walkAmt: 0.8 }); },
     () => camAt(V(-3.2, 1.5, 4.2), V(-5.0, 1.25, 1.2), 26, 4, V(-5.2, 1.2, 1.3)), { zm: { preset: 'orbitHero', orbit: 18, dolly: 0 } });
@@ -180,7 +180,7 @@ export async function init(canvasEl, words) {
     () => camAt(V(-1.5, 1.6, 6.6), V(0.4, 1.5, 0.4), 24, 6, V(0.5, 1.2, 0.8)), { zm: { preset: 'drift', push: -0.08 } });
   // "A scratch card.": the coin on the silver
   shot(24.35, 25.35, 'store', 'shop', (tv, u) => { shopIn(tv); scratch(tv, card06, 0.4 + 0.6 * u); clerkAt(tv, { lookY: -0.6 }); },
-    () => camAt(SH.CARD.clone().add(V(-0.25, 0.32, 0.28)), SH.CARD.clone(), 28, 3, SH.CARD.clone()), { zm: { preset: 'pushFace', dolly: 0 } });
+    () => camAt(SH.CARD.clone().add(V(-0.12, 0.4, -0.22)), SH.CARD.clone(), 28, 3, SH.CARD.clone()), { zm: { preset: 'pushFace', dolly: 0 } });
   // "Two million dollars.": her face, a hand over her mouth; the clerk grins
   shot(25.35, 26.8, 'store', 'shop', (tv) => { shopIn(tv); showCard(tv, card06, { ...SHOCK, shock: 0.4, mouthOpen: 0.45 }); clerkAt(tv, { mouthOpen: 0.55 }); },
     () => camAt(V(-0.75, 1.55, -1.35), V(-0.05, 1.45, -0.35), 26, 3.2, face(joan)), { zm: { preset: 'pullReveal', dolly: -0.2 } });
@@ -189,7 +189,7 @@ export async function init(canvasEl, words) {
     () => camAt(V(-0.2, 2.6, 7.2), V(0.8, 1.4, 0.2), 24, 6, V(1.2, 1.2, 0.8)), { zm: { preset: 'craneDown', crane: -0.3 } });
   // "Another scratch card.": a purple card this time
   shot(28.0, 29.3, 'store', 'shop', (tv, u) => { shopIn(tv); scratch(tv, card08, 0.3 + 0.7 * u); clerkAt(tv, { lookY: -0.6 }); },
-    () => camAt(SH.CARD.clone().add(V(0.32, 0.36, 0.1)), SH.CARD.clone().add(V(-0.02, 0, 0)), 28, 3, SH.CARD.clone()), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
+    () => camAt(SH.CARD.clone().add(V(0.14, 0.42, -0.2)), SH.CARD.clone().add(V(-0.02, 0, 0)), 28, 3, SH.CARD.clone()), { zm: { preset: 'slideFaces', slide: 0.2, dolly: 0 } });
   // "Three million.": she laughs and shakes her head, the clerk claps
   shot(29.3, 30.55, 'store', 'shop', (tv) => { shopIn(tv); showCard(tv, card08, { ...JOY, mouthOpen: 0.6, brow: -0.35 }); clerkAt(tv, { mouthOpen: 0.6 }); },
     () => camAt(V(0.7, 1.6, -1.45), V(0.0, 1.4, -0.4), 24, 4, face(joan)), { zm: { preset: 'pullReveal', dolly: -0.25 } });
@@ -201,7 +201,7 @@ export async function init(canvasEl, words) {
     () => camAt(V(-4.5, 1.2, 8.0), V(0.0, 2.2, 0.0), 22, 8, V(0.5, 1.5, 0.5)), { zm: { preset: 'craneUp', crane: 0.3 } });
   // "A fifty-dollar scratch card.": the big gold and black card, the coin goes fast
   shot(33.2, 35.2, 'store', 'shop', (tv, u) => { shopIn(tv); scratch(tv, card10, 0.1 + 0.9 * u, { lookY: -0.75 }); clerkAt(tv, { lookY: -0.6 }); },
-    () => camAt(SH.CARD.clone().add(V(0.42, 0.34, -0.12)), SH.CARD.clone().add(V(0, 0, -0.02)), 26, 3, SH.CARD.clone()), { zm: { preset: 'rushAtLens', push: 0.3, dolly: 0 } });
+    () => camAt(SH.CARD.clone().add(V(0.08, 0.5, -0.3)), SH.CARD.clone().add(V(0, 0, -0.03)), 26, 3, SH.CARD.clone()), { zm: { preset: 'rushAtLens', push: 0.3, dolly: 0 } });
   // "Ten million dollars.": she holds it up, stunned; the clerk's jaw drops (happily)
   shot(35.2, 36.9, 'store', 'shop', (tv) => { shopIn(tv); showCard(tv, card10, { ...SHOCK, mouthOpen: 0.55 }); clerkAt(tv, { ...SHOCK, shock: 0.3, mouthOpen: 0.5 }); },
     () => camAt(V(-0.55, 1.5, -1.45), V(0.0, 1.38, -0.35), 24, 3.5, face(joan)), { zm: { preset: 'pullReveal', dolly: -0.3 } });

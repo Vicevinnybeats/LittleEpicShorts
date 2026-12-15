@@ -105,8 +105,8 @@ export function makeTown26() {
   const rows = [], rc = []; for (let i = 0; i < 40; i++) rows.push(M4(0, 0.12, 17 + i * 1.3, 140, 0.24, 0.5)); g.add(tinst(G.box(1, 1, 1), '#7a6a4a', rows, null, { outline: 0, fog: 0.7 }));
   const bolls = []; for (let i = 0; i < 1400; i++) bolls.push(M4(-70 + R() * 140, 0.3 + R() * 0.12, 17 + Math.floor(R() * 40) * 1.3 + (R() - 0.5) * 0.3, 0.14, 0.12, 0.14)); g.add(tinst(G.sphere(1, 6, 5), '#f6f4ee', bolls, null, { outline: 0, fog: 0.7 }));
   const posts = []; for (let x = -60; x < 60; x += 2.5) posts.push(M4(x, 0.6, TOWN.FENCE_Z, 0.1, 1.2, 0.1)); g.add(tinst(G.box(1, 1, 1), '#7a5a3a', posts, null, { outline: 0.4, fog: 0.6 }));
-  for (const y of [0.45, 0.8, 1.1]) put(g, tmesh(G.box(120, 0.012, 0.012), '#5a5a5e', { outline: 0 }), 0, y, TOWN.FENCE_Z);
-  put(g, tmesh(G.box(3.0, 0.1, 0.12), '#8a6a44', { outline: 0.4 }), TOWN.GIRL.x, 1.0, TOWN.FENCE_Z + 0.02); put(g, tmesh(G.box(3.0, 0.1, 0.12), '#8a6a44', { outline: 0.4 }), TOWN.GIRL.x, 0.55, TOWN.FENCE_Z + 0.02);
+  for (const y of [0.45, 0.8, 1.1]) for (const s2 of [-1, 1]) put(g, tmesh(G.box(58, 0.012, 0.012), '#5a5a5e', { outline: 0 }), TOWN.GIRL.x + s2 * 30.5, y, TOWN.FENCE_Z);
+  put(g, tmesh(G.box(3.0, 0.1, 0.12), '#8a6a44', { outline: 0.4 }), TOWN.GIRL.x, 0.8, TOWN.FENCE_Z + 0.02); put(g, tmesh(G.box(3.0, 0.1, 0.12), '#8a6a44', { outline: 0.4 }), TOWN.GIRL.x, 0.4, TOWN.FENCE_Z + 0.02);
   // the storefronts on the north side (front face at z 0): one-storey brick and stucco with tall false fronts
   const fronts = [[-26, 6, 4.2, '#b8805a'], [-19.5, 6.5, 5.0, '#d8c8a0'], [-13, 6, 4.4, '#9a6a4a'], [-7, 5.5, 4.0, '#e0d4b8'], [7, 6, 4.6, '#c89a6a'], [13.5, 6.5, 4.0, '#a8b8b0'], [20, 6, 5.2, '#b86a4a'], [26.5, 6.5, 4.2, '#d8c8a0']];
   const sign = ['HARDWARE', 'CAFE', 'FEED & SEED', 'BARBER', 'DRUGS', 'BANK', 'AUTO PARTS', 'BOOTS'];
