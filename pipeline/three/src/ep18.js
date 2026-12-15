@@ -173,7 +173,7 @@ export async function init(canvasEl, words) {
   // the crew holding his ankles from inside (both hands, the grip a few cm above the shoes)
   const ankles = (p) => [p.point('footR').add(V(0, 0.07, 0.02)), p.point('footL').add(V(0, 0.07, 0.02))];
   const holdAnkles = (q) => { const [a, b] = ankles(lan); q.set({ handR: 'grip', handL: 'grip' }); q.reach('R', a); q.reach('L', b); };
-  const papersFly = (tv, amt = 1) => { CU.papers.visible = amt > 0; CU.papers.children.forEach((p, i) => { const o = p.userData.o; const k = ((tv * 0.9 + i * 0.37) % 1); const to = V(-0.44, 0.9, -18.1); p.position.copy(lv(o, to, k * amt)).add(V(0.15 * Math.sin(tv * 7 + i), 0.1 * Math.sin(tv * 9 + i * 2), 0)); p.rotation.set(tv * 5 + i, tv * 3 + i * 2, tv * 4); }); };
+  const papersFly = (tv, amt = 1) => { CU.papers.visible = amt > 0; CU.papers.children.forEach((p, i) => { p.visible = true; const o = p.userData.o; const k = ((tv * 0.9 + i * 0.37) % 1); const to = V(-0.44, 0.9, -18.1); p.position.copy(lv(o, to, k * amt)).add(V(0.15 * Math.sin(tv * 7 + i), 0.1 * Math.sin(tv * 9 + i * 2), 0)); p.rotation.set(tv * 5 + i, tv * 3 + i * 2, tv * 4); }); };
   const blown = (tv) => { PU.setBlown(true); CU.setBlown(true); CU.door.rotation.y = -1.25; papersFly(tv); CU.warn.forEach((w) => (w.visible = Math.floor(tv * 3) % 2 === 0)); };
   const pilots = (tv, s = {}) => {
     captIn(lan, 0, tv, { ...CALM, lookX: 0.1, ...s.lan }); lan.set({ handR: 'grip', handL: 'grip' });
@@ -301,7 +301,7 @@ export async function init(canvasEl, words) {
   shot(27.75, 30.2, 'air', 'sky', (tv, u) => { plane(0.08, 0); exterior(true); PU.setBlown(true); captOut(lan, lerp(0.3, 1, ease(clamp01(u * 1.6))), tv); },
     () => ({ pos: PW(V(-3.4, 3.4, -21.0)), look: PW(V(-0.4, 1.0, -17.8)), lens: 24, focus: PW(V(-0.4, 1.0, -18)), fstop: 5, shake: 0.004 }), { zm: { preset: 'pullReveal', dolly: -0.15 } });
   // "Only his legs are still inside.": inside: the empty seat, his legs through the frame, caught over the controls
-  shot(30.2, 32.45, 'air', 'cockWind', (tv) => { plane(0, 0); exterior(false); blown(tv); captIn(lan, 1, tv, { eyeOpen: 0.3 }); seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, lookX: -0.5, lookY: 0.3 }); },
+  shot(30.2, 32.45, 'air', 'cockWind', (tv) => { plane(0, 0); exterior(false); blown(tv); CU.papers.children.forEach((p) => { p.visible = p.position.distanceTo(V(0.1, 0.48, -17.0)) > 0.8; }); /* no paper across the lens */ captIn(lan, 1, tv, { eyeOpen: 0.3 }); seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, lookX: -0.5, lookY: 0.3 }); },
     () => ({ pos: V(0.1, 0.48, -17.0), look: V(-0.44, 0.78, -17.85), lens: 16, focus: V(-0.44, 0.6, -17.7), fstop: 3.2, shake: 0.004 }), { zm: { preset: 'groundLookUp', dolly: 0 } });
   // "A flight attendant, Nigel Ogden, grabs him... and holds on.": Ogden lunges in and grips the ankles
   shot(32.45, 36.2, 'air', 'cockWind', (tv) => { plane(0, 0); exterior(false); blown(tv); CU.papers.visible = false; captIn(lan, 1, tv); ogdenHold(tv, { mouth: 'flat' }); seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, lookX: -0.3 }); },
