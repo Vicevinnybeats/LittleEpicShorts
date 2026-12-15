@@ -143,7 +143,7 @@ export async function init(canvasEl, words) {
   const inside = (tv, s = {}, sq = 0, wall = true, lightOn = 1) => {
     MU.squeeze(sq); MU.open(0);
     const wx = -(1.45 * (1 - 0.28 * sq) - 0.05); place(mike, wx + 0.6, IN.y - 0.25, IN.z, inAng); mike.set({ sit: 0.55, knee: 1.05, hunch: 0.25, blink: blinkAt(tv, 3), ...TENSE, ...s });
-    if (wall) { mike.set({ handR: 'open' }); mike.reach('R', V(wx, 0.82, IN.z + 0.1 + Math.sin(tv * 1.3) * 0.05)); }
+    if (wall) { mike.set({ handR: 'open' }); mike.reach('R', V(wx - 0.02, 0.62, IN.z + 0.1 + Math.sin(tv * 1.3) * 0.05)); }
     torchIn(mike, 'L', V(0.4, 0.8, IN.z + 2.2), 0.24, 0.1, -0.12, 0.14 * lightOn);
     K.face = face(mike);
   };
@@ -280,7 +280,7 @@ export async function init(canvasEl, words) {
     () => { const f = K.face; return { pos: f.clone().addScaledVector(fwdOf(mike), 0.7).addScaledVector(rightOf(mike), 0.25).add(V(0, 0.08, 0)), look: f, lens: 28, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift' } });
   // "But there are no teeth.": his gloved hand runs over the soft baleen fringe
   shot(24.08, 25.54, 'mouth', 'mouth', (tv) => inside(tv, { lookX: 0.6, lookY: -0.1 }, 0.2, true),
-    () => { const h = mike.point('handR'); return { pos: h.clone().add(V(1.0, 0.3, 0.75)), look: lv(h, K.face, 0.35), lens: 22, focus: h, fstop: 2.4 }; }, { zm: { preset: 'pushFace' } });
+    () => { const h = mike.point('handR'); return { pos: h.clone().add(V(0.55, 0.25, 1.15)), look: lv(h, K.face, 0.3), lens: 22, focus: h, fstop: 2.4 }; }, { zm: { preset: 'pushFace' } });
   // "He feels the walls moving around him.": wider, the walls pressing in
   shot(25.54, 28.28, 'mouth', 'mouth', (tv, u) => inside(tv, { ...TENSE, lookX: 0.3 }, lerp(0.2, 0.6, u), true),
     () => { const f = K.face; return { pos: V(0.5, 1.0, 1.8), look: f.clone().add(V(-0.1, -0.1, -0.2)), lens: 20, focus: f, fstop: 3 }; }, { zm: { preset: 'orbitHero', orbit: 14, push: -0.1 } });
@@ -345,7 +345,7 @@ export async function init(canvasEl, words) {
     () => ({ pos: K.m.clone().add(V(-2.8, 0.6, 4.2)), look: K.m, lens: 22, focus: K.m, fstop: 4 }), { zm: { preset: 'pullReveal', dolly: -0.1 } });
   // "Up on the boat,": the boat, the mate at the rail, Michael in the water nearby
   const pick = (tv, u, s = {}) => { boatAt(0, 0, Math.PI, tv, 0.03);
-    const mk = onBoat(V(-1.3, LB.DECK_Y, -3.6)); kneelMate(mk, tv, s); const hp = onBoat(V(-1.95, LB.RAIL_Y - 0.05 - 0.3 * u, -3.6));
+    const mk = onBoat(V(-1.3, LB.DECK_Y, -3.6)); kneelMate(mk, tv, s); const hp = onBoat(V(-1.92, LB.RAIL_Y + 0.12 + 0.12 * u, -3.6));
     const mp = onBoat(V(-2.35, 0, -3.6)); place(mike, mp.x, lerp(-0.75, -0.45, ease(u)), mp.z, boat.rotation.y + Math.PI / 2); mike.set({ blink: blinkAt(tv, 3), scuba: 0, ...JOY, mouthOpen: 0.2, lookY: 0.4, handR: 'grip', handL: 'grip' });
     K.hp = hp; K.face = face(mike); K.mate = face(mate); return hp; };
   const kneelMate = (mk, tv, s) => { mate.root.visible = true; mate.root.position.copy(mk).add(V(0, -0.25, 0)); mate.root.rotation.set(0, boat.rotation.y - Math.PI / 2, 0); mate.set({ sit: 0.55, knee: 1.05, hunch: 0.4, blink: blinkAt(tv, 6), ...CALM, ...s }); };
@@ -373,10 +373,10 @@ export async function init(canvasEl, words) {
   shot(62.88, 64.91, 'ward', 'ward', (tv, u) => { stand(mikeG, B0.x + 0.9, B0.z + 0.1, Math.PI / 2, tv, 2, { ...JOY, mouthOpen: 0.35 }); const k = 0.5 + 0.5 * Math.sin(u * 6); mikeG.set({ handR: 'fist', handL: 'fist' }); mikeG.reach('R', rel(mikeG, 0.25, 0.35, 0.15 + 0.15 * k)); mikeG.reach('L', rel(mikeG, 0.25, -0.35, 0.15 + 0.15 * k)); K.face = face(mikeG); },
     () => { const f = K.face; return { pos: front(mikeG, 1.8, 0.4, -0.1), look: f.clone().add(V(0, -0.35, 0)), lens: 24, focus: f, fstop: 3.5 }; }, { zm: { preset: 'orbitHero', orbit: 18 } });
   // "And the twist?": back on the pier at golden hour, close on his face
-  shot(64.91, 66.04, 'harbour', 'golden', (tv) => { boatAt(HB.BOAT.x, HB.BOAT.z, Math.PI / 2, tv); pierStand(mikeD, 9.0, 0.2, tv, { lookY: 0.05, brow: 0.2, mouth: 'line' }, -1.05); mikeD.set({ handR: 'grip', handL: 'grip' }); mikeD.reach('R', V(9.3, HB.PIER_Y + 0.95, -1.45)); mikeD.reach('L', V(8.7, HB.PIER_Y + 0.95, -1.45)); mikeD.root.rotation.y = Math.PI; K.face = face(mikeD); },
+  shot(64.91, 66.04, 'harbour', 'golden', (tv) => { boatAt(HB.BOAT.x, HB.BOAT.z, Math.PI / 2, tv); pierStand(mikeD, 9.0, Math.PI, tv, { lookY: 0.05, brow: 0.2, mouth: 'line' }, -1.05); mikeD.set({ handR: 'grip', handL: 'grip' }); mikeD.reach('R', V(9.3, HB.PIER_Y + 0.95, -1.45)); mikeD.reach('L', V(8.7, HB.PIER_Y + 0.95, -1.45)); K.face = face(mikeD); },
     () => { const f = K.face; return { pos: f.clone().add(V(0.25, 0.02, -0.75)), look: f, lens: 28, focus: f, fstop: 2.4 }; }, { zm: { preset: 'crashFace', dolly: 0 } });
   // "This wasn't his first lucky escape.": he leans on the rail, looking out at the bay
-  shot(66.04, 68.41, 'harbour', 'golden', (tv) => { boatAt(HB.BOAT.x, HB.BOAT.z, Math.PI / 2, tv); pierStand(mikeD, 9.0, Math.PI, tv, { lookY: 0.0, ...JOY, mouthOpen: 0.15 }, -1.05); mikeD.set({ handR: 'grip', handL: 'grip', hunch: 0.15 }); mikeD.reach('R', V(8.75, HB.PIER_Y + 0.95, -1.45)); mikeD.reach('L', V(9.25, HB.PIER_Y + 0.95, -1.45)); K.face = face(mikeD); },
+  shot(66.04, 68.41, 'harbour', 'golden', (tv) => { boatAt(HB.BOAT.x, HB.BOAT.z, Math.PI / 2, tv); pierStand(mikeD, 9.0, Math.PI, tv, { lookY: 0.0, ...JOY, mouthOpen: 0.15 }, -1.05); mikeD.set({ handR: 'grip', handL: 'grip', hunch: 0.15 }); mikeD.reach('R', V(9.25, HB.PIER_Y + 0.95, -1.45)); mikeD.reach('L', V(8.75, HB.PIER_Y + 0.95, -1.45)); K.face = face(mikeD); },
     () => { const f = K.face; return { pos: f.clone().add(V(1.4, 0.5, 2.2)), look: f.clone().add(V(-0.4, -0.2, -1.2)), lens: 24, focus: f, fstop: 4 }; }, { zm: { preset: 'pullReveal', dolly: -0.15 } });
   // "Twenty years earlier,": 2001, the jungle canopy, the white wing of a small plane down in the trees
   shot(68.41, 69.81, 'jungle', 'jungle', (tv) => { GROUND = JG.h; const d = jung.localToWorld(JU.DOOR.clone()); stand(mike01, d.x, d.z + 0.4, 2.4, tv, 3, { ...SHOCK, shock: 0.2, lookY: 0.2 }); },
