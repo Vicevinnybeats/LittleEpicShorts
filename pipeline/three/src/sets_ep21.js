@@ -352,7 +352,7 @@ export function makeMap21() {
     for (let i = 0; i < 700; i++) { cO.fillStyle = '#5a7040'; cO.beginPath(); cO.ellipse(-1400 + r2() * 2800, -1400 + r2() * 2800, 8 + r2() * 20, 5 + r2() * 14, r2() * 3, 0, 6.28); cO.fill(); }
     cO.fillStyle = '#3a6a8a'; cO.beginPath(); cO.moveTo(170, 262); cO.quadraticCurveTo(175, 120, 262, 70); cO.quadraticCurveTo(600, -120, 1400, -300); cO.lineTo(1400, 1400); cO.lineTo(60, 1400); cO.quadraticCurveTo(140, 700, 170, 262); cO.fill(); }
   const tO = new THREE.CanvasTexture(cvO); tO.anisotropy = 4; tO.colorSpace = THREE.NoColorSpace;
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(2800, 2800), new THREE.MeshBasicMaterial({ map: tO, fog: false, toneMapped: false })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.4; g.add(outer);
+  const outer = new THREE.Mesh(new THREE.PlaneGeometry(2800, 2800), new THREE.MeshBasicMaterial({ map: tO, fog: false, toneMapped: false })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.4; outer.material.depthWrite = false; outer.renderOrder = -2; g.add(outer);
   // a sharp inset around the small station and the home town (close shots there)
   const D = [-190, -70, -110, 40]; const cv2 = document.createElement('canvas'); drawMap21(cv2.getContext('2d'), D[0], D[1], D[2], D[3], 2048);
   const t2 = new THREE.CanvasTexture(cv2); t2.anisotropy = 8; t2.colorSpace = THREE.NoColorSpace;
@@ -362,7 +362,7 @@ export function makeMap21() {
   for (const [p, n, sp] of [[MP.CITY, 400, 30], [MP.TOWN, 80, 8], [MP.STATION, 20, 3]]) for (let i = 0; i < n; i++) M.push(M4(p.x + (r() - 0.5) * sp, 0.15, p.z + (r() - 0.5) * sp, 0.6 + r(), 0.3 + r() * (p === MP.CITY ? 1.8 : 0.5), 0.6 + r()));
   g.add(tinst(G.box(1, 1, 1), '#c8c0b4', M, null, { outline: 0.15 }));
   // the search circle (a thin red ring, drawn as it grows) and his marker pin
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 160), glow('#e8402a', 0.95)); ring.rotation.x = -Math.PI / 2; ring.position.set(MP.CITY.x, 0.3, MP.CITY.z); g.add(ring);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 160), glow('#e8402a', 0.95)); ring.rotation.x = -Math.PI / 2; ring.position.set(MP.CITY.x, 0.3, MP.CITY.z); ring.material.depthTest = false; ring.renderOrder = 4; g.add(ring);
   const ringArc = (k, R = MP.R, w = 1.6) => { ring.geometry.dispose(); ring.geometry = new THREE.RingGeometry(R - w, R, 200, 1, Math.PI / 2, Math.max(0.001, k * Math.PI * 2)); ring.scale.setScalar(1); };
   const pin = new THREE.Group(); g.add(pin);
   put(pin, tmesh(G.sphere(1.6, 16, 12), '#e8402a', { outline: 0.4 }), 0, 4.2, 0); put(pin, tmesh(new THREE.ConeGeometry(1.0, 3, 12), '#e8402a', { outline: 0.4 }), 0, 2.0, 0, Math.PI);

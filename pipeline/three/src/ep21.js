@@ -40,7 +40,7 @@ const LIGHTS = {
   cityNight: { key: [0.3, 0.8, 0.4], keyC: [0.9, 0.78, 0.6], shade: [0.26, 0.28, 0.42], rim: [1, 0.76, 0.5], fog: '#3a3448', dens: 0.012, tint: [0.92, 0.92, 1.0], sky: ['#4a3a4a', '#2a2a44', '#141a30'], sun: [0.3, 0.1, -1] },
   tas: { key: [0.5, 0.8, 0.4], keyC: [1, 0.97, 0.9], shade: [0.54, 0.6, 0.72], rim: [1, 0.94, 0.84], fog: '#d8e6ee', dens: 0.0035, tint: [1, 1, 1], sky: ['#f2f4ee', '#b8d4e8', '#5a92cc'], sun: [0.5, 0.35, -1] },
   room: { key: [0.6, 0.7, 0.3], keyC: [1, 0.86, 0.66], shade: [0.3, 0.33, 0.46], rim: [0.6, 0.78, 1], fog: '#1a2030', dens: 0.02, tint: [1, 1, 1], clear: '#12161e' },
-  map: { key: [0.3, 1, 0.2], keyC: [1, 0.98, 0.94], shade: [0.6, 0.62, 0.66], rim: [1, 1, 1], fog: '#10141a', dens: 0.0, tint: [1, 1, 1], clear: '#10141a' },
+  map: { key: [0.3, 1, 0.2], keyC: [1, 0.98, 0.94], shade: [0.6, 0.62, 0.66], rim: [1, 1, 1], fog: '#9aae9a', dens: 0.0, tint: [1, 1, 1], clear: '#9aae9a' },
   sky: { key: [0.4, 0.8, -0.35], keyC: [1, 0.96, 0.88], shade: [0.56, 0.64, 0.8], rim: [1, 0.92, 0.78], fog: '#d4e4f0', dens: 0.0005, tint: [1, 1, 1], sky: ['#eef4f6', '#a6cbe6', '#4f8ccc'], sun: [0.4, 0.3, -1] },
   town: { key: [0.5, 0.8, 0.3], keyC: [1, 0.92, 0.78], shade: [0.54, 0.52, 0.6], rim: [1, 0.88, 0.7], fog: '#e8dcc0', dens: 0.006, tint: [1, 1, 1], sky: ['#f4e8cc', '#c8d8e0', '#7aa4cc'], sun: [0.5, 0.35, -1] },
   townEve: { key: [-0.7, 0.4, 0.3], keyC: [1, 0.8, 0.6], shade: [0.44, 0.42, 0.56], rim: [1, 0.74, 0.52], fog: '#d8b090', dens: 0.007, tint: [1, 1, 1], sky: ['#f0b880', '#c09aa0', '#5a6a9a'], sun: [-0.7, 0.12, 0.6] },
@@ -284,7 +284,7 @@ export async function init(canvasEl, words) {
   shot(47.7, 50.0, 'room', 'room', (tv, u) => { lidOpen(1); screen(MP.CITY.x, MP.CITY.z, lerp(160, 260, u), 0, V(MP.CITY.x - 40 * u, 0, MP.CITY.z + 5)); RU.setClock(11, 20); atDesk(sar, tv, { lookY: -0.25, ...TENSE, worry: 0.2 }); },
     () => ({ pos: V(-0.62, 1.42, -0.3), look: V(0, 0.92, -1.3), lens: 22, focus: V(0, 0.92, -1.3), fstop: 3.2 }), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "and draws a circle around Calcutta.": the map from high above, the red circle drawn around the city
-  shot(50.0, 52.4, 'map', 'map', (tv, u) => { MU.ringArc(ease(clamp01(u * 1.2)), MP.R, 8); MU.pin.visible = false; MU.trace.visible = false; },
+  shot(50.0, 52.4, 'map', 'map', (tv, u) => { MU.ringArc(ease(clamp01(u * 1.2)), MP.R, 30); MU.pin.visible = false; MU.trace.visible = false; },
     () => ({ pos: V(MP.CITY.x - 30, 900, MP.CITY.z + 240), look: V(MP.CITY.x - 30, 0, MP.CITY.z), lens: 24, focus: 900, fstop: 16 }), { zm: { preset: 'craneUp', crane: 0.15 } });
   // "Night after night, he follows the railway lines.": low over the map, along a line out of the city, the yellow trace
   shot(52.4, 55.2, 'map', 'map', (tv, u) => { MU.ringArc(1); MU.pin.visible = false; MU.trace.visible = true; MU.setTrace(RAIL.slice(0, 5), clamp01(0.25 + u * 0.75)); K.mp = along(RAIL.slice(0, 5), 0.2 + u * 0.75); },
@@ -338,8 +338,8 @@ export async function init(canvasEl, words) {
   shot(79.6, 81.0, 'room', 'room', (tv) => { lidOpen(1); screen(MP.TOWN.x, MP.TOWN.z, 24, 0); RU.setClock(3, 40); atDesk(sar, tv, { ...SMILE, lookX: -0.35, lookY: 0.05 }); },
     () => { const f = K.sf; return { pos: f.clone().add(V(-0.6, 0.0, -0.55)), look: f, lens: 26, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift', push: -0.06, dolly: 0 } });
   // "Tell me below.": the whole map, the circle, the line home
-  shot(81.0, 82.1, 'map', 'map', () => { MU.ringArc(1, MP.R, 8); MU.trace.visible = true; MU.setTrace(RAIL.concat(NORTH.slice(1)), 1); MU.pin.visible = true; MU.pin.position.set(MP.TOWN.x, 0, MP.TOWN.z); MU.pin.scale.setScalar(6); },
-    () => ({ pos: V(MP.CITY.x - 60, 950, MP.CITY.z + 260), look: V(MP.CITY.x - 60, 0, MP.CITY.z), lens: 24, focus: 950, fstop: 16 }), { zm: { preset: 'pullReveal' } });
+  shot(81.0, 82.1, 'map', 'map', () => { MU.ringArc(1, MP.R, 30); MU.trace.visible = true; MU.setTrace(RAIL.concat(NORTH.slice(1)), 1); MU.pin.visible = true; MU.pin.position.set(MP.TOWN.x, 0, MP.TOWN.z); MU.pin.scale.setScalar(6); },
+    () => ({ pos: V(MP.CITY.x - 60, 820, MP.CITY.z + 230), look: V(MP.CITY.x - 60, 0, MP.CITY.z), lens: 24, focus: 950, fstop: 16 }), { zm: { preset: 'pullReveal' } });
   // loop: back to the boy at the barred window (the hook framing)
   const ENDK0 = 82.1;
   shot(82.1, 84.2, 'car', 'carDay', hookCast,
