@@ -89,6 +89,11 @@ export const PRESETS = {
   packard: { shirt: '#22262c', trousers: '#22262c', shoes: '#22262c', hair: '#8a7a6a', jacket: '#22262c', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.55, tank: true, scuba: '#1a1d22', fins: '#2a2e34', tankC: '#e8c23a' },
   packardDry: { shirt: '#5a7a8a', trousers: '#3a4048', shoes: '#2a2420', hair: '#8a7a6a', jacket: null, glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.55 },
   mate: { shirt: '#d8c8a0', trousers: '#c85a2a', shoes: '#2a2420', boots: true, hair: '#3a2a22', jacket: '#c85a2a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.25 },
+  joughin: { shirt: '#f4f0e6', trousers: '#5a5c64', shoes: '#2a2220', hair: '#6a4a30', jacket: '#f4f0e6', toque: '#f6f2ea', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.35 },
+  joughinCoat: { shirt: '#f4f0e6', trousers: '#5a5c64', shoes: '#2a2220', hair: '#6a4a30', jacket: '#3a4050', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.35 },
+  baker: { shirt: '#f4f0e6', trousers: '#6a6458', shoes: '#2a2220', hair: '#3a2a22', jacket: '#f4f0e6', toque: '#f6f2ea', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.1 },
+  cook: { shirt: '#f4f0e6', trousers: '#4a4a52', shoes: '#2a2220', hair: '#2a2426', jacket: '#ece6d6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2 },
+  seaman: { shirt: '#e8e2d2', trousers: '#2a3040', shoes: '#1d1a1a', hair: '#4a3a2c', jacket: '#2a3040', flatcap: '#2a3040', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3 },
   diver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#3a2a22', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#e0a07e', skinD: '#c8866a', diveHelmet: '#e8b83a', tank: true },
   nick: { shirt: '#c9b89a', trousers: '#4e4c40', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#6a4528', fur: '#ebe0c6', flyer: '#5a3a22', harness: '#cbbb92', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0 },
   nickPOW: { shirt: '#c9b89a', trousers: '#4e4c40', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#6a4528', fur: '#ebe0c6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: true, age: 0 },
@@ -382,6 +387,11 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       lampBeam = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: '#fff0c0', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
       lampBeam.position.set(0, 0.122, 0.22); lampBeam.rotation.x = 0.3; lampBeam.visible = false; H.add(lampBeam); }
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.15, 0.0, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
+  } else if (o.toque) { // a baker's / cook's white toque: a band and a soft puffed crown, short hair at the sides
+    put(H, tmesh(G.cyl(0.165, 0.16, 0.09, 28), o.toque, { outline: 0.8 }), 0, 0.12, -0.01, -0.12, 0, 0, 1.02, 1, 1.04);
+    put(H, tmesh(G.sphere(0.19, 26, 16), o.toque, { outline: 0.9 }), 0, 0.24, -0.03, -0.12, 0, 0, 1.0, 0.62, 1.0);
+    for (let k = 0; k < 6; k++) put(H, tmesh(G.box(0.012, 0.1, 0.012), '#d8d2c4', { outline: 0 }), Math.sin(k * 1.05) * 0.165, 0.24, -0.03 + Math.cos(k * 1.05) * 0.165, -0.12, 0, 0);
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.03, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
   } else if (o.flatcap) {
     put(H, tmesh(G.sphere(0.172, 28, 16), o.flatcap, { outline: 1 }), 0, 0.06, -0.005, 0, 0, 0, 1.02, 0.55, 1.05);
     put(H, tmesh(G.box(0.2, 0.02, 0.1), o.flatcap, { outline: 0.6 }), 0, 0.075, 0.15, 0.25, 0, 0);
