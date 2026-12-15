@@ -198,7 +198,7 @@ export async function init(canvasEl, words) {
   shot(53.65, 54.57, 'river', 'morning', (tv) => { stand(julW, 9.7, -8, Math.PI + 0.25, tv, 2, { ...SHOCK, shock: 0.2, lookY: 0.05 }); K.face = face(julW); },
     () => camP(julW, 1.2, -0.35, 0.0, 28, 2.6), { zm: { preset: 'pushFace' } });
   // "And a little hut.": her view: the dugout tied up and the thatched shelter on the bank
-  shot(54.57, 55.94, 'river', 'morning', (tv) => { stand(julW, 9.7, -8, Math.PI + 0.25, tv, 2, CALM); },
+  shot(54.57, 55.94, 'river', 'morning', () => {}, // her point of view: nobody in frame
     () => cam(V(11.5, 1.4, -16), V(-3.3, 0.8, 9.2), 22, 8), { zm: { preset: 'pullReveal' } });
   // "The next day,": she rests on the platform of the shelter, morning mist
   const hutSit = (tv, s = {}) => { const x = 11.75, z = -17.6; seatAt(julW, x, z, -Math.PI / 2, RV.FLOOR_Y, tv, 2, { ...CALM, eyeOpen: 0.6, hunch: 0.3, ...s }); julW.set({ handR: 'flat', handL: 'flat' }); const sp = julW.point('seat'); julW.reach('R', sp.clone().addScaledVector(rightOf(julW), 0.22).addScaledVector(fwdOf(julW), 0.05).add(V(0, 0.08, 0)), { fixed: true }); julW.reach('L', sp.clone().addScaledVector(rightOf(julW), -0.22).addScaledVector(fwdOf(julW), 0.05).add(V(0, 0.08, 0)), { fixed: true }); K.face = face(julW); };
