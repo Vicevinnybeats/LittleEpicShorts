@@ -153,8 +153,8 @@ export async function init(canvasEl, words) {
     if (grip) { const c = p.point('chest'); const [gr, gl] = grip(c); p.set({ handR: 'grip', handL: 'grip' }); p.reach('R', gr, { fixed: true }); p.reach('L', gl, { fixed: true }); }
     K.face = face(p); K.c = p.point('chest');
   };
-  const lieDeck = (p, tv, s = {}) => lieFlat(p, PL(-0.95, 0.15, 0.0), tv, { eyeOpen: 0.15, ...s }, (c) => { const lc = plat.worldToLocal(c.clone()); return [PL(lc.x + 0.05, 0.14, PF.OUT_Z - 0.02), PL(lc.x + 0.05, 0.02, PF.IN_Z - 0.02)]; });
-  const lieWreck = (p, tv, s = {}) => lieFlat(p, wreck.localToWorld(V(-0.8, WR.BED_Y + 0.15, 0.02)), tv, { eyeOpen: 0.55, worry: 0.3, mouth: 'flat', ...s }, (c) => { const lc = wreck.worldToLocal(c.clone()); return [wreck.localToWorld(V(lc.x + 0.1, WR.BED_Y + 0.05, 0.33)), wreck.localToWorld(V(lc.x + 0.25, WR.BED_Y + 0.05, -0.3))]; });
+  const lieDeck = (p, tv, s = {}) => lieFlat(p, PL(-0.95, 0.15, 0.0), tv, { eyeOpen: 0.15, ...s }, (c) => { const lc = plat.worldToLocal(c.clone()); return [PL(lc.x + 0.32, 0.14, PF.OUT_Z - 0.02), PL(lc.x + 0.32, 0.04, PF.IN_Z + 0.02)]; });
+  const lieWreck = (p, tv, s = {}) => lieFlat(p, wreck.localToWorld(V(-0.8, WR.BED_Y + 0.15, 0.02)), tv, { eyeOpen: 0.55, worry: 0.3, mouth: 'flat', ...s }, (c) => { const lc = wreck.worldToLocal(c.clone()); return [wreck.localToWorld(V(lc.x + 0.32, WR.BED_Y + 0.05, 0.28)), wreck.localToWorld(V(lc.x + 0.36, WR.BED_Y + 0.05, -0.28))]; });
   // in the hospital bed (Day 20 pose), the blanket up to his chest, the cast and the sling, the monitor
   const monitor = (tv) => { const k = `${Math.floor(tv * 12)}`; if (HU.screen.userData.k !== k) { HU.screen.userData.k = k; HU.screen.userData.redraw((c) => drawMonitor(c, tv * 0.9, 0)); } };
   const inBed = (tv, s = {}) => {
@@ -164,7 +164,7 @@ export async function init(canvasEl, words) {
     K.face = face(alcH);
   };
   // his left hand out on the blanket (bed's +x side), someone holding it
-  const handOut = () => { alcH.set({ handL: 'relax' }); const c = alcH.point('chest'); const t = V(0.33, 0.9, c.z + 0.42); alcH.reach('L', t, { fixed: true }); return alcH.point('handL'); };
+  const handOut = () => { alcH.set({ handL: 'relax' }); const c = alcH.point('chest'); const t = V(0.3, 0.86, c.z + 0.38); alcH.reach('L', t, { fixed: true }); return alcH.point('handL'); };
   const fireAt = (p, x, z, ry, tv, seed, s = {}) => stand(p, x, z, ry, tv, seed, { ...TENSE, ...s });
 
   // ===== HOOK "He fell forty-seven floors...": the platform dropping, he grips the rail, the glass streaming past
@@ -178,7 +178,7 @@ export async function init(canvasEl, words) {
 
   // ===== "Alcides Moreno.": at work, the squeegee on the glass; he turns to us
   shot(3.55, 5.2, 'tower', 'high', (tv) => { hang(TW.PY); work(alc, tv, { ...JOY, mouthOpen: 0.15, lookX: -0.55, lookY: 0.1 }); },
-    () => { const f = K.face; return camAt(V(f.x + 1.25, f.y + 0.1, f.z + 0.95), f.clone().add(V(0.1, -0.05, 0)), 26, 2.8, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
+    () => { const f = K.face; return camAt(V(f.x + 1.35, f.y + 0.05, f.z + 0.3), f.clone().add(V(0.1, -0.05, 0)), 26, 2.8, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "A window washer in New York City.": the tower, the little platform high on the glass, the city all round
   shot(5.2, 7.25, 'tower', 'high', (tv) => { hang(TW.PY); work(alc, tv); },
     () => camAt(V(9, TW.PY - 5, 24), V(0, TW.PY - 3, 0.6), 22, 10, V(0, TW.PY, 0.6)), { zm: { preset: 'craneUp', crane: 0.3 } });
@@ -190,7 +190,7 @@ export async function init(canvasEl, words) {
     alc.set({ handR: 'grip' });
     sq.visible = true; sq.position.copy(rel(alc, 0.05, 0.28, -0.42)); sq.rotation.set(Math.PI, 0, 0.1); sq.updateMatrixWorld(true);
     alc.reach('R', sq.position.clone());
-  }, () => camAt(V(1.0, 1.5, 9.8), V(6.5, 1.3, 6.0), 24, 4, V(7, 1.3, 6)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+  }, () => camAt(V(4.2, 1.5, 9.6), V(7.2, 1.25, 6.1), 24, 4, V(7.2, 1.3, 6.1)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "A morning on the Upper East Side.": up the glass from the plaza, people passing
   shot(9.25, 11.2, 'tower', 'street', () => { hang(TW.PY); stand(alc, 3.2, 4.5, Math.PI + 0.3, 0, 2, { lookY: 0.5 }); },
     () => camAt(V(7.5, 1.1, 10.5), V(0, 40, 0), 20, 16, V(0, 60, 0)), { zm: { preset: 'groundLookUp', dolly: 0 } });
@@ -205,17 +205,17 @@ export async function init(canvasEl, words) {
   }, () => { const f = K.face; return camAt(V(f.x + 1.1, TW.H + 2.0, -2.6), f.clone().add(V(0, -0.2, 0)), 24, 3.5, f); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "...forty-seven floors up.": looking down past him, down the glass, to the street far below
   shot(12.85, 14.75, 'tower', 'high', (tv) => { hang(TW.PY); atRail(alc, tv, { lookY: -0.6, lookX: 0.1 }); },
-    () => { const f = K.face; return camAt(V(f.x + 0.9, f.y + 1.6, f.z + 1.0), V(f.x + 0.3, f.y - 30, f.z + 9), 20, 8, f); }, { zm: { preset: 'pullReveal', dolly: -0.15 } });
+    () => { const f = K.face; return camAt(V(f.x + 0.3, f.y + 2.0, f.z + 1.0), V(f.x + 0.3, f.y - 8, f.z + 1.2), 20, 8, f); }, { zm: { preset: 'pullReveal', dolly: -0.05, crane: 0.04 } });
   // "Almost five hundred feet above the street.": from across the avenue, the tower and the tiny platform
   shot(14.75, 17.1, 'tower', 'high', (tv) => { hang(TW.PY); work(alc, tv); },
-    () => camAt(V(-30, 95, 60), V(0, 105, 0), 22, 16, V(0, 120, 0)), { zm: { preset: 'craneUp', crane: 0.3 } });
+    () => camAt(V(-26, 110, 52), V(0, 128, 0), 26, 16, V(0, 140, 0)), { zm: { preset: 'craneUp', crane: 0.3 } });
 
   // ===== "It's a job he knows well.": the squeegee sweeping, calm
   shot(17.1, 18.65, 'tower', 'high', (tv) => { hang(TW.PY); work(alc, tv, { ...CALM, mouth: 'line', lookY: 0.2 }, -0.35, 0.4); },
-    () => { const f = K.face; return camAt(V(f.x + 1.5, f.y + 0.2, f.z + 0.6), f.clone().add(V(-0.2, 0.1, -0.3)), 24, 3.2, f); }, { zm: { preset: 'orbitHero', orbit: 14, dolly: 0 } });
+    () => { const f = K.face; return camAt(V(f.x + 1.6, f.y + 0.15, f.z + 0.15), f.clone().add(V(-0.1, 0.05, -0.2)), 24, 3.2, f); }, { zm: { preset: 'orbitHero', orbit: 14, dolly: 0 } });
   // "Ropes.": up the wire to the arm and the sky
   shot(18.65, 19.4, 'tower', 'high', (tv) => { hang(TW.PY); work(alc, tv); },
-    () => camAt(PL(1.3, 0.9, 0.9), V(TW.DX, TW.PY + 4.2, TW.PZ), 20, 6, V(TW.DX, TW.PY + 3, TW.PZ)), { zm: { preset: 'craneUp', crane: 0.25 } });
+    () => camAt(PL(-1.3, 0.7, 1.3), V(0.9, TW.PY + 3.2, TW.PZ), 20, 6, V(0, TW.PY + 1.5, TW.PZ)), { zm: { preset: 'craneUp', crane: 0.25 } });
   // "Bucket.": he dips the squeegee
   shot(19.4, 20.1, 'tower', 'high', (tv, u) => {
     hang(TW.PY);
@@ -252,14 +252,14 @@ export async function init(canvasEl, words) {
   shot(28.7, 30.6, 'tower', 'rescue', (tv, u) => {
     wreck.visible = true; setDust(1 - 0.4 * u); engine.visible = true; eLights.forEach((l, i) => { l.visible = Math.sin(tv * 12 + i * Math.PI) > 0; });
     lieWreck(alc, tv, { eyeOpen: 0.3 });
-    walkTo(fire1, V(7.5, 0, 11.5), V(2.6, 0, 5.2), clamp01(u * 1.1), 11, { ...TENSE, lookY: -0.3 });
-    walkTo(fire2, V(10, 0, 12.5), V(4.6, 0, 6.3), clamp01(u * 1.05), 11, { ...TENSE, lookY: -0.2 });
-  }, () => camAt(V(-5.5, 1.4, 9.5), V(2.6, 0.9, 4.6), 22, 6, V(1.5, 0.5, 4)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+    walkTo(fire1, V(-9, 0, 5.6), V(-1.6, 0, 5.4), clamp01(u * 1.1), 11, { ...TENSE, lookY: -0.3 });
+    walkTo(fire2, V(-11, 0, 6.9), V(-3.2, 0, 6.6), clamp01(u * 1.05), 11, { ...TENSE, lookY: -0.2 });
+  }, () => camAt(V(3.0, 1.5, 12.3), V(-2.0, 0.9, 5.0), 22, 6, V(-0.5, 0.6, 4.5)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "he's alive.": in the wreck, his eyes open; a firefighter's hand on his shoulder
-  const kneelBy = () => { const c = alc.point('chest'); kneel(fire1, c.x + 0.05, c.z + 0.72, Math.PI, 0, 4, { ...TENSE, worry: 0.5, lookY: -0.6 }, 0); fire1.set({ handR: 'flat' }); fire1.reach('R', c.clone().add(V(-0.1, 0.06, 0.16))); };
+  const kneelBy = () => { const c = alc.point('chest'); kneel(fire1, c.x + 0.05, c.z + 0.72, Math.PI, 0, 4, { ...TENSE, worry: 0.5, lookY: -0.6 }, 0); fire1.set({ handR: 'flat' }); fire1.reach('R', c.clone().add(V(-0.02, 0.07, 0.2))); };
   shot(30.6, 31.75, 'tower', 'rescue', (tv, u) => {
     wreck.visible = true; setDust(0.5); lieWreck(alc, tv, { eyeOpen: lerp(0.3, 0.75, ease(u)), lookX: 0.4, mouth: 'line' }); kneelBy();
-  }, () => { const f = K.face; return camAt(f.clone().add(V(0.15, 0.95, -0.55)), f.clone().add(V(0.15, 0, 0.1)), 26, 2.8, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
+  }, () => { const f = K.face; return camAt(f.clone().add(V(1.0, 0.75, -0.35)), f.clone().add(V(0.1, 0, 0.05)), 26, 2.8, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "Lying in the wreck of the metal platform.": from above, the folded deck, the rescuers, the board
   shot(31.75, 34.0, 'tower', 'rescue', (tv) => {
     wreck.visible = true; setDust(0.35); engine.visible = true; lieWreck(alc, tv, { eyeOpen: 0.6 }); kneelBy();
@@ -267,7 +267,7 @@ export async function init(canvasEl, words) {
     kneel(fire2, c.x - 0.4, c.z - 1.6, 0, tv, 5, { ...TENSE, lookY: -0.5 }, 0); fire2.set({ handR: 'flat', handL: 'flat' }); fire2.reach('R', board.position.clone().add(V(-0.6, 0.06, -0.1))); fire2.reach('L', board.position.clone().add(V(-0.1, 0.06, -0.1)));
     stand(fire3, c.x + 1.8, c.z + 0.3, -Math.PI / 2 - 0.3, tv, 6, { ...TENSE, lookY: -0.5 });
     kit.visible = true; kit.position.set(c.x + 1.2, 0, c.z + 0.9);
-  }, () => { const c = K.c; return camAt(c.clone().add(V(0.6, 6.5, 2.6)), c.clone().add(V(0.2, 0, -0.2)), 22, 8, c); }, { zm: { preset: 'craneUp', crane: 0.35 } });
+  }, () => { const c = K.c; return camAt(c.clone().add(V(0.5, 3.8, 1.7)), c.clone().add(V(0.2, 0, -0.3)), 22, 6, c); }, { zm: { preset: 'craneUp', crane: 0.35 } });
 
   // ===== "He's rushed to the hospital.": the van along the avenue, lights flashing
   shot(34.0, 35.6, 'tower', 'street', (tv, u) => {
@@ -297,10 +297,10 @@ export async function init(canvasEl, words) {
     const tgt = V(HZ.CAL.x + 0.03, HZ.CAL.y - 0.08 + 0.05 * Math.sin(tv * 4), HZ.CAL.z + 0.02 + 0.05 * Math.cos(tv * 4));
     pen.visible = true; pen.position.copy(tgt).add(V(0.05, 0.0, 0)); pen.rotation.set(0, 0, Math.PI / 2 - 0.5);
     nurse.set({ handR: 'grip' }); nurse.reach('R', tgt.clone().add(V(0.09, -0.03, 0)));
-  }, () => camAt(V(-0.6, 1.6, 2.4), V(-2.0, 1.45, 0.85), 24, 4, HZ.CAL.clone()), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
+  }, () => camAt(V(-0.85, 1.65, 0.2), V(-2.0, 1.45, 1.0), 24, 4, HZ.CAL.clone()), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
 
   // ===== "Then... on Christmas Day...": the tree, the lights, his wife by the bed
-  const wifeHolds = (tv, s = {}) => { const h = handOut(); stand(wife, 0.82, h.z + 0.32, -Math.PI / 2 + 0.35, tv, 4, { ...JOY, mouthOpen: 0.2, lookY: -0.35, ...s }); wife.set({ handR: 'grip', handL: 'flat' }); wife.reach('R', h.clone().add(V(0.02, 0.035, 0))); wife.reach('L', h.clone().add(V(0.06, 0.06, -0.05))); };
+  const wifeHolds = (tv, s = {}) => { const h = handOut(); stand(wife, 0.82, h.z + 0.32, -Math.PI / 2 + 0.35, tv, 4, { ...JOY, mouthOpen: 0.2, lookY: -0.35, ...s }); wife.set({ handR: 'grip' }); wife.reach('R', h.clone().add(V(0.02, 0.035, 0))); };
   shot(41.8, 43.75, 'hosp', 'hospX', (tv) => { inBed(tv, { eyeOpen: 0.4 }); wifeHolds(tv, { ...CALM, mouth: 'line' }); },
     () => camAt(V(-1.0, 2.3, 0.4), V(-1.25, 0.9, -1.6), 22, 4, V(-0.5, 0.9, -0.8)), { zm: { preset: 'craneDown', crane: -0.3 } });
   // "he speaks.": his eyes open, he talks
@@ -312,14 +312,14 @@ export async function init(canvasEl, words) {
   // "His doctors call it a miracle.": the x-ray on the light box, the doctor smiling
   shot(46.75, 48.7, 'hosp', 'hosp', (tv) => {
     inBed(tv, { eyeOpen: 0.85, lookX: -0.4 });
-    stand(doc, 1.95, -0.05, Math.PI / 2 - 0.6, tv, 4, { ...JOY, mouthOpen: 0.35, lookX: -0.3 });
+    stand(doc, 1.85, 0.3, Math.PI / 2 + 0.5, tv, 4, { ...JOY, mouthOpen: 0.35, lookX: -0.3 });
     doc.set({ handR: 'point' }); doc.reach('R', V(2.48, 1.58, -0.3));
     stand(nurse, 1.25, 0.9, Math.PI / 2 + 0.4, tv, 5, { ...JOY, mouthOpen: 0.25 });
-  }, () => camAt(V(0.4, 1.6, 1.6), V(2.1, 1.45, -0.3), 24, 4, V(2.0, 1.5, -0.2)), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
+  }, () => camAt(V(1.0, 1.65, -1.05), V(2.15, 1.5, 0.1), 24, 4, V(2.0, 1.5, 0.1)), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
 
   // ===== "So how did he survive?": he looks out at the city
   shot(48.7, 50.3, 'hosp', 'hosp', (tv) => { inBed(tv, { eyeOpen: 0.8, lookX: -0.5, lookY: 0.3, mouth: 'line' }); },
-    () => camAt(V(-1.2, 1.5, 1.6), V(0.8, 1.2, -2.4), 22, 5, V(0, 0.9, -0.6)), { zm: { preset: 'pullReveal', dolly: -0.15 } });
+    () => camAt(V(-0.95, 1.55, 0.35), V(0.45, 1.15, -1.8), 22, 4, V(0, 0.9, -0.75)), { zm: { preset: 'pullReveal', dolly: -0.15 } });
   // "Even he doesn't know.": a small shake of the head
   shot(50.3, 51.7, 'hosp', 'hosp', (tv) => { inBed(tv, { eyeOpen: 0.8, brow: -0.3, lookX: 0.15 * Math.sin(tv * 5), mouth: 'flat' }); },
     () => camFace(alcH, 0.7, 0.25, 0.3, 26, 2.8), { zm: { preset: 'pushFace', dolly: 0 } });
@@ -327,10 +327,10 @@ export async function init(canvasEl, words) {
   // ===== "Maybe he lay flat on the platform...": the dream: lying flat, holding on, falling quietly
   const DREAM_Y = (tv) => 120 - 6 * (tv - 51.7);
   shot(51.7, 53.55, 'tower', 'dream', (tv) => { hang(DREAM_Y(tv), 0, 'none', tv); lieDeck(alc, tv, { ...CALM, eyeOpen: 0.1 }); },
-    () => { const c = K.c; return camAt(c.clone().add(V(0.3, 2.6, 1.3)), c.clone().add(V(0.1, 0, 0)), 24, 5, c); }, { zm: { preset: 'craneUp', crane: 0.3 } });
+    () => { const c = K.c; return camAt(c.clone().add(V(0.2, 1.7, 0.75)), c.clone().add(V(0.05, 0, 0)), 24, 4, c); }, { zm: { preset: 'craneUp', crane: 0.3 } });
   // "...and rode it all the way down.": from the side, the platform riding down the glass
   shot(53.55, 55.4, 'tower', 'dream', (tv) => { hang(DREAM_Y(tv), 0, 'none', tv); lieDeck(alc, tv, { ...CALM, eyeOpen: 0.1 }); },
-    () => { const c = K.c; return camAt(c.clone().add(V(4.5, 0.9, 4.2)), c.clone().add(V(0.2, -0.2, 0)), 24, 6, c); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+    () => { const c = K.c; return camAt(c.clone().add(V(2.7, 0.7, 2.7)), c.clone().add(V(0.2, -0.1, 0)), 24, 5, c); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
 
   // ===== "And the twist?": the training roof, the whiteboard: a platform, a figure lying flat
   const board29 = (tv, s = {}) => { const b = TR.BOARD; stand(instr, b.x + 0.95, b.z + 0.35, -Math.PI / 2 + 0.9, tv, 3, { ...JOY, mouthOpen: 0.3, ...s }); instr.set({ handR: 'point' }); instr.reach('R', V(b.x + 0.3, 1.42, b.z + 0.2)); };
@@ -339,7 +339,7 @@ export async function init(canvasEl, words) {
     () => camAt(V(TR.BOARD.x + 0.9, 1.55, TR.BOARD.z + 1.6), V(TR.BOARD.x + 0.1, 1.45, TR.BOARD.z), 26, 3, V(TR.BOARD.x, 1.45, TR.BOARD.z)), { zm: { preset: 'crashFace', dolly: 0 } });
   // "Window washers are taught exactly that.": the class on the roof, the city all round
   shot(56.7, 59.2, 'roof', 'roof', (tv) => { board29(tv, { mouthOpen: 0.4 }); class3(tv); },
-    () => camAt(V(2.6, 2.4, 5.2), V(-1.6, 1.2, 0.0), 22, 6, V(-1.2, 1.2, 0.6)), { zm: { preset: 'pullReveal', dolly: -0.2 } });
+    () => camAt(V(1.5, 2.0, 4.3), V(-1.5, 1.25, 0.3), 22, 5, V(-1.2, 1.2, 0.6)), { zm: { preset: 'pullReveal', dolly: -0.2 } });
   // "If the platform falls...": the trainee on the training deck, the instructor points
   shot(59.2, 60.7, 'roof', 'roof', (tv) => {
     const w = tplat.localToWorld(V(-0.2, 0, 0)); stand(trainee, w.x, w.z, 0, tv, 4, { ...CALM, lookX: 0.4 }, w.y);
@@ -348,9 +348,9 @@ export async function init(canvasEl, words) {
   }, () => camAt(V(0.6, 3.4, 3.6), V(0.2, 1.1, 0.3), 22, 5, V(0, 1.2, 0)), { zm: { preset: 'craneDown', crane: -0.3 } });
   // "...lie down and hold on.": flat on the deck, both hands holding the edges; the instructor checks
   shot(60.7, 62.35, 'roof', 'roof', (tv) => {
-    lieFlat(trainee, tplat.localToWorld(V(-0.95, 0.15, 0.0)), tv, { ...CALM, eyeOpen: 0.7, lookY: 0.3 }, (c) => { const lc = tplat.worldToLocal(c.clone()); return [tplat.localToWorld(V(lc.x + 0.05, 0.14, PF.OUT_Z - 0.02)), tplat.localToWorld(V(lc.x + 0.05, 0.02, PF.IN_Z - 0.02))]; });
+    lieFlat(trainee, tplat.localToWorld(V(-0.95, 0.15, 0.0)), tv, { ...CALM, eyeOpen: 0.7, lookY: 0.3 }, (c) => { const lc = tplat.worldToLocal(c.clone()); return [tplat.localToWorld(V(lc.x + 0.32, 0.14, PF.OUT_Z - 0.02)), tplat.localToWorld(V(lc.x + 0.32, 0.04, PF.IN_Z + 0.02))]; });
     const c = trainee.point('chest'); kneel(instr, c.x + 0.3, c.z + 0.95, Math.PI, tv, 3, { ...JOY, mouthOpen: 0.2, lookY: -0.5 }, 0); instr.set({ handR: 'grip' }); instr.reach('R', tplat.localToWorld(V(tplat.worldToLocal(c.clone()).x + 0.3, PF.RAIL_Y + 0.02, PF.OUT_Z)));
-  }, () => { const f = K.face; return camAt(f.clone().add(V(0.5, 1.1, 0.9)), f.clone().add(V(0.25, 0, 0)), 24, 3, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
+  }, () => { const f = K.face; return camAt(f.clone().add(V(0.55, 1.0, -0.9)), f.clone().add(V(0.3, 0, 0.1)), 24, 3, f); }, { zm: { preset: 'pushFace', dolly: 0 } });
 
   // ===== "Would you work forty-seven floors up?": up on the glass, a washer looks out over the city
   shot(62.35, 64.65, 'tower', 'high', (tv) => { hang(TW.PY); atRail(trainee, tv, { ...JOY, mouthOpen: 0.25, lookY: 0.15 }, -0.3); },

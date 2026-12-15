@@ -221,14 +221,14 @@ export const HZ = { TREE: V(-1.62, 0, -1.85), CAL: V(-2.13, 1.55, 0.95), CHAIR_S
 export function drawCal29(c, k = 0) {
   c.fillStyle = '#f6f2e8'; c.fillRect(-0.21, -0.26, 0.42, 0.52);
   c.fillStyle = '#c83a2a'; c.fillRect(-0.21, 0.15, 0.42, 0.11);
-  txt(c, 'DECEMBER 2007', 0, 0.205, 4.2, '#f6f2e8');
+  txt(c, 'DECEMBER 2007', 0, 0.205, 0.05, '#f6f2e8');
   c.strokeStyle = '#b8b0a0'; c.lineWidth = 0.002;
   for (let i = 0; i <= 7; i++) { c.beginPath(); c.moveTo(-0.2 + i * 0.4 / 7, -0.25); c.lineTo(-0.2 + i * 0.4 / 7, 0.13); c.stroke(); }
   for (let j = 0; j <= 5; j++) { c.beginPath(); c.moveTo(-0.2, -0.25 + j * 0.076); c.lineTo(0.2, -0.25 + j * 0.076); c.stroke(); }
   // December 2007 starts on a Saturday; the days after the 7th get a cross, k = how many are crossed
   for (let d = 1; d <= 31; d++) {
     const i = (d + 5) % 7, j = Math.floor((d + 5) / 7), x = -0.2 + (i + 0.5) * 0.4 / 7, y = 0.13 - (j + 0.5) * 0.076;
-    txt(c, String(d), x - 0.012, y + 0.018, 1.6, '#3a3a40', '800 100px Poppins');
+    txt(c, String(d), x - 0.012, y + 0.018, 0.02, '#3a3a40', '800 100px Poppins');
     if (d >= 7 && d < 7 + k) { c.strokeStyle = '#2a4a8a'; c.lineWidth = 0.004; c.beginPath(); c.moveTo(x - 0.018, y - 0.022); c.lineTo(x + 0.018, y + 0.022); c.moveTo(x + 0.018, y - 0.022); c.lineTo(x - 0.018, y + 0.022); c.stroke(); }
     if (d === 25) { c.strokeStyle = '#2a8a4a'; c.lineWidth = 0.004; c.beginPath(); c.arc(x, y, 0.024, 0, Math.PI * 2); c.stroke(); }
   }
@@ -258,7 +258,7 @@ export function makeHosp29() {
   cal.position.copy(HZ.CAL); cal.rotation.y = Math.PI / 2; g.add(cal);
   put(g, tmesh(G.box(0.05, 0.6, 0.05), '#8f9aa0', { outline: 0.3 }), -2.1, 2.2, -0.6, 0, 0, 0.6);
   put(g, tmesh(rbox(0.5, 0.32, 0.08, 0.02), '#2a2a30', { outline: 0.6 }), -1.85, 2.0, -0.6, 0, 1.2, 0);
-  put(g, tmesh(G.sphere(0.16, 16, 12), '#e85a7a', { outline: 0.5 }), 1.1, 1.35, -1.75); put(g, tmesh(G.cyl(0.003, 0.003, 0.5, 4), '#f2f0ea', { outline: 0 }), 1.05, 1.0, -1.7, 0, 0, 0.1);
+  put(g, tmesh(G.sphere(0.16, 16, 12), '#e85a7a', { outline: 0.5 }), 2.2, 1.45, 1.6); put(g, tmesh(G.cyl(0.003, 0.003, 0.5, 4), '#f2f0ea', { outline: 0 }), 2.15, 1.1, 1.6, 0, 0, 0.1);
   // the x-ray light box on the right wall (a leg with pins, plain)
   const xr = part(-0.3, -0.22, 0.3, 0.22, 900, (c) => { c.fillStyle = '#1a2026'; c.fillRect(-0.3, -0.22, 0.6, 0.44); c.strokeStyle = '#c8d8e0'; c.lineWidth = 0.022; c.lineCap = 'round'; c.beginPath(); c.moveTo(-0.22, -0.16); c.lineTo(0.0, -0.02); c.lineTo(0.22, 0.14); c.stroke(); c.lineWidth = 0.008; c.strokeStyle = '#f2f6f8'; c.beginPath(); c.moveTo(-0.1, -0.1); c.lineTo(0.1, 0.05); c.stroke(); for (const t of [-0.12, -0.04, 0.05, 0.12]) { c.beginPath(); c.arc(t, t * 0.7 - 0.01, 0.006, 0, 7); c.stroke(); } }, { fog: 0 });
   xr.position.set(2.54, 1.6, -0.4); xr.rotation.y = -Math.PI / 2; g.add(xr);
