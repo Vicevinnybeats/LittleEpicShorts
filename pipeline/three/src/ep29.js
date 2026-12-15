@@ -246,15 +246,15 @@ export async function init(canvasEl, words) {
   shot(25.25, 27.1, 'tower', 'high', (tv) => hookCast(tv, fallY(tv - T0)), () => ({ ...hookCam(), shake: 0.006 }), { zm: { preset: 'followFall', crane: -0.2, dolly: 0 } });
   // "In just a few seconds.": from the street, the platform falling along the glass (cut long before the ground)
   shot(27.1, 28.7, 'tower', 'street', (tv) => { hang(fallY(tv - T0), -0.1, 'none', tv); atRail(alc, tv, { ...SHOCK }, -0.3, true); stand(fire1, 9, 11.6, Math.PI, tv, 4, { ...SHOCK, lookY: 0.8 }); },
-    () => camAt(V(7, 1.6, 12.5), plat.position.clone(), 20, 12, plat.position.clone()), { zm: { preset: 'groundLookUp', dolly: 0 } });
+    () => camAt(V(7, 1.6, 12.5), plat.position.clone(), 50, 12, plat.position.clone()), { zm: { preset: 'groundLookUp', dolly: 0 } });
 
   // ===== "When the rescuers reach the bottom...": firefighters run in through the dust
   shot(28.7, 30.6, 'tower', 'rescue', (tv, u) => {
-    wreck.visible = true; setDust(1 - 0.4 * u); engine.visible = true; eLights.forEach((l, i) => { l.visible = Math.sin(tv * 12 + i * Math.PI) > 0; });
+    wreck.visible = true; setDust(1 - 0.4 * u); engine.visible = true; tower.userData.folk.forEach((e) => { e.visible = Math.hypot(e.position.x - 4, e.position.z - 10.6) > 4; }); eLights.forEach((l, i) => { l.visible = Math.sin(tv * 12 + i * Math.PI) > 0; });
     lieWreck(alc, tv, { eyeOpen: 0.3 });
     walkTo(fire1, V(-9, 0, 5.6), V(-1.6, 0, 5.4), clamp01(u * 1.1), 11, { ...TENSE, lookY: -0.3 });
     walkTo(fire2, V(-11, 0, 6.9), V(-3.2, 0, 6.6), clamp01(u * 1.05), 11, { ...TENSE, lookY: -0.2 });
-  }, () => camAt(V(3.0, 1.5, 12.3), V(-2.0, 0.9, 5.0), 22, 6, V(-0.5, 0.6, 4.5)), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+  }, () => camAt(V(4.0, 2.2, 10.6), V(-2.0, 0.8, 5.0), 22, 6, V(-0.5, 0.6, 4.5)), { zm: { preset: 'slideFaces', slide: 0.15, dolly: 0 } });
   // "he's alive.": in the wreck, his eyes open; a firefighter's hand on his shoulder
   const kneelBy = () => { const c = alc.point('chest'); kneel(fire1, c.x + 0.05, c.z + 0.72, Math.PI, 0, 4, { ...TENSE, worry: 0.5, lookY: -0.6 }, 0); fire1.set({ handR: 'flat' }); fire1.reach('R', c.clone().add(V(-0.02, 0.07, 0.2))); };
   shot(30.6, 31.75, 'tower', 'rescue', (tv, u) => {
@@ -273,7 +273,7 @@ export async function init(canvasEl, words) {
   shot(34.0, 35.6, 'tower', 'street', (tv, u) => {
     hang(TW.PY); plat.visible = false; ropes.forEach((r) => { r.visible = false; });
     van.visible = true; van.position.set(lerp(-26, 4, u), 0, 15.4); van.rotation.set(0, Math.PI / 2, 0); van.userData.flash(tv);
-    stand(fire3, -2, 10.8, 0.4, tv, 6, { ...TENSE, lookX: -0.5 });
+    stand(fire3, -7, 10.9, 0.4, tv, 6, { ...TENSE, lookX: -0.5 });
   }, () => ({ ...camAt(V(3, 1.3, 9.0), V(lerp(-14, 2, 0.5), 1.4, 15.4), 22, 8, V(-6, 1.2, 15.4)), look: van.position.clone().add(V(0, 1.4, 0)) }), { zm: { preset: 'drift' } });
 
   // ===== "Broken bones everywhere. Critical condition.": the bed, the cast, the monitor, the doctor with the chart
@@ -370,7 +370,7 @@ export async function init(canvasEl, words) {
   return ctx.finish({
     SETS, PROPS, LIGHTS, CARDS, LOWER,
     reset: () => {
-      wreck.visible = false; van.visible = false; engine.visible = false; dust.visible = false;
+      wreck.visible = false; van.visible = false; engine.visible = false; dust.visible = false; tower.userData.folk.forEach((e) => { e.visible = true; });
       plat.rotation.set(0, 0, 0); HU.foot.visible = false; cast.visible = true;
     },
   });
