@@ -89,7 +89,7 @@ export function makeGalley() {
 
 // ===================== THE CREW CABIN (about 3 x 2.6 m; floor y 0; the bunks along x = -1.1) =====================
 // CB.BUNK: the lower bunk's mattress top (he sits on its edge). CB.GLASS: the glass on the little table.
-export const CB = { BUNK: V(-1.05, 0.5, 0), GLASS: V(0.45, 0.78, -0.75), TABLE: V(0.45, 0.74, -0.85) };
+export const CB = { BUNK: V(-1.15, 0.46, 0), UPPER: 1.6, CHAIR: V(0.5, 0.47, -0.1), GLASS: V(0.45, 0.78, -0.75), TABLE: V(0.45, 0.74, -0.85) };
 export function makeCabin() {
   const g = new THREE.Group(), R = rng(152);
   const floor = part(-1.6, -1.4, 1.6, 1.4, 60, (c) => TEX.woodFloor(c, -1.6, -1.4, 1.6, 1.4, { tone: 'teak', plank: 0.12, len: 1.4, caulk: '#2a2420' }), { fog: 0.3 }); floor.rotation.x = -Math.PI / 2; g.add(floor);
@@ -99,14 +99,14 @@ export function makeCabin() {
   const right = part(-1.4, 0, 1.4, 2.3, 60, wd(2.8, 2.3), { fog: 0.3 }); right.rotation.y = -Math.PI / 2; right.position.set(1.6, 0, 0); g.add(right);
   put(g, tmesh(G.box(3.2, 0.06, 2.8), '#ece6d6', { outline: 0.4 }), 0, 2.33, 0);
   // two-tier bunk: wooden frame, mattresses, grey blankets, a pillow
-  for (const y of [0.42, 1.42]) {
+  for (const y of [0.3, 1.6]) {
     put(g, tmesh(G.box(0.8, 0.12, 1.95), '#8a5a3c', { outline: 0.6 }), -1.15, y, 0);
     put(g, tmesh(rbox(0.72, 0.1, 1.85, 0.04), '#d8d0bc', { outline: 0.5 }), -1.15, y + 0.1, 0);
     put(g, tmesh(rbox(0.74, 0.05, 1.2, 0.03), '#5a6070', { outline: 0.4 }), -1.15, y + 0.17, 0.3, 0, 0, 0.02);
     put(g, tmesh(G.sphere(0.2, 14, 10), '#f2eee4', { outline: 0.4 }), -1.15, y + 0.2, -0.7, 0, 0, 0, 1.3, 0.35, 0.8);
   }
-  for (const z of [-1.0, 1.0]) put(g, tmesh(G.box(0.06, 2.0, 0.06), '#8a5a3c', { outline: 0.4 }), -0.76, 1.0, z);
-  put(g, tmesh(G.box(0.05, 0.05, 2.0), '#8a5a3c', { outline: 0.3 }), -0.76, 1.75, 0);
+  for (const z of [-1.0, 1.0]) put(g, tmesh(G.box(0.06, 2.1, 0.06), '#8a5a3c', { outline: 0.4 }), -0.76, 1.05, z);
+  put(g, tmesh(G.box(0.05, 0.05, 2.0), '#8a5a3c', { outline: 0.3 }), -0.76, 1.95, 0);
   // the little table with a glass and a plain bottle (no label), a chair, a coat on a hook, a lamp, the porthole
   put(g, tmesh(rbox(0.6, 0.05, 0.45, 0.02), '#8a5a3c', { outline: 0.5 }), CB.TABLE.x, CB.TABLE.y, CB.TABLE.z);
   put(g, tmesh(G.box(0.05, 0.72, 0.05), '#8a5a3c', { outline: 0.3 }), CB.TABLE.x, 0.36, CB.TABLE.z);
@@ -115,8 +115,8 @@ export function makeCabin() {
   put(glass, tmesh(G.cyl(0.031, 0.029, 0.05, 14), '#c88a3a', { outline: 0 }), 0, 0.03, 0);
   put(g, tmesh(G.cyl(0.04, 0.045, 0.22, 12), '#3a5a3a', { outline: 0.5 }), CB.GLASS.x + 0.16, CB.GLASS.y + 0.11, CB.GLASS.z - 0.05);
   put(g, tmesh(G.cyl(0.015, 0.02, 0.06, 8), '#3a5a3a', { outline: 0.3 }), CB.GLASS.x + 0.16, CB.GLASS.y + 0.25, CB.GLASS.z - 0.05);
-  put(g, tmesh(G.box(0.4, 0.04, 0.4), '#8a5a3c', { outline: 0.4 }), 0.6, 0.45, 0.2); for (const [dx, dz] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) put(g, tmesh(G.box(0.04, 0.45, 0.04), '#8a5a3c', { outline: 0.2 }), 0.6 + dx, 0.22, 0.2 + dz);
-  put(g, tmesh(G.box(0.4, 0.45, 0.04), '#8a5a3c', { outline: 0.3 }), 0.6, 0.68, 0.4);
+  put(g, tmesh(G.box(0.4, 0.04, 0.4), '#8a5a3c', { outline: 0.4 }), CB.CHAIR.x, 0.45, CB.CHAIR.z); for (const [dx, dz] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) put(g, tmesh(G.box(0.04, 0.45, 0.04), '#8a5a3c', { outline: 0.2 }), CB.CHAIR.x + dx, 0.22, CB.CHAIR.z + dz);
+  put(g, tmesh(G.box(0.4, 0.45, 0.04), '#8a5a3c', { outline: 0.3 }), CB.CHAIR.x, 0.68, CB.CHAIR.z + 0.2);
   put(g, tmesh(G.sphere(0.2, 12, 10), '#3a4050', { outline: 0.6 }), 1.5, 1.4, -0.6, 0, 0, 0, 0.4, 1.4, 0.8);
   put(g, tmesh(G.cyl(0.02, 0.02, 0.1, 6), '#c9a05a', { outline: 0 }), 1.56, 1.75, -0.6, 0, 0, Math.PI / 2);
   put(g, tmesh(G.cyl(0.06, 0.1, 0.16, 12), '#c9a05a', { outline: 0.4 }), 0.6, 2.22, -1.3);
