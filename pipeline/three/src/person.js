@@ -490,6 +490,13 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       else if (name === 'footL') legs[1].knee.localToWorld(v.set(0, -0.345, 0.06));
       return v;
     },
+    // a finger joint in world space (side 'R' | 'L', f 0 index .. 3 little, along = distance down the first segment):
+    // returns { pos, quat } so a ring can sit on the ring finger (f = 2)
+    finger(side, f = 2, along = 0.016) {
+      root.updateMatrixWorld(true);
+      const k1 = arms[side === 'R' ? 0 : 1].fingers[f].k1;
+      return { pos: k1.localToWorld(new THREE.Vector3(0, -along, 0)), quat: k1.getWorldQuaternion(new THREE.Quaternion()) };
+    },
     // IK: bend the arm so the hand (palm centre) lands ON a world point. side 'R' | 'L'. Solves armX, crossX, elbowX
     // by coordinate descent from the current pose (so a rough pose given first picks the elbow direction).
     // Returns the miss in metres; warns when the target is out of reach (> 3 cm) - move the person, not the hand.
