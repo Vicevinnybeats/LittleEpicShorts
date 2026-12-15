@@ -155,8 +155,8 @@ export async function init(canvasEl, words) {
   // "Life goes on.": the armchair, the paper, the lamp
   shot(21.06, 22.32, 'home', 'evening', (tv0) => {
     seatAt(jimH, HM.CHAIR.x, HM.CHAIR.z + 0.05, Math.PI, HM.SEAT_Y, tv0, 3, { ...CALM, lookY: -0.35 });
-    const pc = rel(jimH, 0.3, 0, -0.12); news.visible = true; news.position.copy(pc); news.rotation.set(-0.55, Math.PI, 0); news.scale.setScalar(0.75);
-    jimH.set({ handR: 'grip', handL: 'grip' }); jimH.reach('R', pc.clone().add(V(0.15, -0.08, 0)), { fixed: true }); jimH.reach('L', pc.clone().add(V(-0.15, -0.08, 0)), { fixed: true });
+    const pc = rel(jimH, 0.27, 0, -0.12); news.visible = true; news.position.copy(pc); news.rotation.set(-0.55, Math.PI, 0); news.scale.setScalar(0.75);
+    jimH.set({ handR: 'grip', handL: 'grip' }); jimH.reach('R', pc.clone().add(V(0.12, -0.07, 0.02)), { fixed: true }); jimH.reach('L', pc.clone().add(V(-0.12, -0.07, 0.02)), { fixed: true });
   }, () => ({ pos: V(0.5, 1.45, -0.9), look: V(1.5, 1.0, 0.55), lens: 24, focus: V(1.5, 1.1, 0.6), fstop: 4 }), { zm: { preset: 'drift', push: -0.08 } });
 
   // ===== "Somewhere, a jackpot is waiting.": the claims office at night, the screen with the numbers

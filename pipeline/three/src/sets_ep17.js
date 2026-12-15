@@ -118,7 +118,7 @@ export function makeHome17() {
   g.add(tinst(G.box(1, 1, 1), '#ffffff', books, bc, { outline: 0.3, fog: 0.4 }));
   const clock = plane(g, 0.36, 0.36, 400, (c) => drawClock(c, 0.3), HM.CLOCK.x, HM.CLOCK.y, HM.CLOCK.z, -Math.PI / 2);
   const cal = plane(g, 0.42, 0.56, 400, (c) => drawCal(c, 'MAY', 2016), HM.CAL.x, HM.CAL.y, HM.CAL.z, 0);
-  put(g, tmesh(G.cyl(0.02, 0.02, 1.7, 8), '#3a2a1e', { outline: 0.3 }), 3.2, 0.85, 2.7); put(g, tmesh(rbox(0.36, 0.7, 0.16, 0.06), '#3a4a5a', O), 3.2, 1.2, 2.82);
+  put(g, tmesh(G.cyl(0.02, 0.02, 1.7, 8), '#3a2a1e', { outline: 0.3 }), -1.9, 0.85, 2.85); put(g, tmesh(rbox(0.36, 0.7, 0.16, 0.06), '#3a4a5a', O), -1.9, 1.2, 2.97);
   // the closet against the left wall (it stands out into the room: front at x -2.9): back, sides, top, frame, a sliding
   // door (open = z -1.2, closed = z 0), the rail with hanging shirts, a shelf with boxes, shoes; the old shirt hangs at z 0
   const cl = new THREE.Group(); g.add(cl);
