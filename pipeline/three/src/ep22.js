@@ -179,7 +179,7 @@ export async function init(canvasEl, words) {
     () => cam(K.f, V(1.6, 0.3, 4.2), 24, 4), { zm: { preset: 'slideFaces' } });
   // "Not one man was lost.": Shackleton standing in the boat's bow, a smile at last
   shot(66.51, 68.26, 'island', 'grey', (tv) => { rescue(tv, 0.95); const b = rowboat.localToWorld(V(0, 0.15, -2.0)); stand(shack, b.x, b.z, Math.PI, tv, 1, { ...JOY, mouthOpen: 0.25, lookY: 0.05 }); shack.root.position.y = b.y; shack.root.updateMatrixWorld(true); shack.set({ handL: 'grip' }); shack.reach('L', rowboat.localToWorld(V(-0.78, 0.58, -2.0))); },
-    () => camP(shack, 1.4, 0.3, 0.05, 28, 2.6), { zm: { preset: 'pushFace' } });
+    () => camP(shack, 1.6, 0.35, 0.1, 26, 2.8), { zm: { preset: 'pullReveal', dolly: -0.2 } });
   // ===== TWIST "And the twist?": whip down into the dark sea
   const subAt = (pos, ry = 0.3) => { sub.visible = true; sub.position.copy(pos); sub.rotation.set(0.15, ry, 0); sub.updateMatrixWorld(true); };
   shot(68.26, 69.3, 'deep', 'deep', (tv, u) => { subAt(V(6, 30 - u * 4, 22)); }, () => cam(V(6, 26, 22), V(5, 2, 7), 24, 6), { zm: { preset: 'whipTo' } });
