@@ -53,7 +53,7 @@ export function makePanga({ ol = 0.8, hull = '#f2efe6', band = '#2a6a9a', seed =
   for (let k = 0; k < 5; k++) put(g, tmesh(G.torus(0.28 - k * 0.03, 0.022), '#3a6a8a', { outline: 0.2 }), -0.25, PG.FLOOR + 0.03 + k * 0.04, -2.2, Math.PI / 2, 0, 0);
   const bucket = new THREE.Group(); bucket.position.set(0.4, PG.FLOOR, -2.1); g.add(bucket);
   put(bucket, tmesh(G.cyl(0.15, 0.12, 0.3, 14), '#4a8ac8', { outline: 0.4 }), 0, 0.15, 0);
-  const water = put(bucket, new THREE.Mesh(new THREE.CircleGeometry(0.14, 16), new THREE.MeshToonMaterial({ color: '#7ab0c8' })), 0, 0.12, 0, -Math.PI / 2, 0, 0); water.visible = false;
+  const water = put(bucket, new THREE.Mesh(new THREE.CircleGeometry(0.14, 16), new THREE.MeshBasicMaterial({ color: '#7ab0c8' })), 0, 0.12, 0, -Math.PI / 2, 0, 0); water.visible = false;
   put(g, tmesh(G.cyl(0.11, 0.11, 0.3, 12), '#f2f0e6', { outline: 0.3 }), 0.5, PG.FLOOR + 0.15, 0.55);
   put(g, tmesh(G.cyl(0.015, 0.015, 1.8, 6), '#8a6a44', { outline: 0.2 }), 0.62, PG.GUN - 0.05, -0.6, Math.PI / 2, 0, 0.05);
   g.userData = { beam, len, prop, motor, bucket, water,

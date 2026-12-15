@@ -157,7 +157,7 @@ export function makeCaird({ ol = 0.9 } = {}) {
   put(g, tmesh(new THREE.CircleGeometry(1, 28, Math.PI * 1.08, Math.PI * 0.84), '#c8bca0', { outline: 0.4, side: THREE.DoubleSide }), 0, 0.95, 0, -Math.PI / 2, 0, 0, beam / 2 * 0.97, len / 2 * 0.97, 1);
   put(g, tmesh(G.box(beam * 0.7, 0.05, 2.6), '#7a6a52', { outline: 0 }), 0, 0.2, 1.8);
   for (const s of JC.SEATS) put(g, tmesh(G.box(0.4, 0.06, 0.4), '#8a6a44', { outline: 0.3 }), s.x, s.y - 0.03, s.z);
-  for (const [z, h] of [[-1.8, 4.4], [0.6, 3.4]]) { put(g, tmesh(G.cyl(0.05, 0.06, h, 8), '#6a4a2e', { outline: 0.4 }), 0, 0.9 + h / 2, z); const sh = new THREE.Shape(); sh.moveTo(0, 0.4); sh.lineTo(0, h - 0.2); sh.lineTo(1.4, 0.5); sh.closePath(); const s = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshToonMaterial({ color: '#d8ccb0', side: THREE.DoubleSide })); s.position.set(0, 0.9, z); s.rotation.y = -Math.PI / 2 + 0.25; g.add(s); }
+  for (const [z, h] of [[-1.8, 4.4], [0.6, 3.4]]) { put(g, tmesh(G.cyl(0.05, 0.06, h, 8), '#6a4a2e', { outline: 0.4 }), 0, 0.9 + h / 2, z); const sh = new THREE.Shape(); sh.moveTo(0, 0.4); sh.lineTo(0, h - 0.2); sh.lineTo(1.4, 0.5); sh.closePath(); const s = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#d0c4a8', side: THREE.DoubleSide })); s.position.set(0, 0.9, z); s.rotation.y = -Math.PI / 2 + 0.25; g.add(s); }
   const tiller = put(g, tmesh(G.box(0.05, 0.05, 0.8), '#6a4a2e', { outline: 0.3 }), 0, 0.95, 2.75);
   g.userData = { beam, len, tiller };
   return g;

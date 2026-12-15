@@ -87,7 +87,7 @@ export async function init(canvasEl, words) {
   const standR = (tv, x, z, ry, s = {}) => { stand(limR, x, z, ry, tv, 2, { ...CALM, ...s }, RF.DECK_Y); limR.root.updateMatrixWorld(true); K.face = face(limR); };
   const lieR = (tv, x, z, ry, s = {}) => { place(limR, x, RF.DECK_Y + 0.12, z, ry); limR.root.rotation.set(-1.4, ry, 0); limR.set({ blink: blinkAt(tv, 2), ...CALM, armR: 0.3, armL: 0.3, ...s }); limR.root.updateMatrixWorld(true); K.face = face(limR); };
   // the freighter: x, z, heading, sinking k (0 afloat .. 1 almost gone, bow first)
-  const shipAt = (x, z, ry, k = 0, tv = 0) => { ship.visible = true; ship.position.set(x, -k * 14 + 0.3 * Math.sin(tv * 0.5), z); ship.rotation.set(-0.32 * ease(k), ry, 0.06 * k); ship.updateMatrixWorld(true); };
+  const shipAt = (x, z, ry, k = 0, tv = 0) => { ship.visible = true; ship.rotation.order = 'YXZ'; ship.position.set(x, -k * 12 + 0.3 * Math.sin(tv * 0.5), z); ship.rotation.set(-0.42 * ease(k), ry, 0.08 * k); ship.updateMatrixWorld(true); };
   const fboatAt = (tv, x, z, ry) => { floatBoat(fboat, x, z, ry, tv, AMP); fboat.userData.sail.rotation.y = 0.05 * Math.sin(tv); };
   const FBW = (i) => fboat.localToWorld(FB.BENCH[i].clone());
   const planeAt = (tv, c, r, y) => { plane.visible = true; const a = tv * 0.35; plane.position.set(c.x + Math.cos(a) * r, y, c.z + Math.sin(a) * r); plane.rotation.set(0, Math.atan2(-Math.sin(a), Math.cos(a)), -0.3); plane.userData.spin(tv); plane.updateMatrixWorld(true); };
@@ -143,26 +143,26 @@ export async function init(canvasEl, words) {
   shot(21.1, 22.45, 'sea', 'grey', (tv, u) => shipAt(0, -200, 1.2, 0.2 + 0.5 * u, tv),
     () => cam(V(0, 4, -200), V(140, 22, 150), 24, 10), { zm: { preset: 'pullReveal', dolly: -0.2 } });
   // "Poon Lim jumps.": off the rail, down toward the water
-  shot(22.45, 23.67, 'deck', 'grey', (tv, u) => { const y = 1.0 - 9.2 * u * u; place(lim, DK.RAIL + 0.3 + 1.6 * u, 0, 4.5, Math.PI / 2); lim.root.position.y = y; lim.root.rotation.set(0.2 * u, Math.PI / 2, 0); lim.set({ ...SHOCK, armR: 1.6, armL: 1.6, elbowR: 0.4, elbowL: 0.4, handR: 'open', handL: 'open', lookY: -0.4 }); lim.root.updateMatrixWorld(true); K.face = face(lim); },
+  shot(22.45, 23.67, 'deck', 'grey', (tv, u) => { const y = 1.0 - 9.2 * u * u; place(lim, DK.RAIL + 0.3 + 1.6 * u, 0, 4.5, Math.PI / 2); lim.root.position.y = y; lim.root.rotation.set(0.35 + 0.5 * u, Math.PI / 2, 0); lim.set({ ...SHOCK, sit: 0.25, knee: 0.7, armR: 2.5, armL: 2.5, elbowR: 0.2, elbowL: 0.2, handR: 'open', handL: 'open', lookY: -0.4 }); lim.root.updateMatrixWorld(true); K.face = face(lim); },
     () => ({ pos: K.face.clone().add(V(-1.6, 2.2, 1.8)), look: K.face, lens: 22, focus: K.face, fstop: 4 }), { zm: { preset: 'followFall' } });
   // "He swims...": in the swell, the ship's stern behind him
   shot(23.67, 24.49, 'sea', 'grey', (tv, u) => { swim(lim, 0, 4 - u * 1.2, Math.PI, tv); shipAt(40, -150, 1.2, 0.85, tv); },
     () => cam(K.face, V(1.6, 0.5, -2.6), 24, 4, V(0, -0.1, 0)), { zm: { preset: 'drift' } });
   // "and finds an empty life raft.": his hands grab the edge of the empty raft
-  shot(24.49, 26.47, 'sea', 'grey', (tv, u) => { raftAt(tv, 0, 0, { knots: 0 }); swim(lim, 0.2, 1.95, Math.PI, tv, { lookY: 0.6, eyeOpen: 1.1 }); const e = RW(0.0, RF.DECK_Y + 0.02, 1.25); lim.set({ handR: 'grip', handL: 'grip' }); lim.reach('R', e.clone().add(V(-0.25, 0, 0)), { fixed: true }); lim.reach('L', e.clone().add(V(0.25, 0, 0)), { fixed: true }); K.face = face(lim); },
+  shot(24.49, 26.47, 'sea', 'grey', (tv, u) => { raftAt(tv, 0, 0, { knots: 0 }); place(lim, 0.1, 0, 1.95, Math.PI); lim.root.position.y = seaY(0.1, 1.95, tv, AMP) - 1.15; lim.root.rotation.set(0.35, Math.PI, 0); lim.set({ blink: blinkAt(tv, 1), ...TENSE, lookY: 0.3, eyeOpen: 1.1 }); lim.root.updateMatrixWorld(true); const e = RW(0.0, RF.DECK_Y + 0.02, 1.2); lim.set({ handR: 'grip', handL: 'grip' }); lim.reach('R', e.clone().add(V(0.25, 0, 0))); lim.reach('L', e.clone().add(V(-0.25, 0, 0))); K.face = face(lim); },
     () => ({ pos: RW(1.3, 1.3, 2.9), look: K.face.clone().add(V(0, 0, -0.4)), lens: 26, focus: K.face, fstop: 3 }), { zm: { preset: 'pushFace' } });
   // "About two and a half metres wide.": up and away, him on his knees in the middle of the little square raft
   shot(26.47, 28.09, 'sea', 'grey', (tv) => { raftAt(tv, 0, 0, { knots: 0 }); kneelR(tv, 0.2, 0.5, Math.PI, { ...TENSE, lookY: -0.3 }); K.r = RW(0, 0.5, 0); },
     () => cam(K.r, V(1.2, 3.2, 3.2), 22, 6), { zm: { preset: 'craneUp', dist: 6 } });
   // "On it: tins of biscuits, a jug of water,": by the locker, his hand on the jug, the tins
   const atLocker = (tv, s = {}) => { kneelR(tv, -0.35, -0.25, Math.PI + 0.7, { ...CALM, lookY: -0.4, lookX: 0.1, ...s }); };
-  shot(28.09, 30.78, 'sea', 'day', (tv) => { raftAt(tv, 0, 0, { knots: 1 }); atLocker(tv); limR.set({ handR: 'grip' }); limR.reach('R', RW(RF.JUG.x + 0.08, RF.DECK_Y + 0.3, RF.JUG.z + 0.05), { fixed: true }); K.l = RW(RF.LOCKER.x, 0.7, RF.LOCKER.z); },
-    () => ({ pos: K.l.clone().add(V(0.9, 0.7, 1.0)), look: lv(K.l, K.face, 0.45), lens: 24, focus: K.l, fstop: 3.5 }), { zm: { preset: 'drift' } });
+  shot(28.09, 30.78, 'sea', 'day', (tv) => { raftAt(tv, 0, 0, { knots: 1 }); atLocker(tv); limR.set({ handR: 'grip' }); limR.reach('R', RW(RF.JUG.x + 0.08, RF.DECK_Y + 0.3, RF.JUG.z + 0.05)); K.face = face(limR); K.l = RW(RF.LOCKER.x, 0.7, RF.LOCKER.z); },
+    () => ({ pos: K.l.clone().add(V(-0.7, 0.8, -1.3)), look: lv(K.l, K.face, 0.55), lens: 24, focus: K.face, fstop: 3.5 }), { zm: { preset: 'drift' } });
   // "some flares, a torch.": he holds up the torch and looks at it
   shot(30.78, 32.47, 'sea', 'day', (tv) => { raftAt(tv, 0, 0, { knots: 1 }); atLocker(tv, { lookY: 0.05, lookX: -0.15 }); const t = rel(limR, 0.32, 0.02, 0.12); torch.visible = true; torch.position.copy(t); torch.rotation.set(0, limR.root.rotation.y + Math.PI / 2, 0.3); limR.set({ handR: 'grip' }); limR.reach('R', t, { fixed: true }); },
     () => camP(limR, 1.1, -0.3, 0.0, 30, 2.6), { zm: { preset: 'pushFace' } });
   // "He counts the days.": he ties a knot in the rope at the front edge
-  const knotting = (tv, n, s = {}) => { kneelR(tv, -0.1, 0.62, 0, { ...CALM, lookY: -0.55, ...s }); const k = RW(-1.0 + n * 0.05, RF.ROPE[0].y, RF.ROPE[0].z); limR.set({ handR: 'grip', handL: 'grip' }); limR.reach('R', k.clone().add(V(-0.05, 0.02, 0)), { fixed: true }); limR.reach('L', k.clone().add(V(0.07, 0.02, 0)), { fixed: true }); K.k = k; };
+  const knotting = (tv, n, s = {}) => { const kx = -1.0 + Math.min(n, 39) * 0.05; kneelR(tv, Math.max(-0.75, Math.min(0.75, kx)), 0.72, 0, { ...CALM, hunch: 0.6, lookY: -0.55, ...s }); const k = RW(kx, RF.ROPE[0].y, RF.ROPE[0].z); limR.set({ handR: 'grip', handL: 'grip' }); limR.reach('R', k.clone().add(V(-0.05, 0.02, 0))); limR.reach('L', k.clone().add(V(0.07, 0.02, 0))); K.k = k; K.face = face(limR); };
   shot(32.47, 33.77, 'sea', 'day', (tv) => { raftAt(tv, 0, 0, { knots: 5 }); knotting(tv, 5); },
     () => ({ pos: K.k.clone().add(V(0.6, 0.55, 0.9)), look: lv(K.k, K.face, 0.4), lens: 26, focus: K.k, fstop: 3 }), { zm: { preset: 'drift' } });
   // "One knot in a rope for every day.": pull back, knots appear one by one along the rope
@@ -180,7 +180,7 @@ export async function init(canvasEl, words) {
   // "He catches rain in the canvas of his life jacket.": the canvas spread as a dish, rain, his face up to the sky
   shot(39.78, 42.51, 'sea', 'rain', (tv) => { raftAt(tv, 0, 0, { knots: 36, food: 0, canvas: true }); kneelR(tv, RF.CANVAS.x, RF.CANVAS.z + 0.62, Math.PI, { ...CALM, lookY: 0.8, mouth: 'open', mouthOpen: 0.35, eyeOpen: 0.5 });
     const ry = RF.DECK_Y + 0.77; limR.set({ handR: 'grip', handL: 'grip' }); limR.reach('R', RW(RF.CANVAS.x - 0.2, ry, RF.CANVAS.z + 0.31), { fixed: true }); limR.reach('L', RW(RF.CANVAS.x + 0.2, ry, RF.CANVAS.z + 0.31), { fixed: true }); rain.userData.update(tv, K.face, 1); },
-    () => cam(K.face, V(1.4, 0.4, 1.4), 24, 3.5, V(0, -0.2, -0.3)), { zm: { preset: 'pullReveal', dolly: -0.2 } });
+    () => cam(K.face, V(1.0, 0.2, -1.6), 24, 3.5, V(0, -0.25, 0.2)), { zm: { preset: 'pullReveal', dolly: -0.2 } });
   // "He turns the spring of the torch into a fishhook.": close on his hands bending the wire, the open torch on his knee
   shot(42.51, 45.15, 'sea', 'day', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); kneelR(tv, 0.3, 0.3, Math.PI + 0.3, { ...CALM, brow: 0.2, lookY: -0.55 }); const w = rel(limR, 0.3, 0.0, -0.1); wire.visible = true; wire.position.copy(w); wire.rotation.set(0.3, limR.root.rotation.y, tv * 0.4); limR.set({ handR: 'grip', handL: 'grip' }); limR.reach('R', w.clone().addScaledVector(rightOf(limR), 0.045), { fixed: true }); limR.reach('L', w.clone().addScaledVector(rightOf(limR), -0.045), { fixed: true }); const t = rel(limR, 0.32, -0.22, -0.38); torch.visible = true; torch.position.copy(t); torch.rotation.set(0, limR.root.rotation.y, 0); K.w = w; },
     () => ({ pos: K.w.clone().addScaledVector(fwdOf(limR), 0.55).add(V(0, 0.15, 0)).addScaledVector(rightOf(limR), 0.2), look: lv(K.w, K.face, 0.35), lens: 28, focus: K.w, fstop: 2.4 }), { zm: { preset: 'pushFace' } });
@@ -192,7 +192,7 @@ export async function init(canvasEl, words) {
   shot(46.27, 47.43, 'sea', 'day', (tv, u) => { raftAt(tv, 0, 0, { knots: 50, food: 0 }); kneelR(tv, -0.3, 0.3, -0.75, { ...CALM, lookY: -0.25 }); const b = RW(-1.05, RF.DECK_Y + 0.1 + 0.6 * (1 - ease(u * 1.6)), 1.05); bird.visible = true; bird.position.copy(b); bird.rotation.set(0, 2.4, 0); limR.set({ handR: 'open' }); limR.reach('R', lv(rel(limR, 0.25, 0, 0), b, 0.5), { fixed: true }); K.b = b; },
     () => cam(lv(K.face, K.b, 0.5), V(-0.6, 0.6, 2.2), 24, 4), { zm: { preset: 'drift' } });
   // "Once, even a small shark.": a grey fin circles by the raft, he holds the line tight
-  shot(47.43, 49.1, 'sea', 'day', (tv, u) => { raftAt(tv, 0, 0, { knots: 55, food: 0 }); fishing(tv, u, { ...SHOCK, shock: 0.3 }); const a = 2.2 + u * 1.4; const sp = RW(Math.cos(a) * 2.2, -0.12, Math.sin(a) * 2.2); shark.visible = true; shark.position.copy(sp); shark.rotation.set(0, -a, 0); setLine(K.a, sp.clone().add(V(0, 0.1, 0))); },
+  shot(47.43, 49.1, 'sea', 'day', (tv, u) => { raftAt(tv, 0, 0, { knots: 55, food: 0 }); fishing(tv, u, { ...SHOCK, shock: 0.3 }); const a = 0.2 + u * 1.0; const sp = RW(Math.cos(a) * 1.9, 0.02, Math.sin(a) * 1.9); shark.visible = true; shark.position.copy(sp); shark.rotation.set(0, -a, 0); setLine(K.a, sp.clone().add(V(0, 0.1, 0))); },
     () => ({ pos: RW(2.4, 1.6, 2.4), look: K.face.clone().add(V(0, -0.4, 0)), lens: 24, focus: K.face, fstop: 4 }), { zm: { preset: 'orbitHero', orbit: 22 } });
   // "A ship passes close by...": a big freighter behind him, he stands and waves
   const wave = (tv, s = {}) => { standR(tv, 0.2, 0.2, -1.1, { ...SHOCK, shock: 0.2, mouth: 'open', mouthOpen: 0.5, ...s }); limR.set({ handR: 'open' }); limR.reach('R', face(limR).add(V(0, 0.42 + 0.06 * Math.sin(tv * 9), 0)).addScaledVector(rightOf(limR), 0.22), { fixed: true }); };
@@ -203,10 +203,10 @@ export async function init(canvasEl, words) {
   shot(50.9, 52.21, 'sea', 'day', (tv, u) => { raftAt(tv, 0, 0, { knots: 60, food: 0 }); standR(tv, 0.2, 0.2, -1.3, { ...TENSE, lookY: 0.05 }); ship2At(tv, -10 - u * 40); K.r = RW(0, 1.2, 0); },
     () => cam(K.r, V(6, 2.4, 9), 24, 8, V(-6, 0, -12)), { zm: { preset: 'pullReveal', dolly: -0.15 } });
   // "Planes circle above him...": a patrol plane low over the sea, circling; he waves both arms
-  shot(52.21, 53.55, 'sea', 'grey', (tv) => { raftAt(tv, 0, 0, { knots: 65, food: 0 }); standR(tv, 0.2, 0.2, Math.PI - 0.2, { ...SHOCK, shock: 0.3, lookY: 0.7, mouth: 'open', mouthOpen: 0.6 }); limR.set({ handR: 'open', handL: 'open' }); const f = face(limR); limR.reach('R', f.clone().add(V(0, 0.45, 0)).addScaledVector(rightOf(limR), 0.26 + 0.06 * Math.sin(tv * 8)), { fixed: true }); limR.reach('L', f.clone().add(V(0, 0.45, 0)).addScaledVector(rightOf(limR), -0.26 - 0.06 * Math.sin(tv * 8)), { fixed: true }); planeAt(tv, V(0, 0, -30), 70, 55); K.p = plane.position.clone(); },
-    () => ({ pos: RW(0.8, 0.9, 3.4), look: lv(K.face, K.p, 0.25), lens: 22, focus: K.face, fstop: 8 }), { zm: { preset: 'drift' } });
+  shot(52.21, 53.55, 'sea', 'grey', (tv) => { raftAt(tv, 0, 0, { knots: 65, food: 0 }); standR(tv, 0.2, 0.2, Math.PI - 0.2, { ...SHOCK, shock: 0.3, lookY: 0.7, mouth: 'open', mouthOpen: 0.6 }); limR.set({ handR: 'open', handL: 'open' }); const f = face(limR); limR.reach('R', f.clone().add(V(0, 0.45, 0)).addScaledVector(rightOf(limR), 0.26 + 0.06 * Math.sin(tv * 8)), { fixed: true }); limR.reach('L', f.clone().add(V(0, 0.45, 0)).addScaledVector(rightOf(limR), -0.26 - 0.06 * Math.sin(tv * 8)), { fixed: true }); planeAt(tv, V(-10, 0, -70), 22, 40); K.p = plane.position.clone(); },
+    () => ({ pos: RW(0.9, 0.5, 2.7), look: lv(K.face, K.p, 0.2), lens: 22, focus: K.face, fstop: 8 }), { zm: { preset: 'drift' } });
   // "then a storm hides him again.": black clouds, heavy rain, high waves, the raft lost in it
-  shot(53.55, 55.22, 'sea', 'storm', (tv) => { raftAt(tv, 0, 0, { knots: 66, food: 0 }); kneelR(tv, 0.2, 0.4, Math.PI, { ...TENSE, hunch: 0.6, lookY: -0.3 }); limR.set({ handR: 'grip', handL: 'grip' }); limR.reach('R', RW(RF.LOCKER.x + 0.2, RF.DECK_Y + 0.32, RF.LOCKER.z + 0.2), { fixed: true }); storm.visible = true; K.r = RW(0, 0.7, 0); rain.userData.update(tv, K.r, 1); },
+  shot(53.55, 55.22, 'sea', 'storm', (tv) => { raftAt(tv, 0, 0, { knots: 66, food: 0 }); kneelR(tv, -0.35, -0.2, Math.PI + 0.7, { ...TENSE, hunch: 0.6, lookY: -0.3 }); limR.set({ handR: 'grip', handL: 'grip' }); limR.reach('R', RW(RF.LOCKER.x + 0.15, RF.DECK_Y + 0.32, RF.LOCKER.z + 0.2)); storm.visible = true; K.r = RW(0, 0.7, 0); rain.userData.update(tv, K.r, 1); },
     () => cam(K.r, V(2.6, 1.6, 4.2), 24, 6), { zm: { preset: 'pullReveal', dolly: -0.25 } });
   // ===== "Day one hundred.": top-down, he lies on the raft, thin and still, eyes open
   shot(55.22, 56.46, 'sea', 'noon', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); lieR(tv, 0.2, 0.55, 0.3, { eyeOpen: 0.55, lookY: 0.4, ...TENSE }); K.r = RW(0, 0.45, 0); },
@@ -219,7 +219,7 @@ export async function init(canvasEl, words) {
     () => camP(limR, 1.2, 0.3, 0.05, 30, 2.6), { zm: { preset: 'pushFace' } });
   // "a small sail.": over his shoulder, a sail on the horizon
   shot(59.83, 60.95, 'sea', 'morning', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); kneelR(tv, 0.3, 0.3, Math.PI - 0.4, { ...SHOCK, shock: 0.3, lookY: 0.05 }); fboatAt(tv, -18, -60, 0.6); K.b = fboat.position.clone().add(V(0, 2.5, 0)); },
-    () => ({ pos: K.face.clone().addScaledVector(fwdOf(limR), -1.1).add(V(0.4, 0.25, 0)), look: lv(K.face, K.b, 0.85), lens: 26, focus: K.b, fstop: 8 }), { zm: { preset: 'pullReveal', dolly: -0.12 } });
+    () => ({ pos: K.face.clone().addScaledVector(fwdOf(limR), -1.5).add(V(0.45, 0.12, 0)), look: lv(K.face, K.b, 0.7), lens: 26, focus: K.b, fstop: 8 }), { zm: { preset: 'pullReveal', dolly: -0.12 } });
   // "Three fishermen.": the boat alongside, three men at the side, one waving
   const crew3 = (tv, s = {}) => { const fy = fboat.localToWorld(V(0, FB.FLOOR, 0)).y; const P = [[f1, -0.3, 1.9, 0.0], [f2, 0.35, 0.9, -0.3], [f3, -0.25, -0.4, 0.2]]; for (const [p, x, z, ry] of P) { const w = fboat.localToWorld(V(x, FB.FLOOR, z)); stand(p, w.x, w.z, fboat.rotation.y + Math.PI / 2 + 0.3 + ry, tv, 5, { ...JOY, ...s }, fy - 0.0); p.root.position.y = fy; p.root.updateMatrixWorld(true); } };
   shot(60.95, 61.85, 'sea', 'morning', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); kneelR(tv, 0.3, 0.3, Math.PI - 0.6, { ...JOY, mouthOpen: 0.3 }); fboatAt(tv, -4.5, -2.5, 0.25); crew3(tv); f1.set({ handR: 'open' }); f1.reach('R', face(f1).add(V(0, 0.4, 0)).addScaledVector(rightOf(f1), 0.24 + 0.05 * Math.sin(tv * 9)), { fixed: true }); K.f = lv(face(f1), face(f3), 0.5); },
@@ -235,7 +235,7 @@ export async function init(canvasEl, words) {
   shot(63.38, 64.94, 'sea', 'morning', (tv, u) => lift(tv, u),
     () => cam(K.f, V(1.0, 0.4, 3.2), 24, 4, V(-0.4, -0.1, 0)), { zm: { preset: 'drift' } });
   // "He's lost nine kilos.": sitting in the boat, thin, a fisherman's hand on his shoulder
-  const inBoat = (tv, s = {}) => { AMP = 0.18; fboatAt(tv, -2.35, 0, 0); const b = FBW(1); seatAt(limS, b.x, b.z, Math.PI, b.y, tv, 2, { ...CALM, hunch: 0.4, eyeOpen: 0.8, ...s }); const fy = fboat.localToWorld(V(0, FB.FLOOR, 0)).y; stand(f1, b.x + 0.45, b.z - 0.5, Math.PI - 0.6, tv, 5, { ...CALM, lookY: -0.3 }); f1.root.position.y = fy; f1.root.updateMatrixWorld(true); f1.set({ handR: 'flat' }); f1.reach('R', limS.point('chest').addScaledVector(rightOf(limS), -0.16).add(V(0, 0.17, 0))); K.face = face(limS); };
+  const inBoat = (tv, s = {}) => { AMP = 0.18; fboatAt(tv, -2.35, 0, 0); const b = FBW(1); seatAt(limS, b.x, b.z, 0, b.y, tv, 2, { ...CALM, hunch: 0.4, eyeOpen: 0.8, ...s }); const fy = fboat.localToWorld(V(0, FB.FLOOR, 0)).y; stand(f1, b.x + 0.4, b.z - 0.55, 0.6, tv, 5, { ...CALM, lookY: -0.3 }); f1.root.position.y = fy; f1.root.updateMatrixWorld(true); f1.set({ handR: 'flat' }); f1.reach('R', limS.point('chest').addScaledVector(rightOf(limS), -0.16).add(V(0, 0.17, 0))); K.face = face(limS); };
   shot(64.94, 66.26, 'sea', 'morning', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); inBoat(tv, { lookY: -0.2 }); },
     () => camP(limS, 1.2, 0.35, 0.0, 30, 2.6), { zm: { preset: 'pushFace' } });
   // "But he's alive.": the sun on his face, a small smile, orbit
@@ -244,10 +244,10 @@ export async function init(canvasEl, words) {
   // ===== TWIST "And the twist?": whip to later: healthy, in his white steward jacket, at a ship's rail at sunset
   const later = (tv, s = {}) => { atRail(limJ, 2.0, tv, { ...CALM, ...s }); stand(rep, DK.RAIL - 1.25, 2.9, Math.PI / 2 + 0.75, tv, 8, { ...CALM, lookX: 0.2 }); rep.set({ handR: 'grip', handL: 'grip' }); const nb = rel(rep, 0.28, 0, -0.08); tin.visible = false; rep.reach('R', nb.clone().addScaledVector(rightOf(rep), 0.04)); rep.reach('L', nb.clone().addScaledVector(rightOf(rep), -0.08)); K.f = lv(face(limJ), face(rep), 0.5); };
   shot(67.4, 68.46, 'deck', 'golden', (tv) => later(tv, { lookY: 0.05 }),
-    () => cam(face(limJ), V(-2.6, 0.3, -1.8), 24, 4, V(0.3, -0.1, 0)), { zm: { preset: 'whipTo' } });
+    () => cam(face(limJ), V(1.7, 0.2, -1.3), 24, 4, V(-0.3, -0.1, 0)), { zm: { preset: 'whipTo' } });
   // "When they told him no one had ever survived that long": the man with the notebook talks, he listens
   shot(68.46, 70.1, 'deck', 'golden', (tv) => { later(tv, { lookX: 0.5, lookY: -0.05 }); rep.set({ talk: 0.5 + 0.5 * Math.sin(tv * 8), mouth: 'open', mouthOpen: 0.25 }); },
-    () => cam(K.f, V(-2.2, 0.1, -1.0), 26, 3.5), { zm: { preset: 'slideFaces' } });
+    () => cam(K.f, V(2.0, 0.1, -1.6), 26, 3.5), { zm: { preset: 'slideFaces' } });
   // "on a raft,": wide, the two small at the rail, the golden sea all around
   shot(70.1, 71.76, 'deck', 'golden', (tv) => later(tv, { lookX: 0.4 }),
     () => cam(K.f, V(-4.5, 2.4, -6), 22, 8), { zm: { preset: 'pullReveal', dolly: -0.18 } });

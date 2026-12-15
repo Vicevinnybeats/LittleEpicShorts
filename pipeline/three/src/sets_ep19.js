@@ -40,7 +40,7 @@ export function makeRaft19({ ol = 0.6 } = {}) {
   const knots = []; for (let i = 0; i < 40; i++) { const k = tmesh(G.sphere(0.022, 8, 6), '#b89860', { outline: 0.2 }); k.position.set(-1.0 + i * 0.05, RF.ROPE[0].y, RF.ROPE[0].z); g.add(k); knots.push(k); }
   // the canvas of the life jacket spread over two sticks as a dish (rain catcher), hidden until used
   const canvas = new THREE.Group(); canvas.position.copy(RF.CANVAS); g.add(canvas);
-  const dish = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), new THREE.MeshToonMaterial({ color: '#d8b860', side: THREE.DoubleSide })); dish.position.y = 0.5; canvas.add(dish);
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), new THREE.MeshBasicMaterial({ color: '#c8a858', side: THREE.DoubleSide })); dish.position.y = 0.5; canvas.add(dish);
   for (const sd of [-1, 1]) put(canvas, tmesh(G.cyl(0.015, 0.015, 0.5, 6), '#6a4a2e', { outline: 0.2 }), sd * 0.3, 0.25, 0);
   canvas.visible = false;
   g.userData = { beam: 2.6, len: 2.6, tins, jug, flares, canvas, knots,
@@ -97,7 +97,7 @@ export function makeFishBoat({ ol = 0.8 } = {}) {
   const sail = new THREE.Group(); sail.position.set(0, 0.1, -1.9); g.add(sail);
   put(sail, tmesh(G.cyl(0.05, 0.06, 6.0, 8), '#8a6a44', { outline: 0.6 }), 0, 3.0, 0);
   const sh = new THREE.Shape(); sh.moveTo(0, 0.9); sh.lineTo(0, 5.8); sh.lineTo(2.9, 1.0); sh.closePath();
-  const s = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshToonMaterial({ color: '#f2e8d0', side: THREE.DoubleSide })); s.rotation.y = -Math.PI / 2 + 0.3; sail.add(s);
+  const s = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#e8dcc0', side: THREE.DoubleSide })); s.rotation.y = -Math.PI / 2 + 0.3; sail.add(s);
   put(sail, tmesh(G.cyl(0.035, 0.035, 2.9, 6), '#8a6a44', { outline: 0.3 }), Math.sin(0.3) * 1.45, 0.95, Math.cos(0.3) * 1.45, Math.PI / 2, 0.3, 0);
   // a heap of net, a basket and a water jar on the floorboards
   put(g, tmesh(G.sphere(0.36, 10, 8), '#a89870', { outline: 0.4 }), 0.35, FB.FLOOR + 0.12, 2.4, 0, 0, 0, 1.2, 0.4, 1);
