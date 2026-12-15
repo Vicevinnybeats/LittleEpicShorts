@@ -264,7 +264,7 @@ export async function init(canvasEl, words) {
   // ===== "When did you last check your old pockets?": spring, in front of his house, the old shirt held up, grinning
   const proud = (tv0, s = {}) => {
     SEASON('spring'); stand(jimJ, 0.4, 4.4, 0.15, tv0, 4, { ...JOY, mouthOpen: 0.35, lookY: 0.05, ...s });
-    held.visible = true; const h = rel(jimJ, 0.38, 0.0, 0.32); held.position.copy(h); held.rotation.set(0, jimJ.root.rotation.y, 0);
+    held.visible = true; const h = rel(jimJ, 0.38, 0.0, 0.18); held.position.copy(h); held.rotation.set(0, jimJ.root.rotation.y, 0); // QA: hook below the chin (at 0.32 it sat over his mouth)
     jimJ.set({ handR: 'grip', handL: 'grip' }); held.updateMatrixWorld(true);
     jimJ.reach('R', held.localToWorld(V(-0.19, -0.1, 0.02))); jimJ.reach('L', held.localToWorld(V(0.19, -0.1, 0.02)));
   };
