@@ -33,7 +33,8 @@ high = es('wind/mountain', seed=9)
 city = es('city/distant', seed=9)
 waves = es('waves/pebbles', seed=9)
 boats = es('motorboat/run', seed=9).lp(1800)
-radio = es('wind/window', seed=19).bp(900, 3200)  # thin radio hiss under the tower lines
+radio = ovx('radio static', fallback=es('wind/window', seed=19).bp(900, 3200)).bp(500, 3500)  # radio hiss under the tower lines (Openverse CC0, as Day 4)
+crowd = ovx('crowd murmur', fallback=es('cafe/busy', seed=9).lp(2500)).lp(2500)  # people on the wings and in the rafts
 pour = es('water/pour', seed=9).lp(2500)
 
 # beds by what each shot shows (voice-time ranges of the shots in ep9.js)
@@ -97,6 +98,8 @@ m.at(es('splash/small', seed=9), V(53.5), db=-12, kind='spray')
 m.at(es('door/opening', seed=9).lp(4000), V(55.4), db=-9, kind='door')
 m.at(es('swell/air', seed=9), V(55.6), db=-10, kind='raft')
 m.bed(boats, V(60.78), V(72.56), db=-20, fade=0.5, kind='boats')
+for a, b in [(7.08, 9.16), (56.52, 65.68), (69.74, 72.56), (80.48, 83.07)]:  # the wing and raft crowd, far and low
+    m.bed(crowd, V(a), V(b), db=-24, fade=0.3, kind='crowd')
 m.at(horn, V(60.9), db=-8, kind='ferry-horn')
 # ---- the rescue: boots on the ferry deck, the ladder rungs ----
 m.seq(lambda i: es('step/metal', seed=i + 1), [V(63.4), V(63.9), V(64.5), V(65.1)], db=-12, kind='ladder')
