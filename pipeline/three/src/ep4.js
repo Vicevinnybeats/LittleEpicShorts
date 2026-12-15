@@ -87,11 +87,11 @@ export async function init(canvasEl, words) {
 
   // ---------- strikes: bolt + white flash (one main flash and one re-strike, then a smooth decay) ----------
   let flashK = 0;
-  const env = (d) => (d < 0 ? 0 : d < 0.07 ? 1 : d < 0.13 ? 0.3 : d < 0.2 ? 0.85 : 0.85 * Math.exp(-(d - 0.2) * 5));
+  const env = (d) => (d < 0 ? 0 : d < 0.07 ? 1 : d < 0.14 ? 0.3 : d < 0.2 ? 0.85 : 0.85 * Math.exp(-(d - 0.2) * 5));
   const strike = (bi, tv, ts, a, b, seed, w = 0.3, fw = 1, len = 0.55, hold = 0) => {
     const d = tv - ts, bolt = bolts[bi];
     const k = d < 0 ? 0 : d < len ? env(d) : hold;
-    if (k > 0.02) bolt.userData.strike(a, b, seed + (d > 0.13 && d < len ? 1 : 0), w, Math.max(k, hold)); else bolt.userData.off();
+    if (k > 0.02) bolt.userData.strike(a, b, seed + (d > 0.14 && d < len ? 1 : 0), w, Math.max(k, hold)); else bolt.userData.off();
     flashK = Math.max(flashK, env(d) * fw);
     return d;
   };
