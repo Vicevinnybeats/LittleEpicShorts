@@ -274,6 +274,7 @@ export async function init(canvasEl, words) {
     hang(TW.PY); plat.visible = false; ropes.forEach((r) => { r.visible = false; });
     van.visible = true; van.position.set(lerp(-26, 4, u), 0, 15.4); van.rotation.set(0, Math.PI / 2, 0); van.userData.flash(tv);
     stand(fire3, -7, 10.9, 0.4, tv, 6, { ...TENSE, lookX: -0.5 });
+    tower.userData.folk.forEach((e) => { e.visible = Math.hypot(e.position.x - 3, e.position.z - 9.0) > 5; }); /* QA: an extra 2 m in front of the lens showed as a black shell */
   }, () => ({ ...camAt(V(3, 1.3, 9.0), V(lerp(-14, 2, 0.5), 1.4, 15.4), 22, 8, V(-6, 1.2, 15.4)), look: van.position.clone().add(V(0, 1.4, 0)) }), { zm: { preset: 'drift' } });
 
   // ===== "Broken bones everywhere. Critical condition.": the bed, the cast, the monitor, the doctor with the chart
