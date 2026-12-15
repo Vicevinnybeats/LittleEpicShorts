@@ -256,12 +256,12 @@ export async function init(canvasEl, words) {
     () => camP(limJ, 1.2, -0.5, 0.05, 30, 2.4), { zm: { preset: 'pushFace' } });
   // "break that record.": over his shoulder to the open sea
   shot(73.3, 74.88, 'deck', 'golden', (tv) => later(tv, { ...CALM, lookX: 0.0, lookY: -0.05 }),
-    () => ({ pos: face(limJ).add(V(-0.7, 0.25, 0.6)), look: face(limJ).add(V(6, -2.5, 0)), lens: 24, focus: face(limJ), fstop: 3 }), { zm: { preset: 'drift' } });
+    () => ({ pos: face(limJ).add(V(-1.1, 0.3, 0.55)), look: face(limJ).add(V(4, -1.2, -0.7)), lens: 24, focus: face(limJ), fstop: 3 }), { zm: { preset: 'drift' } });
   // "As far as we know...": the empty raft adrift at sunset, alone on the sea
-  shot(74.88, 76.14, 'sea', 'dusk', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); K.r = RW(0, 0.5, 0); },
+  shot(74.88, 76.14, 'sea', 'dusk', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); knotting(tv, 39, { lookY: -0.3, ...CALM }); K.r = RW(0, 0.5, 0); },
     () => cam(K.r, V(3, 1.2, 5), 24, 8), { zm: { preset: 'craneUp', dist: 10 } });
   // "nobody has.": close along the knotted rope
-  shot(76.14, 77.17, 'sea', 'dusk', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); K.k = RW(0.3, RF.ROPE[0].y, RF.ROPE[0].z); },
+  shot(76.14, 77.17, 'sea', 'dusk', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); knotting(tv, 30, { lookY: -0.5, ...CALM }); K.k = RW(0.3, RF.ROPE[0].y, RF.ROPE[0].z); },
     () => ({ pos: K.k.clone().add(V(1.2, 0.3, 0.5)), look: K.k.clone().add(V(-0.6, 0, 0)), lens: 26, focus: K.k, fstop: 3 }), { zm: { preset: 'drift' } });
   // "Would you have kept counting?": he kneels on the raft holding the knotted rope, looking at us
   shot(77.17, 78.65, 'sea', 'morning', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); knotting(tv, 20, { lookY: 0.05, ...CALM }); },
