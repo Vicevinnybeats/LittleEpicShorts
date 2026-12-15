@@ -193,3 +193,20 @@ export function makeCollapsible({ ol = 0.8 } = {}) {
   put(g, tmesh(G.torus(1, 0.04), '#5a5a5e', { outline: 0 }), 0, -0.08, 0, Math.PI / 2, 0, 0, CO.BEAM / 2, CO.LEN / 2, 1);
   return g;
 }
+
+// ---------- a real-size iceberg: one jagged ice mountain plus shoulders, no visible base disk (sets_ep3's makeIceberg
+// leaves its pieces at unit size, so at sea scale it reads as pebbles). size = rough height in metres. ----------
+export function makeBerg(seed = 5, size = 30, ol = 4) {
+  const g = new THREE.Group(), R = rng(seed);
+  const lump = (sx, sy, sz, x, y, z, col) => {
+    // the geometry is non-indexed: jitter by a hash of the vertex POSITION so shared corners move together (no cracks)
+    const geo = new THREE.IcosahedronGeometry(1, 1); const p = geo.attributes.position; const sd = R() * 100;
+    const h = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + sd) * 43758.5453; return v - Math.floor(v); };
+    for (let k = 0; k < p.count; k++) { const X = p.getX(k), Y = p.getY(k), Z = p.getZ(k); const f = 0.8 + h(+X.toFixed(3), +Y.toFixed(3), +Z.toFixed(3)) * 0.4; p.setXYZ(k, X * f, Y * f * (Y > 0 ? 1 : 0.6), Z * f); }
+    geo.computeVertexNormals();
+    put(g, tmesh(geo, col, { outline: ol, fog: 0.5, flat: 0 }), x, y, z, R() * 0.2, R() * 3, R() * 0.2, sx, sy, sz);
+  };
+  lump(size * 0.55, size, size * 0.45, 0, 0, 0, '#f4fafc');
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + R(); const r = size * (0.35 + R() * 0.3); const h = size * (0.25 + R() * 0.35); lump(h * 0.9, h, h * 0.8, Math.cos(a) * r, 0, Math.sin(a) * r * 0.7, i % 3 === 2 ? '#cfe6f0' : '#eef7fa'); }
+  return g;
+}
