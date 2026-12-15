@@ -193,7 +193,7 @@ export async function init(canvasEl, words) {
 
   // ===== "But then the rain comes.": the hill under a dark sky, rain on the jungle and the mouth
   shot(18.18, 19.84, 'out', 'rain', (tv) => { wet(tv, 1, V(2, 3, 3)); },
-    () => camAt(V(3.2, 3.2, 8), V(0, 3.0, -8), 22, 8, V(0, 2, -8)), { zm: { preset: 'craneDown', crane: -0.2, dolly: 0 } });
+    () => camAt(V(3.2, 4.0, 8), V(0, 3.4, -8), 22, 8, V(0, 2, -8)), { zm: { preset: 'craneDown', crane: -0.2, dolly: 0 } });   /* QA: higher start - the crane went under the ground in the last 6 frames */
   // "Hard.": water pouring off the cliff, running in a stream into the dark mouth
   shot(19.84, 20.75, 'out', 'rain', (tv) => { wet(tv, 1.3, V(1, 1.5, -5)); },
     () => camAt(V(1.6, 0.9, -3.2), V(0, 1.2, -9.5), 24, 4, V(0, 1, -9)), { zm: { push: -0.12 } });
@@ -285,7 +285,7 @@ export async function init(canvasEl, words) {
   }, () => camAt(K.b.clone().add(V(-0.55, 0.05, 0.75)), K.b, 30, 2.4, K.b), { zm: { preset: 'pushFace' } });
   // "and divers carry them out, one by one.": under water along the line, a diver with a sleeping boy held in front
   shot(59.4, 61.9, 'sump', 'under', (tv, u) => carry(tv, -3 + u * 1.6),
-    () => camAt(K.d.clone().add(V(-0.75, 0.15, 1.9)), lv(K.d, K.b, 0.5), 22, 3.5, K.d), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+    () => camAt(K.d.clone().add(V(-0.4, 0.15, 1.9)), lv(K.d, K.b, 0.5), 22, 3.5, K.d), { zm: { preset: 'slideFaces', slide: 0.12, dolly: 0 } });   /* QA: lens nearer the tube centre, smaller slide - the wall rocks crossed the lens */
 
   // ===== "On day eighteen, all thirteen are out.": night, floodlights, rescuers carry a stretcher out of the mouth
   const stretch = (tv, u) => {
