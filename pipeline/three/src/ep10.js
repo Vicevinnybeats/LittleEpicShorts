@@ -146,12 +146,12 @@ export async function init(canvasEl, words) {
   };
   // breath puffs (the cold cabin)
   const puffs = new THREE.Group(); for (let i = 0; i < 18; i++) { const m = tmesh(G.sphere(1, 10, 8), '#eef4fa', { outline: 0.2 }); m.userData.i = i; puffs.add(m); } scene.add(puffs);
-  const breath = (tv, ps) => { puffs.visible = true; puffs.children.forEach((m) => { const p = ps[m.userData.i % ps.length]; const ph = (tv * 0.5 + m.userData.i * 0.17) % 1; const f = p.point('face'); const d = fwdOf(p); m.position.copy(f).addScaledVector(d, 0.12 + ph * 0.35).add(V(Math.sin(m.userData.i * 3.1) * 0.05 * ph, -0.06 + ph * 0.08, 0)); m.scale.setScalar(Math.max(0.001, (0.02 + ph * 0.07) * (1 - ph) * 1.6)); }); };
+  const breath = (tv, ps) => { puffs.visible = true; puffs.children.forEach((m) => { const p = ps[m.userData.i % ps.length]; const ph = (tv * 0.5 + m.userData.i * 0.17) % 1; const f = p.point('face'); const d = fwdOf(p); m.position.copy(f).addScaledVector(d, 0.1 + ph * 0.14).add(V(Math.sin(m.userData.i * 3.1) * 0.08 * ph, -0.05 + ph * 0.18, 0)); m.scale.setScalar(Math.max(0.001, (0.008 + ph * 0.022) * (1 - ph * 0.6))); }); };
   const tape = makeTape(); scene.add(tape);
 
   // ---------- mission control: two named-free controllers at row 2, centre station; the extras around them ----------
   const R2 = 2, y2 = MC.STEP * R2, zr = MC.ROWS[R2];
-  const ctlSeat = (p, dx, tv, s = {}, hands = true) => { const w = MW(dx, y2, zr + 0.85); place(p, w.x, w.y, w.z, Math.PI); p.set({ sit: 1, blink: blinkAt(tv, 5 + dx), armR: 0.5, elbowR: 1.1, armL: 0.5, elbowL: 1.1, lookY: 0.1, ...CALM, ...s }); p.sitOn(MW(0, y2 + MC.SEAT_Y, 0).y); if (hands) { p.reach('R', MW(dx - 0.14, y2 + MC.DESK + 0.01, zr + 0.3)); p.reach('L', MW(dx + 0.14, y2 + MC.DESK + 0.01, zr + 0.3)); } };
+  const ctlSeat = (p, dx, tv, s = {}, hands = true) => { const w = MW(dx, y2, zr + 0.85); place(p, w.x, w.y, w.z, Math.PI); p.set({ sit: 1, hunch: 0.3, blink: blinkAt(tv, 5 + dx), armR: 0.5, elbowR: 1.1, armL: 0.5, elbowL: 1.1, lookY: 0.1, ...CALM, ...s }); p.sitOn(MW(0, y2 + MC.SEAT_Y, 0).y); if (hands) { p.reach('R', MW(dx - 0.17, y2 + MC.DESK + 0.05, zr + 0.42)); p.reach('L', MW(dx + 0.17, y2 + MC.DESK + 0.05, zr + 0.42)); } };
   MCU.extras.forEach((e) => { e.userData.hideMe = e.userData.row === R2 && Math.abs(e.userData.x) < 0.5; });
   const controllers = (tv, a = {}, b = {}, hands = true) => { MCU.extras.forEach((e) => { e.visible = !e.userData.hideMe; e.userData.head.rotation.y = 0.2 * Math.sin(tv * 0.5 + e.userData.x); }); ctlSeat(lead, -0.35, tv, a, hands); ctlSeat(ctlB, 0.35, tv, b, hands); };
 
@@ -160,10 +160,10 @@ export async function init(canvasEl, words) {
     const P = EU.parts;
     const a = EW(-0.45, 0, 0.66); place(eng1, a.x, a.y, a.z, Math.PI); eng1.set({ blink: blinkAt(tv, 1), hunch: 0.35, lookY: -0.45, ...CALM, ...s[0] });
     const b = EW(0.55, 0, 0.62); place(eng2, b.x, b.y, b.z, Math.PI - 0.3); eng2.set({ blink: blinkAt(tv, 2), hunch: 0.3, lookY: -0.4, ...CALM, ...s[1] });
-    const c = EW(-0.05, 0, -0.64); place(eng3, c.x, c.y, c.z, 0.1); eng3.set({ blink: blinkAt(tv, 3), hunch: 0.35, lookY: -0.45, ...CALM, ...s[2] });
+    const c = EW(-0.05, 0, -0.6); place(eng3, c.x, c.y, c.z, 0.1); eng3.set({ blink: blinkAt(tv, 3), hunch: 0.35, lookY: -0.45, ...CALM, ...s[2] });
     if (hands[0]) { eng1.reach('R', EW(-0.22, ENG.TOP + 0.13, 0.26)); eng1.reach('L', EW(-0.6, ENG.TOP + 0.02, 0.36)); }
-    if (hands[1]) { eng2.reach('L', EW(0.3, ENG.TOP + 0.02, 0.36)); eng2.reach('R', EW(0.7, ENG.TOP + 0.02, 0.3)); }
-    if (hands[2]) { eng3.reach('R', EW(0.32, ENG.TOP + 0.24, -0.18)); eng3.reach('L', EW(-0.3, ENG.TOP + 0.02, -0.38)); }
+    if (hands[1]) { eng2.reach('L', EW(0.34, ENG.TOP + 0.04, 0.4)); eng2.reach('R', EW(0.66, ENG.TOP + 0.1, 0.4)); }
+    if (hands[2]) { eng3.reach('R', EW(-0.24, ENG.TOP + 0.12, -0.36)); eng3.reach('L', EW(0.16, ENG.TOP + 0.12, -0.38)); }
   };
 
   // ---------- the sea: capsule, chutes, spray ----------
@@ -270,7 +270,7 @@ export async function init(canvasEl, words) {
     (tv, u) => cv(ST(14, -10, 9), ST(0, 0, 0), 24, 9), { zm: { preset: 'craneUp' } });
   // "With Fred Haise and Jack Swigert.": along the three couches (lower thirds)
   shot(8.29, 10.54, 'cm', 'cm', (tv, u) => { couches(tv, [{}, { lookX: -0.2 }, { lookX: -0.25 }]); },
-    (tv, u) => { const a = face(haise), b = face(swigert); const m = lv(a, b, ease(u)); return cv(lv(front(haise, 0.55, 0.05, 0.08), front(swigert, 0.55, -0.05, 0.08), ease(u)), m, 20, 3); }, { zm: { preset: 'slideFaces', dir: -1 } });
+    (tv, u) => { const a = face(haise), b = face(swigert); const m = lv(a, b, ease(u)); return cv(CW(0.36, 1.5, -0.6), m, 20, 3, m); }, { zm: { preset: 'slideFaces', dir: -1, slide: 0.15 } });
   // "April 1970.": the moon rocket climbs off the pad on a pillar of fire
   const rocketY = (tv) => Math.max(0, (tv - 10.3) * (tv - 10.3) * 9);
   shot(10.54, 12.21, 'pad', 'florida', (tv, u) => { rocket.visible = true; rocket.position.copy(PAD).add(V(0, 10 + rocketY(tv), 0)); rocket.userData.flame.visible = true; pad.userData.smokeAt(clamp01((tv - 10.3) / 1.2), tv); },
@@ -293,10 +293,10 @@ export async function init(canvasEl, words) {
     (tv, u) => cv(ST(22, -6, 0), ST(4, 0, 5), 24, 9, null, { shake: 0.006 }), { zm: { preset: 'pullReveal' } });
   // "Warning lights everywhere.": the panel lights up amber and red, the crew look up
   shot(18.03, 19.39, 'cm', 'cmWarn', (tv, u) => { couches(tv, [{ ...WORRY, lookY: 0.4 }, { ...WORRY, lookY: 0.35 }, { ...WORRY, lookY: 0.4 }]); CMU.warn(Math.sin(tv * 14) > -0.3); },
-    (tv, u) => cv(CW(0.45, 1.2, -0.6), CW(-0.55, 1.6, -0.45), 18, 4, CW(-0.6, 1.4, -0.3), { shake: 0.006 }), { zm: { preset: 'pushFace', dolly: 0 } });
+    (tv, u) => cv(CW(0.55, 1.75, -0.6), CW(-0.3, 1.25, 0.1), 17, 4, null, { shake: 0.006 }), { zm: { preset: 'pushFace', dolly: 0 } });
   // '"Houston, we've had a problem here."': Swigert on the radio (hand mic), warnings blinking behind
-  const micAt = (tv) => { const m = CMU.mic; const f = face(swigert); m.position.copy(cmCab.worldToLocal(f.clone().add(V(0.09, -0.1, -0.06)))); m.rotation.set(0.3, 0, 0); };
-  shot(19.39, 21.30, 'cm', 'cmWarn', (tv, u) => { couches(tv, [{ ...WORRY }, { brow: 0.2, talk: tv, mouth: 'line', lookY: 0.2 }, { ...WORRY, lookX: -0.3 }], [1, 0, 1]); micAt(tv); swigert.reach('R', CMU.mic.getWorldPosition(V(0, 0, 0)).add(V(0, -0.03, 0.02))); CMU.warn(Math.sin(tv * 14) > -0.3); },
+  const micAt = (tv) => { const m = CMU.mic; const f = face(swigert); m.position.copy(cmCab.worldToLocal(f.clone().add(V(0.06, -0.13, -0.02)))); m.rotation.set(0.3, 0, 0); };
+  shot(19.39, 21.30, 'cm', 'cmWarn', (tv, u) => { couches(tv, [{ ...WORRY }, { brow: 0.2, talk: tv, mouth: 'line', lookY: 0.2 }, { ...WORRY, lookX: -0.3 }], [1, 0, 1]); swigert.set({ handR: 'fist' }); swigert.reach('R', front(swigert, 0.3, 0.1, -0.16)); CMU.mic.position.copy(cmCab.worldToLocal(swigert.point('handR').add(V(0, 0.05, 0)))); CMU.mic.rotation.set(0.3, 0, 0); CMU.warn(Math.sin(tv * 14) > -0.3); },
     (tv, u) => { const f = face(swigert); return cv(front(swigert, 0.55, -0.2, -0.05), f, 22, 2.6); }, { zm: { preset: 'groundLookUp', dolly: 0, crane: 0 } });
   // "Their main ship is losing oxygen.": outside: the spray streaming from the open bay
   shot(21.30, 22.47, 'space', 'space', (tv, u) => { stackAt(SP, 0.4, Math.PI / 2 + 0.1); SU.blow(1.6); SU.vent(tv, 1); },
@@ -309,7 +309,7 @@ export async function init(canvasEl, words) {
     (tv, u) => cv(CW(0, 1.42, -0.72), CW(0, 1.1, 0.05), 17, 3), { zm: { preset: 'drift' } });
   // "So they climb into the tiny Moon lander...": down through the hatch into the lander, Lovell first
   shot(24.41, 26.66, 'lm', 'lm', (tv, u) => {
-    const k = ease(clamp01(u * 1.2)); const p = LW(-0.15, lerp(1.1, 0.0, k), lerp(0.45, 0.25, k)); place(lovell, p.x, p.y, p.z, Math.PI + 0.3); lovell.set({ blink: blinkAt(tv, 1), lookY: 0.1, ...CALM, armR: 2.6, elbowR: 0.3, armL: 2.6, elbowL: 0.3 });
+    const k = ease(clamp01(u * 1.2)); const p = LW(-0.15, lerp(0.72, 0.42, k), lerp(0.42, 0.32, k)); place(lovell, p.x, p.y, p.z, Math.PI + 0.3); lovell.set({ blink: blinkAt(tv, 1), lookY: 0.1, ...CALM, armR: 2.6, elbowR: 0.3, armL: 2.6, elbowL: 0.3 });
     const hr = LW(LMC.HATCH.x + 0.3, LMC.HATCH.y + 0.1, LMC.HATCH.z), hl = LW(LMC.HATCH.x - 0.3, LMC.HATCH.y + 0.1, LMC.HATCH.z); lovell.reach('R', hr); lovell.reach('L', hl);
     LMU.lampsOn(1); LMU.winAt(0);
   }, (tv, u) => cv(LW(0.6, 1.25, -0.6), face(lovell), 18, 3), { zm: { preset: 'craneDown', crane: -0.15 } });
@@ -318,38 +318,38 @@ export async function init(canvasEl, words) {
     (tv, u) => { const w = SU.lmWin[0].getWorldPosition(V(0, 0, 0)), n = V(0, 0, 1).transformDirection(SU.lmWin[0].matrixWorld); return cv(w.clone().addScaledVector(n, 14).add(V(0, 2, 0)), ST(0, 0, -3.5), 26, 8, w); }, { zm: { preset: 'pullReveal' } });
   // "It was built for two men, for a short trip.": the two stations at the windows
   shot(28.40, 31.08, 'lm', 'lm', (tv, u) => { lmCrew(tv, { lovell: { lookX: 0.2 }, haise: { lookX: -0.2 } }, { three: false }); LMU.lampsOn(1); },
-    (tv, u) => { const a = face(lovell), b = face(haise); return cv(lv(front(lovell, 0.42, 0.12, 0.02), front(haise, 0.42, -0.12, 0.02), ease(u)), lv(a, b, ease(u)), 18, 3); }, { zm: { preset: 'slideFaces', slide: 0.2 } });
+    (tv, u) => cv(LW(0.95, 1.75, -0.7), LW(-0.2, 1.45, -0.2), 16, 4), { zm: { preset: 'slideFaces', slide: 0.12 } });
   // "Now it has to keep three men alive for four days.": back out: three squeezed in
   shot(31.08, 34.06, 'lm', 'lm', (tv, u) => { lmCrew(tv, { lovell: { lookX: 0.4 }, haise: { lookX: -0.4 }, swigert: { lookY: 0.15 } }); LMU.lampsOn(1); },
     (tv, u) => cv(LW(-0.9, 1.8, -0.62), LW(0.15, 1.3, 0.1), 15, 4), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "They switch almost everything off.": Haise's hand on the side panel, the lamps go out one by one
-  shot(34.06, 36.07, 'lm', 'lm', (tv, u) => { lmCrew(tv, { haise: { lookY: -0.3, lookX: 0.4 } }, { three: false, hands: false }); lovell.reach('L', LW(-0.88, 1.02, -0.5)); lovell.reach('R', LW(-0.22, 1.02, -0.55)); haise.reach('L', LW(0.22, 1.02, -0.55)); haise.reach('R', LW(0.79, 1.15 + 0.03 * Math.sin(tv * 3), -0.25 + 0.2 * u)); haise.set({ handR: 'point' }); LMU.lampsOn(1 - u); },
-    (tv, u) => cv(LW(0.2, 1.5, 0.3), LW(0.79, 1.15, -0.2), 26, 2.8), { zm: { preset: 'pushFace', dolly: 0 } });
+  shot(34.06, 36.07, 'lm', 'lm', (tv, u) => { lmCrew(tv, { haise: { lookY: -0.3, lookX: 0.4 } }, { three: false, hands: false }); lovell.reach('L', LW(-0.88, 1.02, -0.5)); lovell.reach('R', LW(-0.22, 1.02, -0.55)); { const h = LW(0.45, 0, -0.4); place(haise, h.x, h.y, h.z, Math.PI); } haise.reach('R', LW(0.88, 1.02, -0.5)); haise.reach('L', LW(0.18 - 0.36 * u, 1.13, -0.74)); haise.set({ handL: 'point' }); LMU.lampsOn(1 - u); },
+    (tv, u) => cv(LW(-0.3, 1.8, 0.35), LW(0.5, 1.15, -0.55), 18, 4), { zm: { preset: 'pushFace', dolly: 0 } });
   // "It gets cold.": dim blue cabin, frost on the walls, arms hugged
   shot(36.07, 37.44, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { ...HUG, worry: 0.4 }, haise: { ...HUG, worry: 0.4 }, swigert: { worry: 0.5 } }, { hands: false }); LMU.frostAt(1); LMU.lampsOn(0.25); breath(tv, [lovell, haise, swigert]); },
     (tv, u) => cv(LW(-0.3, 1.7, -0.7), LW(0.05, 1.35, 0.0), 17, 4), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "Close to freezing.": Lovell's face, his breath, frost on the window
   shot(37.44, 38.62, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { ...HUG, worry: 0.5, lookX: 0.3 } }, { hands: false, three: false }); haise.root.visible = false; LMU.frostAt(1); LMU.lampsOn(0.25); breath(tv, [lovell]); },
-    (tv, u) => { const f = face(lovell); return cv(front(lovell, 0.75, 0.25, 0.02), f, 28, 2.2); }, { zm: { preset: 'pushFace' } });
+    (tv, u) => { const f = face(lovell); return cv(front(lovell, 0.45, -0.3, 0.04), f, 24, 2.2); }, { zm: { preset: 'pushFace' } });
   // "Then a new danger.": the carbon dioxide gauge needle creeps up
   shot(38.62, 39.75, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, {}, { hands: false, three: false }); LMU.frostAt(1); LMU.lampsOn(0.25); LMU.gaugeAt(lerp(0.4, 0.62, u)); },
-    (tv, u) => cv(LW(0.0, 1.32, -0.25), LW(0, 1.32, -0.74), 30, 2.4), { zm: { preset: 'whipTo', dolly: 0 } });
+    (tv, u) => cv(LW(0.0, LMC.GAUGE.y, -0.3), LW(LMC.GAUGE.x, LMC.GAUGE.y, LMC.GAUGE.z), 30, 2.4), { zm: { preset: 'whipTo', dolly: 0 } });
   // "The air is filling up with their own breath.": three tired faces, breath clouds
   shot(39.75, 42.46, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { eyeOpen: 0.6, worry: 0.4, lookX: 0.3 }, haise: { eyeOpen: 0.55, worry: 0.5, lookX: -0.3 }, swigert: { eyeOpen: 0.6, worry: 0.4 } }); LMU.frostAt(1); LMU.lampsOn(0.25); breath(tv, [lovell, haise, swigert]); },
     (tv, u) => cv(LW(0.1, 1.68, -0.66), lv(face(lovell), face(haise), ease(u)), 19, 3), { zm: { preset: 'slideFaces', dir: 1 } });
   // "Carbon dioxide.": the needle in the red, a warning light
   shot(42.46, 43.44, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, {}, { hands: false, three: false }); LMU.frostAt(1); LMU.lampsOn(0.25); LMU.gaugeAt(0.8 + 0.02 * Math.sin(tv * 9)); },
-    (tv, u) => cv(LW(0.12, 1.36, -0.32), LW(0, 1.32, -0.74), 34, 2.2), { zm: { preset: 'pushFace', dolly: 0 } });
+    (tv, u) => cv(LW(0.12, LMC.GAUGE.y + 0.04, -0.36), LW(LMC.GAUGE.x, LMC.GAUGE.y, LMC.GAUGE.z), 34, 2.2), { zm: { preset: 'pushFace', dolly: 0 } });
   // "The spare air filters are square.": Swigert holds up the command module's square canister
   const holdCan = (p, tv) => { const c = LMU.canister; c.visible = true; const a = p.point('handR'), b = p.point('handL'); const m = a.clone().add(b).multiplyScalar(0.5); c.position.copy(lmCab.worldToLocal(m)); c.rotation.set(0, p.root.rotation.y, 0); };
-  shot(43.44, 45.75, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { swigert: { lookY: -0.3, lookX: 0.0, armR: 0, armL: 0, crossR: 0, crossL: 0, elbowR: 0, elbowL: 0 } }, { hands: true }); const S = LW(0.05, 0, 0.3); place(swigert, S.x, S.y, S.z, Math.PI); const ctr = front(swigert, 0.32, 0, -0.42); swigert.reach('R', ctr.clone().add(V(0.13, 0, 0))); swigert.reach('L', ctr.clone().add(V(-0.13, 0, 0))); holdCan(swigert, tv); LMU.frostAt(1); LMU.lampsOn(0.25); },
-    (tv, u) => { const c = LMU.canister.getWorldPosition(V(0, 0, 0)); return cv(LW(-0.25, 1.35, -0.5), c, 26, 2.6, c); }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
+  shot(43.44, 45.75, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { swigert: { lookY: -0.3, lookX: 0.0, armR: 0, armL: 0, crossR: 0, crossL: 0, elbowR: 0, elbowL: 0 } }, { hands: true }); const S = LW(0.05, 0, 0.3); place(swigert, S.x, S.y, S.z, Math.PI); const ctr = front(swigert, 0.32, 0, -0.42); swigert.reach('R', ctr.clone().add(V(0.13, 0, 0))); swigert.reach('L', ctr.clone().add(V(-0.13, 0, 0))); holdCan(swigert, tv); lovell.root.visible = false; haise.root.visible = false; LMU.frostAt(1); LMU.lampsOn(0.25); },
+    (tv, u) => { const c = LMU.canister.getWorldPosition(V(0, 0, 0)); return cv(LW(0.35, 1.55, -0.5), lv(c, face(swigert), 0.35), 22, 3, c); }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "The holes are round.": the square canister against the round socket: it doesn't fit
-  shot(45.75, 47.16, 'lm', 'lmCold', (tv, u) => { const S = LW(-0.55, 0, 0.2); place(swigert, S.x, S.y, S.z, -Math.PI / 2 - 0.2); swigert.set({ blink: blinkAt(tv, 3), lookY: -0.2, lookX: 0.0, worry: 0.5 }); const sk = LW(LMC.SOCKET.x + 0.38 - 0.06 * Math.sin(tv * 4) * 0.5, LMC.SOCKET.y, LMC.SOCKET.z); swigert.reach('R', sk.clone().add(V(0, 0.0, 0.13))); swigert.reach('L', sk.clone().add(V(0, 0.0, -0.13))); const c = LMU.canister; c.visible = true; c.position.copy(lmCab.worldToLocal(sk)); c.rotation.set(0, 0, Math.PI / 2); LMU.frostAt(1); LMU.lampsOn(0.25); },
-    (tv, u) => cv(LW(-0.45, 1.35, -0.35), LW(LMC.SOCKET.x + 0.2, LMC.SOCKET.y, LMC.SOCKET.z), 26, 2.6), { zm: { preset: 'pushFace', dolly: 0 } });
+  shot(45.75, 47.16, 'lm', 'lmCold', (tv, u) => { const S = LW(-0.5, 0, 0.22); place(swigert, S.x, S.y, S.z, -Math.PI / 2 - 0.2); swigert.set({ blink: blinkAt(tv, 3), lookY: -0.2, lookX: 0.0, worry: 0.5 }); const sk = LW(LMC.SOCKET.x + 0.36 - 0.03 * Math.sin(tv * 4), LMC.SOCKET.y + 0.1, LMC.SOCKET.z); swigert.reach('R', sk.clone().add(V(0, 0.0, 0.13))); swigert.reach('L', sk.clone().add(V(0, 0.0, -0.13))); const c = LMU.canister; c.visible = true; c.position.copy(lmCab.worldToLocal(sk)); c.rotation.set(0, 0, Math.PI / 2); LMU.frostAt(1); LMU.lampsOn(0.25); },
+    (tv, u) => cv(LW(-0.68, 1.5, -0.7), LW(LMC.SOCKET.x + 0.35, LMC.SOCKET.y + 0.22, LMC.SOCKET.z + 0.12), 17, 3), { zm: { preset: 'pushFace', dolly: 0 } });
   // "So on the ground,": Mission Control, rows of consoles
   shot(47.16, 48.22, 'mc', 'mc', (tv, u) => { controllers(tv, { lookY: 0.2 }, { lookX: -0.2 }); MCU.wallAt(0.32); },
-    (tv, u) => cv(MW(2.4, 3.4, 6.6), MW(0, 1.4, -4), 20, 8), { zm: { preset: 'craneDown' } });
+    (tv, u) => cv(MW(2.4, 3.4, 6.6), MW(0, 1.4, -4), 20, 8), { zm: { preset: 'craneDown', crane: -0.15 } });
   // "engineers build a fix...": the workroom table, the parts, hands at work
   shot(48.22, 49.86, 'eng', 'eng', (tv, u) => { engineers(tv); },
     (tv, u) => cv(EW(1.5, 1.7, 1.6), EW(0, 1.05, 0), 24, 4), { zm: { preset: 'orbitHero', orbit: 22 } });
@@ -357,15 +357,15 @@ export async function init(canvasEl, words) {
   shot(49.86, 50.86, 'eng', 'eng', (tv, u) => { engineers(tv, [{ lookY: -0.2 }, {}, {}], [0, 1, 1]); const P = EU.parts; eng1.reach('R', EW(-0.25, ENG.TOP + 0.3, 0.3)); eng1.reach('L', EW(-0.55, ENG.TOP + 0.3, 0.32)); P.bag.position.copy(engRoom.worldToLocal(eng1.point('handR').add(eng1.point('handL')).multiplyScalar(0.5))); P.bag.rotation.set(Math.PI / 2, 0, 0); },
     (tv, u) => { const b = EU.parts.bag.getWorldPosition(V(0, 0, 0)); return cv(EW(-0.4, 1.4, -0.4), b, 26, 2.8); }, { zm: { preset: 'pullReveal', dolly: 0 } });
   // "cardboard...": the cardboard pieces under a hand
-  shot(50.86, 51.84, 'eng', 'eng', (tv, u) => { engineers(tv, [{}, {}, { lookY: -0.5 }], [1, 1, 0]); eng3.reach('L', EW(-0.55, ENG.TOP + 0.02, 0.22)); eng3.reach('R', EW(-0.3, ENG.TOP + 0.02, 0.0)); },
-    (tv, u) => cv(EW(-0.1, 1.5, 0.75), EW(-0.5, ENG.TOP, 0.2), 30, 2.4), { zm: { preset: 'drift' } });
+  shot(50.86, 51.84, 'eng', 'eng', (tv, u) => { engineers(tv, [{ lookY: -0.55 }, {}, {}], [0, 1, 1]); eng1.reach('L', EW(-0.6, ENG.TOP + 0.03, 0.34)); eng1.reach('R', EW(-0.36, ENG.TOP + 0.03 + 0.03 * Math.sin(tv * 6), 0.3)); },
+    (tv, u) => cv(EW(-0.95, 1.45, -0.25), EW(-0.5, ENG.TOP + 0.15, 0.35), 26, 2.6), { zm: { preset: 'drift' } });
   // "and duct tape.": a strip pulled off the roll
-  shot(51.84, 52.78, 'eng', 'eng', (tv, u) => { engineers(tv, [{}, { lookY: -0.3, lookX: -0.2 }, {}], [1, 0, 1]); const T = EU.parts.tape; eng2.reach('L', EW(0.32, ENG.TOP + 0.32, 0.36)); eng2.reach('R', EW(0.52 + 0.1 * u, ENG.TOP + 0.35, 0.36)); T.position.copy(engRoom.worldToLocal(eng2.point('handL'))); T.rotation.set(0, 0.3, 0); },
-    (tv, u) => cv(EW(0.0, 1.35, -0.3), EU.parts.tape.getWorldPosition(V(0, 0, 0)), 28, 2.6), { zm: { preset: 'groundLookUp', dolly: 0, crane: 0 } });
+  shot(51.84, 52.78, 'eng', 'eng', (tv, u) => { engineers(tv, [{}, { lookY: -0.3, lookX: -0.2 }, {}], [1, 0, 1]); const T = EU.parts.tape; eng2.reach('L', EW(0.3, ENG.TOP + 0.22, 0.3)); eng2.reach('R', EW(0.74 + 0.08 * u, ENG.TOP + 0.28, 0.34)); T.position.copy(engRoom.worldToLocal(eng2.point('handL'))); T.rotation.set(0, 0.3, 0); },
+    (tv, u) => { const tp = EU.parts.tape.getWorldPosition(V(0, 0, 0)); return cv(EW(1.0, 1.6, -0.05), lv(tp, face(eng2), 0.5), 20, 3, tp); }, { zm: { preset: 'groundLookUp', dolly: 0, crane: 0 } });
   // "The crew copies it.": in the cold cabin, Swigert and Lovell tape the fix together on the back wall
   const fixWork = (tv, u) => { LMU.fix.visible = true; LMU.hose.visible = true; const F = LW(LMC.FIX.x, LMC.FIX.y, LMC.FIX.z); const S = LW(LMC.FIX.x - 0.05, 0, 0.42); place(swigert, S.x, S.y, S.z, 0); swigert.set({ blink: blinkAt(tv, 3), lookY: -0.25, worry: 0.3 }); swigert.reach('R', F.clone().add(V(-0.16, 0.05, 0))); swigert.reach('L', F.clone().add(V(0.16, 0.02 + 0.02 * Math.sin(tv * 5), 0))); const L = LW(LMC.FIX.x - 0.55, 0, 0.5); place(lovell, L.x, L.y, L.z, 0.6); lovell.set({ blink: blinkAt(tv, 1), lookY: -0.2, lookX: 0.2 }); lovell.reach('L', F.clone().add(V(-0.16, 0.12, -0.05))); };
   shot(52.78, 54.10, 'lm', 'lmCold', (tv, u) => { fixWork(tv, u); LMU.frostAt(1); LMU.lampsOn(0.25); breath(tv, [swigert]); },
-    (tv, u) => cv(LW(0.7, 1.55, -0.2), LW(LMC.FIX.x - 0.1, 1.2, 0.7), 20, 3), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
+    (tv, u) => cv(LW(0.88, 1.6, 0.45), lv(LW(LMC.FIX.x - 0.05, 1.1, 0.72), face(swigert), 0.6), 17, 3), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "And it works.": the needle drops back, a tired smile
   shot(54.10, 55.12, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { ...SMILE, lookX: 0.4 }, haise: { ...SMILE, lookX: -0.3 } }, { three: false }); LMU.frostAt(1); LMU.lampsOn(0.25); LMU.gaugeAt(lerp(0.78, 0.25, ease(u * 1.4))); },
     (tv, u) => { const f = face(haise); return cv(front(haise, 0.8, -0.2, 0.02), f, 28, 2.4); }, { zm: { preset: 'pushFace' } });
@@ -375,23 +375,23 @@ export async function init(canvasEl, words) {
     (tv, u) => cv(ST(0, 0, 0).add(V(-6, 10, 30)), ST(0, 0, 0), 22, 9), { zm: { preset: 'orbitHero', orbit: 30 } });
   // "...and head for home.": the Earth rises over the Moon's edge, the ship heads for it
   const toE = EARTH_P.clone().sub(MOON_P).normalize();
-  const nrm = new THREE.Vector3().crossVectors(toE, V(0, 0, 1)).normalize().applyAxisAngle(V(0, 0, 1).cross(toE).normalize(), 0).add(toE.clone().multiplyScalar(0.06)).normalize();
+  const nrm = SUN.clone().addScaledVector(toE, -SUN.dot(toE)).normalize().addScaledVector(toE, 0.06).normalize();
   const HOR = MOON_P.clone().addScaledVector(nrm, MOON_R + 8);
   shot(56.98, 58.22, 'space', 'space', (tv, u) => { const p = HOR.clone().addScaledVector(toE, 40 + 6 * u).addScaledVector(nrm, 6); stackAt(p, 0, 0, 0); stack.lookAt(p.clone().sub(toE)); stack.updateMatrixWorld(true); SU.blow(1.6); SU.lmGlow.forEach((m) => { m.visible = true; }); },
-    (tv, u) => { const c = HOR.clone().addScaledVector(toE, -8).addScaledVector(nrm, 3); return cv(c, c.clone().addScaledVector(toE, 100).addScaledVector(nrm, 6), 26, 11, ST(0, 0, 0)); }, { zm: { preset: 'craneUp', crane: 0.2 } });
+    (tv, u) => { const c = HOR.clone().addScaledVector(toE, -8).addScaledVector(nrm, 3); return cv(c, c.clone().addScaledVector(toE, 100).addScaledVector(nrm, 6), 26, 11, ST(0, 0, 0), { up: nrm.clone() }); }, { zm: { preset: 'craneUp', crane: 0.2 } });
   // "Re-entry.": the capsule alone, a ball of fire around it
   const RE = V(0, 40000, 0);
   shot(58.22, 59.02, 'fire', 'fire', (tv, u) => { capAt(RE, 0.55, 0.1, 0.3); capsule.userData.plasmaAt(1, tv); flashW = 0.08 * (0.5 + 0.5 * Math.sin(tv * 30)); },
     (tv, u) => cv(KW(0, 4, 0).add(V(4, -14, 18)), KW(0, 2, 0), 26, 8, null, { shake: 0.012 }), { zm: { preset: 'rushAtLens' } });
   // "The radio goes silent.": a controller, headset on, listening to nothing
   shot(59.02, 60.73, 'mc', 'mc', (tv, u) => { controllers(tv, { lookY: 0.15, worry: 0.5, eyeOpen: 0.9 }, { lookY: 0.1, worry: 0.3 }); MCU.wallAt(0.97); },
-    (tv, u) => { const f = face(lead); return cv(front(lead, 0.9, 0.25, 0.05), f, 30, 2.4); }, { zm: { preset: 'pushFace' } });
+    (tv, u) => { const f = face(lead); return cv(front(lead, 0.5, 0.5, 0.12), f, 26, 2.4); }, { zm: { preset: 'pushFace' } });
   // "Mission Control waits.": the whole room, still
   shot(60.73, 63.01, 'mc', 'mc', (tv, u) => { controllers(tv, { lookY: 0.3, worry: 0.4 }, { lookY: 0.3, worry: 0.4 }); MCU.wallAt(0.97); },
-    (tv, u) => cv(MW(-1.8, 2.6, -8.6), MW(0, 1.6, 1.0), 20, 8), { zm: { preset: 'pullReveal' } });
+    (tv, u) => cv(MW(-1.8, 2.6, -8.4), MW(0, 1.4, 1.0), 20, 8), { zm: { preset: 'pullReveal', dolly: 0, crane: 0.1 } });
   // "Then...": the controller holds his breath
   shot(63.01, 64.14, 'mc', 'mc', (tv, u) => { controllers(tv, { lookY: 0.2, worry: 0.6, eyeOpen: 1.1 }, { lookY: 0.2, worry: 0.4 }); MCU.wallAt(0.97); },
-    (tv, u) => { const f = face(ctlB); return cv(front(ctlB, 0.85, -0.2, 0.0), f, 32, 2.2); }, { zm: { preset: 'drift' } });
+    (tv, u) => { const f = face(ctlB); return cv(front(ctlB, 0.5, -0.5, 0.1), f, 28, 2.2); }, { zm: { preset: 'drift' } });
   // "a voice.": inside the swinging capsule, Lovell talks on the radio again
   shot(64.14, 64.96, 'cm', 'cmDark', (tv, u) => { couches(tv, [{ talk: tv, brow: 0.3, lookY: 0.2 }, { ...SMILE }, { ...SMILE }]); CMU.lampM.forEach((m) => { m.visible = false; }); },
     (tv, u) => { const f = face(lovell); return cv(front(lovell, 0.85, 0.2, 0.0), f, 28, 2.4); }, { zm: { preset: 'pushFace', dolly: 0 } });
@@ -419,7 +419,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(lovell); return cv(LW(-0.35, 1.5, -0.72), f, 24, 2.4); }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "...for fifty-six years.": the window and the Earth in it, out to the cabin
   shot(77.02, 78.83, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { lookY: 0.2 } }, { three: false }); haise.root.visible = false; LMU.winAt('earth'); LMU.frostAt(1); LMU.lampsOn(0.25); },
-    (tv, u) => cv(LW(-0.2, 1.62, 0.55), LW(-0.55, 1.62, -0.8), 26, 6, LW(-0.55, 1.6, -0.6)), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
+    (tv, u) => cv(LW(0.25, 1.65, -0.25), LW(-0.6, 1.62, -0.78), 20, 6, LW(-0.55, 1.6, -0.6)), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "Would you have gone back to space?": Lovell on the ship's deck, sun on his face, looking at us
   shot(78.83, 80.53, 'sea', 'sea', (tv, u) => { deckCrew(tv, [{ armR: 0.1, elbowR: 0.2, mouth: 'line', brow: 0.2 }, {}, {}]); lovell.set({ armR: 0.1, elbowR: 0.2, crossR: 0, handR: null }); floatCap(tv); },
     (tv, u) => { const f = face(lovell); return cv(front(lovell, 1.2, -0.15, 0.0), f, 30, 2.8); }, { zm: { preset: 'pushFace' } });
@@ -468,7 +468,7 @@ export async function init(canvasEl, words) {
     let c = sh.cam(tv, u);
     if (globalThis.__dbgCam) { const d = globalThis.__dbgCam; c = { pos: V(...d.pos), look: V(...d.look), lens: d.lens || 24, focus: V(...d.look), fstop: 16 }; }
     camera.position.copy(c.pos);
-    camera.up.set(0, 1, 0);
+    camera.up.copy(c.up || V(0, 1, 0));
     if (Math.abs(c.look.clone().sub(c.pos).normalize().y) > 0.98) camera.up.set(0, 0, -1);
     camera.lookAt(c.look);
     const shk = 0.0015 + (c.shake || 0);

@@ -165,14 +165,14 @@ export function makeStack({ ol = 1.0 } = {}) {
   put(AS, tmesh(G.box(1.4, 0.4, 0.6), '#2a2a2e', { outline: 0.5, fog: 0 }), 1.6, 0.6, -0.2);
   put(AS, tmesh(G.box(0.5, 1.0, 0.8), '#3a3a40', { outline: 0.5, fog: 0 }), -1.55, 1.1, 0.3);
   const triGeo = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.35, -0.25), new THREE.Vector2(0.35, -0.25), new THREE.Vector2(0.35, 0.3)]));
-  const lmWin = []; for (const s of [-1, 1]) { const w = new THREE.Mesh(triGeo, glow('#14161c')); w.position.set(s * 0.6, 1.45, 1.11 + 0.02); w.scale.set(-s, 1, 1); AS.add(w); lmWin.push(w); }
+  const lmWin = []; for (const s of [-1, 1]) { const w = new THREE.Mesh(triGeo, Object.assign(glow('#14161c'), { side: THREE.DoubleSide })); w.position.set(s * 0.6, 1.45, 1.11 + 0.02); w.scale.set(-s, 1, 1); AS.add(w); lmWin.push(w); }
   put(AS, tmesh(G.box(1.8, 0.08, 0.1), '#2a2a2e', { outline: 0.4, fog: 0 }), 0, 1.15, 1.12);
   put(AS, tmesh(G.box(0.7, 0.7, 0.08), '#8a8a84', { outline: 0.5, fog: 0 }), 0, 0.55, 1.12);
   put(AS, tmesh(G.cyl(0.45, 0.45, 0.9, 20), '#b8b8b2', { outline: 0.6, fog: 0 }), 0, 2.4, 0.2);
   put(AS, tmesh(new THREE.SphereGeometry(0.45, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#e8e8e2', { outline: 0.4, fog: 0, side: THREE.DoubleSide }), -1.2, 2.2, -0.6, 0.6, 0, 0.3, 1, 0.35, 1);
   put(AS, tmesh(G.cyl(0.03, 0.03, 0.9, 6), '#d8d8d0', { outline: 0.3, fog: 0 }), -1.0, 2.0, -0.5, 0, 0, 0.4);
   for (const x of [-1.2, 1.2]) put(AS, tmesh(rbox(0.3, 0.3, 0.3, 0.03), '#c8c8c2', { outline: 0.4, fog: 0 }), x, 1.95, 1.0);
-  const lmGlow = lmWin.map((w) => { const m = new THREE.Mesh(triGeo, glow('#f0c070')); m.position.copy(w.position).add(V(0, 0, 0.005)); m.scale.copy(w.scale).multiplyScalar(0.8); m.visible = false; AS.add(m); return m; });
+  const lmGlow = lmWin.map((w) => { const m = new THREE.Mesh(triGeo, Object.assign(glow('#f0c070'), { side: THREE.DoubleSide })); m.position.copy(w.position).add(V(0, 0, 0.005)); m.scale.copy(w.scale).multiplyScalar(0.8); m.visible = false; AS.add(m); return m; });
   // cabin window point on the lander (local -> stack frame), the hatch for the tunnel
   const LMC = V(0, -1.11 - 0.05, -5.8 + 2.28 + 1.45); // approx, recomputed by caller via localToWorld
 
@@ -189,7 +189,7 @@ export function makeStack({ ol = 1.0 } = {}) {
       m.visible = k > 0.01; if (!m.visible) return;
       const ph = (tv * 0.35 + m.userData.ph) % 1, d = m.userData.d;
       m.position.set(bayC.x + d.x * ph * 18 * k, bayC.y + d.y * ph * 9 * k, bayC.z + m.userData.z * (0.3 + ph) + d.z * ph * 6);
-      m.scale.setScalar((0.1 + ph * 0.75) * k * (1 - ph * 0.5));
+      m.scale.setScalar((0.15 + ph * 1.0) * k * (1 - ph * 0.5));
     });
   };
   blow(0); vent(0, 0);
@@ -269,11 +269,11 @@ export function makeCMCabin() {
   for (const x of seatX) {
     const c = new THREE.Group(); c.position.set(x, 0, 0); g.add(c);
     put(c, tmesh(rbox(0.56, 0.1, 0.52, 0.04), '#d8d4c8', o), 0, CM.SEAT_Y - 0.05, 0);
-    put(c, tmesh(rbox(0.56, 0.9, 0.1, 0.05), '#d8d4c8', o), 0, 0.92, 0.36, -0.42, 0, 0);
-    put(c, tmesh(rbox(0.36, 0.22, 0.1, 0.04), '#c8c4b8', o), 0, 1.4, 0.58, -0.42, 0, 0);
+    put(c, tmesh(rbox(0.56, 0.9, 0.1, 0.05), '#d8d4c8', o), 0, 0.92, 0.3, 0.42, 0, 0);
+    put(c, tmesh(rbox(0.36, 0.22, 0.1, 0.04), '#c8c4b8', o), 0, 1.4, 0.5, 0.42, 0, 0);
     put(c, tmesh(rbox(0.5, 0.08, 0.4, 0.03), '#d8d4c8', o), 0, 0.36, -0.42, 0.7, 0, 0);
     for (const s of [-1, 1]) put(c, tmesh(G.cyl(0.025, 0.025, 0.5, 8), '#8a8a86', o), s * 0.22, 0.22, 0.05);
-    for (const s of [-1, 1]) put(c, tmesh(G.box(0.03, 0.5, 0.05), '#2a3a5a', { outline: 0, fog: 0.15 }), s * 0.12, 0.9, 0.3, -0.42, 0, 0); // straps
+    for (const s of [-1, 1]) put(c, tmesh(G.box(0.03, 0.5, 0.05), '#2a3a5a', { outline: 0, fog: 0.15 }), s * 0.12, 0.9, 0.24, 0.42, 0, 0); // straps
     // armrests with hand controllers (a stalk + a T grip) on both sides of the couch
     for (const s of [-1, 1]) { put(c, tmesh(rbox(0.07, 0.05, 0.42, 0.02), '#c8c4b8', o), s * 0.33, 0.72, 0.04); put(c, tmesh(G.cyl(0.015, 0.015, 0.1, 8), '#2a2a2e', o), s * 0.33, 0.79, -0.1); put(c, tmesh(rbox(0.05, 0.09, 0.05, 0.015), '#1d1d22', o), s * 0.33, 0.86, -0.1); }
   }
@@ -319,11 +319,12 @@ export function drawGauge(c, k, kind = 'o2') {
   c.fillStyle = '#1a1720'; c.beginPath(); c.arc(0, 0, 0.012, 0, 6.3); c.fill();
 }
 // a window: black space with stars; view 'earth' adds a small blue Earth, 'moon' a grey limb
-export function drawWindow(c, view = 0, k = 1) {
+export function drawWindow(c, view = 0, k = 1, side = 0) {
+  const ex = side ? side * 0.17 : 0.03, ey = side ? 0.2 : 0.02;
   c.fillStyle = '#05070c'; c.fillRect(-0.5, -0.5, 1, 1);
   const R = rng(3); c.fillStyle = '#e8ecf4'; for (let i = 0; i < 60; i++) { c.globalAlpha = 0.4 + R() * 0.6; c.fillRect(-0.5 + R(), -0.5 + R(), 0.004, 0.004); }
   c.globalAlpha = 1;
-  if (view === 'earth') { const r = 0.035 * k; c.fillStyle = '#2a64a6'; c.beginPath(); c.arc(0.03, 0.02, r, 0, 6.3); c.fill(); c.fillStyle = '#eef3f6'; c.beginPath(); c.arc(0.03 + r * 0.3, 0.02 + r * 0.2, r * 0.35, 0, 6.3); c.fill(); c.fillStyle = '#05070c'; c.beginPath(); c.arc(0.03 - r * 0.55, 0.02, r, 0, 6.3); c.fill(); }
+  if (view === 'earth') { const r = (side ? 0.06 : 0.035) * k; c.fillStyle = '#2a64a6'; c.beginPath(); c.arc(ex, ey, r, 0, 6.3); c.fill(); c.fillStyle = '#eef3f6'; c.beginPath(); c.arc(ex + r * 0.3, ey + r * 0.2, r * 0.35, 0, 6.3); c.fill(); c.fillStyle = '#05070c'; c.beginPath(); c.arc(ex - r * 1.1, ey + r * 0.1, r, 0, 6.3); c.fill(); }
   if (view === 'moon') { c.fillStyle = '#a8a6a0'; c.beginPath(); c.arc(0.05, -0.55, 0.5, 0, 6.3); c.fill(); c.fillStyle = '#7e7c77'; for (let i = 0; i < 12; i++) { c.beginPath(); c.arc(-0.2 + R() * 0.5, -0.12 - R() * 0.06, 0.006 + R() * 0.01, 0, 6.3); c.fill(); } }
 }
 
@@ -332,7 +333,7 @@ export function drawWindow(c, view = 0, k = 1) {
 // side panels, armrest bars (hand holds) at y 1.0, the engine cover hump behind (z 0.55), the tunnel hatch above
 // (y 2.2, z 0.4). userData: frost(k), gaugeAt(k) CO2 gauge, winAt(view), fix (the bag-and-tape rig, on the back wall),
 // socket (round canister socket on the left side panel), canister (loose square canister), lights(k)
-export const LMC = { BAR_Y: 1.02, BARS: [V(-0.88, 1.02, -0.5), V(-0.22, 1.02, -0.55), V(0.22, 1.02, -0.55), V(0.88, 1.02, -0.5)], WIN: [V(-0.55, 1.62, -0.78), V(0.55, 1.62, -0.78)], GAUGE: V(0, 1.32, -0.74), SOCKET: V(-1.02, 1.05, 0.05), FIX: V(0.25, 1.0, 0.86), HATCH: V(0, 2.22, 0.35) };
+export const LMC = { BAR_Y: 1.02, BARS: [V(-0.88, 1.02, -0.5), V(-0.22, 1.02, -0.55), V(0.22, 1.02, -0.55), V(0.88, 1.02, -0.5)], WIN: [V(-0.55, 1.62, -0.78), V(0.55, 1.62, -0.78)], GAUGE: V(0, 1.55, -0.76), SOCKET: V(-1.02, 1.05, 0.05), FIX: V(0.25, 1.0, 0.86), HATCH: V(0, 2.22, 0.35) };
 export function makeLMCabin() {
   const g = new THREE.Group(), o = { outline: 0.5, fog: 0.12 };
   const WALL = '#8a8e8c', PAN = '#3e4246', PAN2 = '#2e3236';
@@ -358,11 +359,11 @@ export function makeLMCabin() {
     put(front, tmesh(G.box(0.05, 1.07, 0.06), '#2a2a2e', o), s * 0.55, 1.62, 0.04, 0, 0, s * 0.651);
   }
   // panels: centre console under the windows, side panels, lots of switches, a few screens (dark), lamps
-  put(g, tmesh(G.box(0.6, 0.9, 0.5), PAN, o), 0, 0.85, -0.55, -0.3, 0, 0);
+  put(g, tmesh(G.box(0.6, 0.75, 0.45), PAN, o), 0, 0.5, -0.56, -0.2, 0, 0);
   for (const s of [-1, 1]) put(g, tmesh(G.box(0.4, 1.1, 1.2), PAN, o), s * 1.0, 0.95, 0.0, 0, 0, -s * 0.12);
   const R = rng(17), sw = [], cl = [];
   for (let i = 0; i < 90; i++) { const s = i < 45 ? -1 : 1, j = i % 45; sw.push(M4(s * 0.79, 0.65 + Math.floor(j / 9) * 0.12, -0.45 + (j % 9) * 0.1, 0.05, 0.02, 0.02, 0, 0, s * 0.3)); cl.push(col(R() < 0.12 ? '#e8b040' : '#d0d4d8')); }
-  for (let i = 0; i < 40; i++) { sw.push(M4(-0.24 + (i % 8) * 0.07, 0.9 + Math.floor(i / 8) * 0.09, -0.4 + Math.floor(i / 8) * 0.03, 0.02, 0.02, 0.05, 0, -0.3)); cl.push(col('#d0d4d8')); }
+  for (let i = 0; i < 32; i++) { sw.push(M4(-0.21 + (i % 8) * 0.06, 1.2 + Math.floor(i / 8) * 0.06, -0.77, 0.02, 0.02, 0.04)); cl.push(col('#d0d4d8')); }
   g.add(tinst(G.box(1, 1, 1), '#d0d4d8', sw, cl, { outline: 0, fog: 0.12 }));
   const lamps = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(G.box(0.05, 0.03, 0.02), glow(i % 3 ? '#f0a830' : '#7ac87a')); m.position.set(-0.24 + i * 0.065, 1.08, -0.76); g.add(m); lamps.push(m); }
   const gauge = part(-0.11, -0.11, 0.11, 0.11, 900, (c) => drawGauge(c, 0.1, 'co2'), { fog: 0, flash: 0 }); gauge.position.copy(LMC.GAUGE); gauge.position.z += 0.0; g.add(gauge);
@@ -376,7 +377,7 @@ export function makeLMCabin() {
   put(g, tmesh(G.cyl(0.42, 0.42, 0.06, 24), '#5a5e5c', o), LMC.HATCH.x, LMC.HATCH.y + 0.16, LMC.HATCH.z);
   put(g, tmesh(G.torus(0.42, 0.04), '#c8c8c4', o), LMC.HATCH.x, LMC.HATCH.y + 0.14, LMC.HATCH.z, Math.PI / 2);
   for (let i = 0; i < 3; i++) put(g, tmesh(rbox(0.35, 0.28, 0.25, 0.08), ['#e8e4d8', '#c8c0a8', '#d8d0bc'][i], o), -0.7 + i * 0.5, 2.15, 0.82);
-  for (const s of [-1, 1]) { const curve = new THREE.CatmullRomCurve3([V(s * 0.9, 1.6, 0.7), V(s * 0.6, 1.3, 0.5), V(s * 0.3, 1.45, 0.2), V(s * 0.15, 1.8, 0.0)]); put(g, tmesh(new THREE.TubeGeometry(curve, 24, 0.035, 8), '#4a6a8a', { outline: 0.4, fog: 0.12 }), 0, 0, 0); }
+  for (const s of [-1, 1]) { const curve = new THREE.CatmullRomCurve3([V(s * 1.12, 1.9, 0.75), V(s * 1.05, 2.2, 0.3), V(s * 0.7, 2.3, 0.0), V(s * 0.35, 2.28, -0.3)]); put(g, tmesh(new THREE.TubeGeometry(curve, 24, 0.035, 8), '#4a6a8a', { outline: 0.4, fog: 0.12 }), 0, 0, 0); }
   // round canister socket on the left side panel (the lander's own round filter fits here)
   const socket = new THREE.Group(); socket.position.copy(LMC.SOCKET); g.add(socket);
   put(socket, tmesh(G.cyl(0.13, 0.13, 0.16, 24), '#9a9a94', o), 0.06, 0, 0, 0, 0, Math.PI / 2);
@@ -388,11 +389,11 @@ export function makeLMCabin() {
   const hose = new THREE.CatmullRomCurve3([V(LMC.FIX.x - 0.1, LMC.FIX.y + 0.05, LMC.FIX.z - 0.15), V(-0.3, 1.25, 0.6), V(-0.75, 1.15, 0.3), V(LMC.SOCKET.x + 0.16, LMC.SOCKET.y, LMC.SOCKET.z)]);
   const hoseM = put(g, tmesh(new THREE.TubeGeometry(hose, 40, 0.035, 10), '#3a5a7a', { outline: 0.4, fog: 0.12 }), 0, 0, 0); hoseM.visible = false;
   // frost: white specks on walls, windows and bars
-  const fr = []; const R2 = rng(23); for (let i = 0; i < 220; i++) { const s = R2() < 0.5 ? -1 : 1, k = R2(); const p = k < 0.35 ? V(s * 1.15, 0.4 + R2() * 1.9, -0.9 + R2() * 1.8) : k < 0.7 ? V(-1.1 + R2() * 2.2, 0.3 + R2() * 2.0, -0.76) : V(-1.1 + R2() * 2.2, 2.33, -0.9 + R2() * 1.8); fr.push(M4(p.x, p.y, p.z, 0.02 + R2() * 0.05, 0.02 + R2() * 0.04, 0.02 + R2() * 0.05, R2() * 3)); }
+  const fr = []; const R2 = rng(23); for (let i = 0; i < 220; i++) { const s = R2() < 0.5 ? -1 : 1, k = R2(); const a = 0.007 + R2() * 0.016, b = 0.006 + R2() * 0.014; if (k < 0.35) fr.push(M4(s * 1.155, 0.4 + R2() * 1.9, -0.9 + R2() * 1.8, 0.003, a, b)); else if (k < 0.7) fr.push(M4(-1.1 + R2() * 2.2, 1.2 + R2() * 1.1, -0.775, a, b, 0.003)); else fr.push(M4(-1.1 + R2() * 2.2, 2.355, -0.9 + R2() * 1.8, a, 0.003, b)); }
   const frost = tinst(G.sphere(1, 8, 6), '#f4f8fc', fr, null, { outline: 0, fog: 0.12 }); g.add(frost); frost.visible = false;
   const frostAt = (k) => { frost.visible = k > 0.05; };
   const lampsOn = (on) => { lamps.forEach((m, i) => { m.visible = on > i / 8; }); };
-  const winAt = (view) => { if (winM[0].userData.view === view) return; winM.forEach((w) => { w.userData.view = view; w.userData.redraw((c) => drawWindow(c, view)); }); };
+  const winAt = (view) => { if (winM[0].userData.view === view) return; winM.forEach((w, i) => { w.userData.view = view; w.userData.redraw((c) => drawWindow(c, view, 1, i ? 1 : -1)); }); };
   g.userData = { frostAt, gaugeAt, lampsOn, winAt, socket, canister, fix, hose: hoseM, winM };
   return g;
 }
@@ -430,7 +431,7 @@ export const MC = { ROWS: [-5.5, -2.5, 0.5, 3.5], STEP: 0.32, STX: [-3.0, -1.5, 
 export function makeMissionControl() {
   const g = new THREE.Group(), o = { outline: 0.6, fog: 0.25 };
   put(g, tmesh(G.box(12, 0.1, 18), '#4a4e54', o), 0, -0.05, -1);
-  put(g, tmesh(G.box(12, 0.1, 18), '#2a2c30', o), 0, 4.8, -1);
+  put(g, tmesh(G.box(12, 0.1, 18), '#5a5e64', o), 0, 4.8, -1);
   for (const s of [-1, 1]) put(g, tmesh(G.box(0.2, 5, 18), '#6a6a64', o), s * 6, 2.4, -1);
   put(g, tmesh(G.box(12, 5, 0.2), '#2e3034', o), 0, 2.4, -10);
   put(g, tmesh(G.box(12, 5, 0.2), '#5a5a56', o), 0, 2.4, 7.5);
