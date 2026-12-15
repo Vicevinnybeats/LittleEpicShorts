@@ -193,7 +193,10 @@ export async function init(canvasEl, words) {
     truck.visible = true; const x = roadX(z), y = roadY(z); const dx = roadX(z - 1) - x; truck.position.set(x, y, z); truck.rotation.set(0, Math.atan2(dx, -1), 0);
     truck.userData.roll(stopped ? 0 : -z); truck.userData.body.position.y = stopped ? 0 : Math.sin(tv * 13) * 0.012; return truck;
   };
-  const inTruck = (p) => { const w = truck.localToWorld(truck.userData.seat.clone()); place(p, w.x, w.y, w.z, truck.rotation.y); p.set({ sit: 1, armR: 0.8, elbowR: 0.9, crossR: 0.35, armL: 0.8, elbowL: 0.9, crossL: 0.35 }); };
+  const inTruck = (p) => { const w = truck.localToWorld(truck.userData.seat.clone()); place(p, w.x, w.y, w.z, truck.rotation.y); p.set({ sit: 1, armR: 0.8, elbowR: 0.9, crossR: 0.35, armL: 0.8, elbowL: 0.9, crossL: 0.35 });
+    // seat ON the bench and both hands ON the steering-wheel rim (9 and 3 o'clock); shots that pose the arms override this
+    truck.updateMatrixWorld(true); p.sitOn(truck.userData.body.localToWorld(V(-0.42, 1.29, -0.3)).y);
+    const wh = truck.userData.wheel; p.reach('R', wh.localToWorld(V(-0.19, 0, 0))); p.reach('L', wh.localToWorld(V(0.19, 0, 0))); };
   const holdHead = (p, k = 1) => p.set({ armR: 2.7 * k, elbowR: 1.9 * k, crossR: 0.35 * k, armL: 2.7 * k, elbowL: 1.9 * k, crossL: 0.35 * k });
   const flamesOn = (p, tv, k) => { flames.position.copy(head(p)).add(V(0, 0.13, 0)); flames.userData.update(tv, k); };
   const smokeAt = (s, pos, tv, k, rise = 0.5) => { s.position.copy(pos); s.userData.update(tv, k, rise); };
@@ -326,11 +329,11 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: V(lerp(-7, -5, u), lerp(9, 8, u), lerp(18, 15, u)), look: V(0, 0, -22), lens: 22, focus: V(0, 1, 1), fstop: 6 }));
   shot(59.7, 61.25, 'lake', 'lake', (tv, u) => fisher(tv, Math.sin(clamp01(u * 1.4) * Math.PI) * 0.6),
     (tv, u) => { const f = face(royF); const c = chest(royF); return { pos: rel(royF, 1.0, -3.3, 1.4), look: c.clone().add(V(0, 0.3, 0)).add(V(Math.sin(royF.root.rotation.y), 0, Math.cos(royF.root.rotation.y)).multiplyScalar(0.35)), lens: 26, focus: c, fstop: 2.8 }; });
-  shot(61.25, 62.85, 'lake', 'storm', (tv, u) => { const d = tv - 61.35; fisher(tv); royF.set({ sit: clamp01((d - 0.2) * 3), shock: clamp01(d * 6), eyeOpen: 1.4, mouth: 'o', mouthOpen: 0.7, worry: 0.6 }); royF.root.position.z += clamp01((d - 0.1) * 3) * 0.35; royF.root.position.y -= 0.42 * clamp01((d - 0.2) * 3);
+  shot(61.25, 62.85, 'lake', 'storm', (tv, u) => { const d = tv - 61.35; fisher(tv); royF.set({ sit: clamp01((d - 0.2) * 3), shock: clamp01(d * 6), eyeOpen: 1.4, mouth: 'o', mouthOpen: 0.7, worry: 0.6 }); { const sk = clamp01((d - 0.2) * 3); royF.set({ knee: lerp(1.2, 0.35, sk) }); const y0 = royF.point('seat').y; royF.sitOn(lerp(y0, Hl(royF.root.position.x, royF.root.position.z) + 0.03, sk)); } // knocked down: bottom ON the bank, legs forward
       const c = chest(royF); strike(0, tv, 61.35, sky0(c, -30, -90), c, 91, 0.15); smokeAt(smoke, c.clone().add(V(0, 0, 0.1)), tv, clamp01(d * 3), 0.55); smokeAt(smoke2, c.clone().add(V(0, -0.25, 0.12)), tv + 1, clamp01(d * 3), 0.45); },
-    (tv, u) => { const c = chest(royF); return { pos: rel(royF, 3.0, 2.0, 1.0), look: c, lens: 24, focus: c, fstop: 3.2, shake: tv > 61.35 && tv < 61.85 ? 0.02 : 0 }; });
-  shot(62.85, 64.1, 'lake', 'storm', (tv, u) => { fisher(tv); rod.visible = false; fishLine.visible = false; royF.set({ sit: 1, armR: 0.3, elbowR: 0.6, armL: 0.3, elbowL: 0.6, worry: 0.5, eyeOpen: 1.1, mouth: 'o', mouthOpen: 0.2, blink: blinkAt(tv, 15) }); royF.root.position.z += 0.35; royF.root.position.y -= 0.42; const c = chest(royF); smokeAt(smoke, c.clone().add(V(0, 0, 0.1)), tv, 0.6, 0.5); },
-    (tv, u) => { const f = face(royF); return { pos: front(royF, lerp(1.4, 1.9, u), 0.5, 0.1), look: f.clone().add(V(0, -0.2, 0)), lens: 30, focus: f, fstop: 2.4 }; });
+    (tv, u) => { const c = chest(royF); return { pos: rel(royF, 3.0, 2.0, 1.6), look: c, lens: 24, focus: c, fstop: 3.2, shake: tv > 61.35 && tv < 61.85 ? 0.02 : 0 }; });
+  shot(62.85, 64.1, 'lake', 'storm', (tv, u) => { fisher(tv); rod.visible = false; fishLine.visible = false; royF.set({ sit: 1, armR: 0.3, elbowR: 0.6, armL: 0.3, elbowL: 0.6, worry: 0.5, eyeOpen: 1.1, mouth: 'o', mouthOpen: 0.2, blink: blinkAt(tv, 15) }); royF.set({ knee: 0.35 }); royF.sitOn(Hl(royF.root.position.x, royF.root.position.z) + 0.03); const c = chest(royF); smokeAt(smoke, c.clone().add(V(0, 0, 0.1)), tv, 0.6, 0.5); },
+    (tv, u) => { const f = face(royF); return { pos: front(royF, lerp(1.4, 1.9, u), 0.5, 0.45), look: f.clone().add(V(0, -0.3, 0)), lens: 30, focus: f, fstop: 2.4 }; });
 
   // ===== "Seven strikes. Seven times he walked away."
   shot(64.1, 65.75, 'summit', 'stormDry', (tv, u) => { on(roy, Hs, OV.x, OV.z, yawTo(OV, V(0, 0, 0)) + Math.PI); roy.set({ lookY: 0.3 });
