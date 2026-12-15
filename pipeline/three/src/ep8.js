@@ -186,7 +186,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const f = face(L2); return { pos: front(L2, lerp(1.6, 1.25, ease(u)), 0.45, -0.25), look: f.clone().add(V(0, -0.22, 0)), lens: 24, focus: f, fstop: 2.8 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "With the same name.": the card in her fingers, LAURA BUXTON
   shot(5.06, 6.96, 'wilts', 'wilts', (tv, u) => { WU.door.rotation.y = 1.3; L2door(tv, { lookY: -0.6, brow: 0.7, mouth: 'o', mouthOpen: 0.3 }); hold2(card, L2, { d: 0.27, h: -0.1, tilt: -0.15, sc: 1.4 }); },
-    (tv, u) => { const c = card.position.clone(); const a = L2.root.rotation.y; return { pos: c.clone().add(V(Math.sin(a) * lerp(0.62, 0.5, ease(u)), 0.05, Math.cos(a) * lerp(0.62, 0.5, ease(u)))), look: c.clone().add(V(0, 0.02, 0)), lens: 30, focus: c, fstop: 2.2 }; }, { zm: { preset: 'drift' } });
+    (tv, u) => { const c = card.position.clone(); const a = L2.root.rotation.y; return { pos: c.clone().add(V(Math.sin(a) * lerp(0.62, 0.5, ease(u)), 0.05, Math.cos(a) * lerp(0.62, 0.5, ease(u)))), look: c.clone().add(V(0, 0.02, 0)), lens: 30, focus: c, fstop: 2.2 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // ===== "Laura Buxton.": Staffordshire, Laura 1 in her garden with the red balloon on a string
   const L1hold = (tv, x, z, ry, s = {}) => { place(L1, x, 0, z, ry); L1.set({ armR: 1.2, elbowR: 0.5, crossR: 0.05, blink: blinkAt(tv, 1), ...SMILE, ...s }); heldBalloon(L1, tv, 1.0); };
   shot(6.96, 8.32, 'garden', 'day', (tv, u) => { L1hold(tv, 0.2, 2.2, 0.35, { lookX: -0.1 }); pet(dog1, 1.0, 0, 2.9, 0.2, tv, { sit: 1, pant: 1, tilt: 0.3 }); },
@@ -231,7 +231,7 @@ export async function init(canvasEl, words) {
   // "and lets it go.": low angle, her hand opens, the balloon climbs past the lens
   const LET = 23.18;
   shot(22.7, 24.14, 'garden', 'day', (tv, u) => { const k = tv - LET; L1rel(tv, 1, { lookY: k > 0 ? 0.9 : 0.5, ...(k > 0.2 ? LAUGH : SMILE) }); if (k < 0) heldBalloon(L1, tv); else balloon(relPos(k), tv, 1); },
-    (tv, u) => { const f = face(L1); return { pos: f.clone().add(V(0.9, -0.75, 1.15)), look: lv(f.clone().add(V(0, 0.4, 0)), relPos(Math.min(0.45, Math.max(0, tv - LET))), 0.4), lens: 20, focus: f, fstop: 3.5 }; }, { zm: { preset: 'craneUp', crane: 0.3 } });
+    (tv, u) => { const f = face(L1); return { pos: f.clone().add(V(0.9, -0.75, 1.15)), look: lv(f.clone().add(V(0, 0.4, 0)), relPos(Math.min(0.45, Math.max(0, tv - LET))), 0.4), lens: 20, focus: f, fstop: 3.5 }; }, { zm: { preset: 'craneUp', crane: 0.12 } });
   // ===== "Up over the roofs.": up beside the balloon, rows of roofs and chimneys below
   const roofB = (u) => V(lerp(1.5, 3.0, u), lerp(16, 22, u), lerp(10, 15, u));
   shot(24.14, 25.62, 'garden', 'day', (tv, u) => { balloon(roofB(u), tv, 1); },
@@ -257,7 +257,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: TH.clone().add(V(1.4, 0.25, 2.1)), look: TH.clone().add(V(0, -0.25, 0)), lens: 26, focus: TH, fstop: 4 }), { zm: 'still' });
   // "it comes down.": falling past the lens toward the fields
   shot(33.42, 34.5, 'country', 'air', (tv, u) => { balloon(V(0, lerp(70, 40, u), 820), tv, 1.4, 0.4); },
-    (tv, u) => { const b = V(0, lerp(70, 40, u), 820); return { pos: b.clone().add(V(0.9, 2.2, -1.6)), look: b.clone().add(V(0, -9, 4)), lens: 22, focus: b, fstop: 6 }; }, { zm: { preset: 'followFall', crane: -0.2 } });
+    (tv, u) => { const b = V(0, lerp(70, 40, u), 820); return { pos: b.clone().add(V(0.9, 2.2, -1.6)), look: b.clone().add(V(0, -9, 4)), lens: 22, focus: b, fstop: 6 }; }, { zm: { preset: 'followFall', crane: 0 } });
   // "Into a hedge,": Wiltshire lane, the balloon drops into the hedgerow and goes soft
   const HIT = 35.05, HH = WILTS.HEDGE_HIT;
   shot(34.5, 35.38, 'wilts', 'wilts', (tv, u) => { const k = clamp01((tv - 34.5) / (HIT - 34.5)); if (tv < HIT + 0.2) balloon(lv(HH.clone().add(V(-0.7, 2.3, -1.0)), HH.clone().add(V(-0.1, 0.25, 0)), ease(k)), tv, 1.2, clamp01((tv - HIT) / 0.2)); else { pop.visible = true; pop.position.copy(HH); pop.rotation.set(0.2, 1.2, -0.3); } },
@@ -322,7 +322,7 @@ export async function init(canvasEl, words) {
   // ===== "So the girls meet.": a car in the lane, Laura 1 walks through the gate, Laura 2 waits on the lawn
   const carLane = () => { car.visible = true; car.position.set(9.75, 0, -1.5); car.rotation.set(0, -Math.PI / 2, 0); };
   shot(56.88, 58.26, 'wilts', 'wilts', (tv, u) => { carLane(); WU.gate.rotation.y = 1.4; walkTo(L1, V(4.2, 0, 3.0), V(1.3, 0, 3.0), ease(u), 8); L1.set({ ...SMILE }); place(L2, 0.4, 0, 3.0, Math.PI / 2); L2.set({ ...SMILE, armL: 0.3, blink: blinkAt(tv, 2) }); place(mB, 7.6, 0, 2.6, -Math.PI / 2); mB.set({ ...SMILE }); place(dB, 8.2, 0, 3.6, -Math.PI / 2 - 0.3); dB.set({ ...SMILE }); place(mW, -1.6, 0, -1.2, 0.6); mW.set({ ...SMILE }); },
-    (tv, u) => ({ pos: lv(V(1.1, 1.05, 8.4), V(1.2, 1.0, 7.6), ease(u)), look: V(1.3, 0.9, 3.0), lens: 20, focus: V(1.0, 1.0, 3.0), fstop: 3.5 }), { zm: { preset: 'craneDown' } });
+    (tv, u) => ({ pos: lv(V(1.1, 1.05, 8.4), V(1.2, 1.0, 7.6), ease(u)), look: V(1.3, 0.9, 3.0), lens: 20, focus: V(1.0, 1.0, 3.0), fstop: 3.5 }), { zm: { preset: 'pushFace', dolly: 0 } });
   // "And it gets stranger.": side by side, facing us, an eerie slow push + roll
   const twins = (tv, sL = {}, sR = {}) => { place(L1, 0.42, 0, 4.0, -0.08); L1.set({ blink: blinkAt(tv, 1), ...SMILE, ...sL }); place(L2, -0.42, 0, 4.0, 0.08); L2.set({ blink: blinkAt(tv, 2.4), ...SMILE, ...sR }); };
   const TW = V(0, 1.0, 4.0);
@@ -355,7 +355,7 @@ export async function init(canvasEl, words) {
   const lidHandle = () => { const l = WU.bin.userData.lid; l.updateMatrixWorld(true); return l.localToWorld(V(0, 0.06, 0.8)); };
   shot(69.7, 70.8, 'wilts', 'wilts', (tv, u) => { const k = clamp01((tv - 69.92) / (SLAM - 69.92)); const lid = WU.bin.userData.lid; lid.rotation.x = -0.8 * (1 - k * k) + (tv > SLAM ? -0.08 * Math.max(0, Math.sin((tv - SLAM) * 30)) * Math.exp(-(tv - SLAM) * 6) : 0);
       place(fm, BN.x - 0.5, 0, BN.z - 0.22, Math.PI / 2); fm.set({ armR: 1.6, elbowR: 0.4, hunch: 0.15 * k, lookY: -0.3 - 0.3 * k, brow: -0.3, mouth: 'line' }); reachW(fm, 'R', lidHandle().add(V(0, 0.035, 0)), ease(clamp01((tv - 69.72) / 0.18))); }, // the hand comes onto the open lid, then slams it
-    (tv, u) => ({ pos: BN.clone().add(V(-1.45, 1.35, 1.3)), look: BN.clone().add(V(-0.22, 1.12, 0)), lens: 24, focus: BN.clone().add(V(0, 1, 0)), fstop: 3, shake: tv > SLAM && tv < SLAM + 0.25 ? 0.02 : 0 }), { zm: { preset: 'pushFace', dolly: 0 } });
+    (tv, u) => ({ pos: BN.clone().add(V(-1.45, 1.35, 1.3)), look: BN.clone().add(V(-0.22, 1.12, 0)), lens: 24, focus: BN.clone().add(V(0, 1, 0)), fstop: 3, shake: tv > SLAM && tv < SLAM + 0.25 ? 0.02 : 0 }), { zm: { preset: 'drift' } });
   // "That balloon almost ended up in the bin.": slow motion, his hand over the open bin, the card hanging over the dark
   shot(70.8, 73.38, 'wilts', 'wilts', (tv, u) => { WU.bin.userData.lid.rotation.x = -1.8; fmBin(tv, { brow: -0.2, blink: 0 }); popInHand(fm); },
     (tv, u) => { const p = pop.position.clone(); return { pos: lv(BN.clone().add(V(-0.2, 1.15, 1.7)), BN.clone().add(V(-0.25, 1.1, 1.45)), ease(u)), look: lv(p, face(fm), 0.45), lens: 24, focus: p, fstop: 3.2 }; }, { zm: { preset: 'drift' } });
@@ -365,7 +365,7 @@ export async function init(canvasEl, words) {
     (tv, u) => ({ pos: lv(V(1.25, 1.75, 5.3), V(0.85, 1.45, 6.1), ease(u)), look: V(0, 0.82, 8.5), lens: 24, focus: V(0, 1, 8.6), fstop: 4 }), { zm: { preset: 'pullReveal' } });
   // "the two Lauras became good friends.": close, two laughing faces, warm backlight
   shot(74.8, 76.46, 'wilts', 'gold', (tv, u) => { best(tv); },
-    (tv, u) => ({ pos: lv(V(0.2, 1.15, 6.8), V(0.1, 1.12, 7.1), ease(u)), look: V(0, 1.1, 8.6), lens: 24, focus: V(0, 1.1, 8.5), fstop: 2.4 }), { zm: { preset: 'pushFace', dolly: 0 } });
+    (tv, u) => ({ pos: lv(V(0.2, 1.15, 6.8), V(0.1, 1.12, 7.1), ease(u)), look: V(0, 1.1, 8.6), lens: 24, focus: V(0, 1.1, 8.5), fstop: 2.4 }), { zm: { preset: 'pushFace', dolly: 0, push: 0.08 } });
   // "Would you call it luck, or fate?": they look at us, the card held between them
   shot(76.46, 78.46, 'wilts', 'gold', (tv, u) => { best(tv, { lookX: 0, ...SMILE, armL: 0.8, elbowL: 1.3, crossL: 0.4 }, { lookX: 0, ...SMILE, armR: 0.8, elbowR: 1.3, crossR: 0.4 }); const m = L1.point('chest').lerp(L2.point('chest'), 0.5).add(V(0, -0.12, -0.2)); card.visible = true; card.position.copy(m); card.rotation.set(-0.15, Math.PI, 0, 'YXZ'); card.scale.setScalar(2.2); card.userData.write(1);
       const e = 0.08 * 2.2 - 0.014; L1.reach('L', m.clone().add(V(e, 0, 0))); L2.reach('R', m.clone().add(V(-e, 0, 0))); },
