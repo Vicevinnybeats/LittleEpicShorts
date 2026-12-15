@@ -343,7 +343,7 @@ export async function init(canvasEl, words) {
   shot(55.95, 57.5, 'hosp', 'hosp', (tv) => { bed(tv, { ...CALM, lookX: 0.3 }); K.h = lanH.point('handR'); },
     () => { const f = K.lf; return { pos: f.clone().add(V(0.4, 0.4, 0.95)), look: f.clone().add(V(0, -0.15, 0.3)), lens: 24, focus: f, fstop: 2.4 }; }, { zm: { preset: 'drift' } });
   // "But alive.": Ogden (his own arm bandaged) at the bedside, his hand on the captain's hand; both smile
-  shot(57.5, 58.85, 'hosp', 'hosp', (tv) => { bed(tv, { ...SMILE, lookX: 0.45, lookY: 0.15 }); seatAt(ogdS, HS.CHAIR.x - 0.05, 0, HS.CHAIR.z - 0.15, -Math.PI / 2, 0.5, tv, 5, { ...SMILE, lookX: 0.1, hunch: 0.3 }); ogdS.set({ handR: 'open' }); ogdS.reach('R', lanH.point('handR').add(V(0.03, 0.05, 0))); K.of = face(ogdS); },
+  shot(57.5, 58.85, 'hosp', 'hosp', (tv) => { bed(tv, { ...SMILE, lookX: 0.45, lookY: 0.15 }); ['R', 'L'].forEach((k) => { const h = lanH.point('hand' + k); lanH.reach(k, V(h.x, 0.935, h.z + 0.12), { quiet: true }); }); /* QA: hands rest on the blanket (they poked through it) */ seatAt(ogdS, HS.CHAIR.x - 0.05, 0, HS.CHAIR.z - 0.15, -Math.PI / 2, 0.5, tv, 5, { ...SMILE, lookX: 0.1, hunch: 0.3 }); ogdS.set({ handR: 'open' }); ogdS.reach('R', lanH.point('handR').add(V(0.03, 0.05, 0))); K.of = face(ogdS); },
     () => { const f = K.of, l = K.lf; return { pos: lv(f, l, 0.5).add(V(-1.15, 0.55, 0.55)), look: lv(f, l, 0.5).add(V(0, -0.1, 0)), lens: 22, focus: f, fstop: 3 }; }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "Five months later, he was flying again.": outside in the sun, the jet above the clouds, banking
   shot(58.85, 62.15, 'air', 'sky', (tv, u) => { plane(0.05, 0, lerp(-0.12, 0.08, u)); exterior(true); PU.setBlown(false); },
