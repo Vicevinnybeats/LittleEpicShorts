@@ -85,6 +85,10 @@ export const PRESETS = {
   harrison: { shirt: '#ecebe4', trousers: '#39404c', shoes: '#22201f', hair: '#141018', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.05, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a' },
   harrisonWet: { shirt: '#c9cdc9', trousers: '#2c323c', shoes: '#22201f', hair: '#141018', jacket: null, glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.05, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a' },
   harrisonDiver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#141018', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.15, skin: '#8a5538', skinD: '#6e412a', diveHelmet: '#e8b83a', tank: true },
+  // Day 14: Michael Packard, lobster diver (black wetsuit, hood, mask, regulator, one yellow cylinder, fins; no brands)
+  packard: { shirt: '#22262c', trousers: '#22262c', shoes: '#22262c', hair: '#8a7a6a', jacket: '#22262c', glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.55, tank: true, scuba: '#1a1d22', fins: '#2a2e34', tankC: '#e8c23a' },
+  packardDry: { shirt: '#5a7a8a', trousers: '#3a4048', shoes: '#2a2420', hair: '#8a7a6a', jacket: null, glasses: false, moustache: false, briefcase: false, watch: true, bandage: false, age: 0.55 },
+  mate: { shirt: '#d8c8a0', trousers: '#c85a2a', shoes: '#2a2420', boots: true, hair: '#3a2a22', jacket: '#c85a2a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.25 },
   diver: { shirt: '#1f262e', trousers: '#1f262e', shoes: '#14181c', hair: '#3a2a22', jacket: '#1f262e', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.2, skin: '#e0a07e', skinD: '#c8866a', diveHelmet: '#e8b83a', tank: true },
   nick: { shirt: '#c9b89a', trousers: '#4e4c40', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#6a4528', fur: '#ebe0c6', flyer: '#5a3a22', harness: '#cbbb92', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0 },
   nickPOW: { shirt: '#c9b89a', trousers: '#4e4c40', shoes: '#2a1f1c', hair: '#5a3a24', jacket: '#6a4528', fur: '#ebe0c6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: true, age: 0 },
@@ -150,6 +154,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(foot, tmesh(G.sphere(0.062, 20, 14), o.shoes, { outline: 0.9 }), 0, 0.006, 0.05, 0, 0, 0, 0.92, 0.62, 1.62);
     put(foot, tmesh(rbox(0.108, 0.024, 0.235, 0.011), soleCol, { outline: 0.6 }), 0, -0.024, 0.05);
     if (!o.boots) inkArc(foot, 0.052, 0.09, 0.012, 1.3, 0, 0.0022, -0.15); // the toe-cap line
+    if (o.fins) put(foot, tmesh(rbox(0.15, 0.014, 0.34, 0.03), o.fins, { outline: 0.6 }), 0, -0.02, 0.27, 0.05, 0, 0); // dive fins (plain, no brand)
     legs.push({ hip, knee, thigh, shin });
   }
   // torso
@@ -463,16 +468,33 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
   if (o.tank) {
     tankG = new THREE.Group(); torso.add(tankG); tankG.position.set(0, 0.32, -0.2);
-    put(tankG, tmesh(G.capsule(0.075, 0.32), '#d8d6cf', { outline: 0.8 }), -0.06, 0, 0);
-    put(tankG, tmesh(G.capsule(0.075, 0.32), '#d8d6cf', { outline: 0.8 }), 0.06, 0, 0);
+    if (o.scuba) put(tankG, tmesh(G.capsule(0.085, 0.34), o.tankC || '#e8c23a', { outline: 0.8 }), 0, -0.02, -0.02); // one scuba cylinder
+    else { put(tankG, tmesh(G.capsule(0.075, 0.32), '#d8d6cf', { outline: 0.8 }), -0.06, 0, 0); put(tankG, tmesh(G.capsule(0.075, 0.32), '#d8d6cf', { outline: 0.8 }), 0.06, 0, 0); }
     put(tankG, tmesh(G.cyl(0.02, 0.02, 0.08, 10), '#3a3a40', { outline: 0.4 }), 0, 0.26, 0);
   }
-  apply();
+  // scuba (Day 14): a neoprene hood (open face), a mask over the eyes (dark frame, clear glass), a regulator in the mouth
+  // with its hose back to the cylinder; shown with state.scuba (mask + regulator) and state.hood
+  let scubaG = null, hoodG = null;
+  if (o.scuba) {
+    const P = Math.PI, w = 0.95;
+    hoodG = new THREE.Group(); H.add(hoodG);
+    const hm = put(hoodG, tmesh(new THREE.SphereGeometry(0.176, 36, 24, P / 2 + w, 2 * P - 2 * w, 0, 2.3), o.scuba, { outline: 1.0 }), 0, 0.012, -0.006, 0, 0, 0, 1, 1.08, 1.02); hm.userData.mesh && (hm.userData.mesh.material.side = THREE.DoubleSide);
+    put(hoodG, tmesh(G.cyl(0.13, 0.15, 0.12, 24), o.scuba, { outline: 0.6 }), 0, -0.19, -0.02);
+    scubaG = new THREE.Group(); H.add(scubaG);
+    put(scubaG, tmesh(G.torus(0.09, 0.016), '#2a2e34', { outline: 0.5 }), 0, 0.022, 0.15, 0, 0, 0, 1.25, 0.6, 1.2);
+    put(scubaG, new THREE.Mesh(new THREE.CircleGeometry(0.09, 28), new THREE.MeshBasicMaterial({ color: '#cfefff', transparent: true, opacity: 0.2, depthWrite: false })), 0, 0.022, 0.168, 0, 0, 0, 1.25, 0.6, 1);
+    put(scubaG, tmesh(G.box(0.03, 0.03, 0.03), '#2a2e34', { outline: 0.4 }), 0, -0.02, 0.17); // the nose pocket
+    put(scubaG, tmesh(G.cyl(0.03, 0.035, 0.05, 16), '#2a2e34', { outline: 0.5 }), 0, -0.098, 0.172, P / 2, 0, 0);
+    put(scubaG, tmesh(G.sphere(0.026, 14, 10), '#3a3e46', { outline: 0.4 }), 0.028, -0.106, 0.2);
+    { const a = new THREE.Vector3(0.05, -0.11, 0.19), b = new THREE.Vector3(0.17, -0.2, -0.06); const d = b.clone().sub(a); const m = tmesh(G.cyl(0.012, 0.012, d.length(), 8), '#2a2e34', { outline: 0.3 }); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); scubaG.add(m); }
+  }
+  const scubaApply = () => { if (scubaG) scubaG.visible = state.scuba !== 0; if (hoodG) hoodG.visible = state.hood !== 0; };
+  apply(); scubaApply();
   if (o.kid) { root.scale.setScalar(0.74); H.scale.setScalar(1.22); } // a ten-year-old: smaller body, bigger head
 
   return {
     root, state, head: H, briefcase, skirt, lamp: lampBeam,
-    set(s) { for (const S of ['R', 'L']) if (('arm' + S in s || 'cross' + S in s || 'elbow' + S in s) && !('ik' + S in s)) state['ik' + S] = 0; Object.assign(state, s); apply(); },
+    set(s) { for (const S of ['R', 'L']) if (('arm' + S in s || 'cross' + S in s || 'elbow' + S in s) && !('ik' + S in s)) state['ik' + S] = 0; Object.assign(state, s); apply(); scubaApply(); },
     point(name) {
       root.updateMatrixWorld(true);
       const v = new THREE.Vector3();
