@@ -189,7 +189,7 @@ export function makeStack({ ol = 1.0 } = {}) {
       m.visible = k > 0.01; if (!m.visible) return;
       const ph = (tv * 0.35 + m.userData.ph) % 1, d = m.userData.d;
       m.position.set(bayC.x + d.x * ph * 18 * k, bayC.y + d.y * ph * 9 * k, bayC.z + m.userData.z * (0.3 + ph) + d.z * ph * 6);
-      m.scale.setScalar((0.25 + ph * 1.4) * k * (1 - ph * 0.6));
+      m.scale.setScalar((0.1 + ph * 0.75) * k * (1 - ph * 0.5));
     });
   };
   blow(0); vent(0, 0);
@@ -254,7 +254,7 @@ export function makeChutes({ ol = 0.8 } = {}) {
 // Three couches (x -0.72 commander, 0 command module pilot, +0.72 lander pilot), seat top y 0.5, backs reclined; the main
 // panel arcs in front, above the knees. userData: warn(on) caution lights, gauge(k) oxygen needle (1 full .. 0 empty),
 // dim(k) panel lights, mic (hand mic on a cord), SEAT_Y, seatX[]
-export const CM = { SEAT_Y: 0.5, X: [-0.72, 0, 0.72], PANEL: V(0, 1.42, -0.95), GRIP: (i, s) => V(CM.X[i] + s * 0.33, 0.81, -0.18) };
+export const CM = { SEAT_Y: 0.5, X: [-0.72, 0, 0.72], PANEL: V(0, 1.95, -0.72), GRIP: (i, s) => V(CM.X[i] + s * 0.33, 0.87, -0.1) };
 export function makeCMCabin() {
   const g = new THREE.Group(), o = { outline: 0.5, fog: 0.15 };
   const WALL = '#bdb8aa', PAN = '#5a5e64', PAN2 = '#474a50';
@@ -275,14 +275,14 @@ export function makeCMCabin() {
     for (const s of [-1, 1]) put(c, tmesh(G.cyl(0.025, 0.025, 0.5, 8), '#8a8a86', o), s * 0.22, 0.22, 0.05);
     for (const s of [-1, 1]) put(c, tmesh(G.box(0.03, 0.5, 0.05), '#2a3a5a', { outline: 0, fog: 0.15 }), s * 0.12, 0.9, 0.3, -0.42, 0, 0); // straps
     // armrests with hand controllers (a stalk + a T grip) on both sides of the couch
-    for (const s of [-1, 1]) { put(c, tmesh(rbox(0.07, 0.05, 0.42, 0.02), '#c8c4b8', o), s * 0.33, 0.66, -0.02); put(c, tmesh(G.cyl(0.015, 0.015, 0.1, 8), '#2a2a2e', o), s * 0.33, 0.73, -0.18); put(c, tmesh(rbox(0.05, 0.09, 0.05, 0.015), '#1d1d22', o), s * 0.33, 0.8, -0.18); }
+    for (const s of [-1, 1]) { put(c, tmesh(rbox(0.07, 0.05, 0.42, 0.02), '#c8c4b8', o), s * 0.33, 0.72, 0.04); put(c, tmesh(G.cyl(0.015, 0.015, 0.1, 8), '#2a2a2e', o), s * 0.33, 0.79, -0.1); put(c, tmesh(rbox(0.05, 0.09, 0.05, 0.015), '#1d1d22', o), s * 0.33, 0.86, -0.1); }
   }
   // main panel: three sections in an arc, sloped toward the crew
   const panel = new THREE.Group(); panel.position.copy(CM.PANEL); g.add(panel);
   const secs = [[-1.05, 0.55], [0, 0], [1.05, -0.55]];
   const secG = [], lamps = [], R = rng(41);
   for (const [x, ry] of secs) {
-    const s = new THREE.Group(); s.position.set(x, 0, Math.abs(x) * 0.35); s.rotation.set(-0.55, ry, 0); panel.add(s); secG.push(s);
+    const s = new THREE.Group(); s.position.set(x, 0, Math.abs(x) * 0.35); s.rotation.set(-1.0, ry, 0); panel.add(s); secG.push(s);
     put(s, tmesh(G.box(1.1, 0.8, 0.12), PAN, o), 0, 0, 0);
     put(s, tmesh(G.box(1.16, 0.06, 0.16), PAN2, o), 0, 0.42, 0);
     for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(G.box(0.07, 0.04, 0.02), glow(R() < 0.6 ? '#f0a830' : '#ff3a2a')); m.position.set(-0.42 + (i % 6) * 0.07 + (x > 0 ? 0.5 : 0), 0.25 + Math.floor(i / 6) * 0.06, 0.07); m.visible = false; s.add(m); lamps.push(m); }
@@ -562,7 +562,7 @@ export function makeRocket({ ol = 3 } = {}) {
 }
 export function makeLaunchPad() {
   const g = new THREE.Group(), o = { outline: 2.5, fog: 0.5 };
-  put(g, tmesh(G.box(900, 1, 900), '#c8b890', o), 0, -0.5, 0);
+  put(g, tmesh(G.box(700, 2, 500), '#c8b890', o), 0, 0.3, 60);
   put(g, tmesh(G.box(60, 6, 60), '#a8a49a', o), 0, 3, 0);
   put(g, tmesh(G.box(22, 8, 22), '#6a6a66', o), 0, 4, 0);
   // the tower: four red-orange columns, cross braces, swing arms
