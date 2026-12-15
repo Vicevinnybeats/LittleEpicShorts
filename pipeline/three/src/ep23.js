@@ -252,7 +252,7 @@ export async function init(canvasEl, words) {
     () => camFace(fire1, 0.95, 0.25, -0.12, 26, 2.8, -0.04), { zm: { preset: 'pushFace', dolly: 0 } });
   // "drillers,": the driller at the controls on the back of the truck
   shot(42.6, 43.35, 'yard', 'yardNight', (tv) => { rescueNight(tv); atControls(tv); },
-    () => { const f = face(driller); return camAt(V(YD.SHAFT.x + 3.3, 3.0, -0.6), f.clone().add(V(-0.2, -0.15, -0.2)), 24, 3, f); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+    () => { const f = face(driller); return camAt(V(YD.SHAFT.x + 3.0, 2.9, -1.35), f.clone().add(V(-0.2, -0.15, -0.2)), 24, 3, f); }, { zm: { preset: 'slideFaces', slide: 0.12, dolly: 0 } });
   // "miners and neighbours take turns.": the cut at night: a miner with a jackhammer at the tunnel, a neighbour on the ladder
   const tunnelWork = (tv, k) => {
     CU.dig(1, k); CU.night(true); inWell(tv, 'sleep');
@@ -309,7 +309,7 @@ export async function init(canvasEl, words) {
     seatAt(tvMum, -0.35, TVR.SOFA_Z + 0.05, Math.PI, TVR.SEAT_Y, tv, 3, { ...TENSE, worry: 0.6, lookY: -0.05, ...s });
     tvMum.set({ handR: 'grip', handL: 'grip' }); const hp = tvMum.point('face').addScaledVector(fwdOf(tvMum), 0.13).add(V(0, -0.1, 0)); tvMum.reach('R', hp.clone().addScaledVector(rightOf(tvMum), 0.02), { fixed: true }); tvMum.reach('L', hp.clone().addScaledVector(rightOf(tvMum), -0.02), { fixed: true });
     seatAt(tvDad, 0.4, TVR.SOFA_Z + 0.05, Math.PI, TVR.SEAT_Y, tv, 5, { ...TENSE, lookY: -0.05, ...s });
-    tvDad.set({ handL: 'flat' }); tvDad.reach('L', V(0.05, TVR.SEAT_Y + 0.005, TVR.SOFA_Z + 0.02), { fixed: true });
+    tvDad.set({ handL: 'flat' }); tvDad.reach('L', V(0.21, TVR.SEAT_Y + 0.07, TVR.SOFA_Z + 0.08), { fixed: true });
     kneelS(tvKid, 0.05, 0.25, Math.PI, tv, 7, { ...JOY, mouthOpen: 0.3, lookY: 0.1, ...s }); tvKid.set({ handR: 'flat', handL: 'flat' }); tvKid.reach('R', rel(tvKid, 0.22, 0.09, -0.32)); tvKid.reach('L', rel(tvKid, 0.22, -0.09, -0.32));
   };
   shot(61.65, 64.25, 'tvroom', 'tvroom', (tv) => tvFamily(tv),
