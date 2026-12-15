@@ -235,7 +235,7 @@ export async function init(canvasEl, words) {
   shot(63.38, 64.94, 'sea', 'morning', (tv, u) => lift(tv, u),
     () => cam(K.f, V(1.0, 0.4, 3.2), 24, 4, V(-0.4, -0.1, 0)), { zm: { preset: 'drift' } });
   // "He's lost nine kilos.": sitting in the boat, thin, a fisherman's hand on his shoulder
-  const inBoat = (tv, s = {}) => { AMP = 0.18; fboatAt(tv, -2.35, 0, 0); const b = FBW(1); seatAt(limS, b.x, b.z, 0, b.y, tv, 2, { ...CALM, hunch: 0.4, eyeOpen: 0.8, ...s }); const fy = fboat.localToWorld(V(0, FB.FLOOR, 0)).y; stand(f1, b.x + 0.4, b.z - 0.55, 0.6, tv, 5, { ...CALM, lookY: -0.3 }); f1.root.position.y = fy; f1.root.updateMatrixWorld(true); f1.set({ handR: 'flat' }); f1.reach('R', limS.point('chest').addScaledVector(rightOf(limS), -0.16).add(V(0, 0.17, 0))); K.face = face(limS); };
+  const inBoat = (tv, s = {}) => { AMP = 0.18; fboatAt(tv, -2.35, 0, 0); const b = FBW(1); seatAt(limS, b.x, b.z, 0, b.y, tv, 2, { ...CALM, hunch: 0.4, eyeOpen: 0.8, ...s }); const fy = fboat.localToWorld(V(0, FB.FLOOR, 0)).y; stand(f1, b.x + 0.62, b.z - 0.5, 0.75, tv, 5, { ...CALM, lookY: -0.3 }); f1.root.position.y = fy; f1.root.updateMatrixWorld(true); f1.set({ handR: 'flat' }); f1.reach('R', limS.point('chest').addScaledVector(rightOf(limS), -0.16).add(V(0, 0.17, 0))); K.face = face(limS); }; // QA: f1 stands further to the side (behind Poon only his hat brim showed, like a halo)
   shot(64.94, 66.26, 'sea', 'morning', (tv) => { raftAt(tv, 0, 0, { knots: 40, food: 0 }); inBoat(tv, { lookY: -0.2 }); },
     () => camP(limS, 1.2, 0.35, 0.0, 30, 2.6), { zm: { preset: 'pushFace' } });
   // "But he's alive.": the sun on his face, a small smile, orbit
