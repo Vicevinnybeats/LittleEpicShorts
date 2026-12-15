@@ -115,6 +115,9 @@ export const PRESETS = {
   mumW: { shirt: '#e8dcc4', trousers: '#5a4a6a', shoes: '#2a1f1c', hair: '#b88a50', jacket: '#6a8a6a', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.15, female: true, skirt: true, bun: true },
   dadW: { shirt: '#d8d0c0', trousers: '#5a4a3a', shoes: '#2a1f1c', hair: '#6a4a30', jacket: '#8a5a3a', glasses: false, moustache: true, briefcase: false, watch: false, bandage: false, age: 0.25 },
   ukFarmer: { shirt: '#c8b89a', trousers: '#4a4a3a', shoes: '#2e3a2a', boots: true, hair: '#7a6a5a', jacket: '#4a5a3a', scarf: null, flatcap: '#6a5a44', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.5 },
+  // Day 12: Chilean miners (plain work clothes, boots, plain hard hats with a cap lamp: no company logos)
+  miner: { shirt: '#7a8a96', trousers: '#3e4048', shoes: '#3a2a1e', boots: true, hair: '#2a2426', jacket: null, hardhat: '#ece6d6', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.3, skin: '#c8906a', skinD: '#a8745a' },
+  rescuer: { shirt: '#d9682a', trousers: '#d9682a', shoes: '#2a1f1c', boots: true, hair: '#2a2426', jacket: '#d9682a', hardhat: '#f2f0ea', glasses: false, moustache: false, briefcase: false, watch: false, bandage: false, age: 0.35, skin: '#c8906a', skinD: '#a8745a' },
 };
 
 export function makePerson(preset = 'tsutomu', extra = {}) {
@@ -274,7 +277,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   // head
-  let hatG = null, hairTop = null;
+  let hatG = null, hairTop = null, lampBeam = null;
   const neck = piv(torso, 0, 0.62, 0);
   const head = piv(neck, 0, 0, 0);
   const H = piv(head, 0, 0.17, 0.0); // head centre
@@ -363,6 +366,17 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
     put(hatG, tmesh(G.box(0.12, 0.03, 0.2), o.fedora, { outline: 0.4 }), 0, 0.135, 0, 0, 0, 0);
     for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.042, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.148, 0.03, -0.03, 0, 0, 0, 0.45, 0.85, 0.95);
     hairTop = put(H, tmesh(G.sphere(0.168, 28, 16), o.hair, { outline: 0.9 }), 0, 0.05, -0.02, 0, 0, 0, 1.0, 0.62, 1.0);
+  } else if (o.hardhat) { // miner's hard hat (plain, no logo) with a cap lamp on the front; the beam is returned as `lamp`
+    put(H, tmesh(new THREE.SphereGeometry(0.19, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), o.hardhat, { outline: 1 }), 0, 0.035, -0.01, -0.1, 0, 0, 1.0, 1.0, 1.08);
+    put(H, tmesh(G.torus(0.19, 0.016), o.hardhat, { outline: 0.6 }), 0, 0.035, -0.01, Math.PI / 2 - 0.1, 0, 0, 1, 1.08, 1);
+    put(H, tmesh(G.box(0.24, 0.014, 0.08), o.hardhat, { outline: 0.5 }), 0, 0.045, 0.2, 0.12, 0, 0);
+    put(H, tmesh(G.box(0.05, 0.16, 0.012), o.hardhat, { outline: 0.4 }), 0, 0.2, 0.05, -0.75, 0, 0); // crest rib
+    put(H, tmesh(G.cyl(0.034, 0.038, 0.05, 16), '#3a3a40', { outline: 0.4 }), 0, 0.13, 0.185, Math.PI / 2 - 0.35, 0, 0);
+    put(H, new THREE.Mesh(G.cyl(0.028, 0.028, 0.012, 16), new THREE.MeshBasicMaterial({ color: '#fff6c8' })), 0, 0.122, 0.21, Math.PI / 2 - 0.35, 0, 0);
+    { const cg = new THREE.ConeGeometry(0.55, 2.6, 20, 1, true); cg.translate(0, -1.3, 0); cg.rotateX(-Math.PI / 2);
+      lampBeam = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: '#fff0c0', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      lampBeam.position.set(0, 0.122, 0.22); lampBeam.rotation.x = 0.3; lampBeam.visible = false; H.add(lampBeam); }
+    for (const s2 of [-1, 1]) put(H, tmesh(G.sphere(0.04, 16, 12), o.hair, { outline: 0.6 }), s2 * 0.15, 0.0, -0.03, 0, 0, 0, 0.45, 0.8, 0.9);
   } else if (o.flatcap) {
     put(H, tmesh(G.sphere(0.172, 28, 16), o.flatcap, { outline: 1 }), 0, 0.06, -0.005, 0, 0, 0, 1.02, 0.55, 1.05);
     put(H, tmesh(G.box(0.2, 0.02, 0.1), o.flatcap, { outline: 0.6 }), 0, 0.075, 0.15, 0.25, 0, 0);
@@ -457,7 +471,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   if (o.kid) { root.scale.setScalar(0.74); H.scale.setScalar(1.22); } // a ten-year-old: smaller body, bigger head
 
   return {
-    root, state, head: H, briefcase, skirt,
+    root, state, head: H, briefcase, skirt, lamp: lampBeam,
     set(s) { for (const S of ['R', 'L']) if (('arm' + S in s || 'cross' + S in s || 'elbow' + S in s) && !('ik' + S in s)) state['ik' + S] = 0; Object.assign(state, s); apply(); },
     point(name) {
       root.updateMatrixWorld(true);
