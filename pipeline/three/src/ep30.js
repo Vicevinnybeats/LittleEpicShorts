@@ -29,6 +29,7 @@ const LIGHTS = {
   cave: L({ key: [0.3, 0.55, 0.75], keyC: [0.86, 0.76, 0.6], shade: [0.13, 0.12, 0.11], rim: [0.55, 0.48, 0.36], fog: '#0b0907', dens: 0.07, sky: null, clear: '#0a0806' }),
   caveWide: L({ key: [0.3, 0.6, 0.75], keyC: [0.8, 0.72, 0.58], shade: [0.12, 0.11, 0.1], rim: [0.5, 0.44, 0.34], fog: '#0b0907', dens: 0.04, sky: null, clear: '#0a0806' }),
   calm: L({ key: [0.3, 0.6, 0.75], keyC: [0.92, 0.8, 0.6], shade: [0.16, 0.14, 0.12], rim: [0.62, 0.52, 0.36], fog: '#0e0b08', dens: 0.06, sky: null, clear: '#0c0906', tint: [1.04, 1.0, 0.92] }),
+  torch: L({ key: [0.3, 0.6, 0.75], keyC: [0.94, 0.82, 0.62], shade: [0.3, 0.26, 0.22], rim: [0.66, 0.56, 0.4], fog: '#120e0a', dens: 0.03, sky: null, clear: '#14100b', tint: [1.04, 1.0, 0.92] }),   // QA: the torch close-up read as black
   under: L({ key: [0.2, 1, 0.2], keyC: [0.62, 0.86, 0.84], shade: [0.18, 0.28, 0.3], rim: [0.5, 0.82, 0.8], fog: '#10302f', dens: 0.08, sky: null, clear: '#0a2022' }),
   temple: L({ key: [0.5, 0.65, 0.6], keyC: [1, 0.93, 0.8], shade: [0.56, 0.54, 0.56], rim: [1, 0.92, 0.78], fog: '#ece4cc', dens: 0.006, sky: ['#f6eed8', '#bcd4dc', '#5a8cb8'], sun: [0.5, 0.45, 0.6] }),
 };
@@ -220,7 +221,7 @@ export async function init(canvasEl, words) {
   shot(26.27, 27.58, 'cave', 'cave', (tv) => { CU.flood(CV.W_FLOOD); group(tv, 'hug', { 3: { ...TENSE, worry: 0.9, lookX: -0.4, lookY: -0.2 }, 1: { ...TENSE, worry: 0.7, lookX: 0.3 } }); groupTorch(tv); },
     () => { const f = lv(face(B[2]), face(B[3]), 0.5); return camAt(f.clone().add(V(0.6, 0.0, 1.6)), f, 28, 2.6, face(B[3])); }, { zm: { preset: 'pushFace' } });
   // "Just their flashlights.": close on the torch in a boy's hand, the beam sweeping the dark water
-  shot(27.58, 29.1, 'cave', 'cave', (tv) => { CU.flood(CV.W_FLOOD); group(tv, 'hug'); groupTorch(tv, 8); K.h = T[0].position.clone(); },
+  shot(27.58, 29.1, 'cave', 'torch', (tv) => { CU.flood(CV.W_FLOOD); group(tv, 'hug'); groupTorch(tv, 8); K.h = T[0].position.clone(); },
     () => camAt(K.h.clone().add(V(-0.55, 0.22, -0.5)), K.h.clone().add(V(0.4, -0.1, 1.6)), 24, 3, K.h), { zm: { preset: 'drift', push: -0.06 } });
 
   // ===== "Their coach once lived as a monk.": the coach, calm, the boys round him
