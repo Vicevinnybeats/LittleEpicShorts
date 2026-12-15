@@ -121,7 +121,7 @@ export async function init(canvasEl, words) {
     kneel(p, 0.34, -0.08, Math.PI / 2, tv, 2, { ...JOY, lookY: -0.2, ...s }, 0);
     p.set({ handR: 'grip', handL: 'grip' });
     p.reach('R', V(PL.DOOR_X - 0.02, 0.62, PL.DOOR_Z1 - 0.035)); p.reach('L', V(PL.DOOR_X - 0.02, 0.62, PL.DOOR_Z0 + 0.035));
-    K.face = face(p);
+    K.face = face(p); K.c = p.point('chest');
   };
   // lying on the mound, face up, head on the mound top, feet on the grass
   const LY = 0.6; // yaw of the body (feet direction)
@@ -176,7 +176,7 @@ export async function init(canvasEl, words) {
     () => camFace(joanO, 1.3, 0.2, -0.1, 26, 2.8, -0.1), { zm: { preset: 'pushFace', dolly: 0 } });
   // "A bank manager from Charlotte, North Carolina.": the office, the towers through the window behind her
   shot(7.15, 9.6, 'office', 'office', (tv0) => { atDesk(tv0, { lookY: -0.45, lookX: 0.1 }); },
-    () => camAt(V(1.4, 1.35, 2.3), V(-0.2, 1.3, -1.6), 22, 5, V(0, 1.0, -1.0)), { zm: { preset: 'slideFaces', slide: 0.3, push: -0.08, dolly: 0 } });
+    () => camAt(V(-1.1, 1.35, 2.3), V(0.3, 1.3, -1.6), 22, 5, V(0, 1.0, -1.0)), { zm: { preset: 'slideFaces', slide: 0.3, push: -0.08, dolly: 0 } });
 
   // ===== "1999. On weekends,": the drop zone: grass runway, the plane, the hangar, the windsock
   shot(9.6, 11.9, 'dz', 'dz', (tv0) => { DU.wind(tv0); stand(joanJ, 0, 2.5, 2.6, tv0, 2, { ...JOY }); stand(pal, 1.0, 1.8, -2.4, tv0, 5, { ...JOY, mouthOpen: 0.2 }); },
@@ -197,7 +197,7 @@ export async function init(canvasEl, words) {
     SU.alt(SKY.HIGH); SU.rush(tv0, 0, false); kneel(pal, -0.3, -0.85, Math.PI / 2, tv0, 5, { ...JOY, mouthOpen: 0.3 }, 0); pal.set({ handR: 'flat' }); pal.reach('R', V(-0.05, 0.005, -0.75));
     if (u < 0.45) inDoor(joanJ, tv0, { mouthOpen: 0.3 });
     else { flyPlane(C0, tv0, 0); plane.rotation.set(0, 0, 0); const k = (u - 0.45) / 0.55; arch(joanJ, V(1.3 + 1.6 * k, 0.2 - 1.8 * k * k, -0.2 - 2.6 * k), Math.PI / 2 - 0.6 * k, tv0, { ...JOY, mouthOpen: 0.4 }, 0.4 * (1 - k)); }
-  }, () => camAt(V(2.6, 1.05, 1.9), V(1.0, 0.45, -0.5), 22, 4, V(0.7, 0.6, -0.1)), { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
+  }, () => { const t = lv(V(0.9, 0.6, -0.2), K.c, 0.6); return camAt(V(3.6, 0.9, 2.4), t, 22, 4, t); }, { zm: { preset: 'slideFaces', slide: 0.25, dolly: 0 } });
   // "fourteen and a half thousand feet up.": from above, she falls away, the plane flies on
   shot(17.3, 19.3, 'sky', 'sky', (tv0, u) => { SU.alt(SKY.HIGH); SU.rush(tv0, 20); arch(joanJ, C0, 0.3, tv0, { ...JOY, mouthOpen: 0.3, lookY: 0.3 }); flyPlane(V(-3, 9 + 8 * u, 6 + 30 * u), tv0, 0.04); },
     () => camAt(V(0.6, 3.6, -2.0), V(0, -1, 1.2), 24, 5, C0), { zm: { preset: 'craneUp', crane: 0.3 } });
@@ -245,9 +245,9 @@ export async function init(canvasEl, words) {
   const puff = (k) => { dust.visible = k > 0; dust.position.copy(FD.MOUND); dust.children.forEach((m) => { m.position.copy(m.userData.d).multiplyScalar(0.4 + 1.6 * k); m.scale.setScalar(0.5 + 2 * k); m.material.opacity = 0.55 * (1 - k); }); };
   shot(42.9, 45.3, 'field', 'field', (tv0, u) => {
     FU.ants(tv0, [], 0);
-    if (u < 0.6) { const k = u / 0.6; hang(joanJ, V(0.2, lerp(12, 1.3, k * k), lerp(-0.5, 0, k)), tv0, tv0, reserve, 1, 1, { ...SHOCK, shock: 0.6 }, 0.3); }
+    if (u < 0.6) { const k = u / 0.6; hang(joanJ, V(0.2, lerp(8.5, 1.3, k * k), lerp(-0.5, 0, k)), tv0, tv0, reserve, 1, 1, { ...SHOCK, shock: 0.6 }, 0.3); }
     else { onMound(joanJ, tv0); puff(clamp01((u - 0.6) / 0.4)); }
-  }, () => camAt(V(-7, 2.4, 13), V(0, 1.5, 0), 26, 8, V(0, 0.4, 0)), { zm: { preset: 'pullReveal', dolly: -0.1 } });
+  }, () => camAt(V(-7, 2.4, 13), V(0, 3.2, 0), 24, 8, V(0, 0.4, 0)), { zm: { preset: 'pullReveal', dolly: -0.1 } });
   // "right on top of a mound of fire ants.": down onto her, lying still on the red-brown mound, the canopy on the grass
   shot(45.3, 48.0, 'field', 'field', (tv0, u) => { onMound(joanJ, tv0); antsOn(tv0, 0.1 + 0.1 * u); puff(0.75 + 0.25 * u); },
     () => camAt(V(1.6, 2.1, 2.2), V(0, 0.4, 0.2), 24, 4, V(0, 0.45, 0.2)), { zm: { preset: 'craneDown', crane: -0.25 } });

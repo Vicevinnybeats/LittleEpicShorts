@@ -282,7 +282,7 @@ export async function init(canvasEl, words) {
     () => ({ pos: PW(V(-32, -7, -38)), look: PW(V(0, 0, -5)), lens: 30, focus: PL.position, fstop: 10 }), { zm: { preset: 'pullReveal' } });
   // "A normal Sunday.": the cockpit, both pilots easy at the controls, sun on the panel
   shot(18.85, 20.75, 'air', 'cock', (tv) => { plane(0, 0); exterior(false); PU.setBlown(false); CU.setBlown(false); pilots(tv, { lan: { lookX: 0.25, ...SMILE }, atc: { lookX: -0.35, mouth: 'open', mouthOpen: 0.25 } }); K.lf = face(lan); K.af = face(atc); },
-    () => ({ pos: V(0.0, 0.86, -17.62), look: lv(K.lf, K.af, 0.5).add(V(0, -0.05, 0)), lens: 16, focus: K.lf, fstop: 3.2 }), { zm: { preset: 'drift', push: -0.08 } });
+    () => ({ pos: V(0.3, 0.8, -17.62), look: lv(K.lf, K.af, 0.3).add(V(0, -0.08, 0)), lens: 14, focus: K.lf, fstop: 3.2 }), { zm: { preset: 'drift', push: -0.08 } });
 
   // ===== "Then... bang.": outside, close on the captain's window: it bursts outward
   const BANG = 21.5;
@@ -302,7 +302,7 @@ export async function init(canvasEl, words) {
   shot(30.2, 32.45, 'air', 'cockWind', (tv) => { plane(0, 0); exterior(false); blown(tv); captIn(lan, 1, tv, { eyeOpen: 0.3 }); seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, lookX: -0.5, lookY: 0.3 }); },
     () => ({ pos: V(0.1, 0.48, -17.0), look: V(-0.44, 0.78, -17.85), lens: 16, focus: V(-0.44, 0.6, -17.7), fstop: 3.2, shake: 0.004 }), { zm: { preset: 'groundLookUp', dolly: 0 } });
   // "A flight attendant, Nigel Ogden, grabs him... and holds on.": Ogden lunges in and grips the ankles
-  shot(32.45, 36.2, 'air', 'cockWind', (tv) => { plane(0, 0); exterior(false); blown(tv); captIn(lan, 1, tv); ogdenHold(tv, { mouth: 'flat' }); seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, lookX: -0.3 }); },
+  shot(32.45, 36.2, 'air', 'cockWind', (tv) => { plane(0, 0); exterior(false); blown(tv); CU.papers.visible = false; captIn(lan, 1, tv); ogdenHold(tv, { mouth: 'flat' }); seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, lookX: -0.3 }); },
     () => { const f = K.ogf; return { pos: V(0.22, 0.92, -17.55), look: lv(f, V(-0.44, 0.45, -17.5), 0.45), lens: 16, focus: f, fstop: 2.8, shake: 0.004 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "Outside, it's freezing.": outside, close: his sleeves and hair whipping in the wind, frost on the frame
   shot(36.2, 37.75, 'air', 'sky', (tv) => { plane(0.04, -20); exterior(true); PU.setBlown(true); captOut(lan, 1, tv); K.c = lan.point('chest'); },
@@ -322,10 +322,10 @@ export async function init(canvasEl, words) {
     stand(hew, 0.45, -15.3, Math.PI - 0.2, tv, 9, { ...TENSE, worry: 0.6, lookY: 0.25 }); pilotsFO(tv); };
   const pilotsFO = (tv) => { seatAt(atc, CK.FO.x, CK.F, CK.FO.z + 0.02, Math.PI, CK.SEAT_Y, tv, 3, { ...TENSE, brow: 0.3, lookX: 0.05 }); const [, yr] = CU.yokes; atc.set({ handR: 'grip', handL: 'grip' }); atc.reach('R', yr.localToWorld(V(0.16, 0.07, 0))); atc.reach('L', yr.localToWorld(V(-0.16, 0.07, 0))); };
   shot(44.95, 47.25, 'air', 'cockWind', crewCast,
-    () => ({ pos: V(0.16, 0.92, -17.6), look: V(-0.3, 0.65, -16.9), lens: 16, focus: V(-0.4, 0.5, -17.1), fstop: 3.2, shake: 0.003 }), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
+    () => ({ pos: V(0.38, 1.2, -17.5), look: V(-0.4, 0.55, -17.0), lens: 16, focus: V(-0.4, 0.5, -17.1), fstop: 3.2, shake: 0.003 }), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "They think he's gone.": close on Rogers, looking up at the window
   shot(47.25, 48.45, 'air', 'cockWind', (tv) => { crewCast(tv); CU.papers.visible = false; rog.set({ worry: 0.85, brow: 0.6, mouth: 'flat' }); },
-    () => { const f = K.rf; return { pos: f.clone().add(V(0.45, -0.08, -0.55)), look: f, lens: 26, focus: f, fstop: 2.2, shake: 0.003 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
+    () => { const f = K.rf; return { pos: f.clone().add(V(0.55, 0.04, -0.18)), look: f, lens: 26, focus: f, fstop: 2.2, shake: 0.003 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "But they don't let go.": the hands gripping the ankles
   shot(48.45, 50.15, 'air', 'cockWind', (tv) => { crewCast(tv); CU.papers.visible = false; K.h = lv(rog.point('handR'), rog.point('handL'), 0.5); },
     () => { const h = K.h; return { pos: h.clone().add(V(0.36, 0.06, -0.32)), look: h, lens: 22, focus: h, fstop: 2.4, shake: 0.004 }; }, { zm: { preset: 'drift', push: 0.06 } });
@@ -334,7 +334,7 @@ export async function init(canvasEl, words) {
   shot(50.15, 53.4, 'field', 'apron', (tv, u) => { const z = lerp(-500, 60, u); const h = Math.max(0, 1 - u * 1.5) * 26; PF.visible = true; PF.position.set(0, -NOSE.GEAR_Y + h, z); PF.rotation.set(0.05, Math.PI, 0); PF.userData.setBlown(true); K.p = PF.position.clone(); AFD.userData.beacons.forEach((b) => (b.visible = Math.floor(tv * 4) % 2 === 0)); },
     () => ({ pos: V(AF.FIRE.x - 40, 5, AF.FIRE.z + 120), look: K.p.clone().add(V(0, 2, 0)), lens: 30, focus: K.p, fstop: 8 }), { zm: { preset: 'pullReveal' } });
   // "And Tim Lancaster... is alive.": the hospital: he opens his eyes, daylight
-  const bed = (tv, s = {}) => { const hips = V(0, 0.74, 0.0); lanH.root.visible = true; lanH.root.rotation.set(-Math.PI / 2 + 0.38, 0, 0); lanH.root.updateMatrixWorld(true); lanH.root.position.copy(hips).sub(V(0, 0.84, 0).applyEuler(lanH.root.rotation)); lanH.root.updateMatrixWorld(true); lanH.set({ blink: blinkAt(tv, 2), armR: 0.1, elbowR: 0.9, armL: 0.05, elbowL: 0.25, crossR: 0.3, ...s }); hosp.userData.blanket.position.y = 0.86; K.lf = face(lanH); };
+  const bed = (tv, s = {}) => { const hips = V(0, 0.74, 0.0); lanH.root.visible = true; lanH.root.rotation.set(-Math.PI / 2 + 0.38, 0, 0); lanH.root.updateMatrixWorld(true); lanH.root.position.copy(hips).sub(V(0, 0.84, 0).applyEuler(lanH.root.rotation)); lanH.root.updateMatrixWorld(true); lanH.set({ blink: blinkAt(tv, 2), armR: 0, elbowR: 0.15, armL: 0, elbowL: 0.1, ...s }); hosp.userData.blanket.position.y = 0.86; K.lf = face(lanH); };
   shot(53.4, 55.95, 'hosp', 'hosp', (tv, u) => { bed(tv, { eyeOpen: lerp(0.15, 1, ease(clamp01(u * 2))), ...CALM, lookX: 0.2 }); stand(doc, 0.95, -0.35, -Math.PI / 2 - 0.3, tv, 4, { ...SMILE, lookY: -0.3 }); },
     () => { const f = K.lf; return { pos: f.clone().add(V(0.6, 0.55, 0.45)), look: f, lens: 26, focus: f, fstop: 2.6 }; }, { zm: { preset: 'pushFace', dolly: 0 } });
   // "Frostbite. Broken bones.": the bandaged arm, the plaster, the get-well cards
@@ -357,7 +357,7 @@ export async function init(canvasEl, words) {
     () => { const f = K.mf; return { pos: f.clone().add(V(0.45, 0.25, -1.0)), look: lv(f, K.c, 0.45), lens: 20, focus: f, fstop: 2.8 }; }, { zm: { preset: 'pushFace' } });
   // "And almost every bolt holding it": close on his fingers and the screwdriver at the corner bolt, the tray
   shot(65.7, 67.4, 'hangar', 'hangar', hangarCast,
-    () => { const c = K.c; return { pos: c.clone().add(V(0.1, 0.3, -0.55)), look: c, lens: 24, focus: c, fstop: 2.2 }; }, { zm: { preset: 'drift', push: -0.08 } });
+    () => { const c = HU.tray.getWorldPosition(new THREE.Vector3()); return { pos: c.clone().add(V(0.32, 0.36, -0.3)), look: c, lens: 26, focus: c, fstop: 2.2 }; }, { zm: { preset: 'drift', push: -0.08 } });
   // "was just a tiny bit too thin.": macro: the two bolts side by side
   shot(67.4, 70.3, 'macro', 'macro', () => { },
     () => ({ pos: V(0.004, 0.105, 0.07), look: V(0.0, 0.002, 0.0), lens: 34, focus: V(0, 0.003, 0), fstop: 4 }), { zm: { preset: 'pushFace', dolly: 0 } });

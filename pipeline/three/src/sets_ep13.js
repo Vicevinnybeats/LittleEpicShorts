@@ -24,6 +24,17 @@ function gableGeo(w, h, roofH, d) {
   const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
 }
 
+// QA 2026-12-15: glint texture - radial glow + thin cross rays, transparent edges (additive)
+let SPARK_TEX = null;
+function sparkTex() {
+  if (SPARK_TEX) return SPARK_TEX;
+  const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d');
+  const rg = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.18, 'rgba(255,255,255,0.55)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.08)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = rg; x.fillRect(0, 0, n, n);
+  for (const [w, h] of [[n, 3], [3, n]]) { const lg = w > h ? x.createLinearGradient(0, 0, n, 0) : x.createLinearGradient(0, 0, 0, n); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.9)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = lg; x.fillRect((n - w) / 2, (n - h) / 2, w, h); }
+  SPARK_TEX = new THREE.CanvasTexture(cv); SPARK_TEX.colorSpace = THREE.SRGBColorSpace; return SPARK_TEX;
+}
+
 // ---------- small props shared by the sets and the episode ----------
 // the white-gold ring with seven small diamonds (scaled up a little so it reads on screen); origin = centre, axis z
 export function makeRing(r = 0.0135) {
@@ -31,6 +42,7 @@ export function makeRing(r = 0.0135) {
   put(g, tmesh(G.torus(r, r * 0.2), '#e4e6ea', { outline: 0.25, fog: 0.3, spec: 0.6 }), 0, 0, 0);
   for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + (i - 3) * 0.24; put(g, tmesh(G.sphere(r * 0.17, 8, 6), '#ffffff', { outline: 0.15, fog: 0.3 }), Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12, 0); }
   const sp = new THREE.Mesh(new THREE.PlaneGeometry(r * 5, r * 5), glow('#fff6dc', 0.0, true)); sp.position.set(0, r * 1.15, 0.004); g.add(sp);
+  sp.material.map = sparkTex(); sp.material.needsUpdate = true; // QA 2026-12-15: soft 4-point star (the plain plane showed as a white square)
   g.userData.spark = sp; // the glint (opacity set by the episode)
   return g;
 }
