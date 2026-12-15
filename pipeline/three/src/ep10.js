@@ -309,7 +309,7 @@ export async function init(canvasEl, words) {
     (tv, u) => cv(CW(0, 1.42, -0.72), CW(0, 1.1, 0.05), 17, 3), { zm: { preset: 'drift' } });
   // "So they climb into the tiny Moon lander...": down through the hatch into the lander, Lovell first
   shot(24.41, 26.66, 'lm', 'lm', (tv, u) => {
-    const k = ease(clamp01(u * 1.2)); const p = LW(-0.15, lerp(0.72, 0.42, k), lerp(0.42, 0.32, k)); place(lovell, p.x, p.y, p.z, Math.PI + 0.3); lovell.set({ blink: blinkAt(tv, 1), lookY: 0.1, ...CALM, armR: 2.6, elbowR: 0.3, armL: 2.6, elbowL: 0.3 });
+    const k = ease(clamp01(u * 1.2)); const p = LW(-0.15, lerp(0.72, 0.5, k), lerp(0.42, 0.34, k)); place(lovell, p.x, p.y, p.z, Math.PI + 0.3); lovell.set({ blink: blinkAt(tv, 1), lookY: 0.1, ...CALM, armR: 2.6, elbowR: 0.3, armL: 2.6, elbowL: 0.3 });
     const hr = LW(LMC.HATCH.x + 0.3, LMC.HATCH.y + 0.1, LMC.HATCH.z), hl = LW(LMC.HATCH.x - 0.3, LMC.HATCH.y + 0.1, LMC.HATCH.z); lovell.reach('R', hr); lovell.reach('L', hl);
     LMU.lampsOn(1); LMU.winAt(0);
   }, (tv, u) => cv(LW(0.6, 1.25, -0.6), face(lovell), 18, 3), { zm: { preset: 'craneDown', crane: -0.15 } });
@@ -318,12 +318,12 @@ export async function init(canvasEl, words) {
     (tv, u) => { const w = SU.lmWin[0].getWorldPosition(V(0, 0, 0)), n = V(0, 0, 1).transformDirection(SU.lmWin[0].matrixWorld); return cv(w.clone().addScaledVector(n, 14).add(V(0, 2, 0)), ST(0, 0, -3.5), 26, 8, w); }, { zm: { preset: 'pullReveal' } });
   // "It was built for two men, for a short trip.": the two stations at the windows
   shot(28.40, 31.08, 'lm', 'lm', (tv, u) => { lmCrew(tv, { lovell: { lookX: 0.2 }, haise: { lookX: -0.2 } }, { three: false }); LMU.lampsOn(1); },
-    (tv, u) => cv(LW(0.95, 1.75, -0.7), LW(-0.2, 1.45, -0.2), 16, 4), { zm: { preset: 'slideFaces', slide: 0.12 } });
+    (tv, u) => cv(LW(0.78, 1.75, -0.68), LW(-0.2, 1.45, -0.2), 16, 4), { zm: { preset: 'slideFaces', slide: 0.06 } });
   // "Now it has to keep three men alive for four days.": back out: three squeezed in
   shot(31.08, 34.06, 'lm', 'lm', (tv, u) => { lmCrew(tv, { lovell: { lookX: 0.4 }, haise: { lookX: -0.4 }, swigert: { lookY: 0.15 } }); LMU.lampsOn(1); },
     (tv, u) => cv(LW(-0.9, 1.8, -0.62), LW(0.15, 1.3, 0.1), 15, 4), { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "They switch almost everything off.": Haise's hand on the side panel, the lamps go out one by one
-  shot(34.06, 36.07, 'lm', 'lm', (tv, u) => { lmCrew(tv, { haise: { lookY: -0.3, lookX: 0.4 } }, { three: false, hands: false }); lovell.reach('L', LW(-0.88, 1.02, -0.5)); lovell.reach('R', LW(-0.22, 1.02, -0.55)); { const h = LW(0.45, 0, -0.4); place(haise, h.x, h.y, h.z, Math.PI); } haise.reach('R', LW(0.88, 1.02, -0.5)); haise.reach('L', LW(0.18 - 0.36 * u, 1.13, -0.74)); haise.set({ handL: 'point' }); LMU.lampsOn(1 - u); },
+  shot(34.06, 36.07, 'lm', 'lm', (tv, u) => { lmCrew(tv, { haise: { lookY: -0.3, lookX: 0.4 } }, { three: false, hands: false }); lovell.reach('L', LW(-0.88, 1.02, -0.5)); lovell.reach('R', LW(-0.22, 1.02, -0.55)); { const h = LW(0.45, 0, -0.4); place(haise, h.x, h.y, h.z, Math.PI); } haise.reach('R', LW(0.88, 1.02, -0.5)); haise.reach('L', LW(0.2 - 0.22 * u, 1.13, -0.74)); haise.set({ handL: 'point' }); LMU.lampsOn(1 - u); },
     (tv, u) => cv(LW(-0.3, 1.8, 0.35), LW(0.5, 1.15, -0.55), 18, 4), { zm: { preset: 'pushFace', dolly: 0 } });
   // "It gets cold.": dim blue cabin, frost on the walls, arms hugged
   shot(36.07, 37.44, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { ...HUG, worry: 0.4 }, haise: { ...HUG, worry: 0.4 }, swigert: { worry: 0.5 } }, { hands: false }); LMU.frostAt(1); LMU.lampsOn(0.25); breath(tv, [lovell, haise, swigert]); },
@@ -410,10 +410,10 @@ export async function init(canvasEl, words) {
     (tv, u) => cv(MOONTOP.clone().add(V(30, 30, 60)), MOONTOP.clone().add(V(0, 10, 0)), 24, 11), { zm: { preset: 'whipTo' } });
   // "On that loop around the Moon,": the ship rounds the curve of the Moon, small against it
   shot(70.96, 72.84, 'space', 'space', (tv, u) => { const a = lerp(-0.12, 0.08, u); const p = MOON_P.clone().add(V(Math.sin(a) * (MOON_R + 30), Math.cos(a) * (MOON_R + 30), 0)); stackAt(p, Math.PI / 2, 0, -a); SU.blow(1.6); SU.lmGlow.forEach((m) => { m.visible = true; }); },
-    (tv, u) => cv(MOON_P.clone().add(V(20, MOON_R + 60, 120)), ST(0, 0, 0), 26, 11), { zm: { preset: 'craneUp' } });
+    (tv, u) => cv(MOON_P.clone().add(V(12, MOON_R + 48, 75)), ST(0, 0, 0), 26, 11), { zm: { preset: 'craneUp', crane: 0.2 } });
   // "they flew farther from Earth than any humans ever had.": far out: the Moon, the tiny ship, the Earth a small blue dot
   shot(72.84, 75.26, 'space', 'space', (tv, u) => { const p = MOON_P.clone().add(V(-40, MOON_R + 50, 160)); stackAt(p, Math.PI / 2, 0, 0); SU.blow(1.6); SU.lmGlow.forEach((m) => { m.visible = true; }); },
-    (tv, u) => { const p = ST(0, 0, 0); return cv(p.clone().add(V(150, 60, 400)), p.clone().lerp(EARTH_P, 0.012), 24, 11, p); }, { zm: { preset: 'pullReveal' } });
+    (tv, u) => { const p = ST(0, 0, 0), dE = EARTH_P.clone().sub(p).normalize(); return cv(p.clone().addScaledVector(dE, -30).add(V(4, 7, 0)), p.clone().lerp(EARTH_P, 0.6), 24, 11, p); }, { zm: { preset: 'pullReveal', dolly: 0, crane: 0 } });
   // "A record that stood...": Lovell at the triangular window, looking back at the little Earth
   shot(75.26, 77.02, 'lm', 'lmCold', (tv, u) => { lmCrew(tv, { lovell: { lookX: 0.05, lookY: 0.2, brow: 0.2 } }, { three: false }); haise.root.visible = false; LMU.winAt('earth'); LMU.frostAt(1); LMU.lampsOn(0.25); },
     (tv, u) => { const f = face(lovell); return cv(LW(-0.35, 1.5, -0.72), f, 24, 2.4); }, { zm: { preset: 'pushFace', dolly: 0 } });
