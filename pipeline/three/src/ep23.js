@@ -45,7 +45,7 @@ export async function init(canvasEl, words) {
   put(ball, tmesh(G.torus(0.1, 0.008), '#f2f0ea', { outline: 0.1 }), 0, 0, 0, 0.4, 0, 0);
   const bucket = tmesh(G.cyl(0.09, 0.07, 0.13, 14), '#3a8ad8', { outline: 0.5 }); scene.add(bucket);
   const torch = new THREE.Group(); scene.add(torch);
-  put(torch, tmesh(G.cyl(0.025, 0.025, 0.2, 10), '#2a2a2e', { outline: 0.4 }), 0, 0, 0, Math.PI / 2, 0, 0); put(torch, tmesh(G.cyl(0.04, 0.03, 0.06, 12), '#2a2a2e', { outline: 0.4 }), 0, 0, 0.12, Math.PI / 2, 0, 0);
+  put(torch, tmesh(G.cyl(0.03, 0.03, 0.24, 10), '#d8452f', { outline: 0.5 }), 0, 0, 0, Math.PI / 2, 0, 0); put(torch, tmesh(G.cyl(0.05, 0.035, 0.07, 12), '#c8ccd0', { outline: 0.5 }), 0, 0, 0.14, Math.PI / 2, 0, 0);
   put(torch, new THREE.Mesh(G.cyl(0.11, 0.035, 0.6, 16, 1, true), new THREE.MeshBasicMaterial({ color: '#fff4c8', transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })), 0, 0, 0.45, -Math.PI / 2, 0, 0);
   const table = new THREE.Group(); scene.add(table);
   put(table, tmesh(rbox(1.2, 0.05, 0.75, 0.02), '#d8d4c8', { outline: 0.6 }), 0, 0.88, 0); for (const sx of [-1, 1]) put(table, tmesh(G.box(0.05, 0.86, 0.6), '#8a8e94', { outline: 0.3 }), sx * 0.52, 0.43, 0);
@@ -174,7 +174,7 @@ export async function init(canvasEl, words) {
     () => camAt(V(-2.6, 0.55, 0.6), V(-1.4, 0.45, 1.8), 26, 3, V(-1.4, 0.45, 1.8)), { zm: { preset: 'slideFaces', slide: 0.3, aim: 0.8, dolly: 0 } });
   // "Midland, Texas.": up and out: the yard, the houses, the flat land and the pump jacks
   shot(9.35, 11.3, 'yard', 'yard', (tv) => { day(tv); toddle(tv, -1.0, 1.4, 2.0); },
-    () => camAt(V(4.5, 3.8, 12), V(-1.5, 1.5, -6), 22, 8, V(-1, 0.5, 1.4)), { zm: { preset: 'pullReveal', dolly: -0.15 } });
+    () => camAt(V(0.6, 2.0, 5.4), V(-1.0, 0.9, 1.2), 22, 8, V(-1, 0.5, 1.4)), { zm: { preset: 'pullReveal', dolly: -0.15 } });
   // "October 1987.": the back porch, the swings moving in the breeze, the washing on the line
   shot(11.3, 13.15, 'yard', 'yard', (tv) => { day(tv); stand(aunt, -1.2, -8.7, 0.2, tv, 8, { ...JOY, mouthOpen: 0.2 }, 0.18); },
     () => camAt(V(2.5, 1.5, 3.5), V(-3.5, 1.3, -6.5), 24, 8, V(-3, 1, -5)), { zm: { preset: 'drift', push: -0.08 } });
@@ -226,8 +226,8 @@ export async function init(canvasEl, words) {
   // "The hole is too narrow for anyone.": a firefighter shines a torch down the pipe
   shot(30.0, 32.2, 'yard', 'yard', (tv) => {
     day(tv); kneelS(fire1, 0.5, 0.18, -Math.PI / 2, tv, 3, { ...TENSE, lookY: -0.6, hunch: 0.6 });
-    torch.visible = true; torch.position.set(0.18, 0.22, 0.04); torch.lookAt(0, -0.4, 0); torch.updateMatrixWorld(true);
-    fire1.set({ handR: 'grip', handL: 'flat' }); fire1.reach('R', torch.localToWorld(V(0, 0, -0.03))); fire1.reach('L', V(0.32, 0.012, -0.12));
+    torch.visible = true; torch.position.set(0.2, 0.28, 0.05); torch.lookAt(0, -0.4, 0); torch.updateMatrixWorld(true);
+    fire1.set({ handR: 'grip', handL: 'flat' }); fire1.reach('R', torch.localToWorld(V(0, 0, 0))); fire1.reach('L', V(0.4, 0.03, -0.08));
     stand(mum, -1.0, -0.8, 0.9, tv, 2, { ...TENSE, worry: 0.9, lookY: -0.4 }); mum.set({ handR: 'grip', handL: 'grip' }); const hp = rel(mum, 0.22, 0, 0.1); mum.reach('R', hp.clone().addScaledVector(rightOf(mum), 0.02)); mum.reach('L', hp.clone().addScaledVector(rightOf(mum), -0.02));
   }, () => camAt(V(0.05, 0.75, 1.3), V(0.25, 0.45, 0.05), 24, 3, V(0.3, 0.5, 0.1)), { zm: { preset: 'pushFace', dolly: 0 } });
   // "So the rescuers make a plan.": round a folding table with a sketch: the well, a second shaft, a tunnel
@@ -242,7 +242,7 @@ export async function init(canvasEl, words) {
     () => cutCam(V(0.9, -6.0, 3.0), V(0.8, -7.0, -0.17), 24, 5), { zm: { preset: 'craneDown', crane: -0.2 } });
   // "But under the grass is hard rock.": the drill bit grinds on the rock, dust and sparks
   shot(38.2, 40.4, 'cut', 'cut', (tv, u) => { const fl = CU.dig(0.62 + 0.04 * u, 0); CU.night(false); inWell(tv); drillBit(tv, fl); },
-    () => cutCam(V(2.7, -4.2, 2.0), V(1.6, -4.85, -0.1), 24, 3), { zm: { preset: 'rushAtLens', dolly: 0.2 } });
+    () => cutCam(V(2.7, -4.2, 2.0), V(1.6, -4.85, -0.1), 24, 3), { zm: { preset: 'rushAtLens', push: 0.45, dolly: 0.15 } });
 
   // ===== "Day and night,": the yard in the evening light, the rig working
   shot(40.4, 41.55, 'yard', 'yardEve', (tv) => { rescueDay(tv); atControls(tv); },
@@ -252,7 +252,7 @@ export async function init(canvasEl, words) {
     () => camFace(fire1, 0.95, 0.25, -0.12, 26, 2.8, -0.04), { zm: { preset: 'pushFace', dolly: 0 } });
   // "drillers,": the driller at the controls on the back of the truck
   shot(42.6, 43.35, 'yard', 'yardNight', (tv) => { rescueNight(tv); atControls(tv); },
-    () => { const f = face(driller); return camAt(V(YD.SHAFT.x + 0.8, 2.8, -1.75), f.clone().add(V(0, -0.15, 0)), 24, 3, f); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
+    () => { const f = face(driller); return camAt(V(YD.SHAFT.x + 3.3, 3.0, -0.6), f.clone().add(V(-0.2, -0.15, -0.2)), 24, 3, f); }, { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "miners and neighbours take turns.": the cut at night: a miner with a jackhammer at the tunnel, a neighbour on the ladder
   const tunnelWork = (tv, k) => {
     CU.dig(1, k); CU.night(true); inWell(tv, 'sleep');
@@ -272,7 +272,7 @@ export async function init(canvasEl, words) {
     () => cutCam(V(0.45, -4.5, 2.6), V(0.0, -5.2, -0.17), 24, 4), { zm: { preset: 'craneDown', crane: -0.4 } });
   // "and they hear her singing.": at the top, the rescuer with headphones; his face lights up
   shot(47.8, 48.95, 'yard', 'yardNight', (tv, u) => { rescueNight(tv); listenAt(tv, { ...JOY, mouthOpen: lerp(0.0, 0.4, ease(u * 2)), lookY: -0.3 }); },
-    () => camFace(neigh, 0.85, -0.3, 0.05, 28, 2.6, -0.05), { zm: { preset: 'pushFace', dolly: 0 } });
+    () => camFace(neigh, 0.85, -0.3, -0.15, 28, 2.6, -0.08), { zm: { preset: 'pushFace', dolly: 0 } });
   // "Winnie the Pooh.": down the well, she sings; little notes of light float up the pipe
   shot(48.95, 50.45, 'cut', 'cutNight', (tv) => { CU.dig(1, 0.75); CU.night(true); inWell(tv, 'sing'); CU.lower(K.face.y + 0.32, tv); CU.sing(tv, 1, K.face.clone().add(V(0, 0.1, 0))); },
     () => cutCam(K.face.clone().add(V(0.15, 0.25, 0.9)), K.face.clone().add(V(0, 0.25, 0)), 26, 3), { zm: { preset: 'pullReveal', dolly: -0.3 } });
@@ -301,7 +301,7 @@ export async function init(canvasEl, words) {
   }, () => cutCam(V(0.7, -6.6, 2.2), V(0.55, -7.1, -0.17), 24, 3), { zm: { preset: 'slideFaces', slide: 0.3, dolly: 0 } });
   // "and slowly, slowly, brings her up into the lights.": out of the shaft in the floodlights, wrapped up on a little board
   shot(58.7, 61.65, 'yard', 'yardNight', (tv, u) => { rescueNight(tv); YU.rig.userData.rod.visible = false; upAndOut(tv, u); },
-    () => camAt(V(YD.SHAFT.x - 0.9, 1.0, -2.6), V(YD.SHAFT.x - 0.1, 0.55, -0.2), 24, 3, V(YD.SHAFT.x - 0.1, 0.6, -0.3)), { zm: { preset: 'craneUp', crane: 0.25 } });
+    () => camAt(V(YD.SHAFT.x - 0.6, 1.1, -1.75), V(YD.SHAFT.x - 0.1, 0.7, -0.25), 24, 3, V(YD.SHAFT.x - 0.1, 0.7, -0.3)), { zm: { preset: 'craneUp', crane: 0.25 } });
 
   // ===== "Millions are watching live on TV.": a living room, a family watching the rescue on a 1987 TV
   const tvFamily = (tv, s = {}) => {
@@ -309,7 +309,7 @@ export async function init(canvasEl, words) {
     seatAt(tvMum, -0.35, TVR.SOFA_Z + 0.05, Math.PI, TVR.SEAT_Y, tv, 3, { ...TENSE, worry: 0.6, lookY: -0.05, ...s });
     tvMum.set({ handR: 'grip', handL: 'grip' }); const hp = tvMum.point('face').addScaledVector(fwdOf(tvMum), 0.13).add(V(0, -0.1, 0)); tvMum.reach('R', hp.clone().addScaledVector(rightOf(tvMum), 0.02), { fixed: true }); tvMum.reach('L', hp.clone().addScaledVector(rightOf(tvMum), -0.02), { fixed: true });
     seatAt(tvDad, 0.4, TVR.SOFA_Z + 0.05, Math.PI, TVR.SEAT_Y, tv, 5, { ...TENSE, lookY: -0.05, ...s });
-    tvDad.set({ handL: 'flat' }); tvDad.reach('L', tvMum.point('chest').addScaledVector(rightOf(tvMum), 0.15).add(V(0, 0.14, 0.02)), { fixed: true });
+    tvDad.set({ handL: 'flat' }); tvDad.reach('L', V(0.05, TVR.SEAT_Y + 0.005, TVR.SOFA_Z + 0.02), { fixed: true });
     kneelS(tvKid, 0.05, 0.25, Math.PI, tv, 7, { ...JOY, mouthOpen: 0.3, lookY: 0.1, ...s }); tvKid.set({ handR: 'flat', handL: 'flat' }); tvKid.reach('R', rel(tvKid, 0.22, 0.09, -0.32)); tvKid.reach('L', rel(tvKid, 0.22, -0.09, -0.32));
   };
   shot(61.65, 64.25, 'tvroom', 'tvroom', (tv) => tvFamily(tv),

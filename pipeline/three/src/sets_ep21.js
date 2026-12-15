@@ -57,11 +57,11 @@ export function tree21(seed, h = 6, col = '#5a7a3a', ol = 2) {
 }
 
 // a small house box with a flat roof, a parapet, a door and windows (front faces +z)
-function house21(parent, x, z, w, h, d, col, r, ry = 0, door = '#3a5a8a') {
+function house21(parent, x, z, w, h, d, col, r, ry = 0, door = '#3a5a8a', doorX = null) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
   put(g, tmesh(G.box(w, h, d), col, { outline: 1.2 }), 0, h / 2, 0);
   put(g, tmesh(G.box(w + 0.1, 0.18, d + 0.1), '#d8d0c0', { outline: 0.8 }), 0, h + 0.09, 0);
-  put(g, tmesh(G.box(0.9, 1.9, 0.08), door, { outline: 0.7 }), (r() - 0.5) * (w - 1.4), 0.95, d / 2 + 0.03);
+  const dx = (r() - 0.5) * (w - 1.4); g.userData.door = put(g, tmesh(G.box(0.9, 1.9, 0.08), door, { outline: 0.7 }), doorX === null ? dx : doorX, 0.95, d / 2 + 0.03);
   for (let i = 0; i < Math.floor(w / 1.6); i++) {
     const wx = -w / 2 + 0.9 + i * 1.6; if (Math.abs(wx) < 0.7) continue;
     put(g, tmesh(G.box(0.7, 0.8, 0.06), '#2a3036', { outline: 0.5 }), wx, h * 0.6, d / 2 + 0.03);
@@ -345,13 +345,25 @@ export function makeMap21() {
   const half = MP.SIZE / 2; drawMap21(c, -half, -half, half, half, 4096);
   const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8; tex.colorSpace = THREE.NoColorSpace;
   const board = new THREE.Mesh(new THREE.PlaneGeometry(MP.SIZE, MP.SIZE), new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false })); board.rotation.x = -Math.PI / 2; g.add(board);
+  // the land goes on past the board (no edge into the dark when the camera is high): a low-res wider map underneath
+  const cvO = document.createElement('canvas'); cvO.width = cvO.height = 2048; const cO = cvO.getContext('2d'); cO.setTransform(2048 / 2800, 0, 0, 2048 / 2800, 1024, 1024);
+  { const r2 = rng(2153); cO.fillStyle = '#8a9a5a'; cO.fillRect(-1400, -1400, 2800, 2800);
+    for (let i = 0; i < 9000; i++) { cO.fillStyle = pick(r2, ['#9aa86a', '#7a8a4a', '#a8a070', '#6a7a44', '#b0a478', '#8a9860']); cO.fillRect(-1400 + r2() * 2800, -1400 + r2() * 2800, 3 + r2() * 14, 3 + r2() * 12); }
+    for (let i = 0; i < 700; i++) { cO.fillStyle = '#5a7040'; cO.beginPath(); cO.ellipse(-1400 + r2() * 2800, -1400 + r2() * 2800, 8 + r2() * 20, 5 + r2() * 14, r2() * 3, 0, 6.28); cO.fill(); }
+    cO.fillStyle = '#3a6a8a'; cO.beginPath(); cO.moveTo(170, 262); cO.quadraticCurveTo(175, 120, 262, 70); cO.quadraticCurveTo(600, -120, 1400, -300); cO.lineTo(1400, 1400); cO.lineTo(60, 1400); cO.quadraticCurveTo(140, 700, 170, 262); cO.fill(); }
+  const tO = new THREE.CanvasTexture(cvO); tO.anisotropy = 4; tO.colorSpace = THREE.NoColorSpace;
+  const outer = new THREE.Mesh(new THREE.PlaneGeometry(2800, 2800), new THREE.MeshBasicMaterial({ map: tO, fog: false, toneMapped: false })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.4; g.add(outer);
+  // a sharp inset around the small station and the home town (close shots there)
+  const D = [-190, -70, -110, 40]; const cv2 = document.createElement('canvas'); drawMap21(cv2.getContext('2d'), D[0], D[1], D[2], D[3], 2048);
+  const t2 = new THREE.CanvasTexture(cv2); t2.anisotropy = 8; t2.colorSpace = THREE.NoColorSpace;
+  const det = new THREE.Mesh(new THREE.PlaneGeometry(D[2] - D[0], D[3] - D[1]), new THREE.MeshBasicMaterial({ map: t2, fog: false, toneMapped: false })); det.rotation.x = -Math.PI / 2; det.position.set((D[0] + D[2]) / 2, 0.05, (D[1] + D[3]) / 2); g.add(det);
   // small 3D blocks for the towns (so a low camera reads depth), the station tank
   const r = rng(2152), M = [];
   for (const [p, n, sp] of [[MP.CITY, 400, 30], [MP.TOWN, 80, 8], [MP.STATION, 20, 3]]) for (let i = 0; i < n; i++) M.push(M4(p.x + (r() - 0.5) * sp, 0.15, p.z + (r() - 0.5) * sp, 0.6 + r(), 0.3 + r() * (p === MP.CITY ? 1.8 : 0.5), 0.6 + r()));
   g.add(tinst(G.box(1, 1, 1), '#c8c0b4', M, null, { outline: 0.15 }));
   // the search circle (a thin red ring, drawn as it grows) and his marker pin
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 160), glow('#e8402a', 0.95)); ring.rotation.x = -Math.PI / 2; ring.position.set(MP.CITY.x, 0.3, MP.CITY.z); g.add(ring);
-  const ringArc = (k, R = MP.R) => { ring.geometry.dispose(); ring.geometry = new THREE.RingGeometry(R - 1.6, R, 200, 1, Math.PI / 2, Math.max(0.001, k * Math.PI * 2)); ring.scale.setScalar(1); };
+  const ringArc = (k, R = MP.R, w = 1.6) => { ring.geometry.dispose(); ring.geometry = new THREE.RingGeometry(R - w, R, 200, 1, Math.PI / 2, Math.max(0.001, k * Math.PI * 2)); ring.scale.setScalar(1); };
   const pin = new THREE.Group(); g.add(pin);
   put(pin, tmesh(G.sphere(1.6, 16, 12), '#e8402a', { outline: 0.4 }), 0, 4.2, 0); put(pin, tmesh(new THREE.ConeGeometry(1.0, 3, 12), '#e8402a', { outline: 0.4 }), 0, 2.0, 0, Math.PI);
   const trace = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(V(0, 0, 0), V(0, 0, 1)), 2, 0.4, 6), glow('#f0d040', 0.9)); g.add(trace);
@@ -394,7 +406,7 @@ export function makeTown21() {
     while (z < 40) {
       const w = 4 + r() * 2.5, h = 2.8 + (r() < 0.3 ? 2.8 : 0) + r() * 0.5, d = 5;
       const isHome = s > 0 && Math.abs(z + w / 2 - HT.DOOR.z) < w / 2 + 0.01 && !g.userData.home;
-      const hs = house21(g, s * (3.2 + d / 2), z + w / 2, w, h, d, isHome ? '#e8dcc0' : pick(r, COLS), r, s < 0 ? Math.PI / 2 : -Math.PI / 2, isHome ? '#2a6ab8' : pick(r, ['#3a5a8a', '#6a3a2a', '#3a7a6a', '#8a4a3a']));
+      const hs = house21(g, s * (3.2 + d / 2), z + w / 2, w, h, d, isHome ? '#e8dcc0' : pick(r, COLS), r, s < 0 ? Math.PI / 2 : -Math.PI / 2, isHome ? '#2a6ab8' : pick(r, ['#3a5a8a', '#6a3a2a', '#3a7a6a', '#8a4a3a']), isHome ? 0 : null);
       if (isHome) g.userData.home = hs;
       put(hs, tmesh(G.box(w, 0.25, 1.2), '#c8b8a0', { outline: 0.6 }), 0, 0.12, d / 2 + 0.6);
       // a curtain in the doorway, pots, a cot outside, laundry
