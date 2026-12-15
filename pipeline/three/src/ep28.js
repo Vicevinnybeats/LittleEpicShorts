@@ -118,7 +118,7 @@ export async function init(canvasEl, words) {
   // "Probably a whale.": a dark back and a fluke slide past the hull in the moonlight
   shot(20.8, 22.08, 'sea', 'night', (tv, u) => { sloopAt(tv, 0, 0); atTiller(tv, { ...SHOCK, shock: 0.4, lookX: 0.6 }); whale.visible = true; whale.position.set(3.4, -1.3, 4 - u * 8); whale.rotation.set(0.05, Math.PI, 0); whale.userData.fluke(tv, 0.35); K.w = whale.position.clone(); }, () => cam(lv(S(0, 1, 0), K.w, 0.5), V(6, 4.5, 8), 24, 6), { zm: { preset: 'drift' } });
   // "Water pours in.": into the cockpit, the water rising round his legs
-  shot(22.08, 23.49, 'sea', 'night', (tv, u) => { sloopAt(tv, 0, 0, 0.1 * u, 0.3 + 0.5 * u); stand(cal, 0, 1.6, Math.PI, tv, 2, { ...SHOCK, shock: 0.5, lookY: -0.5 }, 0.22); K.face = face(cal); K.w = S(0, 0.4, 1.4); }, () => cam(lv(K.face, K.w, 0.5), V(0.9, 0.9, 1.6), 24, 3), { zm: { preset: 'craneDown', dist: 1.5 } });
+  shot(22.08, 23.49, 'sea', 'night', (tv, u) => { sloopAt(tv, 0, 0, 0.1 * u, 0.3 + 0.5 * u); stand(cal, 0.38, 1.6, Math.PI, tv, 2, { ...SHOCK, shock: 0.5, lookY: -0.5 }, 0.22); K.face = face(cal); K.w = S(0, 0.4, 1.4); } /* QA: off the centre line, the boom (x 0, 1.35 m above the cockpit floor) ran through his shoulder */, () => cam(lv(K.face, K.w, 0.5), V(0.9, 0.9, 1.6), 24, 3), { zm: { preset: 'craneDown', dist: 1.5 } });
   // "The boat starts to sink.": wide, the sloop low in the water, bow down
   shot(23.49, 25.65, 'sea', 'night', (tv, u) => { sloopAt(tv, 0, 0, 0.25 + 0.25 * u, 1); raftAt(tv, 3.6, 2.5); K.s = S(0, 1, 0); }, () => cam(K.s, V(-12, 3, 10), 24, 8), { zm: { preset: 'pullReveal', dolly: -0.2 } });
   // "He jumps into his life raft.": from the side deck down into the raft beside the boat
