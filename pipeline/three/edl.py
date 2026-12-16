@@ -26,14 +26,17 @@ def load(p):
     return E
 
 
+EPS = 1e-6  # times like 49.3 + 0.3 are 49.599999..: treat them as on the edit point
+
+
 def o2n(E, x, side='start'):
     shift = 0.0
     for e in E['edits']:
         if e['type'] == 'cut':
-            if x >= e['b']: shift -= e['b'] - e['a']
-            elif x >= e['a']: return e['a'] + shift
+            if x >= e['b'] - EPS: shift -= e['b'] - e['a']
+            elif x >= e['a'] - EPS: return e['a'] + shift
         else:
-            if x > e['at'] or (x == e['at'] and side == 'start'): shift += e['d']
+            if x > e['at'] + EPS or (x > e['at'] - EPS and side == 'start'): shift += e['d']
     return x + shift
 
 
@@ -57,8 +60,8 @@ export function n2o(tn) {{
 export function o2n(x, side = 'start') {{
   let sh = 0;
   for (const e of EDL) {{
-    if (e.type === 'cut') {{ if (x >= e.b) sh -= e.b - e.a; else if (x >= e.a) return e.a + sh; }}
-    else if (x > e.at || (x === e.at && side === 'start')) sh += e.d;
+    if (e.type === 'cut') {{ if (x >= e.b - 1e-6) sh -= e.b - e.a; else if (x >= e.a - 1e-6) return e.a + sh; }}
+    else if (x > e.at + 1e-6 || (x > e.at - 1e-6 && side === 'start')) sh += e.d;
   }}
   return x + sh;
 }}

@@ -1,0 +1,5 @@
+{"O": 0.3, "old_dur": 84.6, "inserts_dir": "build/three/ep3r/inserts", "edits": [
+ {"type": "cut", "a": 7.60, "b": 10.65, "why": "flat setup line: Born in Argentina, to Irish parents."},
+ {"type": "ins", "at": 27.50, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.05, "tail": 0.45, "text": "But that was the lucky ship."},
+ {"type": "ins", "at": 49.60, "shot": "B", "vs": 320, "clip": "B.wav", "lead": 0.05, "tail": 0.45, "text": "But the sea isn't done with her."},
+ {"type": "ins", "at": 61.70, "shot": "D", "vs": 340, "clip": "D.wav", "lead": 0.05, "tail": 0.45, "text": "And this time... even the lifeboat isn't safe."}]}

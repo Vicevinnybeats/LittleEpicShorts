@@ -13,6 +13,9 @@ How to use it in another session: "Read docs/PLAYBOOK-story-videos.md in Vicevin
 - Every re-hook must be TRUE. No fake cliffhangers. Facts need 2+ sources.
 - Cut flat setup lines; move background info to after the first re-hook.
 - Check: compare the swipe-away / drop-off seconds in analytics with where the re-hooks are.
+- YouTube retention data: YouTube Analytics API reports (metrics audienceWatchRatio, dimension elapsedVideoTimeRatio,
+  filter video==ID); data appears 24-48 h after posting.
+- Improve day by day: after every post read the numbers, write one lesson, apply it to the next video.
 
 ## 2. Story rules (channel)
 - The survivor is the hero. No gore. No faces in clouds. No logos, flags or insignia.
@@ -35,6 +38,8 @@ How to use it in another session: "Read docs/PLAYBOOK-story-videos.md in Vicevin
 ## 6. Re-hook remakes without re-rendering everything
 - Edit list (pipeline/three/edl.py in LittleEpicShorts): cuts + inserted lines; maps picture new->old and sound/captions old->new.
 - Only the inserted shots and voice lines are new; the rest re-renders from the same scene code.
+- Put cuts and inserts on old shot boundaries; check a still inside every insert (stray title cards, back-of-head framing).
+- Posting file for Buffer/Zapier: under ~100 MB (CRF 18, max 7 Mbps).
 
 ## 7. Posting + automation (free)
 - Buffer (free: max 10 queued posts per channel, deleting frees a slot) driven through Zapier.
