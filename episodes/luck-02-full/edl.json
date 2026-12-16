@@ -1,0 +1,7 @@
+{"O": 0.3, "old_dur": 102.4, "inserts_dir": "build/three/ep2r/inserts",
+ "edits": [
+  {"type": "cut", "a": 16.58, "b": 19.10, "why": "flat setup line: She dreams of seeing the world."},
+  {"type": "ins", "at": 25.30, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.2, "tail": 0.45, "text": "A tiny mix-up. And it puts her on a plane that will never land."},
+  {"type": "ins", "at": 35.90, "shot": "B", "vs": 320, "clip": "B.wav", "lead": 0.2, "tail": 0.45, "text": "Only one of them will survive."},
+  {"type": "ins", "at": 76.40, "shot": "D", "vs": 340, "clip": "D.wav", "lead": 0.2, "tail": 0.45, "text": "And the hardest part... is still ahead."}
+ ]}
