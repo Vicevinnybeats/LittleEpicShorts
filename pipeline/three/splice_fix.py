@@ -41,7 +41,7 @@ if '--peak' in sys.argv:
             f'measured_LRA={j["input_lra"]}:measured_thresh={j["input_thresh"]}:offset={j["target_offset"]},aresample=48000 -c:a aac -b:a 192k')
 out = f'{tmp}/out.mp4'
 cmd = (f'ffmpeg -v error -y -i {src} {inputs} -filter_complex "{chain}" -map "[vout]" -map 0:a '
-       f'-c:v libx264 -preset medium -crf 23 -maxrate 6M -bufsize 12M -pix_fmt yuv420p {aopt} -movflags +faststart {out}')
+       f'-c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p {aopt} -movflags +faststart {out}')
 r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
 if r.returncode: print(r.stderr[-2000:]); sys.exit(1)
 n2 = int(subprocess.run(f'ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 {out}',

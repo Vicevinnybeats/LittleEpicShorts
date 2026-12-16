@@ -15,6 +15,8 @@ const times = opt('--times', null);
 const words = opt('--words', '/build/three/voice/words.json');
 const mod = opt('--mod', 'main');
 const ink = opt('--ink', ''); // ink style: off | A | B | C (default: toon.js INK_DEFAULT)
+const grainMul = opt('--grain', ''); // grain multiplier: 1 = normal, 0.5 = cleaner (survives Instagram compression better)
+const jpgQ = +opt('--q', 0.98); // frame JPEG quality (was 0.93; higher keeps ink lines crisp)
 fs.mkdirSync(out, { recursive: true });
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -26,7 +28,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text().slice(0, 300)); });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
-await page.goto(`http://127.0.0.1:${port}/pipeline/three/index.html?record&mod=${mod}&words=${encodeURIComponent(words)}${ink ? '&ink=' + ink : ''}`);
+await page.goto(`http://127.0.0.1:${port}/pipeline/three/index.html?record&mod=${mod}&words=${encodeURIComponent(words)}${ink ? '&ink=' + ink : ''}${grainMul ? '&grain=' + grainMul : ''}`);
 await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
 const dur = await page.evaluate('app.DURATION');
 const from = +opt('--from', 0), to = +opt('--to', 1e9);
@@ -35,7 +37,7 @@ const idx = all.map((_, i) => i).filter((i) => all[i] >= from && all[i] < to);
 const list = times ? times.split(',').map(Number) : idx.map((i) => all[i]);
 const t0 = Date.now();
 for (let i = 0; i < list.length; i++) {
-  const data = await page.evaluate((t) => { app.renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93); }, list[i]);
+  const data = await page.evaluate(([t, q]) => { app.renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', q); }, [list[i], jpgQ]);
   fs.writeFileSync(path.join(out, times ? `t${list[i].toFixed(2)}.jpg` : `f${String(idx[i]).padStart(5, '0')}.jpg`), Buffer.from(data.split(',')[1], 'base64'));
   if (i % 30 === 0) console.log(`frame ${i}/${list.length} ${((Date.now() - t0) / 1000 / (i + 1)).toFixed(2)} s/frame`);
 }

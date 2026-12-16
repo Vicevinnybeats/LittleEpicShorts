@@ -34,7 +34,7 @@ export const INK_PRESETS = {
 export const INK_DEFAULT = 'B';
 export function setInk(name) {
   const p = INK_PRESETS[name] || INK_PRESETS.off;
-  for (const k in p) INK_U[k].value = p[k];
+  for (const k in p) INK_U[k].value = k === 'uGrain' ? p[k] * (globalThis.__GRAIN ?? 1) : p[k];
   INK_U.__name = name;
   return name;
 }

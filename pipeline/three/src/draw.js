@@ -119,7 +119,7 @@ export function grain(g, w, h, amount = 0.06, r = Math.random) {
   const img = g.getImageData(0, 0, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] === 0) continue;
-    const n = (r() - 0.5) * 255 * amount;
+    const n = (r() - 0.5) * 255 * amount * (globalThis.__GRAIN ?? 1);
     d[i] += n; d[i + 1] += n; d[i + 2] += n;
   }
   g.putImageData(img, 0, 0);

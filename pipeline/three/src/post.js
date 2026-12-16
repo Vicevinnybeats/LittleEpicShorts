@@ -35,7 +35,7 @@ void main(){
 
 const FINAL_F = /* glsl */`
 uniform sampler2D tColor; uniform sampler2D tCap; uniform vec2 uRes;
-uniform float uZoom, uFlashWhite, uFade, uSeed, uFlash, uEdge; uniform vec2 uDir;
+uniform float uGrain; uniform float uZoom, uFlashWhite, uFade, uSeed, uFlash, uEdge; uniform vec2 uDir;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
 vec3 samp(vec2 uv){
@@ -71,7 +71,7 @@ void main(){
   col += vec3(1.0, 0.97, 0.9) * uFlash * 0.35 * smoothstep(0.9, 0.0, vUv.x);
   col = mix(col, vec3(1.0, 0.99, 0.97), uFlashWhite);
   // grain
-  col += (hash(gl_FragCoord.xy) - 0.5) * 0.03;
+  col += (hash(gl_FragCoord.xy) - 0.5) * uGrain;
   col *= 1.0 - uFade;
   vec4 cap = texture2D(tCap, vUv);
   col = mix(col, cap.rgb, cap.a);
@@ -101,6 +101,7 @@ export function makePost(renderer, W, H) {
     uniforms: {
       tColor: { value: rt2.texture }, tCap: { value: capTex }, uRes: { value: new THREE.Vector2(W, H) },
       uZoom: { value: 0 }, uDir: { value: new THREE.Vector2() }, uFlashWhite: { value: 0 }, uFade: { value: 0 }, uSeed: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: 1 },
+      uGrain: { value: 0.03 * (globalThis.__GRAIN ?? 1) },
     },
   });
   return {
