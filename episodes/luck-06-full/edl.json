@@ -1,0 +1,6 @@
+{"O": 0.3, "old_dur": 87.7, "inserts_dir": "build/three/ep6r/inserts",
+ "edits": [
+  {"type": "ins", "at": 6.5, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.15, "tail": 0.45, "text": "A fall like that should kill anyone. Wait till you see what saves him."},
+  {"type": "cut", "a": 6.5, "b": 11.9, "why": "scorecard: name/role setup before the story moves: Nicholas Alkemade. A tail gunner in a British bomber. Twenty-one years old. (name card moved onto 'He reaches for his parachute', role + age kept in its subtitle)"},
+  {"type": "ins", "at": 67.9, "shot": "B", "vs": 320, "clip": "B.wav", "lead": 0.15, "tail": 0.45, "text": "How do you prove a fall nobody should survive?"}
+ ]}
