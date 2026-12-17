@@ -1,0 +1,5 @@
+{"O": 0.3, "old_dur": 82.1, "inserts_dir": "build/three/ep8r/inserts",
+ "edits": [
+  {"type": "ins", "at": 7.26, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.15, "tail": 0.45, "text": "But the name on that balloon is only the first coincidence."},
+  {"type": "cut", "a": 7.26, "b": 12.4, "why": "scorecard: name/age/place setup before the story moves: Laura Buxton. Nearly ten years old. From Staffordshire, in England. (name card moved onto the writing shot with age + place in its subtitle; the 2001 shot starts at 12.1 so no flash frame)"}
+ ]}
