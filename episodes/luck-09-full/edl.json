@@ -1,0 +1,5 @@
+{"O": 0.3, "old_dur": 86.1, "inserts_dir": "build/three/ep9r/inserts",
+ "edits": [
+  {"type": "ins", "at": 9.46, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.15, "tail": 0.45, "text": "And he has less than four minutes to get them down."},
+  {"type": "cut", "a": 9.46, "b": 14.65, "why": "scorecard: name/role setup before the story moves: Chesley Sullenberger. Everyone calls him Sully. An airline captain. (name card moved onto his close-up at 'Sully has seconds to decide'; the January shot starts at 14.35 so no flash frame)"}
+ ]}

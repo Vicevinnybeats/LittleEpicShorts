@@ -18,8 +18,9 @@ def main(n, edl, iset, ranges=''):
 
     s = s.replace('"""Day', f'"""Day {n} RE-HOOK REMAKE sound (ep{n}r): sfx_real_ep{n}.py with every event mapped through {edl}\n'
                   '(cut lines dropped, beds + whooshes for the insert shots). Was: Day', 1)
-    rep('from music_plan import score  # noqa: E402\n',
-        'from music_plan import score  # noqa: E402\nimport music_plan  # noqa: E402\n'
+    m = re.search(r"from music_plan import score.*\n", s)
+    assert m, 'music_plan import'
+    rep(m.group(0), m.group(0) + ('' if 'import music_plan  #' in s else 'import music_plan  # noqa: E402\n') +
         'sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport edl as EDLm  # noqa: E402\n'
         f"E = EDLm.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '{edl}'))\n")
     m = re.search(r"DUR, O = ([0-9.]+), 0.3\nV = lambda x: x \+ O\nSETS, CARDS = shots_from\((.*?), DUR, O\)", s)
@@ -35,10 +36,13 @@ ISET = {iset!r}
 SETS, CARDS = shots_from({m.group(2)}, OLD_DUR, O)
 SETS = [r for r in SETS if not incut(r[0])]
 CARDS = [c for c in CARDS if not incut(c)]""")
-    rep("        m.bed(clip, V(s), V(e), db=db, fade=0.05, kind=f'bed:{st}/{light}')\n",
-        "        m.bed(clip, V(s), Ve(e), db=db, fade=0.05, kind=f'bed:{st}/{light}')\n"
+    m = re.search(r"        m\.bed\(clip, V\((.*?)\), V\(e\), db=db, fade=0\.05, kind=f'bed:\{st\}/\{light\}'\)\n", s)
+    assert m, 'bed loop'
+    rep(m.group(0),
+        f"        m.bed(clip, V({m.group(1)}), Ve(e), db=db, fade=0.05, kind=f'bed:{{st}}/{{light}}')\n"
         "for e in INS:\n    st, light = ISET[e['shot']]; a = EDLm.o2n(E, e['at'], 'end')\n"
-        "    for clip, db in beds(st, light):\n        m.bed(clip, a, a + e['d'], db=db, fade=0.05, kind=f'bed:{st}/{light}')\n")
+        "    for clip, db in beds(" + ("e['at'] - O, " if 'def beds(s, st, light)' in s else '') + "st, light):\n"
+        "        m.bed(clip, a, a + e['d'], db=db, fade=0.05, kind=f'bed:{st}/{light}')\n")
     m = re.search(r"cuts_and_cards\(m, .*?\)\n", s)
     assert m, 'cuts_and_cards'
     s = s.replace(m.group(0), m.group(0) + "from realsfx import WHOOSHES  # noqa: E402\n"
