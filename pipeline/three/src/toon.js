@@ -9,6 +9,7 @@ export const LIGHT_U = {
   uShadeColor: { value: new THREE.Color(0.55, 0.68, 0.78) },          // multiplier in shadow
   uRimColor: { value: new THREE.Color(1.0, 0.82, 0.6) },
   uFlashDir: { value: new THREE.Vector3(-1, 0, 0) },                   // direction TO the flash (world)
+  uRimAmt: { value: 0.22 }, uGloss: { value: 0.0 },                     // look v2 knobs (defaults = old look)
   uOutlineW: { value: 0.0045 },
 };
 
@@ -79,6 +80,7 @@ float hatchL(vec2 p, vec2 dir, float sp, float w, float seed){
 }
 uniform vec3 uColor; uniform float uSpec; uniform float uFogAmt; uniform float uFlat;
 uniform vec3 uKey, uKeyColor, uShadeColor, uRimColor, uFlashDir;
+uniform float uRimAmt, uGloss;
 uniform float uFlash; uniform vec3 uFogColor; uniform float uFogDensity; uniform vec3 uGlobalTint;
 varying vec3 vN; varying vec3 vW; varying float vDist; varying vec3 vIC;
 void main(){
@@ -98,7 +100,7 @@ void main(){
   vec3 lit = mix(shade, uKeyColor, band);
   vec3 col = uColor * vIC * lit;
   float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * step(0.1, d + 0.4);
-  col += uRimColor * smoothstep(0.35, 0.5, rim) * 0.22 * (1.0 - uFlat) * (1.0 - ink * 0.6);
+  col += uRimColor * smoothstep(0.35, 0.5, rim) * uRimAmt * (1.0 - uFlat) * (1.0 - ink * 0.6);
   if (ink > 0.5) {
     // wash: slow pigment variation + pooling at the edges, then hatching in the shadow, riso grain
     float wn = vnoise(px / 46.0 + uColor.rg * 13.0) * 0.6 + vnoise(px / 13.0) * 0.4;
@@ -119,6 +121,7 @@ void main(){
   }
   vec3 h = normalize(uKey + v);
   col += vec3(1.0) * uSpec * step(0.93, dot(n, h));
+  col += uKeyColor * uGloss * smoothstep(0.82, 0.97, dot(n, h)) * (1.0 - uFlat) * step(0.05, d);  // soft light spots
   // flash from screen-left: lit side burns white, the far side falls into hard shadow
   float fd = dot(n, uFlashDir);
   float fl = uFlash;

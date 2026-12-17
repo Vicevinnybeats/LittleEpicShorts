@@ -35,7 +35,7 @@ void main(){
 
 const FINAL_F = /* glsl */`
 uniform sampler2D tColor; uniform sampler2D tCap; uniform vec2 uRes;
-uniform float uGrain; uniform float uZoom, uFlashWhite, uFade, uSeed, uFlash, uEdge; uniform vec2 uDir;
+uniform float uExpo, uSat, uVig; uniform float uGrain; uniform float uZoom, uFlashWhite, uFade, uSeed, uFlash, uEdge; uniform vec2 uDir;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
 vec3 samp(vec2 uv){
@@ -64,9 +64,11 @@ void main(){
   col = mix(col, col * vec3(0.86, 1.0, 1.04) + vec3(0.0, 0.02, 0.03), (1.0 - smoothstep(0.0, 0.45, l)) * 0.6);
   col = mix(col, col * vec3(1.05, 1.0, 0.93), smoothstep(0.55, 1.0, l) * 0.6);
   col = col * col * (3.0 - 2.0 * col) * 0.35 + col * 0.65;
+  col *= uExpo;
+  col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, uSat);
   // vignette
   vec2 q = (vUv - 0.5) * vec2(1.0, 0.85);
-  col *= mix(1.0, 0.72, smoothstep(0.25, 0.75, length(q)));
+  col *= mix(1.0, uVig, smoothstep(0.25, 0.75, length(q)));
   // the flash: light floods in from the left, then everything goes white
   col += vec3(1.0, 0.97, 0.9) * uFlash * 0.35 * smoothstep(0.9, 0.0, vUv.x);
   col = mix(col, vec3(1.0, 0.99, 0.97), uFlashWhite);
@@ -100,7 +102,7 @@ export function makePost(renderer, W, H) {
     vertexShader: QUAD_V, fragmentShader: FINAL_F, depthTest: false, depthWrite: false,
     uniforms: {
       tColor: { value: rt2.texture }, tCap: { value: capTex }, uRes: { value: new THREE.Vector2(W, H) },
-      uZoom: { value: 0 }, uDir: { value: new THREE.Vector2() }, uFlashWhite: { value: 0 }, uFade: { value: 0 }, uSeed: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: 1 },
+      uZoom: { value: 0 }, uDir: { value: new THREE.Vector2() }, uFlashWhite: { value: 0 }, uFade: { value: 0 }, uSeed: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: 1 }, uExpo: { value: 1 }, uSat: { value: 1 }, uVig: { value: 0.72 },
       uGrain: { value: 0.03 * (globalThis.__GRAIN ?? 1) },
     },
   });
