@@ -1,0 +1,5 @@
+{"O": 0.3, "old_dur": 84.6, "inserts_dir": "build/three/ep10r/inserts",
+ "edits": [
+  {"type": "ins", "at": 5.75, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.15, "tail": 0.45, "text": "Getting home will take almost four days. In a broken ship."},
+  {"type": "cut", "a": 5.75, "b": 10.8, "why": "scorecard: crew name setup before the story moves: Jim Lovell. Commander of Apollo Thirteen. With Fred Haise and Jack Swigert. (one crew card moved onto 'Three astronauts on their way to the Moon'; the April shot starts at 10.5 so no flash frame)"}
+ ]}
