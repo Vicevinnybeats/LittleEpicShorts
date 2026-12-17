@@ -136,7 +136,7 @@ export async function init(canvasEl, words) {
     [49.8, 51.1, 'DAY 1'], [51.26, 53.0, 'DAY 2'], [56.48, 57.7, 'DIVERS'], [68.24, 69.8, "HE'S ALIVE!"], [70.24, 72.6, '60 HOURS'], [72.78, 74.6, 'THE ONLY SURVIVOR'],
     [78.74, 81.6, '2.5 DAYS IN A CHAMBER'], [83.0, 84.3, 'THE TWIST'], [84.4, 85.9, '2 YEARS LATER'], [86.9, 88.1, 'A DIVER HIMSELF'], [90.04, 91.6, 'WOULD YOU?'],
   ].map(([s, e, text]) => ({ s: o2n(s + O, 'start'), e: o2n(e + O, 'end'), text })).filter((c) => c.e - c.s > 0.3);
-  const LOWER = [{ s: 16.75 + O, e: 18.95 + O, text: 'HARRISON OKENE', sub: "SHIP'S COOK, TUGBOAT OFF NIGERIA" }].map((l) => ({ ...l, s: o2n(l.s, 'start'), e: o2n(l.e, 'end') }));
+  const LOWER = [{ s: 16.65 + O, e: 18.0 + O, text: 'HARRISON OKENE', sub: "SHIP'S COOK, TUGBOAT OFF NIGERIA" }].map((l) => ({ ...l, s: o2n(l.s, 'start'), e: o2n(l.e, 'end') }));
   let capKey = '';
   function drawText(t) {
     const ch = capChunks.find((c) => t >= c.s && t < c.e);
@@ -331,7 +331,7 @@ export async function init(canvasEl, words) {
     (tv, u) => { const k = ease(u); return { pos: V(lerp(-10, -16, k), lerp(4, 9, k) + seaY(-10, 14, tv, 2.2) * 0.3, lerp(14, 24, k)), look: V(0, 0.5, 0), lens: 24, focus: V(0, 0, 0), fstop: 5.6, shake: 0.004 }; }, { zm: { preset: 'drift' } });
   // D "But just bringing him up could kill him.": from the wreck, the long way up the line to the faint light
   shot(ID.vs, ID.vs + ID.d, 'bed', 'deepTop', (tv, u) => { wreckAt(8, 0.6); bed.group.userData.bubbles(tv, 0.4, 6, 9); },
-    (tv, u) => { const k = ease(u); return { pos: V(lerp(9, 11, k), lerp(9, 7.5, k), lerp(14, 17, k)), look: V(6, lerp(18, 24, k), 9), lens: 20, focus: V(6, 14, 9), fstop: 5.6 }; }, { zm: { preset: 'drift' } });
+    (tv, u) => { const k = ease(u); return { pos: V(lerp(11, 12, k), lerp(8.2, 7.6, k), lerp(16, 18, k)), look: V(6, lerp(17, 23, k), 9), lens: 20, focus: V(6, 14, 9), fstop: 5.6 }; }, { zm: { preset: 'drift' } });
 
   const CUTS = S.slice(1).filter((s) => s.s < 200).map((s) => o2n(s.s + O, 'start')).concat(EDL.filter((e) => e.type === 'ins').map((e) => o2n(e.at, 'end')));
   const tmp = new THREE.Vector3();
