@@ -35,8 +35,9 @@ def main(n, spec):
     rep("  ].map(([s, e, text]) => ({ s: s + O, e: e + O, text }));",
         "  ].map(([s, e, text]) => ({ s: o2n(s + O, 'start'), e: o2n(e + O, 'end'), text })).filter((c) => c.e - c.s > 0.3);")
     m = re.search(r"  const LOWER = \[.*\];\n", s)
-    a, b, name, sub = sp['lower']
-    rep(m.group(0), f"  const LOWER = [{{ s: {a} + O, e: {b} + O, text: {json.dumps(name)}, sub: {json.dumps(sub)} }}].map((l) => ({{ ...l, s: o2n(l.s, 'start'), e: o2n(l.e, 'end') }}));\n")
+    lows = sp['lower'] if isinstance(sp['lower'][0], list) else [sp['lower']]  # one or more name cards
+    items = ', '.join(f"{{ s: {a} + O, e: {b} + O, text: {json.dumps(name)}, sub: {json.dumps(sub)} }}" for a, b, name, sub in lows)
+    rep(m.group(0), f"  const LOWER = [{items}].map((l) => ({{ ...l, s: o2n(l.s, 'start'), e: o2n(l.e, 'end') }}));\n")
     m = re.search(r"  const CUTS = S\.slice\(1\)\.map\(\(s\) => s\.s \+ O\);", s)
     rep(m.group(0), "  // ---- RE-HOOK inserts (virtual times 300+, mapped from the new timeline by n2o) ----\n"
         "  const [IA, IB, IC, ID] = ['A', 'B', 'C', 'D'].map((k) => EDL.find((e) => e.shot === k));\n"
