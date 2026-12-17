@@ -2,7 +2,7 @@
 
 Written 16 Dec 2026 from the "Survived Anyway" Shorts work. Safe to copy into other projects.
 No secrets, no account ids here (those live in after-31-plan.md / drive.md).
-How to use it in another session: "Read docs/PLAYBOOK-story-videos.md in Vicevinnybeats/LittleEpicShorts first."
+How to use it in another session: "Read brain/PLAYBOOK-story-videos.md from Vicevinnybeats/Shorts first."
 
 ## 1. Story loop (the "dopamine loop")
 1. STAKES in line 1: a named person + a clear danger. No year/age/job first.
@@ -16,6 +16,13 @@ How to use it in another session: "Read docs/PLAYBOOK-story-videos.md in Vicevin
 - YouTube retention data: YouTube Analytics API reports (metrics audienceWatchRatio, dimension elapsedVideoTimeRatio,
   filter video==ID); data appears 24-48 h after posting.
 - Improve day by day: after every post read the numbers, write one lesson, apply it to the next video.
+- SCRIPT SCORECARD before every render (4 steps, from the "addictive.storytelling" prompt, 17 Dec):
+  1. Someone to root for + what they could lose + HOW MUCH TIME they have (a clock: air, cold, days, fuel).
+  2. A question that makes you wonder what happens next.
+  3. A REAL detail that changes what you expect (head fake), framed as a turn, not just stated.
+  4. As soon as one question is answered, open the next one (no answered-and-flat line without a new question).
+  Score each step strong / partial / missing. Fix every partial or missing before rendering. Keep the facts; if a fact is missing, research it (2+ sources), never invent it.
+  Day 2 re-hook (Vesna) audit: 1 partial (no clock; name/age/job line still at ~5 s), 2 strong, 3 partial (food cart and snow/trees stated, not turned), 4 strong (3 true re-hooks).
 
 ## 2. Story rules (channel)
 - The survivor is the hero. No gore. No faces in clouds. No logos, flags or insignia.
