@@ -5,6 +5,8 @@ usage:
   python3 pipeline/three/edl.py js   <edl.json> <out.js>                      write the JS mapping module
   python3 pipeline/three/edl.py voice <edl.json> <old placed voice.wav> <inserts dir> <out placed voice.wav>
   python3 pipeline/three/edl.py words <edl.json> <old words.json> <inserts dir> <out words.json>
+Ramp edits {"type": "ramp", "a": .., "b": .., "d": ..} play old [a, b] in d seconds (smooth speed-up, no jump): use them
+to shorten silent pauses mid-shot (hook pauses <= ~0.4 s). Keep a ramp out of any cut and away from spoken words.
 edl.json: {"O": 0.3, "old_dur": 102.4, "edits": [{"type": "cut", "a": .., "b": ..},
            {"type": "ins", "at": .., "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.2, "tail": 0.45}]}
 Insert clips: <inserts dir>/<clip> (tight-trimmed line audio) + <inserts dir>/<clip>.words.json (word times in the clip)."""
@@ -22,6 +24,7 @@ def load(p):
             e['d'] = round(e.get('lead', 0.2) + info.duration + e.get('tail', 0.45), 3)
     E['edits'].sort(key=lambda e: e.get('a', e.get('at')))
     E['new_dur'] = round(E['old_dur'] - sum(e['b'] - e['a'] for e in E['edits'] if e['type'] == 'cut')
+                         - sum(e['b'] - e['a'] - e['d'] for e in E['edits'] if e['type'] == 'ramp')
                          + sum(e['d'] for e in E['edits'] if e['type'] == 'ins'), 3)
     return E
 
@@ -35,6 +38,9 @@ def o2n(E, x, side='start'):
         if e['type'] == 'cut':
             if x >= e['b'] - EPS: shift -= e['b'] - e['a']
             elif x >= e['a'] - EPS: return e['a'] + shift
+        elif e['type'] == 'ramp':
+            if x >= e['b'] - EPS: shift -= e['b'] - e['a'] - e['d']
+            elif x >= e['a'] - EPS: return e['a'] + shift + (x - e['a']) * e['d'] / (e['b'] - e['a'])
         else:
             if x > e['at'] + EPS or (x > e['at'] - EPS and side == 'start'): shift += e['d']
     return x + shift
@@ -48,10 +54,11 @@ const O = {O};
 export function n2o(tn) {{
   let co = 0, cn = 0;
   for (const e of EDL) {{
-    const p = e.type === 'cut' ? e.a : e.at;
+    const p = e.type === 'ins' ? e.at : e.a;
     if (tn < cn + (p - co)) return co + (tn - cn);
     cn += p - co; co = p;
     if (e.type === 'cut') co = e.b;
+    else if (e.type === 'ramp') {{ if (tn < cn + e.d) return e.a + (tn - cn) * (e.b - e.a) / e.d; cn += e.d; co = e.b; }}
     else {{ if (tn < cn + e.d) return e.vs + O + (tn - cn); cn += e.d; }}
   }}
   return co + (tn - cn);
@@ -61,6 +68,7 @@ export function o2n(x, side = 'start') {{
   let sh = 0;
   for (const e of EDL) {{
     if (e.type === 'cut') {{ if (x >= e.b - 1e-6) sh -= e.b - e.a; else if (x >= e.a - 1e-6) return e.a + sh; }}
+    else if (e.type === 'ramp') {{ if (x >= e.b - 1e-6) sh -= e.b - e.a - e.d; else if (x >= e.a - 1e-6) return e.a + sh + (x - e.a) * e.d / (e.b - e.a); }}
     else if (x > e.at + 1e-6 || (x > e.at - 1e-6 && side === 'start')) sh += e.d;
   }}
   return x + sh;
@@ -82,9 +90,12 @@ def splice_voice(E, old, ins_dir, out):
             s[:fade] *= np.linspace(0, 1, fade)[:, None]; s[-fade:] *= np.linspace(1, 0, fade)[:, None]
         return s
     for e in E['edits']:
-        p = e['a'] if e['type'] == 'cut' else e['at']
+        p = e['at'] if e['type'] == 'ins' else e['a']
         parts.append(seg(co, p)); co = p
         if e['type'] == 'cut': co = e['b']
+        elif e['type'] == 'ramp':
+            h = e['d'] / 2
+            parts.append(seg(e['a'], e['a'] + h)); parts.append(seg(e['b'] - h, e['b'])); co = e['b']
         else:
             c, csr = sf.read(os.path.join(ins_dir, e['clip']), always_2d=True)
             assert csr == sr, (csr, sr)
