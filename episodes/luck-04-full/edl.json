@@ -1,0 +1,7 @@
+{"O": 0.3, "old_dur": 85.7, "inserts_dir": "build/three/ep4r/inserts",
+ "edits": [
+  {"type": "ins", "at": 6.75, "shot": "A", "vs": 300, "clip": "A.wav", "lead": 0.15, "tail": 0.45, "text": "Most people are never hit even once. For him, it goes on for thirty-five years."},
+  {"type": "cut", "a": 6.75, "b": 11.20, "why": "scorecard: name/place setup before the first re-hook: Roy Sullivan. A park ranger in the Blue Ridge Mountains of Virginia. (name card moved onto 'He runs.')"},
+  {"type": "ins", "at": 40.25, "shot": "B", "vs": 320, "clip": "B.wav", "lead": 0.15, "tail": 0.45, "text": "But the strangest strike is still coming."},
+  {"type": "ins", "at": 58.55, "shot": "D", "vs": 340, "clip": "D.wav", "lead": 0.15, "tail": 0.45, "text": "Six strikes. Surely that's enough. It isn't."}
+ ]}
