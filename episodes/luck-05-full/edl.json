@@ -1,0 +1,6 @@
+{"O": 0.3, "old_dur": 95.7, "inserts_dir": "build/three/ep5r/inserts",
+ "edits": [
+  {"type": "cut", "a": 6.8, "b": 12.5, "why": "scorecard: name/place setup line before the story moves: Harrison Okene. A cook on a tugboat, off the coast of Nigeria. (name card moved onto 'He's in the bathroom', place kept in its subtitle)"},
+  {"type": "ins", "at": 45.9, "shot": "B", "vs": 320, "clip": "B.wav", "lead": 0.15, "tail": 0.45, "text": "And nobody up there knows he's alive."},
+  {"type": "ins", "at": 75.0, "shot": "D", "vs": 340, "clip": "D.wav", "lead": 0.15, "tail": 0.45, "text": "But just bringing him up could kill him."}
+ ]}

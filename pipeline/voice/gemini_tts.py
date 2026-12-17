@@ -38,7 +38,10 @@ def tts(text, voice, model, key, tries=6):
                 print(f"HTTP {e.code}, retry in {wait}s: {msg}", flush=True); time.sleep(wait); continue
             sys.exit(f"Gemini TTS failed: HTTP {e.code}: {msg}")
         except (KeyError, IndexError) as e:
-            sys.exit(f"Gemini TTS: no audio in response ({e})")
+            why = (data.get("candidates") or [{}])[0].get("finishReason") or data.get("promptFeedback")
+            if i < tries - 1:  # Gemini TTS sometimes answers with no audio (finishReason OTHER): just ask again
+                print(f"no audio ({e}, {why}), retry in 10s", flush=True); time.sleep(10); continue
+            sys.exit(f"Gemini TTS: no audio in response ({e}, {why})")
 
 
 def trim(w, pad=0.04):
