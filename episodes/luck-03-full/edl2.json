@@ -1,0 +1,43 @@
+{
+ "O": 0.3,
+ "old_dur": 84.6,
+ "inserts_dir": "build/three/ep3r/inserts",
+ "edits": [
+  {
+   "type": "cut",
+   "a": 6.15,
+   "b": 14.4,
+   "why": "v2 scorecard: no name/job line before the first re-hook: Violet Jessop. Born in Argentina, to Irish parents. She works as a stewardess on giant ocean liners. (name card moved onto the Olympic line)"
+  },
+  {
+   "type": "ins",
+   "at": 27.5,
+   "shot": "A",
+   "vs": 300,
+   "clip": "A.wav",
+   "lead": 0.05,
+   "tail": 0.45,
+   "text": "But that was the lucky ship."
+  },
+  {
+   "type": "ins",
+   "at": 49.6,
+   "shot": "B",
+   "vs": 320,
+   "clip": "B.wav",
+   "lead": 0.05,
+   "tail": 0.45,
+   "text": "But the sea isn't done with her."
+  },
+  {
+   "type": "ins",
+   "at": 61.7,
+   "shot": "D",
+   "vs": 340,
+   "clip": "D.wav",
+   "lead": 0.05,
+   "tail": 0.45,
+   "text": "And this time... even the lifeboat isn't safe."
+  }
+ ]
+}
