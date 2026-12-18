@@ -37,6 +37,7 @@ They pick their way along the ridge, in snow, in wind, with almost nothing to se
 Then Joe slips.
 He falls, and lands hard. And he feels something in his right leg give way.
 His leg is broken.
+The bone below his knee has been driven up into the joint.
 Think about where they are. High on a remote mountain, far from any help.
 Just the two of them.
 A climber who can't walk, up here, is in terrible trouble. And so is anyone who stays with him.
@@ -70,6 +71,7 @@ Below Simon, the slope ends at an ice cliff.
 Joe has gone over the edge.
 He's hanging in the air on the end of the rope, with nothing under his feet but darkness.
 He can't reach the ice. He can't climb up the rope, not with that leg.
+He tries anyway, with loops of cord tied to the rope. But his fingers are frozen. He drops one of the loops, and it's gone.
 In the storm, the two of them can't hear each other.
 Up above, Simon has no idea what has happened. All he knows is that the full weight of his friend is hanging on him.
 And his snow seat is starting to crumble.
@@ -148,19 +150,24 @@ He shouts.
 In the tent, they hear a voice in the dark.
 They go out into the night. And there, near the camp, they find him.
 Joe Simpson. Alive.
+He has lost about a third of his body weight.
 He made it back the night before they planned to leave.
 A few more hours, and the camp would have been empty.
 The friend Simon thought he had lost is alive.
+And even now, it isn't over. He rides a mule for two days, then the back of a truck, before he finally reaches a hospital.
 
 # 8. AFTER (resolution + question)
 Joe needed six operations on his leg.
+The doctors told him he would never climb again.
 And then... he climbed again. He went back to the mountains.
 And he wrote a book about what happened, which became a famous film.
+The book won a top prize for mountain writing. The film won a BAFTA for the best British film of the year.
 Back home, some people blamed Simon for cutting the rope.
 But there was one person who always defended him.
 Joe.
 He said Simon did exactly the right thing. If he hadn't cut the rope, they would both have died.
 And by cutting it, Simon gave both of them a chance.
+In 2002, seventeen years later, Joe and Simon went back to Siula Grande together, for the film. For Joe, going back was hard.
 Two friends. One rope. And a choice no one should ever have to make.
 So, what would you have done? Hold on... or cut the rope?
 Tell me in the comments.
