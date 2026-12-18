@@ -37,7 +37,7 @@ function cloudSea(g, y, R, n = 220, spread = 4800, c = '#f4f6fa') {
 }
 // the Huayhuash skyline: a ring of sharp fluted peaks (the range around every set), centre c, radius rad
 function range(g, R, cx, cz, rad, base, seed, fog = 0.92, n = 9, hk = 1) {
-  for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + R() * 0.4, r = rad * (0.85 + R() * 0.4); peak(g, cx + Math.cos(a) * r, base, cz + Math.sin(a) * r, 260 + R() * 260, (520 + R() * 520) * hk, seed + i, fog, R() * 6, 1); }
+  for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + R() * 0.4, r = rad * (0.85 + R() * 0.4); peak(g, cx + Math.cos(a) * r, base, cz + Math.sin(a) * r, 260 + R() * 260, (520 + R() * 520) * hk, seed + i, fog, R() * 6, 1, false); }
 }
 
 // Siula Grande seen from the valley: a steep fluted pyramid (the west face toward the camp, +z), a long north ridge
