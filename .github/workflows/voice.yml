@@ -22,7 +22,8 @@ jobs:
           pip install -q numpy soundfile scipy faster-whisper
           V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Fenrir'))")
           STYLE=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice_style',''))")
-          python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
+          MODE=$(python -c "import json;print('--chunks' if json.load(open('$EP/shots.json')).get('tts_mode')=='chunks' else '')")
+          python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE" $MODE
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
       - name: Draft release (artifact blobs are not reachable from the Claude container)
         env: { GH_TOKEN: "${{ github.token }}" }

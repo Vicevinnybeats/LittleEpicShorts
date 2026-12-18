@@ -57,14 +57,27 @@ def main():
     ap.add_argument("--style", default=STYLE)
     ap.add_argument("--gap", type=float, default=0.38); ap.add_argument("--line-gap", type=float, default=0.65)
     ap.add_argument("--per-line", action="store_true")
+    ap.add_argument("--chunks", action="store_true", help="one request per blank-line-separated block (long-form chapters)")
     a = ap.parse_args()
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
         sys.exit("GEMINI_API_KEY is not set (add it as a GitHub Actions secret)")
     os.makedirs(a.out, exist_ok=True)
-    lines = [l.strip() for l in open(a.script, encoding="utf-8").read().splitlines() if l.strip()]
+    raw = open(a.script, encoding="utf-8").read()
+    lines = [l.strip() for l in raw.splitlines() if l.strip()]
     t0 = time.time()
-    if a.per_line:
+    if a.chunks:  # long-form: each chapter is one request, so the voice stays even and no request is too long
+        blocks = [[l.strip() for l in b.splitlines() if l.strip()] for b in raw.split("\n\n")]
+        blocks = [b for b in blocks if b]
+        parts = []
+        for i, b in enumerate(blocks):
+            if parts:
+                parts.append(np.zeros(int(a.line_gap * SR), np.float32))
+            parts.append(trim(tts(f"{a.style}\n\n" + "\n".join(b), a.voice, a.model, key)))
+            print(f"[chunk {i + 1}/{len(blocks)}] {len(parts[-1]) / SR:.1f}s  {b[0][:50]}", flush=True)
+            time.sleep(8)
+        wav = np.concatenate(parts)
+    elif a.per_line:
         parts = []
         for i, l in enumerate(lines):
             if parts:
