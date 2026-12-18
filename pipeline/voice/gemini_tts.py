@@ -73,7 +73,9 @@ def main():
         for i, b in enumerate(blocks):
             if parts:
                 parts.append(np.zeros(int(a.line_gap * SR), np.float32))
-            parts.append(trim(tts(f"{a.style}\n\n" + "\n".join(b), a.voice, a.model, key)))
+            got = trim(tts(f"{a.style}\n\n" + "\n".join(b), a.voice, a.model, key))
+            sf.write(os.path.join(a.out, f"chunk_{i + 1:02d}.wav"), got, SR, subtype="PCM_16")  # kept even if a later chunk fails
+            parts.append(got)
             print(f"[chunk {i + 1}/{len(blocks)}] {len(parts[-1]) / SR:.1f}s  {b[0][:50]}", flush=True)
             time.sleep(8)
         wav = np.concatenate(parts)

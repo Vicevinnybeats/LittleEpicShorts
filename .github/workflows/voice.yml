@@ -26,7 +26,8 @@ jobs:
           python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE" $MODE
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
       - name: Draft release (artifact blobs are not reachable from the Claude container)
+        if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           T="voice-${{ github.event.inputs.episode }}-${{ github.run_number }}"
-          gh release create "$T" build/voice/voice.wav build/words.json --draft --prerelease --title "$T" --notes "voice only" --target "${{ github.sha }}"
+          gh release create "$T" $(ls build/voice/*.wav build/words.json 2>/dev/null) --draft --prerelease --title "$T" --notes "voice only" --target "${{ github.sha }}"
