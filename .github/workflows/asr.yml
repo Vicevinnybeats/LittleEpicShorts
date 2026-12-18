@@ -1,0 +1,31 @@
+name: asr
+# Transcribe the chunk wavs of a voice release (free, no TTS quota) so dropped or changed lines can be found.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "voice release tag", required: true }
+permissions: { contents: write }
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Transcribe chunks
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q faster-whisper
+          mkdir -p w && gh release download "${{ github.event.inputs.tag }}" -R "${{ github.repository }}" -p 'chunk_*.wav' -D w
+          python - <<'PY'
+          import glob, os
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small.en", device="cpu", compute_type="int8")
+          for f in sorted(glob.glob("w/chunk_*.wav")):
+              segs, _ = m.transcribe(f, beam_size=5, vad_filter=False)
+              out = f[:-4] + ".asr.txt"
+              with open(out, "w") as o:
+                  for s in segs: o.write(f"[{s.start:7.1f}] {s.text.strip()}\n")
+              print(out, os.path.getsize(out))
+          PY
+          gh release upload "${{ github.event.inputs.tag }}" -R "${{ github.repository }}" w/*.asr.txt --clobber
