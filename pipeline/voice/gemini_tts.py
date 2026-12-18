@@ -33,6 +33,8 @@ def tts(text, voice, model, key, tries=6):
             return np.frombuffer(base64.b64decode(b64), dtype="<i2").astype(np.float32) / 32768.0
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:300]
+            if e.code == 429 and "PerDay" in msg:  # daily free quota is gone: stop now so finished chunks still get released
+                sys.exit(f"Gemini TTS: daily quota used up (resets at midnight Pacific): {msg}")
             if e.code in (429, 500, 503) and i < tries - 1:
                 wait = 20 * (i + 1)
                 print(f"HTTP {e.code}, retry in {wait}s: {msg}", flush=True); time.sleep(wait); continue
@@ -73,8 +75,15 @@ def main():
         for i, b in enumerate(blocks):
             if parts:
                 parts.append(np.zeros(int(a.line_gap * SR), np.float32))
+            req = f"{a.style}\n\n" + "\n".join(b) + f"\n[voice={a.voice} model={a.model}]"
+            cw, ct = (os.path.join(a.out, f"chunk_{i + 1:02d}.{x}") for x in ("wav", "txt"))
+            if os.path.exists(cw) and os.path.exists(ct) and open(ct, encoding="utf-8").read() == req:
+                got, _ = sf.read(cw, dtype="float32"); parts.append(got)  # resumed: same text, voice and model
+                print(f"[chunk {i + 1}/{len(blocks)}] reused {len(got) / SR:.1f}s  {b[0][:50]}", flush=True)
+                continue
             got = trim(tts(f"{a.style}\n\n" + "\n".join(b), a.voice, a.model, key))
-            sf.write(os.path.join(a.out, f"chunk_{i + 1:02d}.wav"), got, SR, subtype="PCM_16")  # kept even if a later chunk fails
+            sf.write(cw, got, SR, subtype="PCM_16")  # kept even if a later chunk fails
+            open(ct, "w", encoding="utf-8").write(req)
             parts.append(got)
             print(f"[chunk {i + 1}/{len(blocks)}] {len(parts[-1]) / SR:.1f}s  {b[0][:50]}", flush=True)
             time.sleep(8)

@@ -4,17 +4,22 @@ on:
   workflow_dispatch:
     inputs:
       episode: { description: "episodes/<folder>", required: true }
+      resume: { description: "release tag of an earlier run: reuse its finished chunks", required: false, default: "" }
 env:
   EP: episodes/${{ github.event.inputs.episode }}
 permissions: { contents: write }
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - name: Reuse finished chunks
+        if: github.event.inputs.resume != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: mkdir -p build/voice && gh release download "${{ github.event.inputs.resume }}" -p 'chunk_*' -D build/voice && ls build/voice
       - name: Gemini voice + word timings
         env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
         run: |
@@ -30,4 +35,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           T="voice-${{ github.event.inputs.episode }}-${{ github.run_number }}"
-          gh release create "$T" $(ls build/voice/*.wav build/words.json 2>/dev/null) --draft --prerelease --title "$T" --notes "voice only" --target "${{ github.sha }}"
+          gh release create "$T" $(ls build/voice/*.wav build/voice/*.txt build/words.json 2>/dev/null) --draft --prerelease --title "$T" --notes "voice only" --target "${{ github.sha }}"
