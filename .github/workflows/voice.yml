@@ -5,6 +5,7 @@ on:
     inputs:
       episode: { description: "episodes/<folder>", required: true }
       resume: { description: "release tag of an earlier run: reuse its finished chunks", required: false, default: "" }
+      keep: { description: "chunk numbers from resume to keep as they are (e.g. 2,3)", required: false, default: "" }
 env:
   EP: episodes/${{ github.event.inputs.episode }}
 permissions: { contents: write }
@@ -28,7 +29,7 @@ jobs:
           V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Fenrir'))")
           STYLE=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice_style',''))")
           MODE=$(python -c "import json;print('--chunks' if json.load(open('$EP/shots.json')).get('tts_mode')=='chunks' else '')")
-          python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE" $MODE
+          python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE" $MODE --keep "${{ github.event.inputs.keep }}"
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
       - name: Draft release (artifact blobs are not reachable from the Claude container)
         if: always()

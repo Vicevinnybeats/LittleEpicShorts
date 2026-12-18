@@ -95,7 +95,19 @@ export async function init(canvasEl, words) {
   const crumbs = new THREE.Group(); const CR = []; for (let i = 0; i < 16; i++) { const m = tmesh(G.sphere(0.04 + (i % 4) * 0.02, 10, 8), '#f2f6fa', { outline: 0.5 }); crumbs.add(m); CR.push([m, (i * 0.37) % 1, ((i * 0.61) % 1) - 0.5]); }
   const boulder = tmesh(new THREE.DodecahedronGeometry(1), '#7a7068', { outline: 0.8 }); boulder.scale.set(0.95, 0.7, 0.85);
   const snowCave = new THREE.Group(); { put(snowCave, tmesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#e9eef6', { outline: 0.7 }), 0, 0, 0); const hole = tmesh(new THREE.SphereGeometry(1, 16, 10), '#141a2a', { outline: 0 }); hole.name = 'hole'; put(snowCave, hole, 0, 0.32, 0.93, -0.35, 0, 0); snowCave.scale.set(0.75, 0.6, 0.65); }
-  const PROPS = [ropeA, ropeB, coils, knot, knife, axeJ, axeS, crumbs, boulder, snowCave];
+  const cord = tmesh(new THREE.TorusGeometry(0.07, 0.012, 6, 16), '#e0702a', { outline: 0.4 });
+  const mule = new THREE.Group(); { const M = '#6e5646', D = '#3e3028', cap = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10);
+    const body = tmesh(cap(0.27, 0.72), M, { outline: 0.8 }); body.rotation.x = Math.PI / 2; body.position.set(0, 0.98, 0); mule.add(body);
+    const pad = tmesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), '#8a2e2a', { outline: 0.5 }); pad.position.set(0, 1.25, -0.05); mule.add(pad);
+    const back = new THREE.Object3D(); back.position.set(0, 1.29, -0.05); mule.add(back);
+    const neck = tmesh(cap(0.12, 0.36), M, { outline: 0.6 }); neck.position.set(0, 1.27, 0.55); neck.rotation.x = 0.75; mule.add(neck);
+    const head = new THREE.Group(); head.position.set(0, 1.48, 0.72); mule.add(head);
+    const hm = tmesh(cap(0.1, 0.3), M, { outline: 0.6 }); hm.rotation.x = 1.95; hm.position.set(0, -0.05, 0.12); head.add(hm);
+    [-1, 1].forEach((sd) => { const e = tmesh(cap(0.035, 0.2), M, { outline: 0.4 }); e.position.set(sd * 0.07, 0.14, -0.02); e.rotation.z = -sd * 0.35; head.add(e); });
+    const tail = tmesh(cap(0.03, 0.4), D, { outline: 0.3 }); tail.position.set(0, 0.88, -0.62); tail.rotation.x = -0.3; mule.add(tail);
+    const legs = []; [[0.15, 0.42], [-0.15, 0.42], [0.15, -0.42], [-0.15, -0.42]].forEach(([x, z]) => { const g = new THREE.Group(); g.position.set(x, 0.85, z); const l = tmesh(cap(0.055, 0.62), M, { outline: 0.5 }); l.position.y = -0.42; g.add(l); const h = tmesh(cap(0.06, 0.02), D, { outline: 0.4 }); h.position.y = -0.8; g.add(h); mule.add(g); legs.push(g); });
+    mule.userData = { legs, head, back }; }
+  const PROPS = [ropeA, ropeB, coils, knot, knife, axeJ, axeS, crumbs, boulder, snowCave, cord, mule];
   PROPS.forEach((p) => ctx.scene.add(p));
 
   // ---------- people ----------
@@ -292,6 +304,8 @@ export async function init(canvasEl, words) {
   }, () => camAt(V(-5.0, SU.h(-3, 18) + 2.6, 17.0), V(-1.5, SU.h(-1.5, 20) + 0.5, 20.0), 30, 6, V(-1.5, SU.h(-1.5, 20), 20.5), { shake: 0.005 }), { preset: 'followFall' });
   sh('His leg is broken.', 'top', 'storm', (tv) => { TU.rise(0.8); blow(tv, 0.6, V(1, -0.1, 0.2)); sitSnow(joe, -1.8, 21, 2.6, tv, gSU, { ...TENSE, worry: 1, brow: 1, mouth: 'flat', eyeOpen: 0.3 }); },
     () => camFace(joe, 0.8, 0.25, 0.05, 50, 2.4, 0, { shake: 0.003 }), { preset: 'pushFace' });
+  sh('The bone below his knee', 'top', 'storm', (tv, u) => { TU.rise(0.8); blow(tv, 0.6, V(1, -0.1, 0.2)); sitSnow(joe, -1.8, 21, 2.6, tv, gSU, { ...TENSE, worry: 1, brow: 1, mouth: 'flat', eyeOpen: 0.25 + 0.2 * Math.sin(tv * 2.3), lookY: -0.5, pant: 1 }); const r = rightOf(joe), kn = waist(joe).addScaledVector(fwdOf(joe), 0.42).addScaledVector(r, 0.1).add(V(0, -0.12, 0)), rock = 0.02 * Math.sin(tv * 2.6); hands(joe, kn.clone().addScaledVector(r, 0.07).add(V(0, 0.09 + rock, 0)), kn.clone().addScaledVector(r, -0.07).add(V(0, 0.11 - rock, 0)), { fixed: false, hR: 'open', hL: 'open' }); K.kn = kn; },
+    () => camAt(K.kn.clone().addScaledVector(rightOf(joe), 1.7).addScaledVector(fwdOf(joe), 1.1).add(V(0, 0.15, 0)), K.kn.clone().lerp(joe.point('face'), 0.5), 30, 3.5, K.kn, { shake: 0.003 }), { preset: 'drift', push: 0.06 });
   sh('Think about where they are.', 'top', 'gather', (tv) => { TU.rise(0.6); sitSnow(joe, -1.8, 21, 2.6, tv, gSU, { ...TENSE, worry: 0.9 }); kneel(simon, -0.85, 19.85, -0.7, tv, 3, { ...TENSE, worry: 0.8 }); simon.root.position.y = SU.h(-0.85, 19.85) - 0.25; simon.root.updateMatrixWorld(true); },
     () => camAt(V(-40, 18, 60), V(-1.5, -4, 21), 24, 22, V(-1.5, 0, 21)), { preset: 'pullReveal' });
   sh('Just the two of them.', 'top', 'gather', (tv) => { TU.rise(0.6); sitSnow(joe, -1.8, 21, 2.6, tv, gSU, { ...TENSE, worry: 0.9, lookX: -0.3 }); ctx.GROUND = gSU; kneel(simon, -0.85, 19.85, -0.7, tv, 3, { ...TENSE, worry: 0.8, yaw: 0.2 * Math.sin(tv * 0.8) }); hands(simon, joe.point('chest').add(V(-0.12, 0.08 + 0.04 * Math.sin(tv * 2.4), -0.05)), null, { fixed: false, hR: 'open' }); K.m = lv(joe.point('chest'), simon.point('chest'), 0.5); },
@@ -359,6 +373,10 @@ export async function init(canvasEl, words) {
     () => camAt(DS.HANG.clone().add(V(2.5, 0.2, 5.5)), DS.HANG.clone().add(V(0, 0.6, 0)), 30, 8, DS.HANG, { shake: 0.002 }), { preset: 'orbitHero' });
   sh("He can't reach the ice.", 'desc', 'night', (tv, u) => { knifeScene(tv, 0.1, {}, { worry: 1 }); const w = waist(joe); joe.set({ handL: 'open' }); joe.reach('L', w.clone().add(V(0.1, 0.35, -0.55 - 0.1 * Math.sin(tv * 3))), { fixed: true, quiet: true }); },
     () => camAt(DS.HANG.clone().add(V(2.2, 0.6, 1.2)), DS.HANG.clone().add(V(0, 0.4, -0.6)), 35, 3, DS.HANG), { preset: 'drift', push: 0.1 });
+  sh('He tries anyway, with loops of cord', 'desc', 'night', (tv, u) => { knifeScene(tv, 0.1, {}, { worry: 1, brow: 0.9, lookY: 0.7, pant: 1.2 }); const hd = joe.point('head'), cy = 0.5 + 0.5 * Math.sin(tv * 2.4); joe.set({ handR: 'fist', handL: 'fist' }); hands(joe, hd.clone().add(V(0.04, 0.22 + 0.16 * cy, 0.06)), hd.clone().add(V(-0.04, 0.22 + 0.16 * (1 - cy), 0.06)), { fixed: false, hR: 'fist', hL: 'fist' }); K.h = hd; },
+    () => camFace(joe, 1.5, 0.6, -0.35, 35, 3, 0.25, { shake: 0.002 }), { preset: 'drift', push: 0.08 });
+  sh('He drops one of the loops', 'desc', 'night', (tv, u) => { knifeScene(tv, 0.1, {}, { worry: 1, brow: 1, mouth: 'o', mouthOpen: 0.3 * ease(u), lookY: -0.8 }); const hd = joe.point('head'); hands(joe, hd.clone().add(V(0.04, 0.3, 0.06)), hd.clone().add(V(-0.1, -0.25 + 0.15 * (1 - ease(u * 3)), 0.28)), { fixed: false, hR: 'fist', hL: 'open' }); const hL = joe.point('handL'), k = Math.max(0, u - 0.25) / 0.75; cord.visible = true; cord.position.copy(hL).add(V(0.1 * k, -4.5 * k * k, 0.15 * k)); cord.rotation.set(tv * 3, tv * 2, 0); K.h = hd; },
+    () => camFace(joe, 1.7, 0.9, -0.5, 30, 4, -0.45, { shake: 0.002 }), { preset: 'drift', push: 0.05 });
   sh('In the storm, the two of them', 'desc', 'storm', (tv) => knifeScene(tv, 0.1, {}, { ...SHOCK, mouth: 'open', mouthOpen: 0.8, lookY: 0.9 }),
     () => camAt(K.jf.clone().add(V(1.8, -1.4, 2.6)), K.jf.clone().add(V(0, -0.3, 0)), 30, 4, K.jf, { shake: 0.004 }), { preset: 'groundLookUp' });
   sh('Up above, Simon has no idea', 'desc', 'storm', (tv, u) => knifeScene(tv, 0.12 + 0.03 * u, { lookY: -0.3 }),
@@ -529,20 +547,31 @@ export async function init(canvasEl, words) {
   const found = (tv, sj = {}, ss = {}) => { BU.lit(1); sitSnow(joe, 5.4, 10.9, -2.4, tv, gBC, { ...JOY, mouthOpen: 0.25, eyeOpen: 0.6, worry: 0.6, lookY: 0.2, ...sj }); ctx.GROUND = gBC; kneel(simon, 4.75, 10.35, 0.75, tv, 3, { ...JOY, mouthOpen: 0.45, worry: 0.7, ...ss }); hands(simon, joe.point('chest').add(V(-0.12, 0.14, -0.06)), joe.point('chest').add(V(0.1, 0.16, 0.06)), { fixed: false, hR: 'open', hL: 'open' }); standG(rich, 4.0, 11.4, 1.0, tv, 4, gBC, { ...JOY, mouthOpen: 0.4 }); K.m = lv(face(joe), face(simon), 0.5); };
   sh('Joe Simpson. Alive.', 'camp', 'campNight', (tv) => found(tv),
     () => camFace(joe, 1.3, 1.2, 0.1, 40, 2.8), { preset: 'pushFace' });
+  sh('He has lost about a third of his body weight.', 'camp', 'campNight', (tv) => found(tv, { ...TENSE, worry: 0.9, eyeOpen: 0.45, mouthOpen: 0, pant: 1 }, { worry: 1, mouth: 'flat', mouthOpen: 0 }),
+    () => camFace(joe, 1.1, 0.9, -0.05, 42, 2.6, 0.03), { preset: 'drift', push: 0.06 });
   sh('He made it back the night before', 'camp', 'campNight', (tv) => found(tv),
     () => camAt(K.m.clone().add(V(-4, 2.4, -6)), K.m, 26, 10, K.m), { preset: 'pullReveal' });
   sh('A few more hours', 'camp', 'dawn', (tv, u) => { BU.lit(0); ctx.GROUND = gBC; },
     () => camAt(V(4, 2.4, 9), V(0, 0.4, 0), 28, 10, V(0, 0.5, 0)), { preset: 'drift', push: 0.08 });
   sh('The friend Simon thought he had lost is alive.', 'camp', 'campNight', (tv) => found(tv, { ...JOY, mouthOpen: 0.3 }, { ...JOY, mouthOpen: 0.5, eyeOpen: 0.7 }),
     () => camAt(K.m.clone().add(V(1.2, 0.2, -1.4)), K.m, 40, 2.8, K.m), { preset: 'orbitHero' });
+  sh("And even now, it isn't over.", 'camp', 'dawn', (tv, u) => { BU.lit(0); ctx.GROUND = gBC; const A = V(1.5, 0, 3), B = V(5.5, 0, 15), m = A.clone().lerp(B, 0.05 + 0.45 * u), d = B.clone().sub(A).normalize(), ry = Math.atan2(d.x, d.z), st = tv * 4.2; mule.visible = true; mule.position.set(m.x, gBC(m.x, m.z) + 0.03 * Math.abs(Math.sin(st)), m.z); mule.rotation.set(0, ry, 0); mule.userData.legs.forEach((g, i) => { g.rotation.x = 0.38 * Math.sin(st + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)); }); mule.userData.head.rotation.x = 0.06 * Math.sin(st * 2); mule.updateMatrixWorld(true); const back = mule.userData.back.getWorldPosition(V(0, 0, 0)); ctx.seatAt(joe, back.x, back.z, ry, back.y, tv, 2, { ...TENSE, worry: 0.7, lookY: -0.2, hunch: 0.35, pant: 0.6 }); joe.legs.forEach((g, i) => { g.hip.rotation.x = -0.75; g.hip.rotation.z = (i ? 1 : -1) * 0.42; g.knee.rotation.x = 0.7; }); joe.root.updateMatrixWorld(true); const nk = mule.userData.head.getWorldPosition(V(0, 0, 0)); hands(joe, nk.clone().lerp(back, 0.55).add(V(0.08, 0.1, 0)), nk.clone().lerp(back, 0.55).add(V(-0.08, 0.1, 0)), { fixed: false }); const lead = m.clone().addScaledVector(d, 1.7).add(V(0.5, 0, 0)); walkG(rich, lead.clone().addScaledVector(d, -0.3), lead, 0.5 + 0.5 * u, gBC, 4, { ...CALM, worry: 0.4 }); K.m = back; },
+    () => camAt(K.m.clone().add(V(4.2, 0.4, 1.6)), K.m.clone().add(V(0, -0.35, 0.6)), 30, 8, K.m), { preset: 'slideFaces', slide: 0.25 });
 
   // ===== 8. AFTER ===============================================================================================
   sh('Joe needed six operations on his leg.', 'hosp', 'hosp', (tv) => { ctx.GROUND = () => 0; place(joeH, 0, 0, 0.88, 0); joeH.set({ blink: blinkAt(tv, 2), ...CALM, worry: 0.3 }); joeH.root.rotation.set(-Math.PI / 2 + 0.3, 0, 0); joeH.root.position.y = 0.82; joeH.root.updateMatrixWorld(true); HU.blanket.position.set(0, 0.86, 0.45); HU.blanket.scale.set(1.02, 1.6, 0.85); const c = joeH.point('chest'); hands(joeH, c.clone().add(V(-0.2, 0.03, 0.28)), c.clone().add(V(0.2, 0.03, 0.28)), { hR: 'open', hL: 'open' }); K.f = face(joeH); },
     () => camAt(K.f.clone().add(V(1.2, 0.5, 1.6)), K.f.clone().add(V(0, -0.1, 0.4)), 32, 4, K.f), { preset: 'slideFaces' });
+  sh('The doctors told him he would never climb again.', 'hosp', 'hosp', (tv, u) => { ctx.GROUND = () => 0; place(joeH, 0, 0, 0.88, 0); joeH.set({ blink: blinkAt(tv, 2), ...TENSE, worry: 0.8, brow: 0.6, lookY: -0.4 - 0.2 * ease(u), lookX: 0.3 }); joeH.root.rotation.set(-Math.PI / 2 + 0.38, 0, 0); joeH.root.position.y = 0.82; joeH.root.updateMatrixWorld(true); HU.blanket.position.set(0, 0.86, 0.45); HU.blanket.scale.set(1.02, 1.6, 0.85); const c = joeH.point('chest'); hands(joeH, c.clone().add(V(-0.2, 0.03, 0.28)), c.clone().add(V(0.2, 0.03, 0.28)), { hR: 'relax', hL: 'relax' }); K.f = face(joeH); },
+    () => camAt(K.f.clone().add(V(0.9, 0.35, 1.0)), K.f.clone().add(V(0, -0.08, 0.1)), 38, 2.6, K.f), { preset: 'pushFace' });
   sh('And then... he climbed again.', 'wall', 'face', (tv, u) => { onFace(joe, -0.4, -1.5 - 0.3 * u, tv, 2, { ...JOY, mouthOpen: 0.2, lookY: 0.6 }, (u * 2) % 1, [0, 1]); },
     () => { const c = joe.point('chest'); return camAt(c.clone().add(V(2.0, -0.3, -0.1)), c.clone().add(V(-0.2, 0.3, -0.3)), 30, 3.5, c); }, { preset: 'drift', push: 0.08 });
   sh('And he wrote a book', 'study', 'study', (tv) => { ctx.GROUND = () => 0; ctx.seatAt(joeS, ST.CHAIR.x, ST.CHAIR.z, Math.PI, 0.49, tv, 2, { ...CALM, lookY: -0.4 }); const k = Math.sin(tv * 9), k2 = Math.sin(tv * 11 + 1); const tw = SU2.tw.position; hands(joeS, V(tw.x - 0.08, tw.y + 0.14 + 0.02 * Math.max(0, k), tw.z + 0.1), V(tw.x + 0.08, tw.y + 0.14 + 0.02 * Math.max(0, k2), tw.z + 0.1), { hR: 'open', hL: 'open' }); K.f = face(joeS); },
     () => camAt(V(1.3, 1.3, 1.6), V(0, 0.95, 0.2), 32, 4, V(0, 1, 0.3)), { preset: 'slideFaces' });
+  const proud = (tv, s = {}) => { ctx.GROUND = () => 0; ctx.seatAt(joeS, ST.CHAIR.x, ST.CHAIR.z, Math.PI, 0.49, tv, 2, { ...JOY, mouthOpen: 0.15, lookY: 0.1, ...s }); const tw = SU2.tw.position; hands(joeS, V(tw.x - 0.16, tw.y + 0.05, tw.z + 0.16), V(tw.x + 0.16, tw.y + 0.05, tw.z + 0.16), { hR: 'relax', hL: 'relax' }); K.f = face(joeS); };
+  sh('The book won a top prize', 'study', 'study', (tv) => proud(tv),
+    () => camAt(K.f.clone().add(V(0.4, 0.05, -1.3)), K.f.clone().add(V(0, -0.1, 0)), 40, 2.6, K.f), { preset: 'pushFace' });
+  sh('The film won a BAFTA', 'study', 'study', (tv) => proud(tv, { mouthOpen: 0.35, lookX: -0.3 }),
+    () => camAt(K.f.clone().add(V(1.0, 0.35, -1.5)), K.f.clone().add(V(0, -0.2, 0)), 32, 4, K.f), { preset: 'drift', push: 0.06 });
   sh('Back home, some people blamed Simon', 'camp', 'campDusk', (tv, u) => { ctx.GROUND = gBC; const R0 = BC.ROCK; ctx.seatAt(simon, R0.x, R0.z + 0.05, 0.9, BC.h(R0.x, R0.z) + 0.38, tv, 3, { ...TENSE, worry: 0.9, brow: 0.7, lookY: -0.5, hunch: 0.3 + 0.25 * ease(u), pitch: -0.5 * ease(u), yaw: 0.3 * Math.sin(tv * 0.7) }); const c = simon.point('chest'); hands(simon, c.clone().addScaledVector(fwdOf(simon), 0.25).add(V(0.08, -0.2, 0)), c.clone().addScaledVector(fwdOf(simon), 0.25).add(V(-0.08, -0.22, 0))); },
     () => camAt(V(BC.ROCK.x + 5, 1.6, BC.ROCK.z + 4), V(BC.ROCK.x, 0.9, BC.ROCK.z), 30, 6, V(BC.ROCK.x, 0.9, BC.ROCK.z)), { preset: 'pullReveal' });
   sh('But there was one person who always defended him.', 'camp', 'campDusk', (tv, u) => { ctx.GROUND = gBC; const R0 = BC.ROCK; ctx.seatAt(simon, R0.x, R0.z + 0.05, 0.9, BC.h(R0.x, R0.z) + 0.38, tv, 3, { ...CALM, worry: 0.6, lookY: lerp(-0.5, 0.2, ease(u)), lookX: 0.3 }); },
@@ -553,6 +582,10 @@ export async function init(canvasEl, words) {
     () => camAt(K.m.clone().add(V(0.4, 0.2, 3.4)), K.m.clone().add(V(0, 0.25, 0)), 32, 5, K.m), { preset: 'slideFaces' });
   sh('And by cutting it, Simon gave both of them a chance.', 'top', 'sunset', (tv) => { standG(joe, -0.35, 0.4, 0.1, tv, 2, gSU, { ...JOY, mouthOpen: 0.2 }); standG(simon, 0.45, 0.4, -0.1, tv, 3, gSU, { ...JOY, mouthOpen: 0.15 }); hands(joe, simon.point('chest').add(V(-0.12, 0.2, -0.05)), null, { fixed: false, hR: 'open' }); K.m = lv(face(joe), face(simon), 0.5); },
     () => camAt(K.m.clone().add(V(-0.5, -0.1, 1.8)), K.m, 45, 3, K.m), { preset: 'pushFace' });
+  sh('In 2002, seventeen years later', 'camp', 'dawn', (tv, u) => { BU.lit(0); standG(joe, 1.0, 3.2, Math.PI, tv, 2, gBC, { ...CALM, lookY: 0.5 }); standG(simon, 1.85, 3.35, Math.PI - 0.1, tv, 3, gBC, { ...CALM, lookY: 0.5 }); K.m = lv(joe.point('head'), simon.point('head'), 0.5); },
+    () => camAt(K.m.clone().add(V(0.6, 0.15, 3.2)), K.m.clone().add(V(-0.2, 0.9, -8)), 30, 8, K.m), { preset: 'drift', push: 0.06 });
+  sh('For Joe, going back was hard.', 'camp', 'dawn', (tv, u) => { BU.lit(0); standG(joe, 1.0, 3.2, Math.PI + 0.25 * ease(u), tv, 2, gBC, { ...TENSE, worry: 0.8, brow: 0.6, lookY: 0.3 - 0.5 * ease(u), mouth: 'flat' }); standG(simon, 1.85, 3.35, Math.PI - 0.1, tv, 3, gBC, { ...CALM, lookY: 0.5 }); K.m = joe.point('face'); },
+    () => camFace(joe, 1.4, 0.35, -0.15, 40, 2.6, 0.04), { preset: 'drift', push: 0.06 });
   sh('Two friends. One rope.', 'top', 'sunset', (tv) => { standG(joe, -0.35, 0.4, 0.1, tv, 2, gSU, { ...CALM }); standG(simon, 0.45, 0.4, -0.1, tv, 3, gSU, { ...CALM }); setRope(ropeA, ropeOn(waist(joe), waist(simon), gSU, 10)); K.m = lv(joe.point('chest'), simon.point('chest'), 0.5); },
     () => camAt(K.m.clone().add(V(-6, 0.4, 12)), K.m.clone().add(V(0, 0.6, 0)), 30, 12, K.m), { preset: 'craneUp' });
   sh('So, what would you have done?', 'desc', 'storm', (tv) => { inSeat(tv, { worry: 1, brow: 0.9, lookY: -0.3 }, 0.3, 0.2); hang(tv); ropeHang(); blow(tv, 1); knifeIn(simon, 1); },
@@ -587,6 +620,12 @@ export async function init(canvasEl, words) {
     C('Almost no water.', 'ALMOST NO WATER', 0, 1.8),
     C('Nearly four days after the rope was cut.', 'NEARLY 4 DAYS', 0, 2.2),
     C('Joe needed six operations on his leg.', '6 OPERATIONS', 0.3, 2.2),
+    C('He has lost about a third of his body weight.', 'A THIRD OF HIS BODY WEIGHT', 0.35, 2.4),
+    C('He rides a mule for two days', '2 DAYS BY MULE', 0.1, 2.2),
+    C('The doctors told him he would never climb again.', 'NEVER CLIMB AGAIN', 0.45, 2.0),
+    C('The book won a top prize', 'BOARDMAN TASKER PRIZE', 0.3, 2.4),
+    C('The film won a BAFTA', 'BAFTA · BEST BRITISH FILM', 0.25, 2.6),
+    C('In 2002, seventeen years later', '2002', 0, 2.0),
     C('So, what would you have done?', 'HOLD ON... OR CUT THE ROPE?', 0.5, 3.2),
   ];
   const LOWER = [
@@ -599,7 +638,7 @@ export async function init(canvasEl, words) {
   return ctx.finish({
     SETS, PROPS, LIGHTS, CARDS, LOWER,
     reset: (shot) => {
-      K.snow = null; K.legs = []; watch.visible = false; GU.snowed(0); TU.rise(0); BU.lit(0); BU.fire(0, 0); BU.cloth.visible = true; CU.light(0); MU.camp(0);
+      K.snow = null; K.legs = []; watch.visible = false; cord.visible = false; mule.visible = false; GU.snowed(0); TU.rise(0); BU.lit(0); BU.fire(0, 0); BU.cloth.visible = true; CU.light(0); MU.camp(0);
       WU.axes.forEach((a) => { a.visible = false; });
       const mtn = MOUNTAIN_SETS.includes(shot.set);
       HELM.joe.visible = mtn; HELM.simon.visible = mtn; [...GLOVES.joe, ...GLOVES.simon].forEach((g) => { g.visible = mtn; });

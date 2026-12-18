@@ -59,6 +59,7 @@ def main():
     ap.add_argument("--style", default=STYLE)
     ap.add_argument("--gap", type=float, default=0.38); ap.add_argument("--line-gap", type=float, default=0.65)
     ap.add_argument("--per-line", action="store_true")
+    ap.add_argument("--keep", default="", help="chunk numbers to reuse as they are even if the request changed, e.g. 2,3")
     ap.add_argument("--chunks", action="store_true", help="one request per blank-line-separated block (long-form chapters)")
     a = ap.parse_args()
     key = os.environ.get("GEMINI_API_KEY", "")
@@ -77,7 +78,8 @@ def main():
                 parts.append(np.zeros(int(a.line_gap * SR), np.float32))
             req = f"{a.style}\n\n" + "\n".join(b) + f"\n[voice={a.voice} model={a.model}]"
             cw, ct = (os.path.join(a.out, f"chunk_{i + 1:02d}.{x}") for x in ("wav", "txt"))
-            if os.path.exists(cw) and os.path.exists(ct) and open(ct, encoding="utf-8").read() == req:
+            keep = {int(k) for k in a.keep.split(',') if k.strip()}
+            if os.path.exists(cw) and ((i + 1) in keep or (os.path.exists(ct) and open(ct, encoding="utf-8").read() == req)):
                 got, _ = sf.read(cw, dtype="float32"); parts.append(got)  # resumed: same text, voice and model
                 print(f"[chunk {i + 1}/{len(blocks)}] reused {len(got) / SR:.1f}s  {b[0][:50]}", flush=True)
                 continue
