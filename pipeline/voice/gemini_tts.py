@@ -32,8 +32,8 @@ def tts(text, voice, model, key, tries=6):
             b64 = data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
             return np.frombuffer(base64.b64decode(b64), dtype="<i2").astype(np.float32) / 32768.0
         except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "replace")[:300]
-            if e.code == 429 and "PerDay" in msg:  # daily free quota is gone: stop now so finished chunks still get released
+            full = e.read().decode("utf-8", "replace"); msg = full[:300]
+            if e.code == 429 and "PerDay" in full:  # daily free quota is gone: stop now so finished chunks still get released
                 sys.exit(f"Gemini TTS: daily quota used up (resets at midnight Pacific): {msg}")
             if e.code in (429, 500, 503) and i < tries - 1:
                 wait = 20 * (i + 1)
