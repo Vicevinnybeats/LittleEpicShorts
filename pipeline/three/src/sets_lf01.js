@@ -263,7 +263,10 @@ export function makeGlacier() {
   const far = new THREE.Group(); g.add(far);
   makeSiula(far, 0, -40, -1100, 0.9, 0.7);
   range(far, R, 0, 0, 2000, -80, 1030, 0.9, 10, 0.9);
-  g.userData = { track };
+  // Simon's boot prints down the glacier (Joe follows them until fresh snow fills them): snowed(k) 0 = sharp, 1 = gone
+  const fp = []; for (let i = 0; i < 170; i++) { const z = -50 + i * 0.62, sd = i % 2 ? 1 : -1, x = 0.5 * Math.sin(z * 0.08) + 0.75 + sd * 0.11; fp.push(M4(x, GL.h(x, z) + 0.002, z, 0.06, 0.01, 0.13, 0.05 * sd)); }
+  const prints = new THREE.Group(); prints.add(tinst(G.sphere(1, 10, 6), '#a8bad2', fp, null, { outline: 0, fog: 0.5 })); g.add(prints);
+  g.userData = { track, prints, snowed: (k) => { prints.position.y = -0.045 * k; prints.visible = k < 0.999; } };
   return g;
 }
 

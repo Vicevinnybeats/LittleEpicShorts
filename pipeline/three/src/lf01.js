@@ -93,7 +93,9 @@ export async function init(canvasEl, words) {
   const knife = new THREE.Group(); put(knife, tmesh(rbox(0.024, 0.11, 0.02, 0.008), '#5a3a24', { outline: 0.5 }), 0, 0, 0); const blade = put(knife, tmesh(G.box(0.006, 0.08, 0.018), '#c8ccd4', { outline: 0.4 }), 0, 0.09, 0.002);
   const axeJ = makeAxe(), axeS = makeAxe();
   const crumbs = new THREE.Group(); const CR = []; for (let i = 0; i < 16; i++) { const m = tmesh(G.sphere(0.04 + (i % 4) * 0.02, 10, 8), '#f2f6fa', { outline: 0.5 }); crumbs.add(m); CR.push([m, (i * 0.37) % 1, ((i * 0.61) % 1) - 0.5]); }
-  const PROPS = [ropeA, ropeB, coils, knot, knife, axeJ, axeS, crumbs];
+  const boulder = tmesh(new THREE.DodecahedronGeometry(1), '#7a7068', { outline: 0.8 }); boulder.scale.set(0.95, 0.7, 0.85);
+  const snowCave = new THREE.Group(); { put(snowCave, tmesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#e9eef6', { outline: 0.7 }), 0, 0, 0); const hole = tmesh(new THREE.SphereGeometry(1, 16, 10), '#141a2a', { outline: 0 }); hole.name = 'hole'; put(snowCave, hole, 0, 0.32, 0.93, -0.35, 0, 0); snowCave.scale.set(0.75, 0.6, 0.65); }
+  const PROPS = [ropeA, ropeB, coils, knot, knife, axeJ, axeS, crumbs, boulder, snowCave];
   PROPS.forEach((p) => ctx.scene.add(p));
 
   // ---------- people ----------
@@ -110,6 +112,8 @@ export async function init(canvasEl, words) {
   const findHand = (p, side) => { p.root.updateMatrixWorld(true); const w = p.point('hand' + side); let f = null; p.root.traverse((o) => { if (f || o === p.root) return; const v = new THREE.Vector3(); o.getWorldPosition(v); if (v.distanceTo(w) < 1e-5) f = o; }); return f; };
   const gloves = (p, c) => { const out = []; for (const side of ['R', 'L']) { const hnd = findHand(p, side); if (!hnd) continue; const m = new THREE.Group(); hnd.add(m); put(m, tmesh(rbox(0.1, 0.13, 0.075, 0.032), c, { outline: 0.6 }), 0, -0.055, 0.005); put(m, tmesh(G.cyl(0.056, 0.06, 0.07, 14), c, { outline: 0.5 }), 0, 0.02, 0); out.push(m); } return out; };
   const GLOVES = { joe: gloves(joe, '#2a2a30'), simon: gloves(simon, '#2a2a30') };
+  // Joe's watch (the 20-minute game on the moraine): a strap round the left cuff + a pale face on top of the wrist
+  const watch = new THREE.Group(); { const el = findHand(joe, 'L').parent; el.add(watch); watch.position.set(0, -0.185, 0); watch.scale.setScalar(1.5); put(watch, tmesh(G.torus(0.058, 0.011), '#1c1c22', { outline: 0.3 }), 0, 0, 0, Math.PI / 2, 0, 0); put(watch, tmesh(G.cyl(0.03, 0.03, 0.016, 18), '#e8e2d0', { outline: 0.6 }), 0, 0, 0.062, Math.PI / 2, 0, 0); put(watch, tmesh(G.box(0.004, 0.022, 0.004), '#1c1c22', { outline: 0 }), 0, 0.007, 0.071); watch.visible = false; }
   // big packs (the approach, the face, the summit)
   const packOn = (p, c) => { const k = new THREE.Group(); p.root.add(k); place(p, 0, 0, 0, 0); p.set({}); const cp = p.root.worldToLocal(p.point('chest')); k.position.set(0, cp.y - 0.15, cp.z - 0.3); put(k, tmesh(rbox(0.38, 0.62, 0.24, 0.07), c, { outline: 0.8 }), 0, 0, 0); put(k, tmesh(rbox(0.32, 0.12, 0.22, 0.04), '#2a2a30', { outline: 0.6 }), 0, 0.36, 0.0); put(k, tmesh(G.cyl(0.07, 0.07, 0.4, 12), '#e8e0cc', { outline: 0.5 }), 0, -0.34, 0.02, 0, 0, Math.PI / 2); return k; };
   const PACK = { joe: packOn(joe, '#3a4a6a'), simon: packOn(simon, '#5a3a3a') };
@@ -429,6 +433,10 @@ export async function init(canvasEl, words) {
     () => camAt(K.jm.clone().add(V(-1.4, 0.3, -1.6)), K.jm.clone().add(V(0, 0.1, -0.4)), 35, 3, K.jm), { preset: 'drift', push: 0.08 });
 
   // ===== 6. THE CRAWL ===========================================================================================
+  sh('That night, Simon digs a cave in the snow', 'desc', 'night', (tv, u) => { ctx.GROUND = gDS; kneel(simon, 0.2, -0.9, Math.PI, tv, 3, { ...TENSE, worry: 0.9, brow: 0.7, lookY: -0.3, pant: 1, hunch: 0.45 }); simon.root.updateMatrixWorld(true); const c = simon.point('chest'), f = fwdOf(simon), r = rightOf(simon), ph = tv * 4.2; const dig = (o, sd) => { const k = 0.5 + 0.5 * Math.sin(ph + o), h = c.clone().addScaledVector(f, 0.3 + 0.12 * k).addScaledVector(r, sd * 0.14); h.y = gDS(h.x, h.z) + 0.04 + 0.16 * (1 - k); return h; }; hands(simon, dig(0, 1), dig(Math.PI, -1), { fixed: false, hR: 'open', hL: 'open' }); { const cp = c.clone().addScaledVector(f, 1.25); cp.y = gDS(cp.x, cp.z) - 0.22; K.cave = cp; snowCave.visible = true; snowCave.position.copy(cp); snowCave.rotation.set(0, Math.atan2(-f.x, -f.z), 0); const hk = 0.3 + 0.25 * ease(u); snowCave.getObjectByName('hole').scale.set(hk, hk * 0.8, 0.12); } blow(tv, 1); K.m = simon.point('chest'); },
+    () => camAt(K.m.clone().addScaledVector(fwdOf(simon), -1.3).addScaledVector(rightOf(simon), 1.5).add(V(0, 0.5, 0)), K.m.clone().lerp(K.cave, 0.55), 28, 4, K.m, { shake: 0.003 }), { preset: 'drift', push: 0.06 });
+  sh('Frozen, exhausted, not knowing', 'desc', 'night', (tv, u) => { ctx.GROUND = () => 0; ctx.seatAt(simon, 0, -0.15, 0, SEAT_Y + 0.06, tv, 3, { ...TENSE, worry: 1, brow: 0.9, eyeOpen: 0.5, lookY: -0.4, hunch: 0.5, pant: 0.4, knee: 1.2 }); simon.root.rotation.x = -0.1; simon.root.updateMatrixWorld(true); const c = simon.point('chest'), f = fwdOf(simon), r = rightOf(simon); hands(simon, c.clone().addScaledVector(f, 0.14).addScaledVector(r, -0.13).add(V(0, -0.04, 0)), c.clone().addScaledVector(f, 0.14).addScaledVector(r, 0.13).add(V(0, -0.06, 0)), { fixed: false }); blow(tv, 1); },
+    () => camFace(simon, 1.6, 0.4, -0.3, 38, 2.6, 0.05, { shake: 0.002 }), { preset: 'drift', push: 0.05 });
   sh('Simon had climbed down alone.', 'desc', 'dawn', (tv, u) => { ctx.GROUND = (x, z) => DS.lipY - DS.DROP; const A = V(-14, 0, DS.LIP + 3), B = V(-6, 0, DS.LIP + 6); ctx.walkTo(simon, A, B, 0.2 + 0.6 * u, 6, { ...TENSE, worry: 0.9, brow: 0.7, lookY: -0.2 }); simon.set({ walkAmt: 0.55, hunch: 0.35 }); const w = waist(simon); setRope(ropeA, [w, w.clone().add(V(0.05, -0.4, -0.15)), w.clone().add(V(0.1, -0.75, -0.3))]); K.m = simon.root.position.clone(); },
     () => camAt(K.m.clone().add(V(-6, 3.5, 9)), K.m.clone().add(V(0, 1, 0)), 26, 10, K.m), { preset: 'slideFaces' });
   sh('On the way, he passed the crevasse.', 'desc', 'dawn', (tv, u) => { const gy = DS.lipY - DS.DROP, z = DS.BRIDGE.z - 2.6; walkG(simon, V(-0.3, 0, z - 0.25), V(1.6, 0, z + 0.2), u, () => gy, 1.7, { ...TENSE, worry: 1, brow: 0.8, lookY: -0.7, pant: 0.5 }); K.m = simon.point('chest'); },
@@ -443,9 +451,27 @@ export async function init(canvasEl, words) {
     () => camAt(K.jm.clone().add(V(0.8, 0.25, 2.2)), K.jf, 30, 3, K.jf), { preset: 'drift', push: 0.08 });
   sh('Across the glacier, on his hands', 'glac', 'glacier', (tv, u) => crawl(joe, V(0.3, 0, -30), V(0.6, 0, -22), u, tv, gGL),
     () => camAt(K.jm.clone().add(V(3.2, 0.5, 0.4)), K.jm.clone().add(V(0, 0.3, 0)), 28, 5, K.jm, { zm: null }), { preset: 'slideFaces', slide: 0.3, aim: 1 });
+  sh('The glacier is full of hidden crevasses.', 'glac', 'glacier', (tv, u) => crawl(joe, V(0.6, 0, -22), V(0.7, 0, -20), u, tv, gGL),
+    () => camAt(V(-11, GL.h(0, -30) + 9, -38), V(0.6, GL.h(0, -21), -17), 24, 16, K.jm), { preset: 'pullReveal' });
+  sh('So he follows the only guide he has', 'glac', 'glacier', (tv, u) => crawl(joe, V(0.75, 0, -19), V(0.8, 0, -16.5), u, tv, gGL, { lookY: 0.2 }),
+    () => camAt(K.jm.clone().add(V(0.9, 0.35, 3.2)), K.jm.clone().add(V(0.1, 0.1, 0.8)), 30, 4, K.jm), { preset: 'drift', push: 0.08 });
+  sh('Then fresh snow falls...', 'glac', (tv, u) => mixL('glacier', 'storm', ease(clamp01(u * 1.5))), (tv, u) => { GU.snowed(ease(clamp01(u * 1.3 - 0.1))); blow(tv, 0.4 + 0.8 * u, V(0.4, -0.5, 0.3)); crawl(joe, V(0.8, 0, -16.4), V(0.85, 0, -15.6), u, tv, gGL, { lookY: 0.8, worry: 1, brow: 0.8 }, 1.2, 0.5); },
+    () => camAt(K.jm.clone().add(V(-1.4, 2.2, -1.6)), K.jm.clone().add(V(0.3, 0, 2.4)), 28, 6, K.jm.clone().add(V(0, 0, 1.6))), { preset: 'craneDown' });
   sh('When the glacier ends, it gets worse.', 'mor', 'rocks', (tv, u) => crawl(joe, V(0, 0, -10), V(0.2, 0, -8), u, tv, gMO),
     () => camAt(V(14, MO.h(0, -20) + 10, -26), V(0, MO.h(0, 20), 30), 22, 20, K.jm), { preset: 'pullReveal' });
   const hop = (tv, x, z, u, s = {}) => { ctx.GROUND = gMO; const b = Math.abs(Math.sin(tv * Math.PI * 1.5)); stand(joe, x, z + u * 1.2, 0.05, tv, 2, { ...TENSE, worry: 1, brow: 0.7, knee: 0.45 * (1 - b), hunch: 0.25 + 0.1 * (1 - b), pant: 1, ...s }); joe.root.position.y += 0.2 * b - 0.05 * (1 - b); joe.root.updateMatrixWorld(true); const c = joe.point('chest'), f = fwdOf(joe), r = rightOf(joe); const tip = c.clone().addScaledVector(f, 0.35).addScaledVector(r, 0.38); tip.y = gMO(tip.x, tip.z) + 0.66; axeJ.visible = true; axeJ.position.copy(tip); axeJ.rotation.set(Math.PI, joe.root.rotation.y, 0); axeJ.updateMatrixWorld(true); hands(joe, axeJ.localToWorld(V(0, 0.08, -0.04)), null, { fixed: false }); brokenLeg(joe, -0.5, 0.2); K.jm = joe.root.position.clone(); K.jm.y = gMO(K.jm.x, K.jm.z); /* ground under him: the camera must not ride the hop */ };
+  sh('To keep going, he plays a game with his watch.', 'mor', 'rocks', (tv, u) => { sitSnow(joe, 0.2, -8.4, 0.1, tv, gMO, { ...TENSE, worry: 0.7, brow: 0.5, lookY: -0.55, lookX: 0.35, pitch: -0.3 }); watch.visible = true; { const c = joe.point('chest'), f = fwdOf(joe), r = rightOf(joe); joe.set({ handL: 'relax' }); joe.reach('L', c.clone().addScaledVector(f, 0.3).addScaledVector(r, -0.02).add(V(0, -0.02 + 0.02 * Math.sin(tv * 1.3), 0)), { fixed: false, quiet: true }); } K.jf = face(joe); K.h = joe.point('handL'); },
+    () => { const M = lv(K.jf, K.h, 0.45); return camAt(M.clone().add(V(-0.9, 0.15, 1.5)), M, 35, 3, M); }, { preset: 'pushFace' });
+  sh('He picks a rock up ahead', 'mor', 'rocks', (tv, u) => { boulder.visible = true; boulder.position.copy(V(0.45, MO.h(0.45, -3.2) + 0.3, -3.2)); crawl(joe, V(0.25, 0, -8), V(0.3, 0, -3.8), 0.03 * u, tv, gMO, { lookY: 0.7, lookX: 0.1 }, 1.25, 0.4); },
+    () => camAt(K.jm.clone().add(V(-1.3, 1.2, -1.6)), V(0.45, MO.h(0.45, -3.2) + 0.3, -3.2), 32, 6, V(0.45, MO.h(0.45, -3.2) + 0.3, -3.2)), { preset: 'drift', push: 0.06 });
+  sh('If he makes it, he picks the next one.', 'mor', 'rocks', (tv, u) => { boulder.visible = true; boulder.position.copy(V(0.45, MO.h(0.45, -3.2) + 0.3, -3.2)); crawl(joe, V(0.28, 0, -5.6), V(0.3, 0, -4.1), u, tv, gMO, { worry: 0.6, lookY: 0.5 }); if (u > 0.75) { joe.set({ handR: 'open' }); joe.reach('R', boulder.position.clone().add(V(-0.12, 0.28, -0.3)), { fixed: true, quiet: true }); } },
+    () => camAt(K.jm.clone().add(V(2.3, 0.75, -1.1)), K.jm.clone().add(V(0, 0.3, 0.9)), 30, 5, K.jm), { preset: 'slideFaces', slide: 0.2 });
+  sh("If he doesn't, he's furious with himself.", 'mor', 'rocks', (tv, u) => { crawl(joe, V(0.2, 0, -7), V(0.25, 0, -6), 0.1, tv, gMO, { worry: 0, brow: -0.8, mouth: 'flat', eyeOpen: 0.8, lookY: 0.3, pant: 1.2 }, 1.2, 0.2); const c = joe.point('chest'), f = fwdOf(joe), r = rightOf(joe), hit = c.clone().addScaledVector(f, 0.3).addScaledVector(r, 0.2); hit.y = gMO(hit.x, hit.z) + 0.06 + 0.2 * Math.abs(Math.sin(tv * 4.5)); joe.set({ handR: 'fist' }); joe.reach('R', hit, { fixed: true, quiet: true }); },
+    () => camFace(joe, 1.9, 0.95, -0.6, 32, 3, 0, { shake: 0.004 }), { preset: 'drift', push: 0.08 });
+  sh("And then there's a voice in his head.", 'mor', (tv, u) => mixL('rocks', 'dawn', 0.4 * ease(u)), (tv, u) => crawl(joe, V(0.2, 0, -6), V(0.25, 0, -5.5), 0.2, tv, gMO, { worry: 0.4, brow: 0.6, eyeOpen: 1.15, lookY: 0.6, lookX: -0.3 }, 1.25, 0.1),
+    () => camFace(joe, 1.2, 0.35, -0.4, 45, 2.4), { preset: 'pushFace' });
+  sh('It tells him what to do, and he does it.', 'mor', 'rocks', (tv, u) => crawl(joe, V(0.2, 0, -5.4), V(0.3, 0, -3.4), u, tv, gMO, { worry: 0.3, brow: 0.2, lookY: 0.5 }, 1.2, 2.0),
+    () => camAt(K.jm.clone().add(V(1.6, 0.4, 2.0)), K.jm.clone().add(V(0, 0.25, 0.4)), 30, 4, K.jm), { preset: 'drift', push: 0.08 });
   sh('He crawls.', 'mor', 'rocks', (tv, u) => crawl(joe, V(0, 0, -6), V(0.1, 0, -4.8), u, tv, gMO),
     () => camAt(K.jm.clone().add(V(2.6, 0.9, 1.0)), K.jm.clone().add(V(0, 0.3, 0.3)), 30, 5, K.jm), { preset: 'drift', push: 0.08 });
   sh('He hops.', 'mor', 'rocks', (tv, u) => hop(tv, 0.1, -4.6, u),
@@ -462,6 +488,12 @@ export async function init(canvasEl, words) {
     () => { const h = lv(joe.point('handR'), face(joe), 0.5); return camAt(h.clone().add(V(1.7, 0.6, 1.4)), h, 32, 3.5, h); }, { preset: 'drift', push: 0.1 });
   sh('Day turns to night, and back to day.', 'mor', (tv, u) => (u < 0.5 ? mixL('rocks', 'moon', ease(u * 2)) : mixL('moon', 'dawn', ease(u * 2 - 1))), (tv, u) => { MU.camp(Math.sin(Math.PI * u)); crawl(joe, V(0.2, 0, 7), V(0.4, 0, 16), u, tv, gMO); },
     () => camAt(V(9, MO.h(0, 6) + 6, 2), K.jm.clone().add(V(0, 0, 8)), 24, 14, K.jm, { zm: 'still' }), { preset: 'drift' });
+  sh('His mind starts to slip.', 'mor', (tv, u) => mixL('dawn', 'rocks', ease(u)), (tv, u) => { sitSnow(joe, 0.4, 16.4, 2.9, tv, gMO, { ...TENSE, worry: 0.8, eyeOpen: 0.45, lookY: 0.2, lookX: 0.4 * Math.sin(tv * 0.7), pitch: -0.2 }); joe.root.rotation.z = 0.07 * Math.sin(tv * 0.9); joe.root.updateMatrixWorld(true); },
+    (tv) => camFace(joe, 1.4, -0.4, 0.1, 40, 1.8, 0, { roll: 0.06 * Math.sin(tv * 0.6) }), { preset: 'drift', push: 0.05 });
+  sh('A pop song gets stuck in his head', 'mor', 'rocks', (tv, u) => sitSnow(joe, 0.4, 16.4, 2.9, tv, gMO, { ...TENSE, worry: 1, brow: 0.9, eyeOpen: 0.25, mouth: 'flat', yaw: 0.32 * Math.sin(tv * 3.8), pitch: -0.15 }),
+    () => camFace(joe, 1.6, 0.3, -0.35, 38, 2.4, 0.08), { preset: 'drift', push: 0.06 });
+  sh('And he thinks:', 'mor', 'rocks', (tv, u) => crawl(joe, V(0.4, 0, 16.6), V(0.5, 0, 17.4), 0.2 * u, tv, gMO, { worry: 1, eyeOpen: 0.4 }, 1.5, 0.08),
+    () => camAt(V(-7, MO.h(0, 17) + 8, 9), V(0.45, MO.h(0, 17), 17), 26, 14, V(0.45, MO.h(0, 17), 17)), { preset: 'pullReveal' });
   sh('Meanwhile, at base camp', 'camp', 'campDusk', (tv) => { ctx.GROUND = gBC; const R0 = BC.ROCK; ctx.seatAt(simon, R0.x, R0.z + 0.05, 0.6, BC.h(R0.x, R0.z) + 0.38, tv, 3, { ...TENSE, worry: 1, brow: 0.9, lookY: -0.4, mouth: 'flat' }); const c = simon.point('chest'); hands(simon, c.clone().addScaledVector(fwdOf(simon), 0.25).add(V(0.08, -0.2, 0)), c.clone().addScaledVector(fwdOf(simon), 0.25).add(V(-0.08, -0.22, 0))); standG(rich, -1.0, 3.6, -2.2, tv, 4, gBC, { ...SHOCK, shock: 0.2, mouth: 'o', mouthOpen: 0.4, worry: 0.8 }); rich.set({ handR: 'open' }); rich.reach('R', face(rich).addScaledVector(fwdOf(rich), 0.12).add(V(0, -0.1, 0))); K.m = lv(simon.point('chest'), rich.point('chest'), 0.5); },
     () => camAt(K.m.clone().add(V(-2.3, 0.7, 2.5)), K.m, 30, 4, K.m), { preset: 'slideFaces' });
   const mourn = (tv, s = {}) => { ctx.GROUND = gBC; const F = BC.FIRE; ctx.seatAt(simon, F.x - 0.9, F.z - 0.5, 2.0, BC.h(F.x, F.z) + 0.2, tv, 3, { ...TENSE, worry: 1, brow: 0.8, lookY: -0.4, hunch: 0.35, ...s }); ctx.seatAt(rich, F.x + 0.85, F.z - 0.55, -2.0, BC.h(F.x, F.z) + 0.2, tv, 4, { ...TENSE, worry: 0.9, brow: 0.7, lookY: -0.4, hunch: 0.35, ...s }); for (const p of [simon, rich]) { const c = p.point('chest'), f = fwdOf(p); hands(p, c.clone().addScaledVector(f, 0.28).add(V(0, -0.22, 0.04)), c.clone().addScaledVector(f, 0.28).add(V(0.02, -0.24, -0.04))); } K.m = lv(simon.point('chest'), rich.point('chest'), 0.5); };
@@ -549,6 +581,7 @@ export async function init(canvasEl, words) {
     C('His leg is broken.', 'BROKEN LEG', 0, 1.8),
     C('They have two ropes', '2 ROPES × 150 FT', 0.3),
     C('He ties them together into one long rope', '300 FT', 0.6, 1.8),
+    C('twenty minutes to reach it.', '20 MIN', 0, 2.2),
     C('Ten minutes.', '10 MIN', 0, 0.9), C('Thirty minutes.', '30 MIN', 0, 0.9), C('An hour.', '1 HOUR +', 0, 1.4),
     C('He has no food at all.', 'NO FOOD', 0.2, 1.8),
     C('Almost no water.', 'ALMOST NO WATER', 0, 1.8),
@@ -566,7 +599,7 @@ export async function init(canvasEl, words) {
   return ctx.finish({
     SETS, PROPS, LIGHTS, CARDS, LOWER,
     reset: (shot) => {
-      K.snow = null; K.legs = []; TU.rise(0); BU.lit(0); BU.fire(0, 0); BU.cloth.visible = true; CU.light(0); MU.camp(0);
+      K.snow = null; K.legs = []; watch.visible = false; GU.snowed(0); TU.rise(0); BU.lit(0); BU.fire(0, 0); BU.cloth.visible = true; CU.light(0); MU.camp(0);
       WU.axes.forEach((a) => { a.visible = false; });
       const mtn = MOUNTAIN_SETS.includes(shot.set);
       HELM.joe.visible = mtn; HELM.simon.visible = mtn; [...GLOVES.joe, ...GLOVES.simon].forEach((g) => { g.visible = mtn; });
