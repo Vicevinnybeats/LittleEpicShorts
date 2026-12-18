@@ -518,7 +518,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   if (o.kid) { root.scale.setScalar(0.74); H.scale.setScalar(1.22); } // a ten-year-old: smaller body, bigger head
 
   return {
-    root, state, head: H, briefcase, skirt, lamp: lampBeam,
+    root, state, head: H, briefcase, skirt, lamp: lampBeam, legs, hips, // legs/hips: for one-leg poses (LF1: Joe's broken leg)
     set(s) { for (const S of ['R', 'L']) if (('arm' + S in s || 'cross' + S in s || 'elbow' + S in s) && !('ik' + S in s)) state['ik' + S] = 0; Object.assign(state, s); apply(); scubaApply(); },
     point(name) {
       root.updateMatrixWorld(true);
@@ -533,6 +533,7 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       else if (name === 'handL') arms[1].hand.getWorldPosition(v);
       else if (name === 'seat') hips.localToWorld(v.set(0, -0.075, -0.02)); // underside of the seated thighs/bottom
       else if (name === 'feet') root.getWorldPosition(v);
+      else if (name === 'waist') hips.localToWorld(v.set(0, 0.04, 0.11)); // the front of the belt (harness tie-in)
       else if (name === 'footR') legs[0].knee.localToWorld(v.set(0, -0.345, 0.06)); // top of the right shoe
       else if (name === 'footL') legs[1].knee.localToWorld(v.set(0, -0.345, 0.06));
       return v;

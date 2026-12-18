@@ -34,11 +34,12 @@ const dur = await page.evaluate('app.DURATION');
 const from = +opt('--from', 0), to = +opt('--to', 1e9);
 const all = Array.from({ length: Math.round(dur * fps) }, (_, i) => i / fps);
 const idx = all.map((_, i) => i).filter((i) => all[i] >= from && all[i] < to);
-const list = times ? times.split(',').map(Number) : idx.map((i) => all[i]);
+const shotsAt = opt('--shots', null); // --shots 0.5: one still in the middle of every shot (contact-sheet QA)
+const list = shotsAt !== null ? (await page.evaluate('app.shots')).map(([s, e]) => +(Math.max(0, s) + (e - Math.max(0, s)) * +shotsAt).toFixed(2)) : times ? times.split(',').map(Number) : idx.map((i) => all[i]);
 const t0 = Date.now();
 for (let i = 0; i < list.length; i++) {
   const data = await page.evaluate(([t, q]) => { app.renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', q); }, [list[i], jpgQ]);
-  fs.writeFileSync(path.join(out, times ? `t${list[i].toFixed(2)}.jpg` : `f${String(idx[i]).padStart(5, '0')}.jpg`), Buffer.from(data.split(',')[1], 'base64'));
+  fs.writeFileSync(path.join(out, times || shotsAt !== null ? `t${String(i).padStart(3, '0')}_${list[i].toFixed(2)}.jpg` : `f${String(idx[i]).padStart(5, '0')}.jpg`), Buffer.from(data.split(',')[1], 'base64'));
   if (i % 30 === 0) console.log(`frame ${i}/${list.length} ${((Date.now() - t0) / 1000 / (i + 1)).toFixed(2)} s/frame`);
 }
 await browser.close(); srv.kill();

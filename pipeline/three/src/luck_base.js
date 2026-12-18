@@ -40,7 +40,8 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
   const PEOPLE = {};
   const K = {};
   const S = [];
-  const ctx = { renderer, scene, camera, sky, post, PEOPLE, K, S, O, W, H, DURATION, GROUND: () => 0 };
+  const WIDE = W > H; // 16:9 long-form: smaller subtitles low in the frame, cards and lower thirds scaled to the wide frame
+  const ctx = { renderer, scene, camera, sky, post, PEOPLE, K, S, O, W, H, DURATION, WIDE, GROUND: () => 0 };
 
   // ---------- people ----------
   ctx.person = (name, preset, extra = {}) => {
@@ -100,27 +101,27 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
       g.clearRect(0, 0, W, H);
       g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
       if (ch) {
-        const size = 92 * (1.15 - 0.15 * pop2);
+        const size = (WIDE ? 62 : 92) * (1.15 - 0.15 * pop2);
         g.font = `900 ${size}px Poppins`;
         const tx = ch.text.replace(/[.,:]$/, '');
-        const k = Math.min(1, 980 / (g.measureText(tx).width + 20));
-        g.save(); g.translate(W / 2, H * 0.78); g.scale(k, k);
+        const k = Math.min(1, (WIDE ? 1500 : 980) / (g.measureText(tx).width + 20));
+        g.save(); g.translate(W / 2, H * (WIDE ? 0.875 : 0.78)); g.scale(k, k);
         g.fillStyle = 'rgba(15,20,26,0.55)'; g.fillText(tx, 6, 9);
         g.lineWidth = 16; g.strokeStyle = PAL.ink; g.strokeText(tx, 0, 0);
         g.fillStyle = PAL.butter; g.fillText(tx, 0, 0);
         g.restore();
       }
       if (cd) {
-        g.save(); g.translate(W / 2, H * 0.17); g.rotate(-0.035); const sc = 1.25 - 0.25 * expoOut(cpop); g.scale(sc, sc);
+        g.save(); g.translate(W / 2, H * (WIDE ? 0.15 : 0.17)); g.rotate(-0.035); const sc = (1.25 - 0.25 * expoOut(cpop)) * (WIDE ? 0.8 : 1); g.scale(sc, sc);
         g.font = '900 104px Poppins'; const w = g.measureText(cd.text).width;
-        const k = Math.min(1, 900 / (w + 68)); g.scale(k, k);
+        const k = Math.min(1, (WIDE ? 1500 : 900) / (w + 68)); g.scale(k, k);
         g.fillStyle = PAL.ink; g.fillRect(-w / 2 - 34, -72, w + 68, 144);
         g.fillStyle = '#d8a028'; g.fillRect(-w / 2 - 34, 56, w + 68, 16);
         g.fillStyle = PAL.cream; g.fillText(cd.text, 0, 4);
         g.restore();
       }
       if (lo) {
-        const x = 70 - (1 - expoOut(lpop)) * 400, y = H * 0.635;
+        const x = (WIDE ? 110 : 70) - (1 - expoOut(lpop)) * 400, y = H * (WIDE ? 0.66 : 0.635);
         g.textAlign = 'left'; g.font = '900 64px Poppins'; const w0 = g.measureText(lo.text).width; const kk = Math.min(1, 900 / (w0 + 48)); g.font = `900 ${Math.floor(64 * kk)}px Poppins`; const w = g.measureText(lo.text).width;
         g.fillStyle = PAL.ink; g.fillRect(x - 24, y - 52, w + 48, 104);
         g.fillStyle = '#d8a028'; g.fillRect(x - 24, y - 52, 12, 104);
@@ -136,7 +137,7 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
     const tmp = new THREE.Vector3();
     const noise = (t, f, seed) => Math.sin(t * f * 6.283 + seed) * 0.6 + Math.sin(t * f * 2.71 * 6.283 + seed * 1.7) * 0.4;
     function applyLight(name) {
-      const Lt = LIGHTS[name];
+      const Lt = typeof name === 'object' ? name : LIGHTS[name]; // a shot may hand over a blended light object
       LIGHT_U.uKey.value.set(...Lt.key).normalize();
       LIGHT_U.uKeyColor.value.setRGB(...Lt.keyC); LIGHT_U.uShadeColor.value.setRGB(...Lt.shade); LIGHT_U.uRimColor.value.setRGB(...Lt.rim);
       SCENE_U.uFogColor.value.set(Lt.fog); SCENE_U.uFogDensity.value = Lt.dens; SCENE_U.uGlobalTint.value.setRGB(...(Lt.tint || [1, 1, 1]));
@@ -169,7 +170,7 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
       camera.rotateX(noise(t, 0.7, 1) * shk); camera.rotateY(noise(t, 0.55, 2) * shk); camera.rotateZ((c.roll || 0) + noise(t, 0.4, 3) * shk * 0.6);
       const zk = sh.zm === 'still' || globalThis.__dbgCam ? 1 : zelvaMove(camera, sh, u, t, si, c.lens, c);
       const lens = c.lens * zk;
-      camera.fov = (2 * Math.atan(18 / lens) * 180) / Math.PI; camera.updateProjectionMatrix();
+      camera.fov = (2 * Math.atan((WIDE ? 12 : 18) / lens) * 180) / Math.PI; camera.updateProjectionMatrix(); // wide: a 24 mm-high film gate
       camera.updateMatrixWorld();
       sky.position.copy(camera.position);
       if (after) after(sh, tv, u, t);
