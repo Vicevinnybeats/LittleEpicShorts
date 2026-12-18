@@ -20,7 +20,7 @@ jobs:
         run: |
           [ -n "$GEMINI_API_KEY" ] || { echo "::error::GEMINI_API_KEY secret missing"; exit 1; }
           pip install -q numpy soundfile scipy faster-whisper
-          V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Rasalgethi'))")
+          V=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice','Fenrir'))")
           STYLE=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('voice_style',''))")
           python pipeline/voice/gemini_tts.py "$EP/script.txt" build/voice --voice "$V" --style "$STYLE"
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
