@@ -1,4 +1,4 @@
-// Day 3 (v4: v3 + hook pauses tightened with smooth ramps, lesson 3)
+// Day 3 (v5: v4 + boat fixes: nobody sits inside another passenger, the jump goes over the side; owner 18 Dec)
 // Day 3 RE-HOOK REMAKE (ep3r): ep3.js + an edit list (cut one flat line, three true re-hook lines with their own shots).
 // Old shot times stay as they were; renderAt maps the new timeline onto them (ep3r_edl.js). Day 3 (~84 s): "She was on the Titanic. And she survived." Violet Jessop: Olympic-Hawke 1911, Titanic 1912,
 // Britannic 1916. 3D toon characters (person.js), dressed 3D sets (sets_ep3.js, textures.js).
@@ -161,6 +161,8 @@ export async function init(canvasEl, words) {
   const boatAt = (b, x, z, ry, tv) => floatBoat(b, x, z, ry, tv);
   // a person sitting on thwart i of boat b (side s), facing the stern (+z local) or bow
   const inBoat = (p, b, seat, side, faceBow, extraY = 0) => { const loc = V(side * 0.42, 0.38 - 0.48 + extraY, b.userData.seats[seat] + 0.1); const w = b.localToWorld(loc); p.root.visible = true; p.root.position.copy(w); p.root.rotation.set(b.rotation.x, b.rotation.y + (faceBow ? Math.PI : 0), b.rotation.z); p.set({ sit: 1 }); };
+  // v5: hide boat extras that would overlap a main person (world distance on the water plane), undone in renderAt
+  const clearAround = (b, p, r = 0.75, side = 0) => { b.updateMatrixWorld(true); const c = p.root.position; b.userData.ex.forEach((e) => { const w = e.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - c.x, w.z - c.z) < r || (side && Math.sign(e.position.x) === side && Math.abs(e.position.z - 0.1) < 1.7)) e.visible = false; }); b.userData.hid2 = true; };
   const hideSea = () => { [L, HS, WS, RS, sea.berg, sea.bergs, sea.isles, sea.tugs, sea.mine, sea.splash, sea.wake, sea.hole, sea.gulls].forEach((o) => (o.visible = false)); sea.boats.forEach((b) => (b.visible = false)); };
 
   const S = [];
@@ -271,10 +273,19 @@ export async function init(canvasEl, words) {
   // 28 "Violet's lifeboat drifts toward the giant propellers.": stern raised, props turning above water, her boat drifting in
   const sternPose = () => { HS.visible = true; HS.position.set(0, -10, 0); HS.rotation.set(-0.25, 0, 0.04); HS.updateMatrixWorld(true); };
   const propW = () => HS.userData.props[0].getWorldPosition(new THREE.Vector3());
-  shot(61.4, 64.25, 'sea', 'aegean', (tv, u) => { sternPose(); props(HS, tv, 4); const pw = propW(); const b = sea.boats[0]; boatAt(b, pw.x + lerp(-16, -7, u), pw.z + lerp(30, 16, u), Math.PI * 0.9, tv); inBoat(vioN, b, 2, 1, true); vioN.set({ sit: 1, lookY: 0.5, lookX: 0.2, pitch: -0.25, eyeOpen: 1.3, worry: 0.9, brow: 0.6, mouth: 'o', mouthOpen: 0.3, blink: blinkAt(tv, 2) }); },
+  shot(61.4, 64.25, 'sea', 'aegean', (tv, u) => { sternPose(); props(HS, tv, 4); const pw = propW(); const b = sea.boats[0]; boatAt(b, pw.x + lerp(-16, -7, u), pw.z + lerp(30, 16, u), Math.PI * 0.9, tv); inBoat(vioN, b, 2, 1, true); clearAround(b, vioN); vioN.set({ sit: 1, lookY: 0.5, lookX: 0.2, pitch: -0.25, eyeOpen: 1.3, worry: 0.9, brow: 0.6, mouth: 'o', mouthOpen: 0.3, blink: blinkAt(tv, 2) }); },
     (tv, u) => { const f = face(vioN), pw = propW(); return { pos: f.clone().add(V(lerp(-5, -9, u), lerp(1.5, 3, u), lerp(6, 10, u))), look: lv(f, pw, lerp(0.35, 0.6, ease(u))), lens: 28, focusMix: ease(u * 1.5), focusA: f, focusB: pw, fstop: 4, shake: 0.006 }; });
   // 29 "She jumps into the sea.": she leaps from the boat, splash
-  shot(64.25, 65.75, 'sea', 'aegean', (tv, u) => { sternPose(); props(HS, tv, 4); const pw = propW(); const b = sea.boats[0]; boatAt(b, pw.x - 7, pw.z + 16, Math.PI * 0.9, tv); const k = clamp01((tv - 64.5) / 0.8); const p0 = b.localToWorld(V(-0.4, 0.4, 0)); const p1 = p0.clone().add(V(-2.4, -1.4, 0.4)); const pos = lv(p0, p1, k).add(V(0, Math.sin(k * Math.PI) * 1.2, 0)); place(vioN, pos.x, pos.y, pos.z, -Math.PI / 2, -k * 1.2); vioN.set({ armR: 2.4 * k, armL: 2.4 * k, eyeOpen: 0.4, worry: 1, mouth: 'line' }); vioN.root.visible = k < 0.95; sea.splash.visible = k > 0.9; const s = clamp01((tv - 65.25) / 0.6); sea.splash.children.forEach((m) => { m.position.copy(p1).add(V(0, 1, 0)).add(m.userData.o.clone().multiplyScalar(0.3 + s * 1.2)).add(V(0, s * 1.4 - s * s * 1.2, 0)); m.scale.setScalar(0.2 + s * 0.5); }); },
+  shot(64.25, 65.75, 'sea', 'aegean', (tv, u) => { sternPose(); props(HS, tv, 4); const pw = propW(); const b = sea.boats[0]; boatAt(b, pw.x - 7, pw.z + 16, Math.PI * 0.9, tv); b.updateMatrixWorld(true);
+    /* v5 (owner: "when she jumps off it's bugging"): she stands up from her seat, steps onto the near gunwale (+x side, toward camera) and dives out over the side. All in boat-local space so she never passes through the hull. */
+    const st = ease(clamp01((tv - 64.3) / 0.45)), k = clamp01((tv - 64.75) / 0.6), kk = ease(k);
+    const seat = V(0.42, -0.1, 0.1), rail = V(1.05, 0.5, 0.15), out = V(2.9, -0.7, 0.3);
+    const loc = k > 0 ? rail.clone().lerp(out, kk).add(V(0, Math.sin(k * Math.PI) * 0.75, 0)) : seat.clone().lerp(rail, st);
+    const w = b.localToWorld(loc); place(vioN, w.x, w.y, w.z, b.rotation.y + Math.PI / 2, k > 0 ? kk * 1.4 : st * 0.15);
+    vioN.set({ sit: k > 0 ? 0 : 1 - st, knee: k > 0 ? 0.2 * (1 - k) : 0.6 * Math.sin(st * Math.PI), hunch: k > 0 ? 0 : 0.4 * st, armR: k > 0 ? lerp(0.9, 2.7, kk) : 0.9 * st, armL: k > 0 ? lerp(0.9, 2.7, kk) : 0.9 * st, elbowR: 0.2, elbowL: 0.2, eyeOpen: k > 0 ? 0.5 : 1.2, worry: 1, brow: 0.6, mouth: k > 0 ? 'line' : 'o', mouthOpen: 0.25 });
+    vioN.root.visible = k < 0.97; clearAround(b, vioN, 0.6, 1);
+    b.userData.ex.forEach((e, i) => { if (e.userData.ry0 === undefined) e.userData.ry0 = e.rotation.y; if (e.visible) e.rotation.y = Math.atan2(w.x - e.getWorldPosition(new THREE.Vector3()).x, w.z - e.getWorldPosition(new THREE.Vector3()).z) - b.rotation.y; });
+    const p1 = b.localToWorld(out.clone().setY(0.1)); sea.splash.visible = k > 0.85; const s = clamp01((tv - 65.2) / 0.55); sea.splash.children.forEach((m) => { m.position.copy(p1).add(m.userData.o.clone().multiplyScalar(0.3 + s * 1.2)).add(V(0, s * 1.4 - s * s * 1.2, 0)); m.scale.setScalar(0.2 + s * 0.5); }); },
     (tv, u) => { const b = sea.boats[0].position; return { pos: b.clone().add(V(-3, 2.2, 7)), look: b.clone().add(V(-2, 0.8, 0)), lens: 28, focus: b.clone().add(V(-2, 0.5, 0)), fstop: 4 }; });
   // 30 "She's pulled under.": under water, she sinks, bubbles stream up
   shot(65.75, 66.65, 'under', 'under', (tv, u) => { const y = lerp(1.5, -0.5, ease(u)); place(vioW, 0, y, 0, 0.3, 0.2, 0.3 + u * 0.4); vioW.set({ armR: 2.2, armL: 1.8, elbowR: 0.4, eyeOpen: 0.2, worry: 1, mouth: 'line' }); bubblesAt(tv, V(0, y + 1.6, 0)); under.keel.position.set(0, 3.5, lerp(10, 6, u)); },
@@ -333,7 +344,7 @@ export async function init(canvasEl, words) {
   shot(IB.vs, IB.vs + IB.d, 'deck', 'dawn', (tv, u) => { place(vioC, 0.8, 0, 0, Math.PI / 2 + 0.6); vioC.set({ armR: 0.25, elbowR: 0.3, armL: 0.25, elbowL: 0.3, eyeOpen: 1.0, brow: 0.35, worry: 0.7, mouth: 'flat', lookX: 0.35, yaw: 0.45, blink: blinkAt(tv, 5) }); deckPeople(tv, 'dawn'); },
     (tv, u) => { const f = face(vioC); return { pos: front(vioC, lerp(1.5, 1.1, ease(u)), -0.45, 0.06), look: f.clone().add(V(0, -0.05, 0)), lens: 34, focus: f, fstop: 2.4 }; });
   // D "And this time... even the lifeboat isn't safe.": the stern lifts, the propellers turn, empty boats drift in
-  shot(ID.vs, ID.vs + ID.d, 'sea', 'aegean', (tv, u) => { sternPose(); props(HS, tv, 4); const pw = propW(); [[-30, 32], [-19, 23]].forEach(([dx, dz], i) => boatAt(sea.boats[i + 1], pw.x + dx + 5 * u, pw.z + dz - 4 * u, Math.PI * 0.9 + i * 0.3, tv)); },
+  shot(ID.vs, ID.vs + ID.d, 'sea', 'aegean', (tv, u) => { sternPose(); props(HS, tv, 4); const pw = propW(); [[-34, 36], [-16, 20]].forEach(([dx, dz], i) => boatAt(sea.boats[i + 1], pw.x + dx + 5 * u, pw.z + dz - 4 * u, Math.PI * 0.9 + i * 0.3, tv)); },
     (tv, u) => { const pw = propW(); return { pos: pw.clone().add(V(lerp(-62, -52, u), lerp(9, 5, u), lerp(60, 50, ease(u)))), look: pw.clone().add(V(-6, -4, 12)), lens: 30, focus: pw, fstop: 8, shake: 0.004 }; });
 
   // background life on the deck sets (passengers, crew), per light preset
@@ -425,7 +436,7 @@ export async function init(canvasEl, words) {
     deck.group.children.forEach((c) => (c.visible = true));
     Object.values(PEOPLE).forEach((p) => { p.root.visible = false; p.set({ ...DEF }); });
     hideSea(); deck.bundle.visible = false; corr.tray.visible = false;
-    sea.boats.forEach((b) => { if (b.userData.hid2) b.userData.ex.forEach((e) => (e.visible = true)); }); // v3: undo the pull-out shot's hidden extras
+    sea.boats.forEach((b) => { if (b.userData.hid2) b.userData.ex.forEach((e) => { e.visible = true; if (e.userData.ry0 !== undefined) e.rotation.y = e.userData.ry0; }); b.userData.hid2 = false; }); // v3: undo the pull-out shot's hidden extras
     WS.userData.dent.visible = false;
     desk.tokens.forEach((s) => (s.visible = false)); Object.values(desk.marks).forEach((m) => { m.visible = false; m.scale.setScalar(1); });
     deck.extras.forEach((e) => (e.visible = false));

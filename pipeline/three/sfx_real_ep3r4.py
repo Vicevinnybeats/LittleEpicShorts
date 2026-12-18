@@ -108,7 +108,7 @@ m.swell(es('rise/air', seed=31), DUR - 0.02, db=-8, kind='loop-rise')
 
 m.duck(sys.argv[1], bed_db=-8, shot_db=-3)
 P = dict(music_plan.PLAN[3])
-EMO_IN = dict(music_plan.IN, db=5.0); EMO_OUT = dict(music_plan.OUT, db=5.0)
+EMO_IN = dict(music_plan.IN, db=8.0); EMO_OUT = dict(music_plan.OUT, db=8.0)  # v5: owner 18 Dec "music can be a bit louder"
 P['pieces'] = [music_plan._p('spirit', 0, 72.5, 0, EMO_IN), music_plan._p('uplift', 69.5, 84.6, 45, EMO_OUT)]
 music_plan.PLAN['3r2'] = {k: v for k, v in P.items() if k not in ('pieces', 'swell')}
 music_plan.PLAN['3r2']['pieces'] = [(q, oid, EDLm.o2n(E, a), DUR if b >= 84.6 - 1e-6 else EDLm.o2n(E, b, 'end'), st, kw) for q, oid, a, b, st, kw in P['pieces']]
