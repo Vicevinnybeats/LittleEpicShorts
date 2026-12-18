@@ -463,9 +463,9 @@ export async function init(canvasEl, words) {
     () => camAt(V(BC.FIRE.x + 0.4, BC.h(BC.FIRE.x, BC.FIRE.z) + 0.9, BC.FIRE.z + 2.4), V(BC.FIRE.x, BC.h(BC.FIRE.x, BC.FIRE.z) + 0.6, BC.FIRE.z - 0.3), 32, 4, V(BC.FIRE.x, 0.4, BC.FIRE.z)), { preset: 'craneDown' });
   sh('And they start to get ready to leave', 'camp', 'campNight', (tv, u) => { BU.fire(0.3, tv); BU.lit(1); ctx.GROUND = gBC; kneel(rich, 1.4, 1.6, -2.4, tv, 4, { ...TENSE, worry: 0.7, lookY: -0.6 }); hands(rich, V(1.72, BC.h(1.7, 1.2) + 0.48, 1.12 + 0.04 * Math.sin(tv * 4)), V(1.6, BC.h(1.6, 1.3) + 0.42, 1.32), { fixed: false }); K.m = rich.point('chest'); },
     () => camAt(K.m.clone().add(V(-1.6, 0.5, 1.8)), K.m, 35, 3, K.m), { preset: 'drift', push: 0.08 });
-  sh('Joe is still out there, crawling toward them.', 'mor', 'night', (tv, u) => { MU.camp(1); crawl(joe, V(0.2, 0, 18), V(0.4, 0, 22), u, tv, gMO, { lookY: 0.4 }); },
+  sh('Joe is still out there, crawling toward them.', 'mor', 'moon', (tv, u) => { MU.camp(1); crawl(joe, V(0.2, 0, 18), V(0.4, 0, 22), u, tv, gMO, { lookY: 0.4 }); },
     () => camAt(K.jm.clone().add(V(-1.6, 1.4, -3.6)), MO.CAMP.clone(), 30, 8, K.jm), { preset: 'pullReveal' });
-  sh('Nearly four days after the rope was cut.', 'mor', 'night', (tv, u) => { MU.camp(1); crawl(joe, V(0.4, 0, 22), V(0.5, 0, 23.5), u, tv, gMO, { worry: 1, eyeOpen: 0.5 }); },
+  sh('Nearly four days after the rope was cut.', 'mor', 'moon', (tv, u) => { MU.camp(1); crawl(joe, V(0.4, 0, 22), V(0.5, 0, 23.5), u, tv, gMO, { worry: 1, eyeOpen: 0.5 }); },
     () => camFace(joe, 2.0, 0.7, -0.15, 35, 4, 0.1), { preset: 'pushFace' });
   sh("And they're packing up.", 'camp', 'campNight', (tv) => { BU.lit(1); BU.fire(0.2, tv); ctx.GROUND = gBC; kneel(simon, -1.4, 1.8, 2.2, tv, 3, { ...TENSE, worry: 0.8, lookY: -0.6 }); hands(simon, V(-1.62, BC.h(-1.6, 1.4) + 0.5, 1.42), V(-1.5, BC.h(-1.5, 1.4) + 0.44, 1.25 + 0.04 * Math.sin(tv * 5)), { fixed: false }); K.m = simon.point('chest'); },
     () => camAt(K.m.clone().add(V(2.4, 0.8, 2.6)), K.m, 32, 4, K.m), { preset: 'drift', push: 0.1 });
