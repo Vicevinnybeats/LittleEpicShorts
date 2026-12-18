@@ -26,6 +26,7 @@ def main():
                            initial_prompt=" ".join(script)[:800])  # bias spelling towards the script
     heard = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
     out = align(script, heard)
+    json.dump([{"w": h[0], "s": round(h[1], 3), "e": round(h[2], 3)} for h in heard], open(a.out[:-5] + ".heard.json", "w"))
     json.dump(out, open(a.out, "w"), indent=0)
     print(json.dumps({"script_words": len(script), "heard_words": len(heard)}))
 

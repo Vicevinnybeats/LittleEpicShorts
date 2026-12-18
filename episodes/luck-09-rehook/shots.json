@@ -1,5 +1,6 @@
 {
  "title": "Day 9 re-hook line",
  "voice": "Fenrir",
- "voice_style": "Tell this true story like a gripping, emotional storyteller who is amazed by it, for a YouTube Short. Full of life and real feeling; vary the pace and the pitch like a real person telling a friend, never flat, never monotone. Brisk, about 2.8 words per second, short breaths between sentences and a quick dramatic beat before each twist, never long pauses. Do not add any words. These are single lines from the middle of the story: read each with quiet suspense, the same voice and pace as the rest of the video."
+ "voice_style": "Tell this true story like a gripping, emotional storyteller who is amazed by it, for a YouTube Short. Full of life and real feeling; vary the pace and the pitch like a real person telling a friend, never flat, never monotone. Lively but never rushed: about 2.6 words per second, a short breath between sentences and a real dramatic pause before each twist, so the listener can feel it. Do not add any words. These are single lines from the middle of the story: read each with quiet suspense, the same voice and pace as the rest of the video.",
+ "pause_cap": 0.7
 }

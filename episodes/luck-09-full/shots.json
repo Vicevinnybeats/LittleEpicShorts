@@ -1,5 +1,6 @@
 {
  "title": "Day 9: three.js 3D toon (Captain Sully, Flight 1549, both engines lost, landed on the Hudson, 15 Jan 2009)",
  "voice": "Fenrir",
- "voice_style": "Tell this true story like a gripping, emotional storyteller who is amazed by it, for a YouTube Short. Full of life and real feeling; vary the pace and the pitch like a real person telling a friend, never flat, never monotone. Brisk, about 2.8 words per second, short breaths between sentences and a quick dramatic beat before each twist, never long pauses. Tense and quick from the birds to 'Brace for impact', a hushed beat on 'It floats.', then warm and relieved from the ferries to 'All one hundred fifty-five people survive.' Read 2009 as two thousand nine, 155 as one hundred fifty-five, LaGuardia as luh-GWAR-dee-uh. Do not add any words."
+ "voice_style": "Tell this true story like a gripping, emotional storyteller who is amazed by it, for a YouTube Short. Full of life and real feeling; vary the pace and the pitch like a real person telling a friend, never flat, never monotone. Lively but never rushed: about 2.6 words per second, a short breath between sentences and a real dramatic pause before each twist, so the listener can feel it. Tense and quick from the birds to 'Brace for impact', a hushed beat on 'It floats.', then warm and relieved from the ferries to 'All one hundred fifty-five people survive.' Read 2009 as two thousand nine, 155 as one hundred fifty-five, LaGuardia as luh-GWAR-dee-uh. Do not add any words.",
+ "pause_cap": 0.7
 }
