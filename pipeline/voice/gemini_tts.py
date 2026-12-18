@@ -39,6 +39,10 @@ def tts(text, voice, model, key, tries=6):
                 wait = 20 * (i + 1)
                 print(f"HTTP {e.code}, retry in {wait}s: {msg}", flush=True); time.sleep(wait); continue
             sys.exit(f"Gemini TTS failed: HTTP {e.code}: {msg}")
+        except (TimeoutError, urllib.error.URLError, ConnectionError) as e:  # slow or dropped answer: ask again
+            if i < tries - 1:
+                print(f"network ({e}), retry in 15s", flush=True); time.sleep(15); continue
+            sys.exit(f"Gemini TTS: network failure ({e})")
         except (KeyError, IndexError) as e:
             why = (data.get("candidates") or [{}])[0].get("finishReason") or data.get("promptFeedback")
             if i < tries - 1:  # Gemini TTS sometimes answers with no audio (finishReason OTHER): just ask again
