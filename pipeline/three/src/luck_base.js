@@ -153,7 +153,7 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
       const sh = S[si];
       const u = clamp01((tv - Math.max(sh.s, -O)) / (sh.e - Math.max(sh.s, -O)));
       Object.values(SETS).forEach((g) => { g.visible = false; }); SETS[sh.set].visible = true;
-      Object.values(PEOPLE).forEach((p) => { p.root.visible = false; p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); p.touches = []; p.set({ ...DEF }); });
+      Object.values(PEOPLE).forEach((p) => { p.root.visible = false; p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); p.touches = []; p.set({ ...DEF, life: t, lifeAmt: 1, pant: 0 }); });
       PROPS.forEach((p) => { p.visible = false; });
       ctx.GROUND = () => 0;
       if (reset) reset(sh, tv, u);

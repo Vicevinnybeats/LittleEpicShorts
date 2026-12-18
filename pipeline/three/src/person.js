@@ -7,6 +7,7 @@ import { tmesh as tmesh0, G, rbox } from './toon.js';
 // every part of a person is a CHARACTER part: gets the ink-painted look when the ink style is on (toon.js setInk)
 // skin gets lighter hatching (only the deep shadow, no cross-hatch) so faces stay clean, not stubbly
 let SKINS = new Set();
+let LIFE_N = 0; // creation order: a deterministic per-person phase for the life layer (same in every render process)
 const tmesh = (geo, color, opts = {}) => tmesh0(geo, color, { hatch: SKINS.has(color) ? 0.3 : 1, ...opts, char: 1 });
 
 const SKIN0 = '#f2a98a', SKIN_D0 = '#e08f72', INK = '#1a1720';
@@ -423,7 +424,8 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
   }
 
   const state = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0,
-    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, ikR: 0, ikL: 0, handR: null, handL: null, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0 };
+    mouth: 'line', mouthOpen: 0, sit: 0, knee: null, noBrows: 0, hatOff: 0, helmet: o.tank ? 1 : 0, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, ikR: 0, ikL: 0, handR: null, handL: null, talk: 0, hunch: o.age > 0.8 ? 0.15 : 0, shock: 0, bodyYaw: 0, life: null, lifeAmt: 1, pant: 0 };
+  const lifeSeed = LIFE_N++;
 
   function apply() {
     const e = state, ph = e.walk * Math.PI * 2, a = e.walkAmt;
@@ -457,6 +459,17 @@ export function makePerson(preset = 'tsutomu', extra = {}) {
       A.t2.rotation.set(0, 0, -s * P.t[1]);
     });
     head.rotation.set(-e.pitch * 0.55, e.yaw * 0.6, e.roll);
+    // life layer: nobody is ever a frozen statue. Breathing (chest + shoulders) and a slow head drift, driven by the
+    // render time (state.life, set every frame by luck_base). lifeAmt scales it (0 = off), pant = faster, deeper breaths.
+    if (e.life != null && e.lifeAmt) {
+      const L = e.life, k = e.lifeAmt, ps = lifeSeed * 2.4, pr = 1 + (e.pant || 0) * 1.6;
+      const br = Math.sin(L * 1.75 * pr + ps), bd = 1 + (e.pant || 0) * 1.5;
+      torso.rotation.x += 0.022 * br * k * bd;
+      arms.forEach((A, i) => { if (!(i ? e.ikL : e.ikR)) A.sh.rotation.z += (i ? 1 : -1) * 0.025 * br * k * bd; });
+      head.rotation.x += (0.035 * Math.sin(L * 0.61 + ps * 1.3) + 0.018 * Math.sin(L * 1.37 + ps)) * k;
+      head.rotation.y += (0.07 * Math.sin(L * 0.43 + ps * 0.7) + 0.03 * Math.sin(L * 1.11 + ps * 2.1)) * k;
+      head.rotation.z += 0.025 * Math.sin(L * 0.53 + ps * 1.9) * k;
+    }
     const open = Math.max(0.02, e.eyeOpen * (1 - e.blink));
     eyes.forEach((E) => {
       E.look.rotation.set(-e.lookY * 0.45, e.lookX * 0.55, 0);
