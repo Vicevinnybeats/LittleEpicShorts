@@ -15,6 +15,14 @@ def norm(w):
 
 
 def main():
+    def load16k(path):
+        # read the wav ourselves (soundfile + scipy): newer PyAV dropped an argument faster-whisper still passes
+        import numpy as np, soundfile as sf
+        from scipy.signal import resample_poly
+        x, sr = sf.read(path, dtype="float32", always_2d=True); x = x.mean(axis=1)
+        if sr != 16000:
+            from math import gcd; g = gcd(sr, 16000); x = resample_poly(x, 16000 // g, sr // g).astype("float32")
+        return x
     ap = argparse.ArgumentParser()
     ap.add_argument("wav"); ap.add_argument("script"); ap.add_argument("out")
     ap.add_argument("--model", default="small.en")
@@ -22,7 +30,7 @@ def main():
     from faster_whisper import WhisperModel
     m = WhisperModel(a.model, device="cpu", compute_type="int8")
     script = open(a.script, encoding="utf-8").read().split()
-    segs, _ = m.transcribe(a.wav, word_timestamps=True, beam_size=5, language="en",
+    segs, _ = m.transcribe(load16k(a.wav), word_timestamps=True, beam_size=5, language="en",
                            initial_prompt=" ".join(script)[:800])  # bias spelling towards the script
     heard = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
     out = align(script, heard)

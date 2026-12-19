@@ -212,7 +212,7 @@ export async function init(canvasEl, words) {
   // ======================= HOOK =======================
   // "Her heart has stopped.": cold blue light; her face on the table, the flat line, the team round her
   const hookCast = (tv) => { lieTable(tv, { eyeOpen: 0 }); OU.monitor(tv, 0); OU.warm(0, '13.7'); OU.pump(tv, 0.3); team(tv, { worry: 0.7, brow: 0.55 }); };
-  const hookCam = () => ({ pos: K.face.clone().add(V(-0.08, 0.66, 0.74)), look: K.face.clone().add(V(0, -0.02, 0.05)), lens: 28, focus: K.face, fstop: 2.6 });
+  const hookCam = () => ({ pos: K.face.clone().add(V(0.14, 0.72, 0.7)), look: K.face.clone().add(V(0, -0.02, 0.05)), lens: 28, focus: K.face, fstop: 2.6 });
   shot(-1, 2.2, 'or', 'cold', (tv) => hookCast(tv), () => hookCam(), { zm: { preset: 'pushFace', dolly: 0 } });
   // "Her body is at thirteen point seven degrees.": high and wide: the team round the table, the machine, the monitor
   shot(2.2, 5.94, 'or', 'cold', (tv, u) => { hookCast(tv); dC.set({ lookX: 0.3 * Math.sin(u * 3) }); },
