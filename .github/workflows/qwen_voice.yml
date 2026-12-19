@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       episode: { description: "episodes/<folder>", required: true }
+      voice_from: { description: "optional: release tag whose voice.wav to reuse (skips TTS, only timings + QA)", required: false, default: "" }
 env:
   EP: episodes/${{ github.event.inputs.episode }}
 permissions: { contents: write }
@@ -21,13 +22,19 @@ jobs:
           sudo apt-get install -y -q sox libsox-fmt-all >/dev/null
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts numpy soundfile scipy faster-whisper
-          pip install -q -U "av>=14" faster-whisper
+          pip install -q -U "av==19.0.2" faster-whisper
+          python -c "import av;print('av',av.__version__)"
       - name: Qwen voice
+        if: github.event.inputs.voice_from == ''
         run: python pipeline/voice/qwen_voice.py "$EP" build/voice
+      - name: Reuse voice
+        if: github.event.inputs.voice_from != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: mkdir -p build/voice && gh release download "${{ github.event.inputs.voice_from }}" -p voice.wav -D build/voice
       - name: Pauses + word timings + QA
         run: |
           CAP=$(python -c "import json;print(json.load(open('$EP/qwen.json')).get('pause_cap', json.load(open('$EP/shots.json')).get('pause_cap','')))")
-          if [ -n "$CAP" ]; then python pipeline/voice/cap_pauses.py build/voice/voice.wav build/voice/voice_cap.wav --cap "$CAP" && mv build/voice/voice_cap.wav build/voice/voice.wav; fi
+          if [ -n "$CAP" ] && [ -z "${{ github.event.inputs.voice_from }}" ]; then python pipeline/voice/cap_pauses.py build/voice/voice.wav build/voice/voice_cap.wav --cap "$CAP" && mv build/voice/voice_cap.wav build/voice/voice.wav; fi
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
           python pipeline/voice/qa_voice.py build/voice/voice.wav "$EP/script.txt" build/words.heard.json build/voice_qa.txt
       - name: Draft release
