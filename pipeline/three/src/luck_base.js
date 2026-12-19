@@ -27,7 +27,9 @@ export const JOY = { brow: -0.25, mouth: 'open', mouthOpen: 0.5 };
 export const SHOCK = { brow: -0.4, eyeOpen: 1.25, mouth: 'o', mouthOpen: 0.6, shock: 0.6 };
 const DEF = { walk: 0, walkAmt: 0, yaw: 0, pitch: 0, roll: 0, lookX: 0, lookY: 0, eyeOpen: 1, blink: 0, brow: 0, worry: 0, mouth: 'line', mouthOpen: 0, sit: 0, knee: null, crossR: 0, crossL: 0, armR: 0, armL: 0, elbowR: 0, elbowL: 0, talk: 0, shock: 0, bodyYaw: 0, hunch: 0, noBrows: 0, hatOff: 0, handR: null, handL: null };
 
-export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, DURATION } = {}) {
+export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, DURATION, toOld = (x) => x, toNew = (x) => x } = {}) {
+  // toOld/toNew: optional voice time-map (new voice take -> the take the shots were timed on, and back); captions
+  // always follow the new words, shots/cards/lower thirds are written in the old take's times.
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -55,6 +57,7 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
         for (const [sd, tg] of T) { const m = solve(sd, tg, { quiet: true }); e = Math.max(e, m); if (m > 0.012) { d.add(tg.clone().sub(p.point('hand' + sd))); n++; } }
         if (!n) break;
         if (o.fixed) break; // the body must not move (seated / lying): keep the best solve
+        if (o.noY ?? ctx.reachNoY) d.y = 0; // keep the feet on the ground: only slide, never sink into it (geo_check FOOT_SINK)
         p.root.position.addScaledVector(d, 1 / T.length); p.root.updateMatrixWorld(true);
       }
       if (e > 0.012 && !o.quiet) console.warn(`reach ${side} still misses by ${e.toFixed(3)} m t=${globalThis.__renderT}`);
@@ -84,8 +87,8 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
     for (const w of words) { cur.push(w); if (cur.length === 3 || /[.,!?:]$/.test(w.w) || /\.\.\.$/.test(w.w)) { chunks.push(cur); cur = []; } }
     if (cur.length) chunks.push(cur);
     const capChunks = chunks.map((c, i) => ({ text: c.map((w) => w.w).join(' '), s: c[0].s + O, e: Math.min((chunks[i + 1] ? chunks[i + 1][0].s : c[c.length - 1].e + 0.6) + O, c[c.length - 1].e + O + 0.9) }));
-    const cards = CARDS.map(([s, e, text]) => ({ s: s + O, e: e + O, text }));
-    const lower = LOWER.map((l) => ({ ...l, s: l.s + O, e: l.e + O }));
+    const cards = CARDS.map(([s, e, text]) => ({ s: toNew(s) + O, e: toNew(e) + O, text }));
+    const lower = LOWER.map((l) => ({ ...l, s: toNew(l.s) + O, e: toNew(l.e) + O }));
     let capKey = '';
     function drawText(t) {
       const ch = capChunks.find((c) => t >= c.s && t < c.e);
@@ -133,7 +136,7 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
       post.capTex.needsUpdate = true;
     }
 
-    const CUTS = S.slice(1).map((s) => s.s + O);
+    const CUTS = S.slice(1).map((s) => toNew(s.s) + O);
     const tmp = new THREE.Vector3();
     const noise = (t, f, seed) => Math.sin(t * f * 6.283 + seed) * 0.6 + Math.sin(t * f * 2.71 * 6.283 + seed * 1.7) * 0.4;
     function applyLight(name) {
@@ -147,7 +150,7 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
       return Lt;
     }
     function renderAt(t) {
-      const tv = t - O;
+      const tv = toOld(t - O);
       globalThis.__renderT = t.toFixed(2);
       const si = Math.max(0, S.findIndex((s) => tv >= s.s && tv < s.e));
       const sh = S[si];
@@ -183,10 +186,11 @@ export async function luckInit(canvasEl, words, { W = 1080, H = 1920, O = 0.3, D
       f.uZoom.value = c.zoomBlur || 0; f.uDir.value.copy(dir);
       f.uFlashWhite.value = c.flashWhite || 0; f.uFade.value = c.fade || 0; f.uFlash.value = 0; f.uSeed.value = (t * 91.7) % 100;
       SCENE_U.uFlash.value = 0;
+      if (globalThis.__noDraw) return; // geometry checks only (geo_check.mjs): skip the pixels
       drawText(t);
       post.render(scene, camera);
     }
-    return { renderAt, DURATION, W, H, shots: S.map((s) => [s.s + O, s.e + O]), dbg: { camera, scene, PEOPLE } };
+    return { renderAt, DURATION, W, H, shots: S.map((s) => [toNew(s.s) + O, toNew(s.e) + O]), dbg: { camera, scene, PEOPLE, PROPS, SETS, ground: () => ctx.GROUND, shotAt: (t) => { const tv = toOld(t - O); return Math.max(0, S.findIndex((x) => tv >= x.s && tv < x.e)); } } };
   };
   return ctx;
 }
