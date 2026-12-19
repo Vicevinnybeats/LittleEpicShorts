@@ -1,0 +1,464 @@
+"""Day 5 (full): Harrison Okene, about 60 hours in an air pocket on the sea bed (animation-engine look).
+Scene time = voice time (Qwen take, build/three/ep5a/qwen2). Facts: brain/ep05-harrison-facts.md.
+Every set is drawn per shot (dispatch on m.shot)."""
+from math import sin, cos, pi
+import numpy as np
+from engine.scene import Scene
+from engine.camera import Shot
+from engine.characters import CharacterSpec, pose
+from engine.animation import gesture, walk
+from engine.core import V, rot, roll, tilt, ease, sat, lerp, lathe
+
+harrison = CharacterSpec("Harrison", "plain", skin="#9a6440", body="#f2efe6", clothes="#f2efe6",
+                         hair="#1d1512", cheek="#b8624a", ratio=1.05, band=(1.01, 1.09), expression="neutral")
+okdiver = CharacterSpec("HarrisonDiver", "plain", skin="#9a6440", body="#22303f", clothes="#e2a23a",
+                        hair="#1d1512", cheek="#b8624a", ratio=1.05, band=(1.01, 1.09), expression="smile")
+diver = CharacterSpec("Diver", "plain", skin="#f0c9a6", body="#26303d", clothes="#e7a03a",
+                      hair="#2a2018", ratio=1.05, band=(1.01, 1.09), expression="determined")
+
+_A = np.linspace(-45, 45, 61)
+_BX, _BZ = np.meshgrid(_A, _A)
+_BED = np.stack((_BX, .25 * np.sin(.21 * _BX) * np.cos(.17 * _BZ) + .12 * np.sin(.6 * _BZ + 1), _BZ), 2)
+_th = np.linspace(0, 2 * pi, 12)
+_RING = lathe(.43 + .06 * np.cos(_th), .06 * np.sin(_th), 40)
+_C = np.linspace(-90, 90, 50)
+_CX, _CZ = np.meshgrid(_C, np.linspace(-120, -70, 14))
+_COAST = np.stack((_CX, -1 + 4 * np.exp(-((_CZ + 95) / 14) ** 2) * (1 + .3 * np.sin(.08 * _CX)), _CZ), 2)
+
+
+# ---------------------------------------------------------------- sets
+def sea(m, t, y0=0.0, span=40, n=70, amp=0.35, cx=0.0, cz=0.0):
+    a = np.linspace(-span, span, n)
+    x, z = np.meshgrid(a + cx, a + cz)
+    y = y0 + amp * (np.sin(.35 * x + 1.3 * t) + .6 * np.sin(.52 * z - 1.1 * t + 1.7 * np.sin(.11 * x)))
+    m.add(np.stack((x, y, z), 2), 49)
+
+
+def tug(m, o, R):
+    P = lambda v: o + R @ v  # noqa: E731
+    m.box(P(V(0, 0, 0)), (9, 1.6, 3.4), 32, R=R)          # red hull
+    m.box(P(V(0, 1.0, 0)), (9.2, .4, 3.6), 35, R=R)       # navy rail band
+    m.box(P(V(-1, 2.3, 0)), (4.2, 2.2, 3.0), 31, R=R)     # cream cabin
+    m.box(P(V(-1, 3.5, 0)), (4.6, .25, 3.4), 35, R=R)     # roof
+    for k in (-1.0, 0.4):
+        m.box(P(V(k - 1, 2.6, 1.52)), (.8, .6, .05), 34, R=R)   # lit windows
+    m.rod(P(V(-.6, 3.6, 0)), P(V(-.6, 6.2, 0)), .07, 35, n=10)  # mast
+
+
+def seabed(m, t):
+    m.add(_BED, 24, c=.25)
+    m.air.snow(m.eye, t * .35, count=380, span=14)        # marine snow, slow
+
+
+SUNK = V(0, 4.0, 0)        # the upside-down tug resting on the sea floor
+def sunk_tug(m):
+    tug(m, SUNK, roll(pi))
+
+
+def hair(m, h, H):
+    m.ball(h + H @ V(0, .3, -.06), (.49, .26, .49), 8, R=H)     # short dark hair
+    for s in (-1, 1):
+        m.ball(h + H @ V(.43 * s, .12, -.1), (.1, .2, .2), 8, R=H)
+
+
+def helmet(m, h, H):
+    """A diving helmet that leaves the face free: the shell sits behind the face, a brass ring frames it."""
+    m.ball(h + H @ V(0, .06, -.17), (.6, .62, .58), 48, R=H)
+    m.add(_RING @ (H @ tilt(pi / 2)).T + h + H @ V(0, .02, .36), 48)
+    m.ball(h + H @ V(0, .66, -.2), (.12, .07, .12), 35, R=H)
+
+
+def interior(m, level, t, depth=7.0, width=7.0, back=True):
+    """An upside-down room: the old floor is now the ceiling. Water up to `level`."""
+    m.box(V(0, 4.1, 0), (width, .3, depth), 35)
+    for s in (-1, 1):
+        m.box(V(width / 2 * s, 2.3, 0), (.3, 4, depth), 35)
+    if back:
+        m.box(V(0, 2.3, -depth / 2), (width, 4, .3), 25)
+    for k in range(3):                                         # pipes on the old floor (now up)
+        m.rod(V(-width / 2, 3.8, -2 + 1.6 * k), V(width / 2, 3.8, -2 + 1.6 * k), .06, 48, n=8)
+    sea(m, t * .3, y0=level, span=max(depth, width), n=40, amp=.03)
+
+
+def galley(m):
+    m.box(V(0, 0, 0), (8, .2, 6), 44)                          # floor
+    m.box(V(0, 2.2, -2.6), (8, 4.4, .2), 31)                   # back wall
+    m.box(V(.2, .55, -1.7), (3.4, 1.1, 1.4), 35)               # stove
+    m.box(V(.2, 1.12, -1.7), (3.5, .06, 1.5), 25)
+    m.box(V(-1.6, 2.6, -2.45), (1.0, .7, .05), 34)             # porthole light
+    m.box(V(-3.3, .55, -1.7), (2.4, 1.1, 1.4), 44)             # counter
+
+
+def bathroom(m):
+    m.box(V(0, 0, 0), (4.4, .2, 4.4), 25)
+    m.box(V(0, 2.3, -2.1), (4.4, 4.6, .2), 31)
+    m.box(V(-2.1, 2.3, 0), (.2, 4.6, 4.4), 31)
+    m.box(V(.3, 1.35, -1.75), (1.2, .25, .7), 31)              # sink
+    m.box(V(.3, .7, -1.85), (.3, 1.1, .3), 31)
+    m.box(V(.3, 2.6, -1.98), (1.1, 1.0, .04), 34)              # lit mirror
+
+
+def chamber_out(m, t):
+    m.box(V(0, -.1, 0), (16, .2, 10), 44)                      # support ship deck
+    m.box(V(0, .3, -4.8), (16, .8, .3), 32)                    # rail
+    q = lathe([.01, 1.35, 1.45, 1.45, 1.35, .01], [0, 0, .15, 4.85, 5, 5], 32)
+    R = roll(pi / 2)
+    q = q @ R.T + V(2.5, 1.65, 0)
+    m.add(q, 31)
+    m.ball(V(.1, 1.9, 1.38), (.32, .32, .1), 8)                # round window
+    m.ball(V(.1, 1.9, 1.33), (.42, .42, .1), 48)
+    for x in (.6, 1.7, 2.8, 3.9):
+        m.box(V(-x + 2.5 + .6, .3, 0), (.2, .7, 2.2), 35)       # cradle
+    m.ball(V(2.6, 1.9, 1.39), (.18, .18, .05), 46)            # gauge
+
+
+def chamber_in(m):
+    m.box(V(0, 0, 0), (5, .2, 4), 31)
+    m.box(V(0, 3.2, 0), (5, .2, 4), 31)
+    m.box(V(0, 1.6, -1.9), (5, 3.2, .2), 31)
+    m.box(V(-2.4, 1.6, 0), (.2, 3.2, 4), 31)
+    m.ball(V(-2.28, 2.0, .2), (.1, .42, .42), 34)              # porthole light
+    m.ball(V(-2.32, 2.0, .2), (.1, .5, .5), 48)
+    m.box(V(.2, .45, -1.3), (3.2, .9, .9), 44)                 # bench
+
+
+def deck_world(m, t, light_sea=.4):
+    sea(m, t, amp=light_sea)
+    m.add(_COAST, 20)
+
+
+# ---------------------------------------------------------------- people
+def swim_diver(m, t, spec, o, yaw, torch=True, kick=1.0, reach=None, nod=.5, expr=None, lean=1.25, idn="diver",
+               helm=True):
+    A = rot(yaw)
+    B = A @ tilt(lean)
+    hip = o + V(0, 1.36, 0)
+    fl = .18 * sin(t * 6.5) * kick
+    feet = [(hip + B @ V(.17 * d, -1.25, -.05 + d * fl), None) for d in (-1, 1)]
+    tp = hip + B @ V(.42, 1.35, .55)
+    hands = (hip + B @ V(-.45, 1.1, .45 + .1 * sin(t * 3)), tp if reach is None else reach)
+    h, H = pose(m, t, spec, o, yaw=yaw, lean=lean, nod=nod, feet=feet, hands=hands, id=idn, expression=expr)
+    if helm:
+        helmet(m, h, H)
+    m.box(hip + B @ V(0, .7, -.42), (.38, .9, .28), 35, R=B)   # air tank
+    if torch:
+        m.ball(tp, (.12, .12, .12), 46)
+        d = B @ V(0, .55, .85)
+        d = d / np.linalg.norm(d)
+        p = tp + np.outer(np.linspace(.3, 4.5, 14), d)
+        m.air.emit(p, np.linspace(.08, .55, 14), .12, 2, 11)    # torch beam haze
+    for i in range(5):
+        m.air.emit(h + V(.1 * sin(i + t), .5 + ((t * .9 + i / 5) % 1) * 2.2, 0), .05, .5, 2, i)  # exhale
+    return h, H, tp
+
+
+def pocket_face(m, t, o=V(0, -.08, 0), yaw=.35, face="sad", nod=-.15, shiver=0.0, look=0.0):
+    bob = .03 * sin(1.7 * t)
+    h, H = pose(m, t, harrison, o + V(0, bob, 0), yaw=yaw, nod=nod + .05 * sin(.9 * t),
+                turn=.25 * sin(.6 * t) * (1 - shiver) + shiver * .06 * sin(t * 31) + look, id="harrison",
+                expression="blink" if (t % 4.3) < .12 else face)
+    hair(m, h, H)
+    return h, H
+
+
+WATER = 2.33   # water level in the air pocket (head just above it)
+
+
+# ---------------------------------------------------------------- shots
+SHOTS = []
+def S(name, start, keys, light, shadow=((0, 2, 0), 6), sd=.35, **kw):
+    SHOTS.append(Shot(name, start, keys, light=light, shadow=shadow, sd=sd, **kw))
+
+
+S("hook", 0.0, [(0, (1.6, 2.95, 2.7), (0, 2.6, 0), 38), (2.05, (1.4, 2.9, 2.4), (0, 2.6, 0), 36)], "alpine")
+S("seabed", 2.05, [(2.05, (13, 8, 15), (0, 1.6, 0), 46), (3.95, (11.5, 7, 13), (0, 1.6, 0), 44)], "night",
+  shadow=((0, 0, 0), 16))
+S("alive", 3.95, [(3.95, (6.2, 3.3, 6.4), (2.6, 2.6, .5), 38), (5.9, (6.8, 3.5, 7.2), (2.6, 2.6, .5), 42)], "dawn",
+  shadow=((0, 0, 0), 12))
+S("name", 5.9, [(5.9, (5.0, 3.6, 3.9), (2.6, 3.2, .5), 36), (7.35, (4.8, 3.6, 3.6), (2.6, 3.2, .5), 34)], "dawn",
+  shadow=((2, 0, 0), 8))
+S("galley", 7.35, [(7.35, (4.4, 3.3, -.6), (.4, 2.4, -.5), 46), (8.95, (4.1, 3.2, -.7), (.4, 2.4, -.5), 44)], "noon",
+  shadow=((0, 0, 0), 6))
+S("coast", 8.95, [(8.95, (18, 4.5, 18), (0, 1.5, -6), 44), (10.75, (15, 4.0, 16.5), (-1, 1.3, -6), 42)], "dawn",
+  shadow=((0, 0, 0), 16))
+S("storm", 10.75, [(10.75, (16, 6, 16), (0, 1.2, 0), 46, -4), (13, (13, 4.5, 14), (0, 1.0, 0), 44, 3),
+                   (15.1, (11, 3.8, 12.5), (0, 1.0, 0), 42, -3)], "night", shadow=((0, 0, 0), 16), sd=.6)
+S("bathroom", 15.1, [(15.1, (2.0, 3.2, 1.6), (-.2, 2.6, -.8), 42, -3), (16.85, (1.8, 3.1, 1.4), (-.2, 2.6, -.8), 40, 4)],
+  "noon", shadow=((0, 0, 0), 5), sd=.4)
+S("roll", 16.85, [(16.85, (1.8, 3.1, 1.4), (-.2, 2.5, -.8), 42, 6), (17.7, (1.8, 3.1, 1.4), (-.4, 2.3, -.8), 46, 70)],
+  "noon", shadow=((0, 0, 0), 5), sd=.18, rush=((16.85, 17.7),))
+S("flip", 17.7, [(17.7, (14, 4, 15), (0, 1, 0), 44), (18.4, (13, 3.6, 14), (0, .4, 0), 44)], "night",
+  shadow=((0, 0, 0), 16), sd=.2, rush=((17.7, 18.4),))
+S("sinking", 18.4, [(18.4, (11, 22, 13), (0, 20, 0), 46), (21.65, (10, 13, 12), (0, 11, 0), 46)], "night",
+  shadow=((0, 10, 0), 20))
+S("floor", 21.65, [(21.65, (12, 7, 13), (0, 4, 0), 44), (24.3, (13, 3.5, 15), (0, 2.6, 0), 44)], "night",
+  shadow=((0, 0, 0), 16))
+S("flood", 24.3, [(24.3, (2.6, 3.0, 3.2), (0, 2.2, -1), 46), (26.2, (2.4, 3.1, 2.9), (0, 2.4, -1), 44)], "night")
+S("walls", 26.2, [(26.2, (-.7, 3.0, -4.4), (.6, 2.5, .6), 44), (30.45, (-.5, 3.0, -4.4), (.8, 2.5, -1.4), 42)], "night",
+  shadow=((0, 2, -1), 8))
+S("cabin", 30.45, [(30.45, (.4, 3.0, -3.7), (0, 2.6, -1.0), 46), (32.55, (.4, 2.95, -3.7), (0, 2.7, -1.8), 44)], "night")
+S("ceiling", 32.55, [(32.55, (1.3, 2.4, 2.6), (0, 2.2, 0), 44), (34.6, (1.3, 2.5, 2.6), (0, 3.6, -.4), 48),
+                     (37.1, (1.5, 2.75, 2.5), (0, 2.75, 0), 38)], "alpine", sd=.5)
+S("fourfeet", 37.1, [(37.1, (2.9, 2.5, .9), (-.2, 3.0, -.3), 46), (42.4, (2.7, 2.45, 1.0), (-.2, 2.95, -.3), 44)], "alpine")
+S("cold", 42.4, [(42.4, (1.5, 2.95, 2.5), (0, 2.7, 0), 36), (44.35, (1.4, 2.9, 2.3), (0, 2.7, 0), 33)], "night")
+S("alone", 44.35, [(44.35, (10, 7, 11), (0, 1.8, 0), 42), (46.9, (15, 9.5, 18), (0, 1.6, 0), 46)], "night",
+  shadow=((0, 0, 0), 16))
+S("surface", 46.9, [(46.9, (0, 7, 14), (0, 0, -6), 50), (49.5, (0, 6.4, 12), (0, 0, -8), 50)], "dusk",
+  shadow=((0, 0, 0), 16))
+S("listen", 49.5, [(49.5, (1.4, 2.9, 2.1), (0, 2.75, 0), 34), (51.45, (1.3, 2.85, 1.9), (0, 2.75, 0), 31)], "alpine")
+S("day1", 51.45, [(51.45, (0, 4, 16), (0, 3, 0), 60), (53.2, (0, 4.2, 15), (0, 3.2, 0), 60)], "noon",
+  shadow=((0, 0, 0), 16))
+S("day2", 53.2, [(53.2, (0, 4, 16), (0, 3, 0), 60), (54.75, (0, 4.2, 15), (0, 3.2, 0), 60)], "night",
+  shadow=((0, 0, 0), 16))
+S("light", 54.75, [(54.75, (2.3, 3.1, 2.9), (.5, 2.45, .2), 44), (57.5, (2.1, 3.1, 2.7), (.6, 2.4, .2), 44)], "alpine")
+S("divers", 57.5, [(57.5, (1, 7.5, 8.5), (0, 7.2, 0), 44), (58.7, (1.5, 7.4, 8.0), (.6, 7.2, 0), 42)], "night",
+  shadow=((0, 6, 0), 10))
+S("corridor", 58.7, [(58.7, (1.2, 2.9, -4.8), (0, 2.2, 1.5), 46), (61.4, (1.1, 2.9, -4.8), (0, 2.2, -.2), 44)], "night")
+S("search", 61.4, [(61.4, (2.2, 3.0, 4.6), (.3, 2.1, -.8), 44), (65.5, (1.9, 3.0, 4.0), (.3, 2.1, -.8), 42)], "night")
+S("reach", 65.5, [(65.5, (1.9, 3.3, 3.8), (.4, 2.5, .2), 42), (67.6, (1.7, 3.2, 3.5), (.4, 2.5, .2), 40)], "night")
+S("grab", 67.6, [(67.6, (.7, 3.3, 3.4), (.4, 2.55, .2), 40), (69.5, (.7, 3.2, 3.1), (.45, 2.5, .2), 36)], "alpine",
+  shadow=((0, 2, 0), 4))
+S("found", 69.5, [(69.5, (-2.4, 3.2, 3.4), (1.1, 2.5, .4), 36), (70.7, (-2.3, 3.2, 3.3), (1.1, 2.5, .4), 34)], "alpine")
+S("sixty", 70.7, [(70.7, (1.7, 2.9, 2.3), (0, 2.7, 0), 36), (73.65, (1.5, 2.85, 2.0), (0, 2.7, 0), 32)], "alpine")
+S("onlyone", 73.65, [(73.65, (3.0, 3.2, 4.4), (.6, 2.4, 0), 46), (75.5, (3.2, 3.3, 4.8), (.6, 2.4, 0), 48)], "alpine")
+S("kill", 75.5, [(75.5, (17, 14, 25), (0, 14.5, 0), 62), (78.45, (16, 15.5, 24), (0, 15.5, 0), 62)], "night",
+  shadow=((0, 0, 0), 16))
+S("helmet", 78.45, [(78.45, (1.6, 3.1, 3.9), (.4, 2.6, 0), 42), (80.7, (1.5, 3.1, 3.7), (.3, 2.65, 0), 40)], "alpine")
+S("ascend", 80.7, [(80.7, (6, 9, 9), (0, 9, 0), 46), (82.05, (6, 12, 9), (0, 12.5, 0), 46)], "night",
+  shadow=((0, 10, 0), 10))
+S("chamber", 82.05, [(82.05, (9, 4.2, 9), (2.5, 1.6, 0), 40), (85.95, (7.2, 3.6, 7.6), (2.2, 1.8, 0), 38)], "noon",
+  shadow=((2, 0, 0), 9))
+S("inside", 85.95, [(85.95, (1.6, 2.2, 1.9), (.2, 1.8, -1.0), 48), (89.6, (1.4, 2.1, 1.6), (.2, 1.8, -1.0), 44)], "noon",
+  shadow=((0, 0, 0), 5))
+S("twist", 89.6, [(89.6, (8.5, 3.4, 5.5), (2.6, 2.4, .9), 40), (92.25, (8.0, 3.4, 5.0), (3.6, 2.5, .9), 40)], "dawn",
+  shadow=((2, 0, 2), 10))
+S("becamediver", 92.25, [(92.25, (5.6, 3.5, 4.6), (2.6, 2.8, .8), 36), (94.6, (5.2, 3.4, 4.0), (2.6, 2.8, .8), 33)],
+  "dawn", shadow=((2, 0, 0), 8))
+S("question", 94.6, [(94.6, (1, 3.4, 7.5), (0, 3.4, 0), 44), (98.45, (1.8, 3.4, 6.5), (.8, 3.4, 0), 40)], "night",
+  shadow=((0, 2, 0), 10))
+S("loop", 98.45, [(98.45, (1.9, 3.05, 3.1), (0, 2.6, 0), 40), (100.9, (1.6, 2.95, 2.7), (0, 2.6, 0), 38)], "alpine")
+
+
+# ---------------------------------------------------------------- animation
+def animate(m, t):
+    s = m.shot
+    if s in ("hook", "loop"):
+        interior(m, WATER, t); pocket_face(m, t)
+    elif s == "seabed":
+        seabed(m, t); sunk_tug(m)
+        m.air.emit(V(-1, 1.2, 1.4), .12, .5, 2, 3)
+    elif s in ("alive", "name"):
+        heave = .18 * sin(1.3 * t); R = roll(.04 * sin(1.1 * t)); o = V(0, -.2 + heave, 0)
+        tug(m, o, R); deck_world(m, t)
+        wave = gesture(t, 4.3, 5.7) if s == "alive" else 0
+        hands = None
+        if wave:
+            hands = (o + V(2.6 - .95, 4.0 + .45 * wave + .1 * sin(t * 14), .8), o + V(2.6 + .95, 4.0 + .45 * wave, .8))
+        h, H = pose(m, t, harrison, o + R @ V(2.6, .8, .5), yaw=.5, turn=.2 * sin(.8 * t), nod=.05 * sin(2 * t),
+                    id="harrison_deck", expression="smile", hands=hands)
+        hair(m, h, H)
+    elif s == "galley":
+        galley(m)
+        stir = V(.3 + .12 * cos(t * 5), 1.45, -1.55 + .1 * sin(t * 5))
+        pot = V(.3, 1.35, -1.6)
+        m.ball(pot, (.38, .26, .38), 48)
+        m.rod(stir, stir + V(.1, .7, .15), .03, 44, n=6)
+        m.air.emit(np.array([pot + V(.15 * sin(i), .35 + ((t * .6 + i / 7) % 1) * 1.6, .1 * cos(i)) for i in range(7)]),
+                   .18, .35, 2, 4)
+        h, H = pose(m, t, harrison, V(.4, .1, -.2), yaw=pi - .5, nod=.25, turn=.1 * sin(t), id="cook",
+                    hands=(V(-.4, 1.35, -1.35), stir + V(.05, .6, .1)), expression="smile")
+        hair(m, h, H)
+    elif s == "coast":
+        heave = .15 * sin(1.3 * t); R = roll(.05 * sin(1.1 * t)); o = V(0, -.2 + heave, 0)
+        tug(m, o, R); deck_world(m, t)
+    elif s == "storm":
+        heave = .7 * sin(1.6 * t); R = roll(.22 * sin(1.3 * t)) @ tilt(.08 * sin(.9 * t)); o = V(0, -.3 + heave, 0)
+        tug(m, o, R); sea(m, t * 1.4, amp=.95)
+        for i in range(12):
+            m.air.emit(V(-8 + 1.5 * i, .8 + (t * 2 + i * .37) % 2, 4 * sin(i * 3)), .5, .35, 1, i)  # spray
+    elif s in ("bathroom", "roll"):
+        bathroom(m)
+        k = ease(16.9, 17.6, t)
+        h, H = pose(m, t, harrison, V(-.3 - .6 * k, .1, -.9), yaw=.9 - .5 * k, nod=.15 - .3 * k, bank=.25 * k,
+                    lean=-.25 * k, id="bath",
+                    expression="surprised" if t > 16.95 else "neutral")
+        hair(m, h, H)
+    elif s == "flip":
+        u = ease(17.7, 18.35, t)
+        o = V(0, -.2 - .8 * u, 0)
+        tug(m, o, roll(.3 + u * (pi - .3))); sea(m, t * 1.4, amp=.9)
+        for i in range(10):
+            m.air.emit(V(-4 + i, .6, 2 * sin(i)), .6, .5, 1, i)
+    elif s == "sinking":
+        u = ease(18.4, 21.65, t)
+        o = V(0, 22 - 10 * u, 0)
+        tug(m, o, roll(pi + .08 * sin(t * .8)))
+        for i in range(14):
+            m.air.emit(o + V(-4 + .6 * i, 1.8 + ((t * 1.2 + i / 14) % 1) * 6, 1.4 * sin(i * 2)), .14, .55, 2, i)
+        m.air.snow(m.eye, t * .35, count=380, span=14)
+    elif s == "floor":
+        u = ease(21.65, 23.3, t)
+        tug(m, SUNK + V(0, 8 * (1 - u), 0), roll(pi))
+        seabed(m, t)
+        m.air.powder(V(0, .2, 0), (t - 23.25) / 1.6, size=3.5)
+    elif s == "flood":
+        lv = lerp(.6, 2.1, ease(24.3, 26.2, t))
+        interior(m, lv, t * 3)
+        for i in range(10):
+            m.air.emit(V(-3.3, 3.4 - .25 * i, -2 + .2 * i), .25, .55, 2, i)       # water jet from the wall
+        h, H = pose(m, t, harrison, V(.4, -.05, -.4), yaw=-.5 + .4 * sin(t), nod=.1, id="flood",
+                    expression="surprised", hands=(V(-.3, 2.2 + .3 * sin(t * 3), 0), V(1.1, 2.2, -.3)))
+        hair(m, h, H)
+    elif s == "walls":
+        interior(m, 2.05, t, depth=10, width=4.2)
+        u = (t - 26.2) / 4.25
+        o = V(.6 + .2 * u, -.1, 1.2 - 3.2 * u)
+        wall = V(2.0, 2.7, o[2] - .55 + .25 * sin(t * 2.2))
+        h, H = pose(m, t, harrison, o, yaw=pi - .25, nod=-.05, turn=.35, id="walls", hands=(None, wall),
+                    bob=.04 * sin(t * 3.3), expression="squint")
+        hair(m, h, H)
+    elif s == "cabin":
+        interior(m, 2.05, t, depth=8, width=4.2)
+        m.box(V(-1.3, 2.3, -2.8), (1.6, 4, .3), 35); m.box(V(1.3, 2.3, -2.8), (1.6, 4, .3), 35)   # doorway
+        u = (t - 30.45) / 2.1
+        h, H = pose(m, t, harrison, V(0, -.1, -.4 - .9 * u), yaw=pi, id="cabin_in", bob=.04 * sin(t * 3.3),
+                    hands=(V(-.55, 2.6, -2.55), V(.55, 2.6, -2.55)), expression="neutral")
+        hair(m, h, H)
+    elif s == "ceiling":
+        interior(m, WATER, t)
+        rise = ease(34.3, 35.3, t)
+        h, H = pocket_face(m, t, o=V(0, -1.0 + .92 * rise, 0), face="surprised" if rise > .5 else "sad",
+                           nod=.35 - .5 * rise)
+        if rise > .3:
+            m.air.breath(h, H, t)
+        for i in range(6):
+            m.air.emit(V(.3 * sin(i), WATER - .1, .3 * cos(i)), .08 * rise, .5, 2, i)
+    elif s == "fourfeet":
+        interior(m, WATER, t)
+        pocket_face(m, t, yaw=1.2, face="neutral")
+        m.rod(V(1.0, WATER, -1.2), V(1.0, 3.95, -1.2), .02, 46, n=6)            # a faint gap marker on the far wall
+        for y in (WATER, 3.95):
+            m.rod(V(.85, y, -1.2), V(1.15, y, -1.2), .02, 46, n=6)
+    elif s == "cold":
+        interior(m, WATER, t)
+        h, H = pocket_face(m, t, face="sad", shiver=1.0)
+        m.air.breath(h, H, t)
+    elif s == "alone":
+        seabed(m, t); sunk_tug(m)
+        m.ball(V(-1.0, 1.4, 1.75), (.1, .1, .1), 46)        # a dim gap of air light? (no: just a porthole glint)
+    elif s == "surface":
+        sea(m, t, amp=.3)
+    elif s == "listen":
+        interior(m, WATER, t)
+        pocket_face(m, t, face="neutral", look=.6 * ease(49.6, 50.3, t), nod=-.25)
+    elif s in ("day1", "day2"):
+        sea(m, t, amp=.25)
+    elif s == "light":
+        interior(m, WATER, t)
+        g = ease(55.5, 57.3, t)
+        m.ball(V(1.1, WATER - .02, .3), (.25 + .35 * g, .03, .25 + .35 * g), 46)       # torch glow under the surface
+        pocket_face(m, t, face="surprised" if g > .2 else "sad", look=-.6 * ease(55.5, 56.3, t), nod=-.35 * g)
+    elif s == "divers":
+        u = t - 57.5
+        swim_diver(m, t, diver, V(-2.0 + 1.1 * u, 4.6, 0), pi / 2 - .2, lean=1.3, nod=-.15, idn="d1")
+        swim_diver(m, t + .7, diver, V(-3.6 + 1.1 * u, 5.6, -2.2), pi / 2 - .1, lean=1.3, nod=-.15, idn="d2")
+        m.air.snow(m.eye, t * .35, count=380, span=14)
+    elif s == "corridor":
+        interior(m, 6.0, t, depth=12, width=4.6)
+        u = (t - 58.7) / 2.7
+        swim_diver(m, t, diver, V(0, .3, 2.5 - 3.0 * u), pi, lean=1.3, nod=-.15, idn="corr")
+    elif s == "search":
+        interior(m, 6.0, t, depth=10, width=5.0)
+        swim_diver(m, t, diver, V(-.2, .4, -2.0), .4 + .5 * sin((t - 61.4) * .6), lean=1.25, nod=-.15,
+                   kick=.5, idn="srch")
+    elif s in ("reach", "grab", "found", "onlyone"):
+        interior(m, WATER, t)
+        g = ease(67.65, 68.5, t) if s != "reach" else 0
+        hand_meet = V(.65, 2.42, .35)
+        if s == "reach":
+            ra = ease(65.6, 67.4, t)
+            reach_pt = lerp(V(1.6, 1.6, .5), V(1.0, 2.55, .4), ra)
+        else:
+            reach_pt = lerp(V(1.0, 2.55, .4), hand_meet + V(.12, 0, 0), max(g, 1.0 if s != "grab" else g))
+        dexp = "surprised" if s == "found" else "determined"
+        swim_diver(m, t, diver, V(1.75, -.35 if s in ("found", "onlyone") else -1.2, .45), -1.6, lean=.45, nod=-.15, reach=reach_pt, kick=.3, torch=True,
+                   expr=dexp, idn="dv")
+        hp = lerp(V(.25, 2.1, .3), hand_meet, g) if s != "reach" else V(.2, 2.0, .3)
+        if s in ("found", "onlyone"):
+            hp = hand_meet
+        face = "surprised" if s == "grab" and g > .3 else ("smile" if s in ("found", "onlyone") else "sad")
+        h, H = pose(m, t, harrison, V(-.25, -.08, 0), yaw=.9, nod=-.1, id="harrison", hands=(None, hp), expression=face)
+        hair(m, h, H)
+    elif s == "sixty":
+        interior(m, WATER, t)
+        m.ball(V(1.2, WATER - .02, .4), (.6, .03, .6), 46)
+        pocket_face(m, t, face="smile", nod=-.1)
+    elif s == "kill":
+        seabed(m, t); sunk_tug(m)
+        sea(m, t, y0=30, span=45, amp=.4)
+        tug(m, V(2, 30.3, -3), rot(.4))                     # the support vessel far above
+        swim_diver(m, t, diver, V(3.5, 1.0, 1.5), -.6, lean=.3, nod=-.6, kick=.3, idn="kd")
+    elif s == "helmet":
+        interior(m, WATER, t)
+        h, H = pocket_face(m, t, face="determined", nod=-.05)
+        k = ease(78.6, 79.9, t)
+        hm = lerp(h + V(.9, .6, .4), h, k)
+        if k < 1:
+            m.ball(hm + V(0, .06, -.17), (.6, .62, .58), 48)
+        else:
+            helmet(m, h, H)
+        swim_diver(m, t, diver, V(1.75, -.75, .45), -1.6, lean=.45, nod=-.15, reach=hm + V(.55, 0, .2), kick=.3,
+                   idn="hm")
+    elif s == "ascend":
+        u = t - 80.7
+        swim_diver(m, t, diver, V(.6, 7 + 1.6 * u, .3), -.5, lean=.15, nod=-.4, kick=1.2, torch=False, idn="as1")
+        h, H = pose(m, t, okdiver, V(-.6, 6.8 + 1.6 * u, .2), yaw=.4, nod=-.3, id="as2", expression="neutral",
+                    hands=(None, V(.1, 6.8 + 1.6 * u + 2.0, .4)))
+        helmet(m, h, H)
+        m.air.snow(m.eye, t * .35, count=380, span=14)
+    elif s == "chamber":
+        chamber_out(m, t)
+        sea(m, t, y0=-3, amp=.3)
+        m.add(_COAST, 20)
+        h, H = pose(m, t, diver, V(-1.0, 0, 2.0), yaw=.6 + .2 * sin(t * .5), id="crew", nod=.1,
+                    hands=(None, V(-.2, 1.9, 1.5)), expression="neutral")
+    elif s == "inside":
+        chamber_in(m)
+        br = .03 * sin(t * 1.4)
+        feet = [(V(.2 + .22 * d, 0, -.2), "seat%d" % d) for d in (-1, 1)]
+        h, H = pose(m, t, harrison, V(.2, -.45 + br, -1.2), yaw=0, nod=.08 + br, lean=-.1, feet=feet, id="rest",
+                    hands=(V(-.15, 1.15, -.55), V(.55, 1.15, -.55)), expression="blink" if (t % 3.7) < .12 else "smile")
+        hair(m, h, H)
+    elif s == "twist":
+        heave = .1 * sin(1.3 * t); o = V(0, -.2 + heave, 0)
+        tug(m, o, roll(0)); deck_world(m, t, .3)
+        h, H = walk(m, t - 89.6, okdiver, o + V(1.4, .8, .9), yaw=pi / 2, stride=.6, cadence=2.0, id="walker",
+                    expression="smile")
+        hair(m, h, H)
+    elif s == "becamediver":
+        heave = .1 * sin(1.3 * t); o = V(0, -.2 + heave, 0)
+        tug(m, o, roll(0)); deck_world(m, t, .3)
+        base = o + V(2.6, .8, .8)
+        hm = base + V(-.62, 1.45, .25)
+        h, H = pose(m, t, okdiver, base, yaw=.75, turn=.15 * sin(.8 * t), id="proud", expression="smile",
+                    hands=(hm + V(.1, .1, 0), None))
+        hair(m, h, H)
+        m.ball(hm + V(0, .45, 0), (.5, .52, .48), 48)
+        m.ball(hm + V(0, .45, .42), (.32, .32, .08), 8)
+    elif s == "question":
+        seabed(m, t); sea(m, t, y0=9, span=40, amp=.3)
+        u = t - 94.6
+        h, H, tp = swim_diver(m, t, okdiver, V(-1.2 + .35 * u, 2.2 + .15 * sin(t), 0), .9, lean=1.25, nod=-.2,
+                              expr="smile", idn="qd",
+                              reach=None if u < 1.2 else V(-1.2 + .35 * u + .5, 5.1 + .25 * sin(t * 9), .9))
+    else:
+        interior(m, WATER, t); pocket_face(m, t)
+
+
+def world(m):
+    pass
+
+
+scene = Scene(length=100.9, fps=30, shots=SHOTS, world=world, animate=animate, cast=(harrison, okdiver, diver),
+              cues=[(17.4, "rumble"), (17.75, "crack"), (23.3, "thump"), (55.7, "chime"), (68.3, "chime"),
+                    (69.6, "chime")], music=0)
