@@ -11,8 +11,12 @@ seg() {
   k=$1; a=$((k*SEG)); b=$(((k+1)*SEG)); d=$OUT/seg$(printf %02d $k)
   [ -f $d.mp4 ] && { echo "seg $k done before"; return; }
   mkdir -p $d
-  nice -n 5 node pipeline/three/record.mjs $d --mod lf01 --fps $FPS --words /build/three/lf01/words.json --from $a --to $b > $d.log 2>&1 || { echo "seg $k RENDER FAILED"; return 1; }
-  first=$(ls $d | grep -m1 '^f.*jpg$' | grep -oE '[0-9]+'); n=$(ls $d | grep -c '^f.*jpg$')
+  # resume: drop the newest frame (may be half-written) and continue after the last whole one
+  from=$a; last=$(ls $d | grep '^f.*jpg$' | sort | tail -n 1)
+  if [ -n "$last" ]; then rm -f $d/$last; prev=$(ls $d | grep '^f.*jpg$' | sort | tail -n 1)
+    [ -n "$prev" ] && from=$(python3 -c "print(($((10#$(echo $prev | grep -oE '[0-9]+')))+1)/$FPS - 0.001)"); fi
+  nice -n 5 node pipeline/three/record.mjs $d --mod lf01 --fps $FPS --words /build/three/lf01/words.json --from $from --to $b >> $d.log 2>&1 || { echo "seg $k RENDER FAILED"; return 1; }
+  first=$(ls $d | grep '^f.*jpg$' | sort | head -n 1 | grep -oE '[0-9]+'); n=$(ls $d | grep -c '^f.*jpg$')
   ffmpeg -loglevel error -y -framerate $FPS -start_number $((10#$first)) -i $d/f%05d.jpg -frames:v $n -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p $d.tmp.mp4 \
     && mv $d.tmp.mp4 $d.mp4 && rm -rf $d && echo "seg $k ok ($n frames)" || echo "seg $k ENCODE FAILED"
 }
