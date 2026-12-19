@@ -1,0 +1,45 @@
+{
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "Ryan",
+ "gap": 0.25,
+ "seed": 7,
+ "pause_cap": 0.42,
+ "style": "A gripping YouTube Shorts storyteller, brisk and lively pace with very short breaths between sentences, never slow or drawn out. ",
+ "say": {
+  "2013": "twenty thirteen"
+ },
+ "beats": [
+  {
+   "lines": "1-1",
+   "instruct": "Hushed and intense, like telling an unbelievable secret, then a warm amazed lift on 'And he came back up alive.'"
+  },
+  {
+   "lines": "2-3",
+   "instruct": "A warm storyteller setting the scene, calm at first, then sudden shock on 'when the boat flips over.'"
+  },
+  {
+   "lines": "4-6",
+   "instruct": "Heavy and tense, sinking into darkness, breathless and careful while he feels his way, then a gasp of hope on 'a pocket of air.'"
+  },
+  {
+   "lines": "7-10",
+   "instruct": "Quiet, cold and lonely, slow and close to a whisper, letting the silence weigh."
+  },
+  {
+   "lines": "11-13",
+   "instruct": "Very quiet at first, then rising hope on 'a light in the water. Divers.' Grave and soft on the last sentence."
+  },
+  {
+   "lines": "14-16",
+   "instruct": "Hushed suspense building, then a burst of joy and disbelief on 'He's alive!'"
+  },
+  {
+   "lines": "17-20",
+   "instruct": "Warm and moved, then serious and tense on 'could kill him', calm and careful through the rescue."
+  },
+  {
+   "lines": "21-23",
+   "instruct": "Bright and amazed on the twist, then a friendly direct question to the viewer, and a soft mysterious last line."
+  }
+ ]
+}
