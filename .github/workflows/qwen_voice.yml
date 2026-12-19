@@ -33,8 +33,8 @@ jobs:
         run: mkdir -p build/voice && gh release download "${{ github.event.inputs.voice_from }}" -p voice.wav -D build/voice
       - name: Pauses + word timings + QA
         run: |
-          CAP=$(python -c "import json;print(json.load(open('$EP/qwen.json')).get('pause_cap', json.load(open('$EP/shots.json')).get('pause_cap','')))")
-          if [ -n "$CAP" ] && [ -z "${{ github.event.inputs.voice_from }}" ]; then python pipeline/voice/cap_pauses.py build/voice/voice.wav build/voice/voice_cap.wav --cap "$CAP" && mv build/voice/voice_cap.wav build/voice/voice.wav; fi
+          CAP=$(python -c "import json,os;q=json.load(open('$EP/qwen.json'));c=q.get('pause_cap');f='$EP/shots.json';c=c if c is not None else (json.load(open(f)).get('pause_cap','') if os.path.exists(f) else '');print(c)")
+          if [ -n "$CAP" ]; then python pipeline/voice/cap_pauses.py build/voice/voice.wav build/voice/voice_cap.wav --cap "$CAP" && mv build/voice/voice_cap.wav build/voice/voice.wav; fi
           python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
           python pipeline/voice/qa_voice.py build/voice/voice.wav "$EP/script.txt" build/words.heard.json build/voice_qa.txt
       - name: Draft release
