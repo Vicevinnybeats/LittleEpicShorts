@@ -1,0 +1,18 @@
+{
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "Ryan",
+ "gap": 0.45,
+ "seed": 7,
+ "say": {"1999": "nineteen ninety-nine"},
+ "beats": [
+  {"lines": "1-2", "instruct": "Hushed and intense, like telling an unbelievable secret. Slow down and stress 'thirteen point seven degrees'. Then a warm, hopeful lift on the last sentence."},
+  {"lines": "3-4", "instruct": "A warm storyteller setting the scene, calm and bright at first, then sudden shock and fear when she falls and is dragged under the ice."},
+  {"lines": "5-7", "instruct": "Tense and breathless, rising panic, short urgent phrases with real effort in the voice. Quiet and heavy on 'Then her body goes still.'"},
+  {"lines": "8-8", "instruct": "Quiet, moved and full of admiration, almost a whisper."},
+  {"lines": "9-11", "instruct": "Urgent and frustrated, a race against time. Then slow, grave and quiet on 'No pulse. No breath.'"},
+  {"lines": "12-14", "instruct": "Fast and urgent at first, then slow, careful and full of hope. Real awe and relief on 'her heart beats again'."},
+  {"lines": "15-15", "instruct": "Mysterious and intriguing, leaning in close to the listener."},
+  {"lines": "16-18", "instruct": "Warm, emotional and inspired, amazed by her strength. Proud and smiling on the last sentence."},
+  {"lines": "19-20", "instruct": "A thoughtful, curious question to a friend, then a teasing, playful ending that trails off."}
+ ]
+}

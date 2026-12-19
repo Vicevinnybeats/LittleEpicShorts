@@ -1,0 +1,37 @@
+name: qwen_voice
+# Voice only, with Qwen3-TTS (Apache-2.0) on a free CPU runner: script.txt + qwen.json -> voice + word timings.
+# No API key. Output goes to a draft release "qwen-<episode>-<run>".
+on:
+  workflow_dispatch:
+    inputs:
+      episode: { description: "episodes/<folder>", required: true }
+env:
+  EP: episodes/${{ github.event.inputs.episode }}
+permissions: { contents: write }
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install (CPU torch)
+        run: |
+          sudo apt-get install -y -q sox libsox-fmt-all >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts numpy soundfile scipy faster-whisper
+      - name: Qwen voice
+        run: python pipeline/voice/qwen_tts.py "$EP" build/voice
+      - name: Pauses + word timings + QA
+        run: |
+          CAP=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('pause_cap',''))")
+          if [ -n "$CAP" ]; then python pipeline/voice/cap_pauses.py build/voice/voice.wav build/voice/voice_cap.wav --cap "$CAP" && mv build/voice/voice_cap.wav build/voice/voice.wav; fi
+          python pipeline/voice/align.py build/voice/voice.wav "$EP/script.txt" build/words.json
+          python pipeline/voice/qa_voice.py build/voice/voice.wav "$EP/script.txt" build/words.heard.json build/voice_qa.txt
+      - name: Draft release
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          T="qwen-${{ github.event.inputs.episode }}-${{ github.run_number }}"
+          gh release create "$T" $(ls build/voice/*.wav build/words.json build/words.heard.json build/voice_qa.txt 2>/dev/null) --draft --prerelease --title "$T" --notes "qwen voice only" --target "${{ github.sha }}"
