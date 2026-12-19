@@ -22,7 +22,7 @@ jobs:
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts numpy soundfile scipy faster-whisper
       - name: Qwen voice
-        run: python pipeline/voice/qwen_tts.py "$EP" build/voice
+        run: python pipeline/voice/qwen_voice.py "$EP" build/voice
       - name: Pauses + word timings + QA
         run: |
           CAP=$(python -c "import json;print(json.load(open('$EP/shots.json')).get('pause_cap',''))")

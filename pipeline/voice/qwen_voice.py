@@ -1,5 +1,5 @@
 """Qwen3-TTS voice (Apache-2.0, runs free on CPU): script.txt -> voice.wav, one emotion per beat.
-usage: python qwen_tts.py <episode dir> <out dir>
+usage: python qwen_voice.py <episode dir> <out dir>
 The episode's qwen.json says which speaker, model and how each beat (a range of script lines) should feel:
   {"model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice", "speaker": "Ryan", "gap": 0.45,
    "say": {"1999": "nineteen ninety-nine"},             # spoken form for the voice only (captions keep script.txt)
