@@ -168,7 +168,7 @@ export async function init(canvasEl, words) {
   };
   // ---- the hospital: lying on the table (head toward -z, on the pillow), the hands on the sheet ----
   const onTable = (p, tv, s = {}, eyes = 0) => {
-    ctx.GROUND = () => 0; place(p, OR4.TABLE.x, 0, OR4.TABLE.z + 0.78, 0); p.set({ blink: 0, eyeOpen: eyes, ...CALM, mouth: 'line', ...s });
+    ctx.GROUND = () => 0; place(p, OR4.TABLE.x, 0, OR4.TABLE.z + 0.78, 0); p.set({ blink: 0, eyeOpen: eyes, ...CALM, mouth: 'flat', ...s });
     p.root.rotation.set(-Math.PI / 2, 0, 0); p.root.position.y = OR4.TOP + 0.1; p.root.updateMatrixWorld(true);
     const c = p.point('chest'); p.set({ handR: 'relax', handL: 'relax' });
     p.reach('R', c.clone().add(V(-0.22, -0.02, 0.32)), { fixed: true, quiet: true }); p.reach('L', c.clone().add(V(0.22, -0.02, 0.32)), { fixed: true, quiet: true });
@@ -212,7 +212,7 @@ export async function init(canvasEl, words) {
   // ======================= HOOK =======================
   // "Her heart has stopped.": cold blue light; her face on the table, the flat line, the team round her
   const hookCast = (tv) => { lieTable(tv, { eyeOpen: 0 }); OU.monitor(tv, 0); OU.warm(0, '13.7'); OU.pump(tv, 0.3); team(tv, { worry: 0.7, brow: 0.55 }); };
-  const hookCam = () => ({ pos: K.face.clone().add(V(0.14, 0.72, 0.7)), look: K.face.clone().add(V(0, -0.02, 0.05)), lens: 28, focus: K.face, fstop: 2.6 });
+  const hookCam = () => ({ pos: K.face.clone().add(V(0.04, 0.92, 0.34)), look: K.face.clone().add(V(0, -0.02, 0.04)), lens: 30, focus: K.face, fstop: 2.6 });
   shot(-1, 2.2, 'or', 'cold', (tv) => hookCast(tv), () => hookCam(), { zm: { preset: 'pushFace', dolly: 0 } });
   // "Her body is at thirteen point seven degrees.": high and wide: the team round the table, the machine, the monitor
   shot(2.2, 5.94, 'or', 'cold', (tv, u) => { hookCast(tv); dC.set({ lookX: 0.3 * Math.sin(u * 3) }); },
