@@ -3,6 +3,7 @@ usage: python qwen_voice.py <episode dir> <out dir>
 The episode's qwen.json says which speaker, model and how each beat (a range of script lines) should feel:
   {"model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice", "speaker": "Ryan", "gap": 0.45,
    "say": {"1999": "nineteen ninety-nine"},             # spoken form for the voice only (captions keep script.txt)
+   "style": "said before every instruct", "pause_cap": 0.42,   # pause_cap: longest silence kept (workflow)
    "beats": [{"lines": "1-2", "instruct": "..."}, ...]}
 Every script line must be in exactly one beat. Each beat is one call, so the same speaker keeps one timbre while the
 emotion changes from beat to beat. Beats are joined with `gap` seconds of silence. Writes beat_XX.wav too."""
@@ -23,7 +24,7 @@ for b in cfg["beats"]:
     text = " ".join(lines[a - 1:z])
     for k, v in cfg.get("say", {}).items():
         text = text.replace(k, v)
-    beats.append((text, b["instruct"]))
+    beats.append((text, cfg.get("style", "") + b["instruct"]))
 if sorted(used) != list(range(1, len(lines) + 1)):
     sys.exit(f"beats cover lines {sorted(used)}, script has {len(lines)} lines")
 
