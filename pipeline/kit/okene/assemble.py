@@ -1,0 +1,5 @@
+t=open('web/main_template.js').read().split('\n')
+head='\n'.join(t[:89]).replace("import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';","import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, SB, SH, GA, BA, FL } from './story.js';")
+clouds='\n'.join(t[222:232]); mid='\n'.join(t[246:336])
+mid=mid.replace("waterU.deep.value.set(L.waterDeep); waterU.shal.value.set(L.waterShal); waterU.glint.value.set(L.glint);","waterU.deep.value.set(L.waterDeep); waterU.shal.value.set(L.waterShal); waterU.glint.value.set(L.glint); waterU.under.value.set(L.under || '#9fe0e8');")
+open('web/main.js','w').write(head+'\n'+open('world.part.js').read()+'\n'+clouds+'\n'+mid+'\n'+open('tail.part.js').read())
