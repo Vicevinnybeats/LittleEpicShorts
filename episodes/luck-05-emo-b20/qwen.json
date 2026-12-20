@@ -1,0 +1,21 @@
+{
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "Aiden",
+ "gap": 0.3,
+ "seed": 30,
+ "pause_cap": 0.6,
+ "style": "A deeply emotional true-story narrator, fully inside the moment, with big contrasts between whisper, fear and joy, natural pace with short dramatic pauses, never flat or monotone. ",
+ "say": {
+  "2013": "twenty thirteen"
+ },
+ "beats": [
+  {
+   "lines": "1-1",
+   "instruct": "Gentle and reassuring, slowly relieved. Say every word clearly, all the way to the end."
+  },
+  {
+   "lines": "2-2",
+   "instruct": "Gentle and reassuring, slowly relieved. Say every word clearly, all the way to the end."
+  }
+ ]
+}
