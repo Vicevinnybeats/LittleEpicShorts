@@ -1,0 +1,105 @@
+{
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "Ryan",
+ "gap": 0.3,
+ "seed": 7,
+ "pause_cap": 0.6,
+ "style": "A deeply emotional true-story narrator, fully inside the moment, with big contrasts between whisper, fear and joy, natural pace with short dramatic pauses, never flat or monotone. ",
+ "say": {
+  "2013": "twenty thirteen"
+ },
+ "beats": [
+  {
+   "lines": "1-1",
+   "instruct": "Hushed and haunted, like a secret you can barely believe, a breath before 'For almost three days.', then a trembling, amazed lift on 'And he came back up alive.'"
+  },
+  {
+   "lines": "2-2",
+   "instruct": "Warm and gentle, introducing a real person with affection."
+  },
+  {
+   "lines": "3-3",
+   "instruct": "Calm and quiet at first, building unease, then a sharp frightened shock on 'when the boat flips over.'"
+  },
+  {
+   "lines": "4-4",
+   "instruct": "Heavy and grave, the words sinking slowly, ominous on 'all the way down to the sea floor.'"
+  },
+  {
+   "lines": "5-5",
+   "instruct": "Urgent panic on 'Water rushes in.', then breathless and trembling, whispering as he feels his way in the dark."
+  },
+  {
+   "lines": "6-6",
+   "instruct": "Tense whisper, then a gasp of fragile hope on 'a pocket of air.'"
+  },
+  {
+   "lines": "7-7",
+   "instruct": "Quiet, shaky relief, close to tears, very intimate."
+  },
+  {
+   "lines": "8-8",
+   "instruct": "Slow, cold and empty, each word alone, almost a whisper, deep loneliness."
+  },
+  {
+   "lines": "9-9",
+   "instruct": "Soft and heartbroken."
+  },
+  {
+   "lines": "10-10",
+   "instruct": "A near whisper, patient and fragile, holding the breath."
+  },
+  {
+   "lines": "11-11",
+   "instruct": "Tired and fading, the time dragging, sadder on 'Day two.'"
+  },
+  {
+   "lines": "12-12",
+   "instruct": "A long breath on 'Then...', then wonder and rising hope, a thrilled whisper on 'Divers.'"
+  },
+  {
+   "lines": "13-13",
+   "instruct": "Grave and sorrowful, a heavy heart on 'They didn't expect to find anyone alive.'"
+  },
+  {
+   "lines": "14-14",
+   "instruct": "Hushed suspense, slow and careful, holding the breath."
+  },
+  {
+   "lines": "15-15",
+   "instruct": "A shocked gasp, goosebumps on 'a hand grabs his.'"
+  },
+  {
+   "lines": "16-16",
+   "instruct": "A burst of overwhelming joy and disbelief, almost shouting, emotional."
+  },
+  {
+   "lines": "17-17",
+   "instruct": "Moved and amazed, voice full of emotion, solemn on 'The only one who made it.'"
+  },
+  {
+   "lines": "18-18",
+   "instruct": "Sudden fear and tension, low and serious, warning."
+  },
+  {
+   "lines": "19-19",
+   "instruct": "Calm but tense, careful and steady, like holding something fragile."
+  },
+  {
+   "lines": "20-20",
+   "instruct": "Gentle and reassuring, slowly relieved."
+  },
+  {
+   "lines": "21-21",
+   "instruct": "Playful curiosity on 'And the twist?', then a pause, then proud, warm and inspired on 'Harrison became a diver himself.'"
+  },
+  {
+   "lines": "22-22",
+   "instruct": "Warm and personal, a sincere friendly question to the listener."
+  },
+  {
+   "lines": "23-23",
+   "instruct": "Soft, mysterious, a slow fade, almost a whisper."
+  }
+ ]
+}
