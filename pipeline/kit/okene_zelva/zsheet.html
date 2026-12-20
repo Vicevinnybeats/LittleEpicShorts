@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff"><canvas id="c" width="2400" height="1500"></canvas>
+<script type="module">
+import * as T from './toon.js';
+import { CHX } from './story.js';
+const g=document.getElementById('c').getContext('2d');
+g.fillStyle='#e9dccf'; g.fillRect(0,0,2400,1500);
+const L=[['cook',{expr:'smile',R:'holdUp',propR:'spoon'},'Harrison (cook)'],['tee',{expr:'nervous',L:'up',R:'up'},'Harrison (cabin)'],['tee',{expr:'shock'},'shock'],['helm',{expr:'think',L:'hold'},'Harrison (helmet)'],
+ ['hdiver',{expr:'grin',R:'thumb'},'Harrison (diver)'],['diverA',{expr:'stern',R:'holdUp',propR:'torch'},'Diver 1'],['diverB',{expr:'smile',L:'point'},'Diver 2'],['crewA',{expr:'smile',R:'wave'},'Crew (deck)'],['crewB',{expr:'think',L:'chin'},'Crew (chamber)']];
+L.forEach(([k,o,n],i)=>{const x=140+i*265, y=1300;
+ g.save(); g.translate(x,y); g.scale(0.95,0.95); T.zrick(g,CHX[k],o); g.restore();
+ g.fillStyle='#2e211d'; g.font='bold 26px sans-serif'; g.textAlign='center'; g.fillText(n,x,1380);});
+g.save(); g.translate(1200,520); g.scale(1.9,1.9); g.translate(0,542); T.zrick(g,CHX.tee,{expr:'nervous',look:0.3}); g.restore();
+g.font='bold 54px sans-serif'; g.fillStyle='#2e211d'; g.textAlign='left'; g.fillText('Day 5 cast: Zelva-kit look (test)',60,80);
+window.done=1;
+</script></body></html>
