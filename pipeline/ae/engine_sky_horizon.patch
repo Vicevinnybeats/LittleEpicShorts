@@ -1,0 +1,20 @@
+diff --git a/engine/renderer/shaders/common.glsl b/engine/renderer/shaders/common.glsl
+index 322016b..c79c3bb 100644
+--- a/engine/renderer/shaders/common.glsl
++++ b/engine/renderer/shaders/common.glsl
+@@ -25,13 +25,13 @@ vec3 sky(vec3 d){
+     float h=d.y;
+     vec3 col=mix(vec3(.937,.962,1.),vec3(.183,.618,.995),smoothstep(-.05,.435,h));
+     col=mix(col,vec3(.029,.283,.826),smoothstep(.31,.98,h));
+-    vec2 p=d.xz/max(h,.025);
++    vec2 p=d.xz/max(h,.11);
+     float a=noise(p*.107+tm*.0019)*.69+noise(p*.23)*.23+noise(p*.48)*.08;
+     col=mix(col,mix(vec3(.796,.883,1.),vec3(1.09,1.074,1.02),smoothstep(.607,.712,a)),
+             smoothstep(.605,.632,a)*smoothstep(.045,.16,h)*.86);
+     float l=length(d-sun);
+     col=mix(col,mix(vec3(1.09,.575,.328),vec3(.375,.32,.697),smoothstep(.08,.58,h)),dawn*.81);
+-    col=mix(col,vec3(.049,.098,.254)+.185*a,storm);
++    col=mix(col,vec3(.049,.098,.254)+.185*a*smoothstep(.02,.22,h),storm);
+     return col+(1.-storm)*gold*(.18*exp(-l*2.7)+.96*exp(-l*10.)+1.4*(1.-smoothstep(.059,.061,l)));
+ }
+ 

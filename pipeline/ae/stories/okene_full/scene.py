@@ -563,6 +563,367 @@ def animate(m, t):
         interior(m, WATER, t); pocket_face(m, t)
 
 
+# ---------------------------------------------------------------- Environment v2 (owner 20 Dec: "make the environment
+# better in the background", study of 5 Zelva shorts in brain/zelva-backgrounds.md). Every place reads as a real place:
+# surface texture (plates, rivets, planks, tiles, sand ripples, ink hatching in the shadows), set dressing, depth layers
+# (props near the lens, haze far away), light you can see (caustics, light shafts, warm practicals, a big moon).
+from engine.core import unit as _unit
+
+SHADER = """
+uniform float uw;   // 0 above water, 1 under water outside, 2 inside the flooded hull (air pocket)
+uniform float wl;   // water level inside the hull
+uniform float tl;   // 1 = tiled walls (galley, bathroom)
+void deform(inout vec3 p,inout vec3 n){}
+vec2 pl(vec3 p,vec3 n){vec3 a=abs(n);return a.y>a.x&&a.y>a.z?p.xz:(a.x>a.z?p.zy:p.xy);}
+float seam(float x,float per,float w){float d=abs(fract(x/per+.5)-.5)*per;return 1.-smoothstep(w*.5,w,d);}
+float dots(vec2 q,float per,float r){vec2 d=(fract(q/per+.5)-.5)*per;return 1.-smoothstep(r*.6,r,length(d));}
+float caus(vec2 q,float t){
+    float c=sin(q.x*2.3+sin(q.y*1.9+t*.9)*1.3+t*.6)*sin(q.y*2.1+sin(q.x*1.6-t*.7)*1.3-t*.5);
+    return pow(1.-abs(c),7.);
+}
+void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){
+    float dist=length(eye-p);
+    float near=1.-smoothstep(8.,30.,dist);
+    vec2 q=pl(p,n);
+    if(k==79){col=vec3(3.9,4.2,4.6);return;}                       // moon
+    if(k==78){                                                       // underwater backdrop: light from above
+        vec3 d=normalize(p-eye);
+        col=mix(vec3(.08,.2,.4),vec3(1.,1.9,2.1),smoothstep(-.35,.95,d.y));
+        return;
+    }
+    if(k==35){                                                       // steel: plates, rivets, rust under rivets
+        float s=max(seam(q.x,1.2,.035),seam(q.y,.9,.035));
+        float r=dots(q,.15,.03)*max(seam(q.y,.9,.09),seam(q.x,1.2,.09));
+        col*=1.-.38*s*near;
+        col+=vec3(.09,.1,.12)*r*near;
+        float st=smoothstep(.55,.9,noise(vec2(q.x*1.7,q.y*.08)))*(1.-smoothstep(0.,.6,fract(q.y/.9)));
+        col=mix(col,col*vec3(1.35,.95,.7),.35*st*near);
+    }
+    if(k==32){                                                       // red hull plates
+        float s=max(seam(q.y,.55,.03),seam(q.x,1.6,.03));
+        col*=1.-.3*s*near;
+        col+=vec3(.08,.05,.05)*dots(q,.14,.025)*seam(q.y,.55,.08)*near;
+    }
+    if(k==31){                                                       // cream: tiles / panels
+        float s=tl>.5?max(seam(q.x,.42,.022),seam(q.y,.42,.022)):seam(q.x,1.1,.025)*.8;
+        col*=1.-.22*s*near;
+    }
+    if(k==44){                                                       // wood planks with staggered joints and grain
+        vec2 w=abs(n.y)>.5?(abs(p.x)>abs(p.z)?p.zx:p.xz):q;
+        float row=floor(w.x/.22);
+        float joint=seam(w.y+1.3*fract(row*.618),1.9,.03);
+        float s=max(seam(w.x,.22,.025),joint);
+        col*=1.-.33*s*near;
+        col*=.93+.12*noise(vec2(w.x*3.,w.y*.25+row));
+    }
+    if(k==24||k==25){                                                // sand ripples on the sea bed, darker rocks
+        float r=sin(p.x*2.6+p.z*.9+2.*noise(p.xz*.05))*.5+.5;
+        if(k==24)col*=.84+.2*r;
+    }
+    if(k==35||k==32||k==31||k==44||k==24||k==25||k==22){             // ink hatching in the shadows (Zelva)
+        float sh0=sat(-.05-nl)*1.4;
+        float f=abs(fract((q.x-q.y)*13.)-.5);
+        float hm=smoothstep(.5-.2*sh0,.5-.2*sh0+.03,f)*(1.-smoothstep(2.5,9.,dist));
+        col*=1.-.17*hm*step(.02,sh0);
+    }
+    if(uw>.5&&uw<1.5&&n.y>.2){                                       // sun caustics under water
+        float c=caus(p.xz*.55,tm*1.4);
+        col+=vec3(.22,.5,.55)*c*mix(.5,1.6,storm)*n.y*(1.-smoothstep(10.,40.,dist));
+    }
+    if(uw>1.5&&p.y>wl-.05){                                          // water light dancing on walls above the pocket
+        float c=caus(q*1.6,tm*1.1);
+        float band=exp(-(p.y-wl)*1.4);
+        col+=vec3(.2,.48,.55)*c*band*mix(.45,1.4,storm);
+        col+=vec3(.03,.09,.11)*band*mix(1.,2.5,storm);
+    }
+}
+"""
+
+_R = np.random.default_rng(2013)
+_ROCKS = []
+for _i in range(44):
+    _a, _d = _R.uniform(0, 2 * pi), _R.uniform(6, 34)
+    _x, _z = _d * cos(_a), _d * sin(_a)
+    _s = _R.uniform(.3, 1.6) * (1 + _d / 30)
+    _ROCKS.append((V(_x, .15 * _s, _z), (_s * _R.uniform(1, 1.4), _s * .72, _s), rot(_a)))
+_WEED = [(V(_R.uniform(-14, 14), 0, _R.uniform(-14, 14)), _R.uniform(1.2, 3.2), _R.uniform(0, 6)) for _ in range(30)]
+_WEED = [w for w in _WEED if not (abs(w[0][0]) < 5.6 and abs(w[0][2]) < 2.6)]
+_DEBRIS = [(V(-6.2, .25, 2.8), .55, .3), (V(5.8, .3, -2.9), .7, -.5), (V(7.4, .2, 3.6), .45, .9)]
+_SHAFTS = [(V(_R.uniform(-14, 14), 28, _R.uniform(-14, 10)), _R.uniform(.8, 1.5), _R.uniform(0, 6)) for _ in range(7)]
+_PALMS = []
+for _x in np.arange(-84, 86, 4.6):
+    _z = -95 + _R.uniform(-3, 3)
+    _y = -1 + 4 * np.exp(-((_z + 95) / 14) ** 2) * (1 + .3 * np.sin(.08 * _x))
+    _PALMS.append((V(_x + _R.uniform(-1.5, 1.5), _y - .3, _z), _R.uniform(5, 8.5), _R.uniform(-1.6, 1.6), _R.uniform(0, 6)))
+_RAIN = _R.random((170, 4))
+_FISH = _R.random((26, 3))
+
+
+def torus(m, c, r, tube, k, R=np.eye(3), n=30):
+    th = np.linspace(0, 2 * pi, 10)
+    m.add(lathe(r + tube * np.cos(th), tube * np.sin(th), n) @ R.T + c, k)
+
+
+def lifering(m, c, R):
+    torus(m, c, .36, .085, 32, R)
+    for j in range(4):
+        a = j * pi / 2 + pi / 4
+        m.box(c + R @ V(.36 * sin(a), 0, .36 * cos(a)), (.2, .2, .2), 31, R=R @ rot(a))
+
+
+def palm(m, base, h, lean, ph):
+    mid, top = base + V(lean * .3, h * .55, 0), base + V(lean, h, 0)
+    m.rod(base, mid, .2, 22, n=6)
+    m.rod(mid, top, .16, 22, n=6)
+    for i in range(7):
+        a = ph + i * 2 * pi / 7
+        m.ball(top + V(1.4 * cos(a), -.45, 1.4 * sin(a)), (1.6, .1, .42), 23, R=rot(-a) @ roll(-.4), n=8, m=5)
+
+
+def birds(m, t, c0, n=6):
+    for i in range(n):
+        c = c0 + V(((t * 1.6 + i * 7.3) % 60) - 30, 3 * sin(i * 2.1) + .4 * sin(t + i), 4 * cos(i * 1.7))
+        f = .55 * sin(t * 7 + i * 1.9)
+        for s in (-1, 1):
+            m.box(c + V(.42 * s, .18 * sin(f) * s * s, 0), (.85, .04, .25), 35, R=roll(-s * f))
+
+
+def far_ship(m, o, s=1.0):
+    m.box(o, (9 * s, 1.6 * s, 2.4 * s), 35)
+    m.box(o + V(-2.2 * s, 1.6 * s, 0), (2.6 * s, 1.8 * s, 2 * s), 31)
+    m.rod(o + V(2 * s, .8 * s, 0), o + V(2 * s, 4.2 * s, 0), .12 * s, 35, n=6)
+
+
+def rain(m, t, c, span=26, height=18):
+    for i, (a, b, d, e) in enumerate(_RAIN):
+        p = c + V((a - .5) * span, height * .5 - ((t * 15 + b * height) % height), (d - .5) * span)
+        m.rod(p, p + V(.2, -1.1 - .6 * e, .05), .014, 42, n=4)
+
+
+def moon(m, p, r):
+    m.ball(p, (r, r, r), 79, n=20, m=14)
+
+
+def light_shafts(m, t):
+    d = _unit(V(.22, -1, .12))
+    s = np.linspace(0, 1, 16)
+    for base, w, ph in _SHAFTS:
+        b = base + V(.8 * sin(t * .25 + ph), 0, 0)
+        m.air.emit(b + np.outer(s * 27, d), w * (1 + .6 * s), .05 * (1 - .4 * s), 2, ph)
+
+
+# --- upgraded sets (the old versions stay as _xxx0 and are called first) ---------------------------------------
+_tug0, _seabed0, _interior0, _galley0, _bathroom0 = tug, seabed, interior, galley, bathroom
+_chamber_out0, _chamber_in0, _deck_world0 = chamber_out, chamber_in, deck_world
+
+
+def tug(m, o, R):
+    _tug0(m, o, R)
+    P = lambda v: o + R @ v  # noqa: E731
+    lit = 34 if R[1, 1] > 0 else 35                                        # a capsized tug has no lights
+    if lit == 35:
+        for k in (-1.0, 0.4):
+            m.box(P(V(k - 1, 2.6, 1.54)), (.84, .64, .05), 35, R=R)
+    m.box(P(V(-1.3, 4.25, 0)), (2.4, 1.3, 2.7), 31, R=R)                  # wheelhouse
+    m.box(P(V(-1.3, 4.95, 0)), (2.8, .18, 3.0), 35, R=R)
+    for z in (-.75, 0, .75):
+        m.box(P(V(-.08, 4.35, z)), (.05, .5, .5), lit, R=R)                 # wheelhouse windows (warm)
+    for x in (-2.0, -1.3, -.6):
+        m.box(P(V(x, 4.35, 1.36)), (.45, .45, .05), lit, R=R)
+    m.rod(P(V(-3.0, 3.4, 0)), P(V(-3.25, 5.6, 0)), .38, 32, n=14)        # funnel
+    m.rod(P(V(-3.22, 5.3, 0)), P(V(-3.27, 5.75, 0)), .4, 35, n=14)
+    for z in (-1.3, 1.3):                                                  # towing A-frame at the stern
+        m.rod(P(V(3.9, .8, z)), P(V(3.5, 3.4, z * .4)), .09, 32, n=8)
+    m.rod(P(V(3.5, 3.4, -.55)), P(V(3.5, 3.4, .55)), .09, 32, n=8)
+    m.rod(P(V(2.6, 1.2, -.8)), P(V(2.6, 1.2, .8)), .34, 35, n=14)        # winch drum
+    for x in np.arange(-4.0, 4.3, .9):                                     # railing
+        for z in (-1.68, 1.68):
+            m.rod(P(V(x, 1.2, z)), P(V(x, 1.85, z)), .025, 31, n=5)
+    for z in (-1.68, 1.68):
+        m.rod(P(V(-4.0, 1.85, z)), P(V(4.1, 1.85, z)), .03, 31, n=5)
+    for x in (-3.3, -1.6, .2, 2.0, 3.6):                                   # tyre fenders
+        torus(m, P(V(x, .15, 1.78)), .26, .1, 35, R @ tilt(pi / 2), n=16)
+    for x in (-3.8, 3.2):
+        m.rod(P(V(x, .8, 1.1)), P(V(x, 1.35, 1.1)), .12, 35, n=8)          # bollards
+    lifering(m, P(V(.3, 2.3, 1.56)), R @ tilt(pi / 2))
+    m.ball(P(V(-.6, 6.3, 0)), (.1, .1, .1), 46 if lit == 34 else 35)      # masthead light
+    m.box(P(V(-.6, 5.7, 0)), (.12, .1, 1.2), 35, R=R)                       # radar bar
+    m.ball(P(V(-.4, 5.15, .9)), (.18, .15, .18), 48, R=R)                   # searchlight
+
+
+def seabed(m, t):
+    _seabed0(m, t)
+    m.uniforms.update(uw=1.0)
+    for p, s, R in _ROCKS:
+        if p[0] > -3 and p[2] > -3 and np.hypot(p[0], p[2]) < 22:
+            continue                                                        # keep the camera side clear
+        m.ball(p, s, 22, R=R, n=16, m=10)
+    for b, h, ph in _WEED:                                                  # sea grass swaying in the current
+        for j in range(3):
+            pts = [b + V(.18 * j, 0, .1 * j)]
+            for u in range(1, 6):
+                y = h * u / 5
+                pts.append(b + V(.18 * j + .35 * (u / 5) ** 1.5 * sin(t * .9 + ph + j), y,
+                                                .1 * j + .2 * (u / 5) ** 2 * cos(t * .7 + ph)))
+            for a_, b_ in zip(pts, pts[1:]):
+                m.rod(a_, b_, .028, 23, n=5)
+    for p, s, a in _DEBRIS:                                                 # crates and a rope coil by the wreck
+        m.box(p, (s, s, s), 44, R=rot(a) @ roll(.2))
+    torus(m, V(-4.8, .12, -3.4), .5, .1, 31, n=20)
+    for i, (a, b, c) in enumerate(_FISH):                                   # a small school circling the wreck
+        ang = t * .35 + a * .9
+        p = V(9.5 * cos(ang) + 1.5 * b, 7.5 + 1.5 * c + .3 * sin(t * 2 + i), 9.5 * sin(ang) + 1.5 * c)
+        m.ball(p, (.22, .1, .06), 42, R=rot(-ang), n=8, m=5)
+    light_shafts(m, t)
+
+
+def interior(m, level, t, depth=7.0, width=7.0, back=True):
+    _interior0(m, level, t, depth, width, back)
+    m.uniforms.update(uw=2.0 if level < 4 else 1.0, wl=float(level))
+    hw, hd = width / 2, depth / 2
+    m.box(V(0, 3.92, 0), (width - .32, .06, depth - (.32 if back else 0)), 44)   # the old floor, now the ceiling
+    for z in np.arange(-hd + .9, hd, 1.4):                                  # steel ribs on walls and ceiling
+        for s in (-1, 1):
+            m.box(V(s * (hw - .19), 2.3, z), (.1, 4, .16), 35)
+        m.box(V(0, 3.86, z), (width - .3, .1, .16), 35)
+    for i, (x, z) in enumerate(((-.62, -.55), (.55, -.85), (-.85, .2))):   # loose cables hanging into the water
+        a = V(x * hw, 3.88, z * hd)
+        sw = V(.06 * sin(t * .8 + i), 0, .05 * cos(t * .6 + i))
+        m.rod(a, a + V(0, -.9, 0) + sw * .5, .022, 35, n=5)
+        m.rod(a + V(0, -.9, 0) + sw * .5, V(a[0], min(level, 3.0) - .3, a[2]) + sw, .022, 35, n=5)
+    if level < 4:
+        bob = lambda i: .02 * sin(1.3 * t + i)  # noqa: E731
+        m.box(V(-.42 * hw, level - .1 + bob(1), -.38 * hd), (.5, .42, .5), 44, R=rot(.5 + .05 * sin(t * .4)))  # crate
+        m.rod(V(.5 * hw, level + bob(2), -.5 * hd), V(.5 * hw + .45, level + bob(2) + .02, -.5 * hd + .12), .06, 31, n=8)
+        m.ball(V(-.66 * hw, level + bob(3), .2 * hd), (.38, .1, .26), 31, R=rot(.7))    # a floating pillow
+        for i, (x, z, a) in enumerate(((.3, -.75, .3), (-.2, .45, 1.2), (.62, .2, 2.0))):   # papers
+            m.box(V(x * hw, level + .012 + bob(i + 4) * .3, z * hd), (.3, .01, .4), 31, R=rot(a + .1 * sin(t * .3 + i)))
+        for i in range(4):                                                  # drips from the ceiling
+            u = (t * .55 + i * .27) % 1
+            m.air.emit(V((-.5 + .33 * i) * hw, 3.85 - u * (3.85 - level), (.4 - .25 * i) * hd), .022, .7 * (1 - u * .5), 2, i)
+    if width == 7.0 and depth == 7.0:                                       # the air-pocket cabin: furniture upside down
+        tx, tz = -.52 * hw, -.72 * hd
+        m.box(V(tx, 3.1, tz), (1.4, .08, .85), 44)                          # table hanging from the old floor
+        for dx in (-.6, .6):
+            for dz in (-.35, .35):
+                m.rod(V(tx + dx, 3.1, tz + dz), V(tx + dx, 3.9, tz + dz), .04, 44, n=6)
+        cx, cz = tx + 1.15, tz + .3
+        m.box(V(cx, 3.45, cz), (.5, .06, .5), 44)                            # chair, upside down
+        for dx in (-.22, .22):
+            for dz in (-.22, .22):
+                m.rod(V(cx + dx, 3.45, cz + dz), V(cx + dx, 3.9, cz + dz), .03, 44, n=5)
+        m.box(V(cx, 3.05, cz - .24), (.5, .8, .05), 44)
+        m.box(V(.45 * hw, 3.2, -hd + .35), (1.4, 1.4, .45), 35)              # locker
+        m.ball(V(.45 * hw + .45, 2.9, -hd + .6), (.04, .04, .04), 48)
+        m.ball(V(-hw + .17, 3.05, .3), (.04, .42, .42), 49)                  # porthole: sea behind the glass
+        torus(m, V(-hw + .2, 3.05, .3), .44, .07, 48, roll(pi / 2), n=24)
+        m.box(V(hw - .2, 3.2, -.5 * hd), (.08, 1.5, 1.1), 31)                # door with a brass handle
+        m.ball(V(hw - .26, 2.85, -.5 * hd + .4), (.05, .05, .05), 48)
+        m.air.snow(m.eye, t * .1, count=80, span=5)                         # dust in the air
+
+
+def galley(m):
+    _galley0(m)
+    m.uniforms.update(tl=1.0)
+    m.box(V(-4.0, 2.2, 0), (.2, 4.4, 6), 31)                                  # end wall
+    m.box(V(0, 4.45, 0), (8, .15, 6), 44)                                     # ceiling
+    m.ball(V(-3.88, 2.9, -.6), (.05, .42, .42), 34)                          # porthole: sunrise outside
+    torus(m, V(-3.86, 2.9, -.6), .45, .07, 48, roll(pi / 2), n=24)
+    for x in (-2.6, -1.0, .6, 2.2):                                           # shelf with pots, plates and cups
+        m.box(V(x, 3.25, -2.38), (1.4, .06, .38), 44)
+        m.ball(V(x - .35, 3.45, -2.36), (.2, .17, .2), 48)
+        m.rod(V(x + .2, 3.29, -2.4), V(x + .2, 3.42, -2.4), .1, 31, n=10)
+        m.rod(V(x + .45, 3.29, -2.4), V(x + .45, 3.42, -2.4), .1, 31, n=10)
+    for i, x in enumerate((-.8, -.3, .2)):                                    # pans hanging on a rail
+        m.rod(V(x, 4.35, -1.95), V(x, 3.75, -1.95), .015, 35, n=4)
+        m.ball(V(x, 3.6, -1.95), (.2, .2, .05), 35)
+    m.rod(V(-1.2, 4.35, -1.95), V(.6, 4.35, -1.95), .025, 48, n=5)
+    m.rod(V(1.8, 4.4, .4), V(1.8, 3.7, .4), .015, 35, n=4)                    # warm lamp
+    m.ball(V(1.8, 3.62, .4), (.13, .13, .13), 46)
+    m.box(V(-3.2, 1.0, 1.6), (1.1, 2.0, 1.0), 31)                             # fridge
+    m.box(V(-1.2, .75, 1.6), (1.6, .08, .9), 44)                              # table
+    for dx in (-.65, .65):
+        m.rod(V(-1.2 + dx, 0, 1.6), V(-1.2 + dx, .72, 1.6), .04, 44, n=5)
+
+
+def bathroom(m):
+    _bathroom0(m)
+    m.uniforms.update(tl=1.0)
+    m.box(V(0, 4.65, 0), (4.4, .15, 4.4), 31)
+    m.rod(V(.8, 4.6, .4), V(.8, 4.0, .4), .015, 35, n=4)                      # bare bulb
+    m.ball(V(.8, 3.92, .4), (.11, .13, .11), 46)
+    m.ball(V(-1.1, 3.4, -1.98), (.36, .36, .04), 35)                          # porthole, dark night outside
+    torus(m, V(-1.1, 3.4, -1.96), .38, .06, 48, tilt(pi / 2), n=24)
+    m.rod(V(-1.98, 2.3, -1.2), V(-1.98, 2.3, .4), .03, 48, n=6)               # towel rail + towel
+    m.box(V(-1.95, 1.95, -.4), (.06, .7, .7), 30)
+    for z in (-1.6, -1.45):                                                    # pipes
+        m.rod(V(-1.96, 0, z), V(-1.96, 4.6, z), .04, 48, n=6)
+
+
+def chamber_out(m, t):
+    _chamber_out0(m, t)
+    m.box(V(-5.2, 1.35, -3.2), (5.5, 2.7, 2.4), 32)                            # container on the deck
+    m.rod(V(-6.2, 0, -1.4), V(-2.5, 7.5, -.5), .16, 32, n=10)                 # deck crane
+    m.rod(V(-2.5, 7.5, -.5), V(-2.5, 2.8, -.5), .02, 35, n=4)
+    for i in range(5):                                                         # gas bottles
+        m.rod(V(5.4 + .38 * i, 0, -3.8), V(5.4 + .38 * i, 1.5, -3.8), .16, 31 if i % 2 else 35, n=10)
+    torus(m, V(-1.6, .12, 3.2), .55, .12, 35, n=20)                           # hose coil
+    for x in np.arange(-7.5, 8, 1.2):
+        m.rod(V(x, .7, -4.7), V(x, 1.3, -4.7), .03, 31, n=5)
+    m.rod(V(-7.5, 1.3, -4.7), V(7.5, 1.3, -4.7), .035, 31, n=5)
+    lifering(m, V(1.0, 1.0, -4.55), tilt(pi / 2))
+    birds(m, t, V(0, 15, -22))
+
+
+def chamber_in(m):
+    _chamber_in0(m)
+    for z in (-1.4, -1.1):
+        m.rod(V(-2.4, 3.0, z), V(2.4, 3.0, z), .045, 48, n=6)
+    for x in (.9, 1.4):
+        m.ball(V(x, 2.4, -1.78), (.16, .16, .05), 48)
+        m.ball(V(x, 2.4, -1.75), (.12, .12, .03), 31)
+    m.rod(V(-.6, 3.1, -.2), V(-.6, 2.75, -.2), .015, 35, n=4)
+    m.ball(V(-.6, 2.68, -.2), (.1, .12, .1), 46)
+    m.box(V(-.9, .96, -1.3), (1.2, .1, .85), 30)                               # blanket
+
+
+def deck_world(m, t, light_sea=.4):
+    _deck_world0(m, t, light_sea)
+    for p in _PALMS:
+        palm(m, *p)
+    far_ship(m, V(-38, -.2, -58), 1.4)
+    far_ship(m, V(52, -.2, -74), 1.8)
+    birds(m, t, V(-4, 13, -18))
+
+
+# shots that are under water but draw no sea bed
+_UW = {"sinking": 1.0, "divers": 1.0, "ascend": 1.0}
+_animate_v1 = animate
+_FAR = dict(alive=-.5, name=-.5, coast=-.5, storm=-1.2, flip=-1.2, surface=-.45, day1=-.4, day2=-.4, twist=-.4,
+            becamediver=-.4, chamber=-3.45)
+
+
+def animate(m, t):
+    s = m.shot
+    m.uniforms.update(uw=_UW.get(s, 0.0), wl=0.0, tl=0.0)
+    _animate_v1(m, t)
+    if m.uniforms["uw"] == 1.0:
+        m.ball(m.eye, (70, 70, 70), 78, n=28, m=18)                          # underwater backdrop, no sky streaks
+    if s in _FAR:
+        m.box(V(0, _FAR[s], 0), (900, .1, 900), 49)                           # open sea to the horizon
+    if s in ("sinking", "divers", "ascend"):
+        light_shafts(m, t)
+    if s in ("storm", "flip"):
+        rain(m, t, V(4, 6, 4))
+        moon(m, V(-30, 13, -40), 3.2)
+    elif s == "day2":
+        moon(m, V(-14, 20, -48), 3.4)
+        far_ship(m, V(30, -.2, -60), 1.6)
+    elif s in ("day1", "surface"):
+        birds(m, t, V(0, 9, -14), n=5)
+        far_ship(m, V(-26, -.2, -60), 1.5)
+
+
 def world(m):
     pass
 
@@ -590,4 +951,4 @@ if _os.path.exists(_WF):
         return _animate(m, Winv(t))
 
 scene = Scene(length=LENGTH, fps=30, shots=SHOTS, world=world, animate=animate, cast=(harrison, okdiver, diver),
-              cues=CUES, music=0)
+              cues=CUES, music=0, shader=SHADER)
