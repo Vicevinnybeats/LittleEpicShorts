@@ -239,6 +239,111 @@ S("question", 94.6, [(94.6, (1, 3.4, 7.5), (0, 3.4, 0), 44), (98.45, (1.8, 3.4, 
 S("loop", 98.45, [(98.45, (1.9, 3.05, 3.1), (0, 2.6, 0), 40), (100.9, (1.6, 2.95, 2.7), (0, 2.6, 0), 38)], "alpine")
 
 
+
+# ---------------------------------------------------------------- Zelva-style camera layer
+# Owner 20 Dec: "Day 5 looks good but I want more camera movements like zelva studio".
+# Measured vocabulary (brain/zelva-camera-v2.md): push into faces (ease IN, crash on shock words), pull-outs for
+# loneliness/place, orbits on hero moments, crane up/down, slides along rows, whip pans only as transitions,
+# roll ~1 deg, light handheld jitter, impact shakes. Each move pivots on the shot's own aim, so framing stays.
+def _ez(x, k):
+    x = min(1.0, max(0.0, x))
+    return x ** 2.2 if k == "in" else 1 - (1 - x) ** 2 if k == "out" else x * x * (3 - 2 * x) if k == "inout" else x
+
+
+def _jit(t, s):
+    return np.array([sin(1.31 * t + s) + .6 * sin(2.17 * t + 2 * s) + .35 * sin(3.73 * t + 3 * s),
+                     sin(1.07 * t + 5 + s) + .6 * sin(2.53 * t + 1 + s) + .35 * sin(4.11 * t + s)]) / 1.95
+
+
+WHIP = .2   # seconds of a whip pan (motion-blurred with the engine's rush samples)
+
+
+def zelva(old, end, seed, push=0.0, dolly=0.0, orbit=0.0, crane=0.0, slide=0.0, roll_=.6, ease="in", span=(0, 1),
+          shake=.35, hits=(), whip_in=False, whip_out=False, anchor="start"):
+    L = end - old.start
+    ta, tb = old.start + span[0] * L, old.start + span[1] * L
+    keys = []
+    for t in np.arange(old.start, end + 1e-6, 1 / 30):
+        a = old.spline(t)
+        eye, d, dist, fov, bank = np.array(a[:3]), np.array(a[3:6]), a[6], a[7], a[8]
+        d = d / np.linalg.norm(d)
+        aim = eye + d * dist
+        x = _ez((t - ta) / max(1e-6, tb - ta), ease)
+        v = rot(np.deg2rad(orbit) * (x - .5)) @ (eye - aim) * (1 - dolly * x)
+        eye = aim + v + V(0, crane * dist * x, 0)
+        lens = np.tan(np.deg2rad(fov) / 2) * np.exp(-push * (x - (1 if anchor == "end" else 0)))
+        dd = aim - eye; dd = dd / np.linalg.norm(dd)
+        right = np.cross(dd, V(0, 1, 0)); right = right / np.linalg.norm(right); upv = np.cross(right, dd)
+        sh = right * slide * dist * (x - .5); eye = eye + sh; aim = aim + sh
+        dist2 = np.linalg.norm(aim - eye); half = dist2 * lens
+        j = _jit(t, seed) * shake * .006 * half
+        for th, k in hits:
+            u = t - th
+            if 0 <= u < .7:
+                e = k * .035 * half * np.exp(-7 * u)
+                j = j + e * np.array([sin(2 * pi * 9 * u + 1), sin(2 * pi * 11 * u)])
+        aim = aim + right * j[0] + upv * j[1]
+        w = half * 9 / 16 * 3.2   # 1.6 frame widths
+        if whip_out and t > end - WHIP:
+            aim = aim + right * w * ((t - end + WHIP) / WHIP) ** 2
+        if whip_in and t < old.start + WHIP:
+            aim = aim - right * w * (1 - (t - old.start) / WHIP) ** 2
+        keys.append((float(t), tuple(eye), tuple(aim), float(np.rad2deg(2 * np.arctan(lens))),
+                     float(bank + roll_ * (2 * x - 1) + .25 * roll_ * sin(.7 * t + seed))))
+    rush = tuple(old.rush)
+    if whip_out: rush += ((end - WHIP, end),)
+    if whip_in: rush += ((old.start, old.start + WHIP),)
+    return Shot(old.name, old.start, keys, light=old.light, shadow=old.shadow, sd=.03, fast=old.fast, rush=rush,
+                rim=old.rim)
+
+
+MOVES = {
+    "hook": dict(push=.45, dolly=.15, shake=.5, roll_=0),                         # crash into his eyes
+    "seabed": dict(push=.12, crane=-.25, ease="out", whip_in=True),      # crane down onto the wreck
+    "alive": dict(push=.22, dolly=.1),
+    "name": dict(orbit=24, push=.08, ease="inout"),
+    "galley": dict(slide=.25, push=.05, ease="inout"),
+    "coast": dict(push=-.15, crane=.2, ease="out", whip_out=True),       # pull-reveal, whip into the storm
+    "storm": dict(orbit=30, push=.1, ease="inout", shake=1.2, whip_in=True),
+    "bathroom": dict(push=.2, shake=.4),
+    "roll": dict(shake=1.0, hits=((17.4, 1.0),)),
+    "flip": dict(shake=.8, hits=((17.75, 1.2),)),
+    "sinking": dict(orbit=20, roll_=1.5, shake=.4),                      # follow the fall
+    "floor": dict(push=.1, hits=((23.3, 1.5),)),                        # thump on the sea bed
+    "flood": dict(push=.3, shake=.6),
+    "walls": dict(push=-.12, ease="out", shake=.4, whip_out=True),
+    "cabin": dict(push=.12, ease="out", whip_in=True),
+    "ceiling": dict(push=.05, shake=.35),
+    "fourfeet": dict(push=-.2, ease="out", roll_=.8),                   # pull out: alone in the dark
+    "cold": dict(push=.28, dolly=.04, shake=.5),                          # crash on the chattering
+    "alone": dict(push=-.08, crane=.15, ease="out"),
+    "surface": dict(push=.06, crane=-.1, ease="out"),
+    "listen": dict(push=.03, shake=.4),
+    "day1": dict(push=.04, ease="linear"),                               # same framing, time passes
+    "day2": dict(push=.04, ease="linear"),
+    "light": dict(push=.15),
+    "divers": dict(slide=.35, push=.05, ease="inout", whip_in=True),     # slide along the divers
+    "corridor": dict(dolly=.15, push=.08, ease="linear", shake=.5),
+    "search": dict(push=.12, dolly=.06, ease="inout", shake=.4),
+    "reach": dict(push=.25, shake=.4),
+    "grab": dict(push=.15, span=(0, .37), hits=((68.3, 1.3),), shake=.4), # crash lands on the grab
+    "found": dict(push=.12, ease="out", whip_in=True),
+    "sixty": dict(push=-.1, ease="out", shake=.4),
+    "onlyone": dict(push=-.2, ease="out"),
+    "kill": dict(orbit=18, crane=.12, ease="inout"),
+    "helmet": dict(orbit=12, push=.1, ease="inout"),
+    "ascend": dict(push=.08, roll_=1.5, whip_out=True),
+    "chamber": dict(orbit=28, crane=-.08, push=.08, ease="inout", whip_in=True),
+    "inside": dict(push=.18, shake=.35),
+    "twist": dict(push=.04, whip_in=True),
+    "becamediver": dict(push=.12, crane=-.06, ease="out"),               # low hero push
+    "question": dict(orbit=22, push=.08, ease="inout"),
+    "loop": dict(push=.2, ease="out", anchor="end", shake=.5, roll_=0),          # lands on the hook's first frame
+}
+_LEN = 100.9
+SHOTS[:] = [zelva(s, SHOTS[i + 1].start if i + 1 < len(SHOTS) else _LEN, i, **MOVES.get(s.name, {}))
+            for i, s in enumerate(SHOTS)]
+
 # ---------------------------------------------------------------- animation
 def animate(m, t):
     s = m.shot
