@@ -899,8 +899,8 @@ def deck_world(m, t, light_sea=.4):
 # shots that are under water but draw no sea bed
 _UW = {"sinking": 1.0, "divers": 1.0, "ascend": 1.0}
 _animate_v1 = animate
-_FAR = dict(alive=-.5, name=-.5, coast=-.5, storm=-1.2, flip=-1.2, surface=-.45, day1=-.4, day2=-.4, twist=-.4,
-            becamediver=-.4, chamber=-3.45)
+_FAR = dict(alive=-1.0, name=-1.0, coast=-1.0, storm=-1.8, flip=-1.8, surface=-1.0, day1=-1.0, day2=-1.0, twist=-1.0,
+            becamediver=-1.0, chamber=-3.95)
 
 
 def animate(m, t):
