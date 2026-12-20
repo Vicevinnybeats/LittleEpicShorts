@@ -1,7 +1,8 @@
 """Day 5 in the animation-engine look (Harrison Okene): effects + music stem.
 Times are scene times = Qwen voice times (build/three/ep5a/qwen2), the same clock as pipeline/ae/stories/okene_full.
 Music: low tension until the hand grab, then the emotional piano with one swell; about -26 LUFS.
-usage: python3 pipeline/three/sfx_real_ep5ae.py <voice.wav> <out fx.wav> <out music.wav>"""
+usage: python3 pipeline/three/sfx_real_ep5ae.py <voice.wav> <out fx.wav> <out music.wav> [--warp warp.json]
+--warp: [old, new] time pairs when a new voice take replaces the first one (all times below stay in old time)."""
 import os, sys
 import numpy as np
 import soundfile as sf
@@ -10,8 +11,28 @@ from realsfx import Mix, es, ovx, SILENT  # noqa: E402
 from music_plan import Q, OPTS, IN, OUT  # noqa: E402
 
 voice, out_fx, out_music = sys.argv[1:4]
-info = sf.info(voice); DUR = round(info.frames / info.samplerate + 0.1, 2)
-m = Mix(DUR, seed=55)
+info = sf.info(voice); NEWDUR = round(info.frames / info.samplerate + 0.1, 2)
+if '--warp' in sys.argv:
+    import json
+    P = np.array(json.load(open(sys.argv[sys.argv.index('--warp') + 1])))
+    W = lambda t: float(np.interp(t, P[:, 0], P[:, 1], right=t - P[-1, 0] + P[-1, 1]))
+    Winv = lambda t: float(np.interp(t, P[:, 1], P[:, 0], right=t - P[-1, 1] + P[-1, 0]))
+else:
+    W = Winv = lambda t: t
+DUR = round(Winv(NEWDUR), 2)   # script end in old time
+
+
+class WarpMix(Mix):   # every time argument is given in old time and placed in new time
+    def at(self, clip, t, *a, **k): return super().at(clip, W(t), *a, **k)
+    def seq(self, make, times, *a, **k): return super().seq(make, [W(t) for t in times], *a, **k)
+    def bed(self, clip, a, b, *r, **k): return super().bed(clip, W(a), W(b), *r, **k)
+    def music(self, clip, a, b, *r, **k): return super().music(clip, W(a), W(b), *r, **k)
+    def music_level(self, a, b, *r, **k): return super().music_level(W(a), W(b), *r, **k)
+    def swell(self, clip, t_end, *r, **k): return super().swell(clip, W(t_end), *r, **k)
+    def automate(self, layer, a, b, *r, **k): return super().automate(layer, W(a), W(b), *r, **k)
+
+
+m = WarpMix(NEWDUR, seed=55)
 
 room = es('room_tone/quiet', seed=5)
 engine = es('space_hum/ship', seed=5).lp(350)

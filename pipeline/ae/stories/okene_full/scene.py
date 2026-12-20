@@ -247,6 +247,8 @@ S("loop", 98.45, [(98.45, (1.9, 3.05, 3.1), (0, 2.6, 0), 40), (100.9, (1.6, 2.95
 # roll ~1 deg, light handheld jitter, impact shakes. Each move pivots on the shot's own aim, so framing stays.
 def _ez(x, k):
     x = min(1.0, max(0.0, x))
+    if k == "snap":
+        return 1 - (1 - x) ** 4          # arrive fast, then creep (zelva-camera-v3 #1)
     return x ** 2.2 if k == "in" else 1 - (1 - x) ** 2 if k == "out" else x * x * (3 - 2 * x) if k == "inout" else x
 
 
@@ -255,10 +257,10 @@ def _jit(t, s):
                      sin(1.07 * t + 5 + s) + .6 * sin(2.53 * t + 1 + s) + .35 * sin(4.11 * t + s)]) / 1.95
 
 
-WHIP = .2   # seconds of a whip pan (motion-blurred with the engine's rush samples)
+WHIP = .12  # seconds of a smear/whip (2-3 frames, zelva-camera-v3) (motion-blurred with the engine's rush samples)
 
 
-def zelva(old, end, seed, push=0.0, dolly=0.0, orbit=0.0, crane=0.0, slide=0.0, roll_=.6, ease="in", span=(0, 1),
+def zelva(old, end, seed, push=0.0, dolly=0.0, orbit=0.0, crane=0.0, slide=0.0, roll_=.4, ease="inout", span=(0, 1),
           shake=.35, hits=(), whip_in=False, whip_out=False, anchor="start"):
     L = end - old.start
     ta, tb = old.start + span[0] * L, old.start + span[1] * L
@@ -283,7 +285,7 @@ def zelva(old, end, seed, push=0.0, dolly=0.0, orbit=0.0, crane=0.0, slide=0.0, 
                 e = k * .035 * half * np.exp(-7 * u)
                 j = j + e * np.array([sin(2 * pi * 9 * u + 1), sin(2 * pi * 11 * u)])
         aim = aim + right * j[0] + upv * j[1]
-        w = half * 9 / 16 * 3.2   # 1.6 frame widths
+        w = half * 9 / 16 * 1.8   # ~0.9 frame width smear
         if whip_out and t > end - WHIP:
             aim = aim + right * w * ((t - end + WHIP) / WHIP) ** 2
         if whip_in and t < old.start + WHIP:
@@ -297,48 +299,49 @@ def zelva(old, end, seed, push=0.0, dolly=0.0, orbit=0.0, crane=0.0, slide=0.0, 
                 rim=old.rim)
 
 
-MOVES = {
-    "hook": dict(push=.45, dolly=.15, shake=.5, roll_=0),                         # crash into his eyes
-    "seabed": dict(push=.12, crane=-.25, ease="out", whip_in=True),      # crane down onto the wreck
-    "alive": dict(push=.22, dolly=.1),
-    "name": dict(orbit=24, push=.08, ease="inout"),
-    "galley": dict(slide=.25, push=.05, ease="inout"),
-    "coast": dict(push=-.15, crane=.2, ease="out", whip_out=True),       # pull-reveal, whip into the storm
-    "storm": dict(orbit=30, push=.1, ease="inout", shake=1.2, whip_in=True),
-    "bathroom": dict(push=.2, shake=.4),
-    "roll": dict(shake=1.0, hits=((17.4, 1.0),)),
-    "flip": dict(shake=.8, hits=((17.75, 1.2),)),
-    "sinking": dict(orbit=20, roll_=1.5, shake=.4),                      # follow the fall
-    "floor": dict(push=.1, hits=((23.3, 1.5),)),                        # thump on the sea bed
-    "flood": dict(push=.3, shake=.6),
-    "walls": dict(push=-.12, ease="out", shake=.4, whip_out=True),
-    "cabin": dict(push=.12, ease="out", whip_in=True),
-    "ceiling": dict(push=.05, shake=.35),
-    "fourfeet": dict(push=-.2, ease="out", roll_=.8),                   # pull out: alone in the dark
-    "cold": dict(push=.28, dolly=.04, shake=.5),                          # crash on the chattering
-    "alone": dict(push=-.08, crane=.15, ease="out"),
-    "surface": dict(push=.06, crane=-.1, ease="out"),
-    "listen": dict(push=.03, shake=.4),
-    "day1": dict(push=.04, ease="linear"),                               # same framing, time passes
-    "day2": dict(push=.04, ease="linear"),
-    "light": dict(push=.15),
-    "divers": dict(slide=.35, push=.05, ease="inout", whip_in=True),     # slide along the divers
-    "corridor": dict(dolly=.15, push=.08, ease="linear", shake=.5),
-    "search": dict(push=.12, dolly=.06, ease="inout", shake=.4),
-    "reach": dict(push=.25, shake=.4),
-    "grab": dict(push=.15, span=(0, .37), hits=((68.3, 1.3),), shake=.4), # crash lands on the grab
-    "found": dict(push=.12, ease="out", whip_in=True),
-    "sixty": dict(push=-.1, ease="out", shake=.4),
-    "onlyone": dict(push=-.2, ease="out"),
-    "kill": dict(orbit=18, crane=.12, ease="inout"),
-    "helmet": dict(orbit=12, push=.1, ease="inout"),
-    "ascend": dict(push=.08, roll_=1.5, whip_out=True),
-    "chamber": dict(orbit=28, crane=-.08, push=.08, ease="inout", whip_in=True),
-    "inside": dict(push=.18, shake=.35),
-    "twist": dict(push=.04, whip_in=True),
-    "becamediver": dict(push=.12, crane=-.06, ease="out"),               # low hero push
-    "question": dict(orbit=22, push=.08, ease="inout"),
-    "loop": dict(push=.2, ease="out", anchor="end", shake=.5, roll_=0),          # lands on the hook's first frame
+HOLD = dict(push=.02, shake=.35, roll_=.2)        # ~30 % of views: near-still, the acting moves (v3 #4)
+MOVES = {   # zelva-camera-v3: snap/S-curve pushes 8-15 %, holds, 2 ECU bridges, rare smears, tiny pans
+    "hook": dict(push=.18, ease="inout", shake=.4, roll_=0),
+    "seabed": dict(push=.1, crane=-.2, ease="snap", whip_in=True),
+    "alive": dict(push=.12, ease="snap"),
+    "name": dict(push=.1, orbit=8, ease="inout"),
+    "galley": HOLD,
+    "coast": dict(push=-.15, crane=.15, ease="inout", whip_out=True),
+    "storm": dict(push=.1, orbit=20, ease="inout", shake=1.0, roll_=2.0, whip_in=True),
+    "bathroom": HOLD,
+    "roll": dict(shake=1.0, hits=((17.4, 1.0),), roll_=0),
+    "flip": dict(shake=.8, hits=((17.75, 1.2),), roll_=0),
+    "sinking": dict(push=.1, orbit=12, roll_=1.2, ease="inout", shake=.4),
+    "floor": dict(push=.08, hits=((23.3, 1.5),)),
+    "flood": dict(push=.12, ease="snap", shake=.5),
+    "walls": HOLD,
+    "cabin": dict(push=.1, ease="inout", whip_in=True),
+    "ceiling": dict(push=.3, span=(.6, 1), ease="in", shake=.35),            # ECU bridge: crash into his eyes...
+    "fourfeet": dict(push=-.25, anchor="end", ease="out", roll_=.5),         # ...open tight, fast pull that slows
+    "cold": dict(push=.15, ease="inout", shake=.5),
+    "alone": dict(push=-.12, crane=.12, ease="out"),
+    "surface": HOLD,
+    "listen": HOLD,
+    "day1": HOLD,
+    "day2": HOLD,
+    "light": dict(push=.12, ease="snap"),
+    "divers": dict(slide=.15, push=.04, ease="inout", whip_in=True),
+    "corridor": HOLD,                                                         # the divers swim towards the lens
+    "search": dict(push=.1, ease="inout", shake=.4),
+    "reach": dict(push=.12, ease="inout", shake=.35),
+    "grab": dict(push=.3, span=(0, .37), ease="in", hits=((68.3, 1.3),), shake=.4),  # ECU bridge: crash on the hand...
+    "found": dict(push=-.35, anchor="end", ease="out"),                       # ...open tight on "He's alive!", pull out
+    "sixty": dict(push=.1, ease="inout", shake=.35),
+    "onlyone": HOLD,
+    "kill": dict(push=-.1, crane=.1, orbit=10, ease="inout"),
+    "helmet": dict(push=.12, ease="snap"),
+    "ascend": dict(push=.08, roll_=1.0, ease="inout"),
+    "chamber": dict(push=.06, orbit=16, ease="inout", whip_in=True),
+    "inside": HOLD,
+    "twist": dict(push=.02, shake=.35, roll_=.2, whip_in=True),             # hold; he walks in
+    "becamediver": dict(push=.12, crane=-.05, ease="inout"),
+    "question": dict(push=.08, orbit=10, ease="inout"),
+    "loop": dict(push=.15, ease="out", anchor="end", shake=.4, roll_=0),     # lands on the hook's first frame
 }
 _LEN = 100.9
 SHOTS[:] = [zelva(s, SHOTS[i + 1].start if i + 1 < len(SHOTS) else _LEN, i, **MOVES.get(s.name, {}))
@@ -564,6 +567,27 @@ def world(m):
     pass
 
 
-scene = Scene(length=100.9, fps=30, shots=SHOTS, world=world, animate=animate, cast=(harrison, okdiver, diver),
-              cues=[(17.4, "rumble"), (17.75, "crack"), (23.3, "thump"), (55.7, "chime"), (68.3, "chime"),
-                    (69.6, "chime")], music=0)
+# ---------------------------------------------------------------- time warp to a new voice take
+# Everything above is written in the time of the first Qwen take (100.9 s). warp.json holds [old, new] pairs from the
+# word timings of both takes; shots, camera keys, cues and the animation clock follow the new voice.
+import json as _json, os as _os
+_WF = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "warp.json")
+CUES = [(17.4, "rumble"), (17.75, "crack"), (23.3, "thump"), (55.7, "chime"), (68.3, "chime"), (69.6, "chime")]
+LENGTH = _LEN
+_animate = animate
+if _os.path.exists(_WF):
+    _P = np.array(_json.load(open(_WF)))
+    W = lambda t: float(np.interp(t, _P[:, 0], _P[:, 1]))
+    Winv = lambda t: float(np.interp(t, _P[:, 1], _P[:, 0]))
+    def _wshot(o):
+        k = [(W(r[0]),) + tuple(r[1:]) for r in o.keys]
+        return Shot(o.name, W(o.start), k, light=o.light, shadow=o.shadow, sd=o.sd, rim=o.rim,
+                    fast=tuple((W(a), W(b)) for a, b in o.fast), rush=tuple((W(a), W(b)) for a, b in o.rush))
+    SHOTS[:] = [_wshot(o) for o in SHOTS]
+    CUES = [(W(t), n) for t, n in CUES]
+    LENGTH = round(float(_P[-1, 1]), 2)
+    def animate(m, t):
+        return _animate(m, Winv(t))
+
+scene = Scene(length=LENGTH, fps=30, shots=SHOTS, world=world, animate=animate, cast=(harrison, okdiver, diver),
+              cues=CUES, music=0)
