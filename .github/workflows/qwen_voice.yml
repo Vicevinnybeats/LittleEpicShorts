@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       episode: { description: "episodes/<folder>", required: true }
-      voice_from: { description: "optional: release tag whose voice.wav to reuse (skips TTS, only timings + QA)", required: false, default: "" }
+      voice_from: { description: "optional: release tag (or repo path of a .wav) whose voice to reuse (skips TTS, only timings + QA)", required: false, default: "" }
 env:
   EP: episodes/${{ github.event.inputs.episode }}
 permissions: { contents: write }
@@ -30,7 +30,10 @@ jobs:
       - name: Reuse voice
         if: github.event.inputs.voice_from != ''
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: mkdir -p build/voice && gh release download "${{ github.event.inputs.voice_from }}" -p voice.wav -D build/voice
+        run: |
+          mkdir -p build/voice
+          V="${{ github.event.inputs.voice_from }}"
+          if [ -f "$V" ]; then cp "$V" build/voice/voice.wav; else gh release download "$V" -p voice.wav -D build/voice; fi
       - name: Pauses + word timings + QA
         run: |
           CAP=$(python -c "import json,os;q=json.load(open('$EP/qwen.json'));c=q.get('pause_cap');f='$EP/shots.json';c=c if c is not None else (json.load(open(f)).get('pause_cap','') if os.path.exists(f) else '');print(c)")
