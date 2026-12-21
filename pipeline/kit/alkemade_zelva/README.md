@@ -11,6 +11,8 @@ Free tools only: no Higgsfield / ElevenLabs. The Zelva kit is used only for its 
   village, wreck, interrogation room (ticking clock, certificate), airfield at dusk, the question board
 - `tail.part.js` world state, effect pools, card drawing (pitch/roll), frame render
 - `story.js` 46 shots keyed on the sentence starts (`times.js`), named camera move per shot, lights, actors; last shot loops to frame 0
+- camera v2 (owner: bolder than Day 1): every shot has a big named move (`MOVE_OF` in story.js); `camcheck.mjs` measures
+  start vs end framing per shot; `whipblur.py` blurs the whip-pan transition frames
 - `times.py` shot times from the aligned words; `capwords.py` caption words (numbers as digits)
 - `sfx_alkemade.py` effects (earshot) + music composed from earshot pads / felt-piano notes (Openverse is blocked here)
 - `alkemade_render.sh` the whole build: words -> project -> frames -> sound -> captions -> build/share/luck-06-alkemade-zelva.mp4

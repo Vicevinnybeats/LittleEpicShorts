@@ -77,6 +77,7 @@ const fallC = (f) => { const S = shotAt(f), u = U(S, f);
     case 'hook': return [-9 + 0.4 * u, -14 - 1.2 * u, 2];
     case 'end': return [-9, -14, 2];   // ends exactly where the hook starts (loop)
     case 'nochute': return [-9, -16 - 1.5 * u, 2];
+    case 'miles': return [-9, -14 - 0.8 * u, 2];
     case 'dark': return [-11.4 - 1.5 * u, -1.6 - 22 * M.easeIn(u), 0.9 + u];
     case 'feet': return [-14, -40 - 30 * u, 2];
     case 'mph': return [-14, -95 - 60 * u, 2];
@@ -95,60 +96,88 @@ const brC = (f) => { const S = shotAt(f), k = S.id === 'branches' ? U(S, f) : 0;
 // ---------- cameras (keys at a fraction u of the shot) ----------
 const K = (u, pos, look, fov, extra = {}) => ({ u, pos, look, fov, ...extra });
 const fallCam = (f, d, look = [0, 0, 0]) => { const c = fallC(f); return [addv(c, d), addv(c, look)]; };
+// Camera v2 for Day 2 (owner: bolder than Day 1). Every shot changes its framing a lot (2-12x) with a NAMED move;
+// shock words get crash push-ins (ease-in); loneliness gets pull-back reveals; orbits / cranes only in big 3D places
+// (sky, forest, airfield, wreck), never in the turret or the interrogation room; whips only as transitions (+ blur in post).
+const orbit = (C, a0, a1, r0, r1, y0, y1, u, ease = M.smooth) => { const k = ease(u), a = lerp(a0, a1, k), r = lerp(r0, r1, k); return [C[0] + r * Math.sin(a), C[1] + lerp(y0, y1, k), C[2] + r * Math.cos(a)]; };
+const MOVES = {};   // shot id -> named move (for the shot sheet and the report)
 const CAMS = {
-  hook: (f) => { const u = U(SA.hook, f), k = M.smooth(u), c = fallC(f); return { pos: lerp3(addv(c, [1.6, -3.4, 3.4]), addv(c, [1.1, -2.4, 2.4]), k), look: addv(c, [0.2, 1.2, -0.4]), fov: lerp(54, 48, k), roll: -4 + 3 * u }; },
-  miles: [K(0, [-34, -24, 46], [-6, -8, 0], 40), K(1, [-58, -34, 80], [-4, -6, 0], 44)],
-  nochute: (f) => { const c = fallC(f), u = M.easeIn(U(SA.nochute, f)); return { pos: lerp3(addv(c, [3.4, 0.2, 3.6]), addv(c, [1.5, 0.1, 1.7]), u), look: addv(c, [0, 0.15, 0]), fov: lerp(46, 38, u), roll: 6 * Math.sin(f * 0.05) }; },
-  lived: [K(0, fo(2.2, 6.5, 5.5), fo(0, 0.4, 0), 44), K(1, fo(1.6, 1.3, 3.2), fo(0, 0.8, 0), 40)],
-  name: [K(0, af(-12.8, 1.5, 7.2), af(-8.6, 1.6, 3.2), 42), K(1, af(-5.0, 1.5, 7.0), af(-8.8, 1.6, 3.2), 40, { path: [af(-8.8, 1.5, 8.4)] })],
-  gunner: [K(0, [-17, 1.9, 6.5], [-10.9, 0.3, 0], 40), K(1, [-13.9, 0.8, 2.6], [-10.9, 0.25, 0], 38, { ease: 'easeOut' })],
-  age: [K(0, [-13.1, 0.46, 0.34], [-10.85, 0.3, 0], 34), K(1, [-12.95, 0.45, 0.3], [-10.85, 0.3, 0], 33)],
-  march: [K(0, [22, 7, 38], [0, 0, 0], 44), K(1, [-14, 10, 42], [0, 0, 0], 44, { path: [[6, 9, 46]] })],
-  night: [K(0, [-4, 2.6, 2.0], [4.6, 0, 9.4], 46), K(1, [-1.5, 2.3, 4.0], [4.6, 0, 11], 44)],
-  home: [K(0, [50, 70, 80], [0, -30, 0], 46), K(1, [34, 26, 54], [0, -2, 0], 44)],
-  fighter: [K(0, [-6, 2.6, 9], [-30, 14, 18], 44), K(0.08, [-6, 2.6, 9], [-40, 16, 16], 44, { ease: 'easeOut' }), K(1, [-5, 2.2, 9.5], [-16, 6, 8], 44)],
-  fire: [K(0, [-3, 4.5, 17], [3, 0, 3.5], 44), K(1, [-1, 3.2, 12], [3.5, 0.2, 4.2], 40)],
-  reach: [K(0, fu(0.8, 1.5, 1.1), fu(-3.2, 1.15, -0.7), 50), K(1, fu(-1.3, 1.45, 1.05), fu(-3.6, 1.15, -0.85), 46)],
-  flames: [K(0, fu(-1.6, 1.4, 1.15), fu(-3.4, 1.2, -0.7), 46), K(1, fu(-2.6, 1.3, 0.75), fu(-3.6, 1.2, -0.85), 40, { ease: 'easeIn' })],
-  burn: [K(0, [-12.9, 0.46, -0.34], [-10.85, 0.3, 0], 34), K(1, [-12.75, 0.45, -0.3], [-10.85, 0.3, 0], 33)],
-  orjump: [K(0, [-11.9, 0.1, 0.1], [-15, -7, -0.6], 56), K(1, [-12.1, 0.0, 0.1], [-15, -8, -0.6], 48)],
-  chooses: [K(0, [-13.6, 0.5, 0.4], [-10.85, 0.3, 0], 38), K(1, [-12.8, 0.46, 0.32], [-10.85, 0.3, 0], 35)],
-  falls: [K(0, [-12.4, 0.6, 3.0], [-11, 0.0, 0.3], 44), K(1, [-12.8, -1.0, 4.4], [-11.6, -1.4, 1.2], 46, { roll: 6 })],
-  dark: [K(0, [-13, -1.5, 7], [-11.6, -2.5, 1], 44), K(1, [-22, 2, 26], [-8, -10, 0], 46, { ease: 'easeOut' })],
-  feet: (f) => { const [p, l] = fallCam(f, [2.2, -3.2, 3.6], [0.4, 0.8, 0]); return { pos: p, look: l, fov: 50, roll: 8 * Math.sin(f * 0.08) }; },
-  mph: (f) => { const u = U(SA.mph, f); const [p, l] = fallCam(f, [lerp(16, 10, u), lerp(-10, 4, u), lerp(20, 14, u)]); return { pos: p, look: l, fov: 42 }; },
-  cold: (f) => { const u = M.smooth(U(SA.cold, f)); const [p, l] = fallCam(f, [lerp(1.6, 1.1, u), 0.35, lerp(2.4, 1.6, u)], [0, 0.35, 0]); return { pos: p, look: l, fov: 40, roll: 3 * Math.sin(f * 0.21) }; },
-  stars: (f) => { const c = fallC(f); return { pos: addv(c, [0.3, 0.6, 0.4]), look: addv(c, [2, 14, 1]), fov: 60, roll: (f - SA.stars.a) * 3.2 }; },
-  blackout: (f) => { const u = U(SA.blackout, f); const [p, l] = fallCam(f, [lerp(1.4, 1.0, u), 0.4, lerp(1.9, 1.4, u)], [0, 0.4, 0]); return { pos: p, look: l, fov: 38, roll: 4 * Math.sin(f * 0.07) }; },
-  forest: [K(0, fo(2, 150, 24), fo(0, 0, -6), 50), K(1, fo(1.5, 40, 12), fo(0, 0, -2), 50)],
-  pines: [K(0, fo(3.5, 0.7, 4.5), fo(-2.6, 11, -1.8), 58), K(1, fo(5, 0.9, 0.8), fo(-2.6, 11, -1.8), 58, { path: [fo(4.8, 0.8, 3)] })],
-  branches: (f) => { const c = brC(f); return { pos: addv(c, [3.2, 0.8, 4.6]), look: addv(c, [0, -0.2, 0]), fov: 50 }; },
-  snow: [K(0, fo(2.8, 1.5, 4.6), fo(0, 0.8, 0), 46), K(1, fo(2.3, 1.2, 3.8), fo(0, 0.4, 0), 42)],
-  eyes: [K(0, fo(1.4, 0.5, 2.0), fo(0, 0.15, 0), 36), K(1, fo(1.0, 0.42, 1.4), fo(0, 0.15, 0), 34)],
-  alive: [K(0, fo(1.1, 0.6, 1.7), fo(0, 0.1, 0), 40), K(1, fo(2.6, 5.5, 5), fo(0, 0.0, 0), 46)],
-  bones: [K(0, fo(1.5, 1.0, 2.5), fo(0, 0.7, 0), 40), K(1, fo(1.45, 1.0, 2.4), fo(0, 0.72, 0), 39)],
-  knee: [K(0, fo(-1.8, 1.0, 2.6), fo(0, 0.6, 0), 42), K(1, fo(-1.3, 0.9, 1.9), fo(0, 0.6, 0), 38)],
-  walk: [K(0, fo(1.4, 1.1, 2.2), fo(0, 0.9, 0), 40), K(1, fo(3.2, 1.6, 4.6), fo(0, 0.8, 0), 44)],
-  whistle: [K(0, fo(1.3, 0.6, 1.9), fo(0, 0.42, 0), 38), K(1, fo(0.9, 0.55, 1.35), fo(0, 0.42, 0), 34)],
-  village: [K(0, fo(0.9, 0.75, -3.2), fo(0.1, 0.75, 8), 44), K(1, fo(0.8, 0.75, -2.6), fo(0.1, 0.75, 8), 42)],
-  officers: [K(0, ir(-0.1, 1.7, 5.2), ir(-0.3, 1.35, -1.2), 46), K(1, ir(-0.2, 1.6, 3.9), ir(-0.3, 1.4, -1.2), 42)],
-  impossible: [K(0, ir(-1.6, 1.55, 2.6), ir(-1.1, 1.6, -1.6), 40), K(1, ir(-0.6, 1.55, 2.4), ir(-1.1, 1.6, -1.6), 40)],
-  wreck: [K(0, wr(14, 18, 22), wr(0, 0, 0), 46), K(1, wr(9, 3.2, 13), wr(0.5, 0.8, 1.5), 46)],
-  there: [K(0, wr(5.5, 1.8, 9.5), wr(1.6, 1.2, 3.6), 42), K(1, wr(4.0, 1.6, 7.2), wr(1.6, 1.4, 3.6), 38)],
-  burned: [K(0, wr(2.6, 1.8, 6.8), wr(1.6, 0.25, 4.2), 46), K(1, wr(2.2, 1.3, 5.9), wr(1.6, 0.25, 4.2), 40, { ease: 'easeIn' })],
-  true: [K(0, ir(1.0, 1.6, 3.6), ir(0.3, 1.55, 0.6), 42), K(1, ir(0.7, 1.6, 2.6), ir(0.3, 1.6, 0.6), 36)],
-  twist: [K(0, ir(-2.2, 1.6, 2.4), ir(-0.8, 1.5, -0.4), 44), K(0.08, ir(-2.0, 1.6, 2.6), ir(0.4, 1.5, 0), 44, { ease: 'easeOut' }), K(1, ir(-1.0, 1.6, 2.9), ir(0.4, 1.5, 0), 42)],
-  cert: [K(0, ir(0.35, 1.75, -0.2), ir(0.35, 0.85, -0.65), 40), K(1, ir(0.35, 1.35, -0.42), ir(0.35, 0.85, -0.65), 36)],
-  happened: [K(0, ir(1.0, 1.5, 2.5), ir(0.9, 1.5, 1.0), 38), K(1, ir(1.5, 1.7, 4.4), ir(0.7, 1.4, 0.6), 44)],
-  ask: [K(0, fo(-1.7, 1.6, 13.2), fo(-2.05, 1.5, 6.3), 44), K(1, fo(-1.9, 1.6, 11.4), fo(-2.05, 1.55, 6.3), 40)],
+  hook: (f) => { const u = U(SA.hook, f), c = fallC(f); return { pos: orbit(c, -0.55, 0.9, 4.2, 2.8, -2.6, -1.6, u), look: addv(c, [0, 0.6, 0]), fov: lerp(52, 46, M.smooth(u)), roll: -4 + 5 * u }; },
+  miles: [K(0, [-6.4, -15.2, 4.6], [-9, -14, 2], 44), K(1, [-46, -44, 78], [-6, -8, 0], 46, { ease: 'easeOut' })],
+  nochute: (f) => { const c = fallC(f), u = M.easeIn(U(SA.nochute, f)); return { pos: lerp3(addv(c, [4.8, 0.4, 5.2]), addv(c, [1.5, 0.15, 1.7]), u), look: addv(c, [0, 0.15, 0]), fov: lerp(50, 36, u), roll: 6 * Math.sin(f * 0.05) }; },
+  lived: [K(0, fo(3.0, 14, 6.5), fo(0, 0, 0), 50), K(1, fo(1.1, 0.2, 2.3), fo(0, 0.75, 0), 44, { ease: 'easeOut', path: [fo(2.6, 4, 5)] })],
+  name: [K(0, af(-13.4, 0.7, 6.0), af(-8.6, 1.5, 3.2), 44), K(1, af(-5.6, 0.8, 5.4), af(-8.8, 1.6, 3.2), 38, { path: [af(-9.2, 0.75, 8.2)] })],
+  gunner: [K(0, [-2, 2.5, 16], [-6, 0, 0], 46), K(1, [-13.7, 0.6, 2.4], [-10.9, 0.25, 0], 36, { path: [[-15, 1.8, 9]] })],
+  age: [K(0, [-12.1, 0.42, 0.2], [-10.85, 0.36, 0], 26), K(1, [-13.2, 0.46, 0.34], [-10.85, 0.3, 0], 36, { ease: 'easeOut' })],
+  march: (f) => { const u = U(SA.march, f); return { pos: orbit([0, 0, 0], 0.55, -0.7, 40, 30, 7, 11, u), look: [0, 0, 0], fov: 44 }; },
+  night: [K(0, [10, 1.4, 17], [3, 0.2, 0], 40), K(1, [-9, 1.4, 17], [-7, 0.2, 0], 40, { ease: 'smooth' })],
+  home: [K(0, [30, 120, 60], [0, -40, 0], 50), K(1, [-28, 4, 20], [0, 0, 0], 42, { ease: 'easeOut' })],
+  fighter: (f) => { const u = U(SA.fighter, f), k = M.smooth(u), p = [lerp(-70, -24, k), lerp(26, 7, k), lerp(26, 9, k)];
+    return { pos: addv(p, [lerp(9, 4, k), lerp(2.5, 1.0, k), lerp(9, 5, k)]), look: lerp3(p, [-3, 0, 2], 0.15 + 0.55 * u), fov: lerp(46, 40, u) }; },
+  fire: [K(0, [-7, 6.5, 23], [3, 0, 4], 50), K(1, [0.6, 1.5, 9.5], [4.2, 0, 4.6], 36, { ease: 'easeIn' })],
+  reach: [K(0, fu(1.5, 1.55, 1.0), fu(-1.2, 1.3, -0.4), 50), K(1, fu(-1.9, 1.45, 1.0), fu(-3.2, 1.2, -0.7), 44)],
+  flames: [K(0, fu(-0.4, 1.5, 1.15), fu(-2.8, 1.4, -0.3), 52), K(1, fu(-3.25, 1.3, 0.45), fu(-3.6, 1.15, -0.95), 38, { ease: 'easeIn' })],
+  burn: (f) => { const k = M.smooth(U(SA.burn, f)), d0 = 1.4, d1 = 2.8, fov0 = 52; const d = lerp(d0, d1, k);
+    const fov = 2 * Math.atan(Math.tan(fov0 / 2 * Math.PI / 180) * d0 / d) * 180 / Math.PI;   // dolly-zoom: subject size kept
+    return { pos: [-10.85 - d, 0.5, 0.2], look: [-10.85, 0.32, 0], fov, roll: 1.5 * k }; },
+  orjump: [K(0, [-11.9, 0.1, 0.1], [-15, -7, -0.6], 62), K(1, [-12.0, 0.0, 0.1], [-15, -8, -0.6], 30, { ease: 'easeIn', roll: 9 })],
+  chooses: [K(0, [-13.7, 0.5, 0.4], [-10.85, 0.3, 0], 38), K(1, [-12.4, 0.42, 0.24], [-10.85, 0.34, 0], 27, { ease: 'easeIn' })],
+  falls: [K(0, [-12.4, 0.8, 3.0], [-11, 0.0, 0.3], 44), K(1, [-13.2, -4.6, 5.6], [-11.6, -3.2, 2.2], 48, { ease: 'easeIn', roll: 8 })],
+  dark: (f) => { const u = U(SA.dark, f), c = fallC(f), k = M.easeOut(u); return { pos: lerp3(addv(c, [1.6, 0.4, 2.6]), [-34, 6, 44], k), look: lerp3(c, addv(c, [3, 6, 0]), 0.6 * k), fov: lerp(44, 50, k), roll: lerp(6, 0, k) }; },
+  feet: (f) => { const u = U(SA.feet, f), c = fallC(f), k = M.smooth(u); return { pos: addv(c, [0.02, lerp(2.4, 8, k), 0.3]), look: addv(c, [0, -10, 0]), fov: 56, roll: lerp(0, 110, k) }; },
+  mph: (f) => { const u = M.smooth(U(SA.mph, f)); const [p, l] = fallCam(f, [lerp(14, 3, u), lerp(2, 0.5, u), lerp(16, 4, u)]); return { pos: p, look: l, fov: 44 }; },
+  cold: (f) => { const u = U(SA.cold, f), c = fallC(f); return { pos: orbit(c, 0.6, 2.2, 2.3, 1.6, 0.35, 0.3, u), look: addv(c, [0, 0.35, 0]), fov: 40, roll: 3 * Math.sin(f * 0.21) }; },
+  stars: (f) => { const u = U(SA.stars, f), c = fallC(f); return { pos: addv(c, [0.3, 0.6, 0.4]), look: addv(c, [2, 14, 1]), fov: lerp(64, 44, M.smooth(u)), roll: 150 * M.smooth(u) }; },
+  blackout: (f) => { const u = M.easeIn(U(SA.blackout, f)); const [p, l] = fallCam(f, [lerp(2.3, 0.95, u), 0.4, lerp(3.1, 1.3, u)], [0, 0.4, 0]); return { pos: p, look: l, fov: lerp(44, 32, u), roll: 4 * Math.sin(f * 0.07) }; },
+  forest: [K(0, fo(2, 150, 24), fo(0, 0, -6), 50), K(1, fo(1.5, 26, 8), fo(0, 0, -2), 50, { roll: 40 })],
+  pines: (f) => { const u = U(SA.pines, f), C = fo(-2.6, 0, -1.8); return { pos: orbit(C, 0.35, 1.9, 6.2, 5.2, 0.7, 1.2, u), look: fo(-2.6, 11, -1.8), fov: 58, roll: -3 + 6 * u }; },
+  branches: (f) => { const u = U(SA.branches, f), c = brC(f); return { pos: addv(c, lerp3([2.4, 3.6, 3.4], [3.1, -0.2, 4.1], M.smooth(u))), look: addv(c, [0, -0.2, 0]), fov: 50 }; },
+  snow: [K(0, fo(2.6, 1.4, 4.2), fo(0, 0.6, 0), 46), K(0.34, fo(2.5, 1.35, 4.0), fo(0, 0.4, 0), 45), K(1, fo(9, 6.5, 15.5), fo(0, 0, 0), 44, { ease: 'easeOut' })],
+  eyes: [K(0, fo(1.7, 0.2, 2.2), fo(0, 0.38, 0), 40), K(1, fo(0.8, 0.26, 1.05), fo(0, 0.36, 0), 32)],
+  alive: [K(0, fo(2.6, 3.0, 4.2), fo(0, 0.3, 0), 46), K(1, fo(0.75, 0.75, 1.0), fo(0, 0.35, 0), 34, { ease: 'easeIn' })],
+  bones: (f) => { const u = U(SA.bones, f), C = fo(0, 0, 0); return { pos: orbit(C, 0.15, 1.35, 2.7, 2.3, 1.0, 0.9, u), look: fo(0, 0.62, 0), fov: 40 }; },
+  knee: [K(0, fo(-3.6, 1.5, 4.6), fo(0, 0.5, 0), 44), K(1, fo(-1.2, 0.8, 1.6), fo(0, 0.55, 0), 38)],
+  walk: [K(0, fo(1.2, 1.0, 1.9), fo(0, 0.8, 0), 40), K(1, fo(6, 4, 11), fo(0, 0.3, 0), 46, { ease: 'easeOut' })],
+  whistle: [K(0, fo(2.3, 0.85, 3.4), fo(0, 0.45, 0), 42), K(1, fo(0.9, 0.55, 1.3), fo(0, 0.42, 0), 32, { ease: 'easeIn' })],
+  village: [K(0, fo(4.2, 2.8, 15), fo(1, 1.0, 9), 46), K(1, fo(0.9, 0.75, -2.6), fo(0.1, 0.75, 8), 42, { path: [fo(4.4, 1.6, 5)] })],
+  officers: [K(0, ir(0.3, 1.55, 1.9), ir(0.3, 1.5, 0.7), 36), K(1, ir(-0.1, 1.8, 5.4), ir(-0.3, 1.3, -1.2), 48, { ease: 'easeOut' })],
+  impossible: [K(0, ir(-0.9, 1.55, 2.8), ir(-1.3, 1.5, -1.6), 46), K(1, ir(-1.3, 1.62, -0.5), ir(-1.4, 1.62, -1.9), 34, { ease: 'easeIn' })],
+  wreck: [K(0, wr(14, 18, 22), wr(0, 0, 0), 48), K(1, wr(6, 1.8, 10), wr(1.2, 0.9, 3.0), 44, { ease: 'easeOut' })],
+  there: [K(0, wr(6.2, 1.8, 11), wr(1.6, 1.2, 3.6), 44), K(1, wr(3.6, 1.6, 6.8), wr(2.6, 1.35, 4.4), 38)],
+  burned: [K(0, wr(5.5, 5.0, 12), wr(1.6, 0.25, 4.2), 48), K(1, wr(2.7, 2.5, 7.2), wr(1.6, 0.25, 4.2), 40, { ease: 'easeIn' })],
+  true: [K(0, ir(1.3, 1.6, 4.4), ir(0.3, 1.5, 0.6), 44), K(1, ir(0.5, 1.62, 2.5), ir(0.3, 1.6, 0.7), 32, { ease: 'easeIn' })],
+  twist: [K(0, ir(-2.6, 1.6, 2.2), ir(-0.8, 1.5, -0.4), 44), K(0.08, ir(-2.5, 1.6, 2.4), ir(0.3, 1.5, 0), 44, { ease: 'easeOut' }), K(1, ir(0.3, 1.6, 3.2), ir(0.2, 1.5, 0), 48)],
+  cert: [K(0, ir(0.35, 2.4, -0.5), ir(0.35, 0.85, -0.65), 46), K(1, ir(0.35, 1.5, -0.56), ir(0.35, 0.85, -0.65), 38)],
+  happened: [K(0, ir(0.95, 1.6, 2.4), ir(0.9, 1.6, 1.0), 34), K(1, ir(1.6, 1.9, 5.2), ir(0.7, 1.4, 0.6), 48, { ease: 'easeOut' })],
+  ask: [K(0, fo(0.6, 1.3, 13.8), fo(-1.7, 1.4, 6.3), 46), K(1, fo(-1.9, 1.5, 10.4), fo(-2.05, 1.55, 6.3), 38, { path: [fo(0.2, 1.1, 12.2)] })],
   end: (f) => { const u = M.smooth(U(SA.end, f)); const hk = CAMS.hook(SA.hook.a); const [p, l] = fallCam(f, [9, -8, 14], [2, 4, 0]);
     return { pos: lerp3(p, hk.pos, u), look: lerp3(l, hk.look, u), fov: lerp(52, hk.fov, u), roll: lerp(0, hk.roll, u) }; },
 };
+Object.assign(MOVES, {
+  hook: 'orbit around the falling body + push', miles: 'pull-back reveal (body tiny under the burning bomber)', nochute: 'crash push-in',
+  lived: 'crane down to a low hero angle', name: 'low orbit around the hero (airfield)', gunner: 'tracking along the bomber into the turret',
+  age: 'ECU bridge pull-out', march: 'wide orbit around the bomber', night: 'tracking alongside the bomber, moon behind', home: 'crane down from above the clouds',
+  fighter: 'whip-in + tracking with the night fighter', fire: 'crash push-in + impact shakes', reach: 'tracking along the fuselage',
+  flames: 'crash push-in on the burning parachute', burn: 'dolly-zoom (vertigo)', orjump: 'POV crash push down + roll', chooses: 'push-in to ECU',
+  falls: 'crane down following the fall + roll + impact shake', dark: 'pull-back reveal (bomber flies on)', feet: 'top-down spin of the fall, pulling up',
+  mph: 'tracking alongside through the clouds, closing in', cold: 'orbit around the falling body', stars: 'POV roll spin up at the stars + push',
+  blackout: 'crash push-in to ECU, fade', forest: 'top-down crane down + spin', pines: 'low-angle orbit looking up the pine',
+  branches: 'crane down through the branches + shakes', snow: 'impact shake, then pull-back reveal (alone in the snow)', eyes: 'low-angle push-in',
+  alive: 'crash push-in', bones: 'orbit around the hero in the snow', knee: 'push-in', walk: 'pull-back reveal', whistle: 'crash push-in',
+  village: 'crane/track in behind the villagers to him', officers: 'pull-back reveal from his face to the room', impossible: 'crash push-in',
+  wreck: 'crane down to the wreck', there: 'push-in', burned: 'crash push-in', true: 'push-in to ECU', twist: 'whip-in + slide',
+  cert: 'top-down push-in', happened: 'ECU bridge pull-back', ask: 'arc + push-in (outdoors)', end: 'pull-out, then back to the hook framing (loop)',
+});
+export const MOVE_OF = MOVES;
 // impact shakes (frames)
 const KICKS = () => [
-  { f: at('fire', 0.08), a: 0.06 }, { f: at('fire', 0.45), a: 0.05 }, { f: at('fighter', 0.5), a: 0.03 },
+  { f: at('fire', 0.08), a: 0.06 }, { f: at('fire', 0.45), a: 0.05 }, { f: at('fighter', 0.5), a: 0.03 }, { f: at('fighter', 0.7), a: 0.03 },
+  { f: at('falls', 0.35), a: 0.05 }, { f: at('orjump', 0.9), a: 0.03 },
   { f: at('branches', 0.3), a: 0.04 }, { f: at('branches', 0.6), a: 0.05 }, { f: at('snow', 0.32), a: 0.08 }, { f: at('flames', 0.85), a: 0.03 },
 ];
+// whip transitions (3 frames whip-in at these shots, 2 frames whip-out at the end of the shot before); blurred in post (whipblur.py)
+export const WHIP_IN = ['fighter', 'twist', 'officers', 'forest'];
+export const whipFrames = () => { const out = []; for (const id of WHIP_IN) { const S = SA[id]; for (let d = -2; d < 3; d++) out.push({ f: S.a + d, k: d < 0 ? (3 + d) / 3 : (3 - d) / 3 }); } return out; };
 let KK = null;
 export const camAt = (f) => {
   const S = shotAt(f), Kk = CAMS[S.id];
@@ -156,17 +185,20 @@ export const camAt = (f) => {
   if (typeof Kk === 'function') c = { ...Kk(f) };
   else c = camFromKeys(Kk.map((k) => ({ ...k, f: Math.round(S.a + k.u * (S.b - S.a)) })), f, { kicks: KK || (KK = KICKS()) });
   if (typeof Kk === 'function') for (const k of (KK || (KK = KICKS()))) { const d = f - k.f; if (d >= 0 && d < 7) { const s = (d % 2 ? -1 : 1) * k.a * (1 - d / 7); c.look = [c.look[0], c.look[1] + s * 3, c.look[2] + s * 2]; c.roll = (c.roll || 0) + s * 20; } }
-  // handheld jitter everywhere (~5 Hz, small), more in the air and the fire
-  const jit = ['fire', 'flames', 'reach', 'burn', 'feet', 'cold', 'falls'].includes(S.id) ? 0.012 : 0.004;
+  // handheld jitter everywhere (~5 Hz), more in the air and the fire
+  const jit = ['fire', 'flames', 'reach', 'burn', 'feet', 'cold', 'falls', 'fighter'].includes(S.id) ? 0.012 : 0.005;
   c.pos = [c.pos[0] + jit * Math.sin(f * 1.05) * Math.sin(f * 0.31), c.pos[1] + jit * Math.sin(f * 0.93 + 1), c.pos[2] + jit * 0.6 * Math.sin(f * 1.21 + 2)];
-  c.roll = (c.roll || 0) + 0.35 * Math.sin(f * 0.045);
-  // whip smear frames at the whip-in starts
-  if (S.id === 'fighter' || S.id === 'twist') { const d = f - S.a; if (d < 3) c.roll += (3 - d) * 2.5; }
+  c.roll = (c.roll || 0) + 0.8 * Math.sin(f * 0.045);   // ~1 degree of slow roll
+  // whips: the view swings sideways out of the old shot and into the new one (blurred in post)
+  for (const id of WHIP_IN) { const W0 = SA[id].a, d = f - W0;
+    if (d >= 0 && d < 3 && S.id === id) { c.look = swing(c.pos, c.look, (3 - d) / 3 * -0.5); c.roll += (3 - d) * 2; }
+    if (d >= -2 && d < 0) { c.look = swing(c.pos, c.look, (3 + d) / 3 * 0.5); c.roll -= (3 + d) * 2; } }
   c.flash = 0;
   if (S.id === 'fire') { const d = f - at('fire', 0.08); if (d >= 0 && d < 6) c.flash = 0.5 * (1 - d / 6); }
   if (S.id === 'snow') { const d = f - at('snow', 0.32); if (d >= 0 && d < 5) c.flash = 0.3 * (1 - d / 5); }
   return c;
 };
+const swing = (p, l, a) => { const dx = l[0] - p[0], dz = l[2] - p[2], c = Math.cos(a), s = Math.sin(a); return [p[0] + dx * c - dz * s, l[1], p[2] + dx * s + dz * c]; };
 
 // ---------- lens ----------
 const dist = (a, b2) => Math.hypot(a[0] - b2[0], a[1] - b2[1], a[2] - b2[2]);
@@ -223,6 +255,7 @@ export const worldAt = (f) => {
   // room
   if (S.light === 'room') { W.desk = { pos: ir(-0.75, 1.5, -1.1), look: ir(0.1, 0.84, -0.7), i: 6 }; W.certOnDesk = !['happened'].includes(S.id); }
   if (S.id === 'name') W.afProps = 0;
+  W.qcard = S.id === 'ask';
   return W;
 };
 
@@ -241,7 +274,7 @@ export const actorsAt = (f, T) => {
   const inTurret = (o, extra = {}) => add('alk', opt(f, 1, o), [TUR[0] + 0.12, TUR[1] - 1.02 + bob(f, 1), TUR[2]], { s: 0.72, ...extra });
   const faller = (o, s = 1) => { const c = fallC(f), r = tumble(f); add('alk', opt(f, 1, o), spun(f, c, r, s), { roll: r, s, shadow: false }); };
   switch (S.id) {
-    case 'hook': case 'end': faller({ expr: 'shock', L: 'up', R: 'up', look: 0.3 }); break;
+    case 'hook': case 'end': case 'miles': faller({ expr: 'shock', L: 'up', R: 'up', look: 0.3 }); break;
     case 'nochute': faller({ expr: 'nervous', L: 'up', R: { a: 'up', b: 'hang', t: q(0.5 + 0.5 * Math.sin(f * 0.3), 1) } }); break;
     case 'feet': case 'mph': faller({ expr: 'shock', L: 'up', R: 'wave', look: -0.4 }); break;
     case 'cold': faller({ expr: 'nervous', L: 'cross', R: 'cross', squash: q(0.015 * Math.sin(f * 2.2), 3) }); break;
@@ -254,7 +287,7 @@ export const actorsAt = (f, T) => {
     case 'burn': inTurret({ expr: 'nervous', L: 'hold', R: 'hold', look: q(-0.8 + 0.4 * Math.sin(f * 0.12), 1) }); break;
     case 'chooses': inTurret({ expr: u < 0.45 ? 'stern' : 'think', L: 'hold', R: 'hold', look: u < 0.45 ? 0 : 0.6, headTilt: u > 0.45 ? q(-6 * Math.sin((u - 0.45) * 14), 1) : 0 }); break;
     case 'night': inTurret({ expr: 'neutral', L: 'hold', R: 'hold' }, { tint: '#8090b8' }); break;
-    case 'falls': { const k = M.easeIn(ramp(f, at('falls', 0.35), S.b)); const c = [TUR[0] - 0.1 - 0.4 * k, TUR[1] - 0.15 - 1.6 * k * k, TUR[2] + 0.25 + 1.4 * k]; const r = lerp(0, 1.9, k);
+    case 'falls': { const k = M.easeIn(ramp(f, at('falls', 0.35), S.b)); const c = [TUR[0] - 0.1 - 0.6 * k, TUR[1] - 0.15 - 3.2 * k * k, TUR[2] + 0.25 + 2.0 * k]; const r = lerp(0, 1.9, k);
       add('alk', opt(f, 1, { expr: k > 0.05 ? 'shock' : 'stern', L: k > 0.1 ? 'up' : 'hold', R: k > 0.1 ? 'up' : 'hold' }), spun(f, c, r, 0.72), { s: 0.72, roll: r, shadow: false }); break; }
     case 'dark': { const c = fallC(f), r = 1.9 + 2.0 * u; add('alk', opt(f, 1, { expr: 'shock', L: 'up', R: 'up' }), spun(f, c, r, 0.72), { s: 0.72, roll: r, shadow: false }); break; }
     case 'reach': { const x = lerp(-1.6, -2.85, M.smooth(ramp(f, S.a, at('reach', 0.75)))); const w = walk(f, S.a, 0.7, 0.45);

@@ -6,6 +6,7 @@ const fillPool = (m, items, face = null) => { let k = 0; for (const it of items)
 const hash = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 const V3 = (a) => new THREE.Vector3(...a);
 function worldState(W, f, cam) {
+  qcard.visible = !!W.qcard;   // the question board only in the ask shot
   const t = f / 30;
   // bomber
   const B = W.bomber || {}; bomber.g.position.set(B.x ?? 0, B.y ?? 0, B.z ?? 0); bomber.g.rotation.set(B.roll ?? 0, B.yaw ?? 0, B.pitch ?? 0); bomber.g.visible = B.vis !== false;

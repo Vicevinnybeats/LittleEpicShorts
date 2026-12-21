@@ -25,6 +25,8 @@ cp $D/story.js $D/world.part.js $D/tail.part.js $D/assemble.py $P/; cp $D/story.
 # 3. frames (two parts in parallel, resumable)
 N=$(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))")
 (cd $P && RESUME=1 node ../../tools/render.mjs $B/frames 0-1399 & cd $P && RESUME=1 node ../../tools/render.mjs $B/frames 1400-$N & wait) 2>&1 | grep -E "ERR|done"
+python3 $D/whipblur.py $B/frames $P/web   # motion blur on the whip-pan frames (run once)
+(cd $P/web && node $D/camcheck.mjs)      # camera-motion check: every shot must change its framing a lot
 # 4. sound: effects + composed music, then the mix (voice -15, fx -26, music as written ~-26, master -14)
 python3 $D/sfx_alkemade.py $V/voice.wav $P/web/times.js $B/fx.wav $B/music.wav
 ffmpeg -y -loglevel error -framerate 30 -i $B/frames/f%04d.jpg -c:v libx264 -crf 14 -pix_fmt yuv420p $B/picture.mp4
