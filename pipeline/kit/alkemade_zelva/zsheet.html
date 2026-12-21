@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff"><canvas id="c" width="2400" height="1500"></canvas>
+<script type="module">
+import * as T from './toon.js';
+import { CHX } from './chx.js';
+const g=document.getElementById('c').getContext('2d');
+g.fillStyle='#e9dccf'; g.fillRect(0,0,2400,1500);
+const L=[['alk',{expr:'smile',R:'thumb'},'Nicholas'],['alkB',{expr:'shock',L:'up',R:'up'},'no helmet'],['alkS',{expr:'grin',R:'holdUp',propR:'cert'},'certificate'],['alkS',{expr:'nervous',R:'mouth',propR:'whistle'},'whistle'],
+ ['off1',{expr:'stern',L:'hip',R:'point'},'Officer 1'],['off2',{expr:'laugh',L:'hold',R:'holdUp',propR:'scrap'},'Officer 2'],['off3',{expr:'think',L:'chin'},'Officer 3'],['vil1',{expr:'smile',R:'holdUp',propR:'lantern'},'Villager 1'],['vil2',{expr:'shock',L:'holdUp',propL:'lantern'},'Villager 2']];
+L.forEach(([k,o,n],i)=>{const x=140+i*265, y=1300;
+ g.save(); g.translate(x,y); g.scale(0.95,0.95); T.zrick(g,CHX[k],o); g.restore();
+ g.fillStyle='#2e211d'; g.font='bold 26px sans-serif'; g.textAlign='center'; g.fillText(n,x,1380);});
+g.save(); g.translate(700,520); g.scale(1.7,1.7); g.translate(0,542); T.zrick(g,CHX.alk,{expr:'nervous',look:0.3}); g.restore();
+g.save(); g.translate(1500,520); g.scale(1.7,1.7); g.translate(0,542); T.zrick(g,CHX.vil3,{expr:'smile',R:'wave'}); g.restore();
+window.done=1;
+</script></body></html>
