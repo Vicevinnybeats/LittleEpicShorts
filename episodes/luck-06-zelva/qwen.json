@@ -1,0 +1,89 @@
+{
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "Aiden",
+ "gap": 0.3,
+ "seed": 7,
+ "pause_cap": 0.6,
+ "style": "A deeply emotional true-story narrator, fully inside the moment, with big contrasts between whisper, fear and joy, natural pace with short dramatic pauses, never flat or monotone. ",
+ "say": {
+  "1944": "nineteen forty-four"
+ },
+ "beats": [
+  {
+   "lines": "1-1",
+   "instruct": "Hushed and haunted, then a breath before 'With no parachute.', then a trembling, amazed lift on 'And he lived.'"
+  },
+  {
+   "lines": "2-2",
+   "instruct": "Warm and gentle, introducing a real young man with affection, soft on 'Twenty-one years old.'"
+  },
+  {
+   "lines": "3-3",
+   "instruct": "Quiet and dark, each fragment slow, the cold night closing in."
+  },
+  {
+   "lines": "4-4",
+   "instruct": "Sudden alarm, fast and tense, shock on 'The plane catches fire.'"
+  },
+  {
+   "lines": "5-5",
+   "instruct": "Breathless urgency, reaching, then a sharp gut-punch of horror on 'but it's in flames.'"
+  },
+  {
+   "lines": "6-6",
+   "instruct": "Slow and grave, a terrible choice, a pause after 'Burn...', then quiet courage on 'He chooses to jump.'"
+  },
+  {
+   "lines": "7-7",
+   "instruct": "A falling, swallowed breath, fading into a whisper on 'into the dark.'"
+  },
+  {
+   "lines": "8-8",
+   "instruct": "Big, stunned and fast, rushing wind in the voice."
+  },
+  {
+   "lines": "9-9",
+   "instruct": "Dreamy and disoriented, slower and slower, almost a whisper on 'he blacks out.'"
+  },
+  {
+   "lines": "10-10",
+   "instruct": "Hushed suspense, then rising hope on 'The branches slow him down...'"
+  },
+  {
+   "lines": "11-11",
+   "instruct": "Soft and gentle, a soft landing, relief creeping in."
+  },
+  {
+   "lines": "12-12",
+   "instruct": "Amazed, close to tears of disbelief on 'He's alive.', then light and almost laughing on 'Not one broken bone.'"
+  },
+  {
+   "lines": "13-13",
+   "instruct": "Tired and hurting, then warm hope on 'people from a nearby village find him.'"
+  },
+  {
+   "lines": "14-14",
+   "instruct": "Cold, stern and doubtful, mocking disbelief on 'No parachute? Impossible.'"
+  },
+  {
+   "lines": "15-15",
+   "instruct": "Careful suspense building slowly, a reveal on 'And there it is.', grave and quiet on 'Burned.'"
+  },
+  {
+   "lines": "16-16",
+   "instruct": "Proud and moved, slow and certain, every word landing."
+  },
+  {
+   "lines": "17-17",
+   "instruct": "Playful curiosity on 'And the twist?', then a pause, then delighted wonder on the certificate."
+  },
+  {
+   "lines": "18-18",
+   "instruct": "Warm and personal, a sincere friendly question to the listener."
+  },
+  {
+   "lines": "19-19",
+   "instruct": "Soft, mysterious, a slow fade, almost a whisper."
+  }
+ ]
+}
