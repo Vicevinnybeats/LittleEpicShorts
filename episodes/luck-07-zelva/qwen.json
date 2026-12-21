@@ -1,0 +1,81 @@
+{
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "Aiden",
+ "gap": 0.3,
+ "seed": 7,
+ "pause_cap": 0.6,
+ "style": "A deeply emotional true-story narrator, fully inside the moment, with big contrasts between whisper, fear and joy, natural pace with short dramatic pauses, never flat or monotone. ",
+ "say": {
+  "1954": "nineteen fifty-four"
+ },
+ "beats": [
+  {
+   "lines": "1-1",
+   "instruct": "Hushed disbelief, a breath before 'and hit her.', then a trembling, amazed lift on 'And she lived.'"
+  },
+  {
+   "lines": "2-2",
+   "instruct": "Warm and gentle, introducing an ordinary woman with affection."
+  },
+  {
+   "lines": "3-3",
+   "instruct": "Calm, cosy and sleepy, a peaceful afternoon, soft and slow."
+  },
+  {
+   "lines": "4-4",
+   "instruct": "Rising wonder and unease, the light growing, a little faster."
+  },
+  {
+   "lines": "5-5",
+   "instruct": "A sudden sharp shock on 'bang.', then fast and loud on the rock smashing through."
+  },
+  {
+   "lines": "6-6",
+   "instruct": "Fast and tense, a ricochet in the voice, a wince on 'slams into her hip.'"
+  },
+  {
+   "lines": "7-7",
+   "instruct": "Dazed and breathless, each fragment a stunned discovery, amazed on 'Eight and a half pounds.'"
+  },
+  {
+   "lines": "8-8",
+   "instruct": "Sympathetic wince, then relief on 'But nothing broken.'"
+  },
+  {
+   "lines": "9-9",
+   "instruct": "Excited and quick, the crowd growing, a little comic on 'Even the Air Force.', serious on 'check it.'"
+  },
+  {
+   "lines": "10-10",
+   "instruct": "A hushed, thrilling reveal, slow and certain."
+  },
+  {
+   "lines": "11-11",
+   "instruct": "Proud and amazed, warm admiration."
+  },
+  {
+   "lines": "12-12",
+   "instruct": "Playful suspicion on 'But then...', comic indignation on 'the rock is hers', dry on 'So she sues.'"
+  },
+  {
+   "lines": "13-13",
+   "instruct": "Wry and a little sad, ironic on 'to keep her own space rock.'"
+  },
+  {
+   "lines": "14-14",
+   "instruct": "Playful curiosity on 'And the twist?', then a pause, then gentle irony and warmth on the museum."
+  },
+  {
+   "lines": "15-15",
+   "instruct": "Amused and lively, a cheeky smile on 'and bought a car.'"
+  },
+  {
+   "lines": "16-16",
+   "instruct": "Warm and personal, a sincere friendly question to the listener."
+  },
+  {
+   "lines": "17-17",
+   "instruct": "Soft, mysterious, a slow fade, almost a whisper."
+  }
+ ]
+}
