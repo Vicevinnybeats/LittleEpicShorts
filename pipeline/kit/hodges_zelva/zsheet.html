@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff"><canvas id="c" width="3000" height="1500"></canvas>
+<script type="module">
+import * as T from './toon.js';
+import { CHX } from './chx.js';
+const g=document.getElementById('c').getContext('2d');
+g.fillStyle='#e9dccf'; g.fillRect(0,0,3000,1500);
+const L=[['ann',{expr:'smile',R:'holdUp',propR:'rock'},'Ann'],['ann',{expr:'shock',L:'up',R:'up',bruise:1},'bruise'],['annCoat',{expr:'smile',L:'hold',R:'hold'},'Ann coat'],['land',{expr:'stern',L:'hip',R:'point'},'landlady'],
+ ['doc',{expr:'smile',R:'thumb',propL:'xray',L:'holdUp'},'doctor'],['sci',{expr:'shock',R:'holdUp',propR:'magnifier'},'scientist'],['cop1',{expr:'stern',R:'up'},'police'],['cop2',{expr:'think',L:'hip'},'police 2'],
+ ['rep1',{expr:'grin',R:'holdUp',propR:'presscam'},'reporter'],['rep2',{expr:'shock',R:'holdUp',propR:'notepad'},'rep2'],['rep3',{expr:'smile',R:'holdUp',propR:'presscam'},'rep3'],['off',{expr:'stern',L:'hold',R:'hold'},'officer']];
+const L2=[['judge',{expr:'stern',R:'holdUp',propR:'gavel'},'judge'],['farmer',{expr:'grin',R:'holdUp',propR:'rocklet'},'farmer'],['buyer',{expr:'smile',R:'holdUp',propR:'cash'},'buyer'],['town1',{expr:'shock',R:'point'},'t1'],['town2',{expr:'shock',L:'mouth'},'t2'],['town3',{expr:'grin',R:'up'},'t3'],['town4',{expr:'nervous'},'t4'],['town5',{expr:'think',L:'chin'},'t5']];
+L.forEach(([k,o,n],i)=>{const x=120+i*245, y=700; g.save(); g.translate(x,y); g.scale(0.62,0.62); T.zrick(g,CHX[k],o); g.restore(); g.fillStyle='#2e211d'; g.font='bold 24px sans-serif'; g.textAlign='center'; g.fillText(n,x,740);});
+L2.forEach(([k,o,n],i)=>{const x=120+i*245, y=1420; g.save(); g.translate(x,y); g.scale(0.62,0.62); T.zrick(g,CHX[k],o); g.restore(); g.fillStyle='#2e211d'; g.font='bold 24px sans-serif'; g.textAlign='center'; g.fillText(n,x,1460);});
+g.save(); g.translate(2450,1400); g.scale(0.8,0.8); T.zmule(g,{walk:0.2,ear:0.3}); g.restore();
+window.done=1;
+</script></body></html>
