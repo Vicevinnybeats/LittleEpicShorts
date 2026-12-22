@@ -10,12 +10,23 @@ Free tools only: no Higgsfield / ElevenLabs. The Zelva kit is used only for its 
 - `world.part.js` the sets: bomber (rear turret), night fighter, fall clouds, fuselage interior, forest + hero pine + landing hollow,
   village, wreck, interrogation room (ticking clock, certificate), airfield at dusk, the question board
 - `tail.part.js` world state, effect pools, card drawing (pitch/roll), frame render
-- `story.js` 46 shots keyed on the sentence starts (`times.js`), named camera move per shot, lights, actors; last shot loops to frame 0
-- camera v2 (owner: bolder than Day 1): every shot has a big named move (`MOVE_OF` in story.js); `camcheck.mjs` measures
-  start vs end framing per shot; `whipblur.py` blurs the whip-pan transition frames
+- `story.js` v3 (owner 22 Dec): the beomap-lab "zelva-animated" grammar (MIT, https://github.com/hieudvu/beomap-lab) plus the
+  centering rule. Content (actors, world, lights, sound cues) runs on the 46 sentence beats (`times.js`); the picture is cut
+  into 34 compositions (`CUTS`, hard cuts on sentence starts, ~2.7 s each). Each cut has one rig (`RIG`): size
+  (ECU/CU/MCU/MS/WS as frame heights in units of the character), angle, and a camera cell: a hold, or hold -> ONE fast
+  move (push-in / pull-out / roll / truck, 0.45-0.8 s, eased) -> hold. Every person shot aims AT the main person's head
+  (`headAt`), head at 42-50 % height, lens never narrower than the whole head. The last cut holds the hook framing (loop).
+- `centercheck.mjs` projects the head of the main person to the screen for every frame of every person shot and fails
+  any shot where it leaves 35-65 % of the width / 25-60 % of the height or touches an edge (run in the web dir)
+- `flowcheck.py` OpenCV Farneback flow (270 px wide), RANSAC similarity per frame = camera motion; reports moving %
+  (>= 0.4 px/frame) and fast % (>= 2.0 px/frame) per cut and in total (Zelva target 45-51 % / 15-26 %)
+- `remix_v3.py` re-levels the music bed of the v2 stems (never silent, swells at the attack / before "Every word was
+  true" / the last line, ~11 dB under the voice, master -14 LUFS); `caps_v3.py` captions (1-3 words, #F2D600, 78 %)
+- `sheet_v3.py` contact sheet of the finished video (middle frame of every cut + size + camera cell)
 - `times.py` shot times from the aligned words; `capwords.py` caption words (numbers as digits)
 - `sfx_alkemade.py` effects (earshot) + music composed from earshot pads / felt-piano notes (Openverse is blocked here)
-- `alkemade_render.sh` the whole build: words -> project -> frames -> sound -> captions -> build/share/luck-06-alkemade-zelva.mp4
+- `alkemade_render.sh` the whole build: words -> project -> centercheck (+ DRAFT=1: 270x480 draft + flowcheck) -> frames ->
+  sound -> captions -> build/share/luck-06-alkemade-zelva-v3.mp4 (written to a temp name, then moved) -> flowcheck -> sheet
 
 Content rules kept: no insignia, roundels, crosses or flags anywhere; officers in plain grey; no deaths, gore or blood;
 faces never blocked; captions are the only text.

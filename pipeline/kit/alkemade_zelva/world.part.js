@@ -87,8 +87,8 @@ function makeBomber(onGround = false) {
   const tur = new THREE.Group(); tur.position.set(-10.9, 0.12, 0); g.add(tur); parts.turret = tur;
   const bub = add(new THREE.SphereGeometry(0.8, 20, 14), MC.glass, 0, 0, 0, tur, { cast: false }); bub.userData.ndSkip = true; bub.renderOrder = 5;
   add(new THREE.TorusGeometry(0.8, 0.045, 6, 24), MC.frame, 0, 0, 0, tur).rotation.y = Math.PI / 2;
-  add(new THREE.TorusGeometry(0.8, 0.045, 6, 24), MC.frame, 0, 0, 0, tur).rotation.x = Math.PI / 2;
-  add(new THREE.TorusGeometry(0.8, 0.045, 6, 24), MC.frame, 0, 0, 0, tur);
+  const rh = add(new THREE.TorusGeometry(0.8, 0.045, 6, 24), MC.frame, 0, 0, 0, tur); rh.rotation.x = Math.PI / 2;
+  tur.userData.bars = [rh, add(new THREE.TorusGeometry(0.8, 0.045, 6, 24), MC.frame, 0, 0, 0, tur)];   // hidden in close shots (never across his face)
   add(cyl(0.78, 0.7, 0.3, 18), MC.paint, 0, -0.66, 0, tur);
   for (const s of [-1, 1]) for (const y of [-0.12, 0.12]) { const gn = add(cyl(0.03, 0.035, 1.5, 6), MC.gun, -1.3, y, s * 0.32, tur); gn.rotation.z = Math.PI / 2; }
   // undercarriage when parked

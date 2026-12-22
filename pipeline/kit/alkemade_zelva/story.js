@@ -18,10 +18,10 @@ const F = (t) => Math.round(t * 30);
 
 // shot list: id, light, move (the named camera move, for the shot sheet)
 const PLAN = [
-  ['hook', 'fall', 'push-in, slow tumble roll'], ['miles', 'night', 'pull-out (wide, loneliness)'], ['nochute', 'fall', 'crash push-in'], ['lived', 'dawnsnow', 'crane down'],
+  ['hook', 'fall', 'push-in, slow tumble roll'], ['miles', 'fall', 'pull-out (wide, loneliness)'], ['nochute', 'fall', 'crash push-in'], ['lived', 'dawnsnow', 'crane down'],
   ['name', 'dusk', 'orbit (hero)'], ['gunner', 'night', 'push-in to the turret'], ['age', 'night', 'hold + handheld jitter'], ['march', 'night', 'orbit wide'],
   ['night', 'night', 'tracking along the wing'], ['home', 'night', 'crane down'], ['fighter', 'night', 'whip-in + tracking'], ['fire', 'night', 'push-in + impact shakes'],
-  ['reach', 'fuselage', 'tracking'], ['flames', 'fuselage', 'crash push-in'], ['burn', 'turretFire', 'hold + jitter'], ['orjump', 'night', 'push-in (POV)'],
+  ['reach', 'fuselage', 'tracking'], ['flames', 'fuselage', 'crash push-in'], ['burn', 'turretFire', 'hold + jitter'], ['orjump', 'turretFire', 'push-in (POV)'],
   ['chooses', 'turretFire', 'push-in'], ['falls', 'night', 'crane down + roll'], ['dark', 'night', 'pull-out'], ['feet', 'fall', 'tracking fall + roll'],
   ['mph', 'fall', 'wide tracking'], ['cold', 'fall', 'push-in + jitter'], ['stars', 'fall', 'roll spin (POV up)'], ['blackout', 'fall', 'slow push, fade'],
   ['forest', 'snow', 'crane down (top)'], ['pines', 'snow', 'orbit low angle'], ['branches', 'snow', 'tracking down + shakes'], ['snow', 'snow', 'impact shake + push'],
@@ -61,8 +61,8 @@ export const lightFor = (S, f) => {
   const L = { ...LIGHTS[S.light] };
   if (S.id === 'blackout') { const k = M.easeIn(ramp(f, at('blackout', 0.35), S.b)); L.gain = lerpHex('#ffffff', '#151820', k); L.vig = lerp(L.vig, 0.9, k); }
   if (S.id === 'forest') { const k = 1 - ramp(f, S.a, S.a + 10); L.gain = lerpHex('#ffffff', '#151820', k); }
-  if (S.id === 'home') { L.fogFar = 1500; L.fog = '#1a2448'; }
-  if (S.id === 'miles' || S.id === 'march') L.fogFar = 1100;
+  if (S.id === 'march') L.fogFar = 1100;
+  if (S.id === 'ask') { L.az = 275; L.el = 9; }   // payoff: low sun behind him (backlit hero)
   return L;
 };
 const lerpHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map((s) => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t).toString(16).padStart(2, '0')).join(''); };
@@ -77,137 +77,148 @@ const fallC = (f) => { const S = shotAt(f), u = U(S, f);
     case 'hook': return [-9 + 0.4 * u, -14 - 1.2 * u, 2];
     case 'end': return [-9, -14, 2];   // ends exactly where the hook starts (loop)
     case 'nochute': return [-9, -16 - 1.5 * u, 2];
-    case 'miles': return [-9, -14 - 0.8 * u, 2];
+    case 'miles': return [-8.6 + 0.2 * u, -15.2 - 0.9 * u, 2];   // continues the hook (same cut)
     case 'dark': return [-11.4 - 1.5 * u, -1.6 - 22 * M.easeIn(u), 0.9 + u];
     case 'feet': return [-14, -40 - 30 * u, 2];
     case 'mph': return [-14, -95 - 60 * u, 2];
     case 'cold': return [-14, -170 - 15 * u, 2];
-    case 'stars': return [-14, -190 - 12 * u, 2];
+    case 'stars': return [-14, -185 - 12 * u, 2];   // continues 'cold' (same cut)
     case 'blackout': return [-14, -210 - 15 * u, 2];
   } return [-9, -14, 2]; };
 const tumble = (f) => { const S = shotAt(f), t = f / 30;
   if (S.id === 'end') { const tt = (f - TOTAL) / 30; return 2.4 + 0.35 * Math.sin(tt * 1.3) + 0.25 * tt; }   // reaches the frame-0 pose
-  if (S.id === 'hook' || S.id === 'nochute') return 2.4 + 0.35 * Math.sin(t * 1.3) + 0.25 * t;
-  if (S.id === 'stars' || S.id === 'blackout') return 2.8 + 0.15 * Math.sin(t);
+  if (S.id === 'hook' || S.id === 'miles' || S.id === 'nochute') return 2.4 + 0.35 * Math.sin(t * 1.3) + 0.25 * t;
+  if (S.id === 'blackout') return 2.8 + 0.15 * Math.sin(t);
   return 2.2 + 1.1 * t; };
 const addv = (a, b) => a.map((v, i) => v + b[i]);
 const brC = (f) => { const S = shotAt(f), k = S.id === 'branches' ? U(S, f) : 0; return fo(lerp(-0.8, -0.2, k), lerp(11.5, 2.2, M.easeIn(k)), lerp(0.7, 0.1, k)); }; // falling through the hero pine
 
-// ---------- cameras (keys at a fraction u of the shot) ----------
-const K = (u, pos, look, fov, extra = {}) => ({ u, pos, look, fov, ...extra });
-const fallCam = (f, d, look = [0, 0, 0]) => { const c = fallC(f); return [addv(c, d), addv(c, look)]; };
-// Camera v2 for Day 2 (owner: bolder than Day 1). Every shot changes its framing a lot (2-12x) with a NAMED move;
-// shock words get crash push-ins (ease-in); loneliness gets pull-back reveals; orbits / cranes only in big 3D places
-// (sky, forest, airfield, wreck), never in the turret or the interrogation room; whips only as transitions (+ blur in post).
-const orbit = (C, a0, a1, r0, r1, y0, y1, u, ease = M.smooth) => { const k = ease(u), a = lerp(a0, a1, k), r = lerp(r0, r1, k); return [C[0] + r * Math.sin(a), C[1] + lerp(y0, y1, k), C[2] + r * Math.cos(a)]; };
-const MOVES = {};   // shot id -> named move (for the shot sheet and the report)
-const CAMS = {
-  hook: (f) => { const u = U(SA.hook, f), c = fallC(f); return { pos: orbit(c, -0.55, 0.9, 4.2, 2.8, -2.6, -1.6, u), look: addv(c, [0, 0.6, 0]), fov: lerp(52, 46, M.smooth(u)), roll: -4 + 5 * u }; },
-  miles: [K(0, [-6.4, -15.2, 4.6], [-9, -14, 2], 44), K(1, [-46, -44, 78], [-6, -8, 0], 46, { ease: 'easeOut' })],
-  nochute: (f) => { const c = fallC(f), u = M.easeIn(U(SA.nochute, f)); return { pos: lerp3(addv(c, [4.8, 0.4, 5.2]), addv(c, [1.5, 0.15, 1.7]), u), look: addv(c, [0, 0.15, 0]), fov: lerp(50, 36, u), roll: 6 * Math.sin(f * 0.05) }; },
-  lived: [K(0, fo(3.0, 14, 6.5), fo(0, 0, 0), 50), K(1, fo(1.1, 0.2, 2.3), fo(0, 0.75, 0), 44, { ease: 'easeOut', path: [fo(2.6, 4, 5)] })],
-  name: [K(0, af(-13.4, 0.7, 6.0), af(-8.6, 1.5, 3.2), 44), K(1, af(-5.6, 0.8, 5.4), af(-8.8, 1.6, 3.2), 38, { path: [af(-9.2, 0.75, 8.2)] })],
-  gunner: [K(0, [-2, 2.5, 16], [-6, 0, 0], 46), K(1, [-13.7, 0.6, 2.4], [-10.9, 0.25, 0], 36, { path: [[-15, 1.8, 9]] })],
-  age: [K(0, [-12.1, 0.42, 0.2], [-10.85, 0.36, 0], 26), K(1, [-13.2, 0.46, 0.34], [-10.85, 0.3, 0], 36, { ease: 'easeOut' })],
-  march: (f) => { const u = U(SA.march, f); return { pos: orbit([0, 0, 0], 0.55, -0.7, 40, 30, 7, 11, u), look: [0, 0, 0], fov: 44 }; },
-  night: [K(0, [10, 1.4, 17], [3, 0.2, 0], 40), K(1, [-9, 1.4, 17], [-7, 0.2, 0], 40, { ease: 'smooth' })],
-  home: [K(0, [30, 120, 60], [0, -40, 0], 50), K(1, [-28, 4, 20], [0, 0, 0], 42, { ease: 'easeOut' })],
-  fighter: (f) => { const u = U(SA.fighter, f), k = M.smooth(u), p = [lerp(-70, -24, k), lerp(26, 7, k), lerp(26, 9, k)];
-    return { pos: addv(p, [lerp(9, 4, k), lerp(2.5, 1.0, k), lerp(9, 5, k)]), look: lerp3(p, [-3, 0, 2], 0.15 + 0.55 * u), fov: lerp(46, 40, u) }; },
-  fire: [K(0, [-7, 6.5, 23], [3, 0, 4], 50), K(1, [0.6, 1.5, 9.5], [4.2, 0, 4.6], 36, { ease: 'easeIn' })],
-  reach: [K(0, fu(1.5, 1.55, 1.0), fu(-1.2, 1.3, -0.4), 50), K(1, fu(-1.9, 1.45, 1.0), fu(-3.2, 1.2, -0.7), 44)],
-  flames: [K(0, fu(-0.4, 1.5, 1.15), fu(-2.8, 1.4, -0.3), 52), K(1, fu(-3.25, 1.3, 0.45), fu(-3.6, 1.15, -0.95), 38, { ease: 'easeIn' })],
-  burn: (f) => { const k = M.smooth(U(SA.burn, f)), d0 = 1.4, d1 = 2.8, fov0 = 52; const d = lerp(d0, d1, k);
-    const fov = 2 * Math.atan(Math.tan(fov0 / 2 * Math.PI / 180) * d0 / d) * 180 / Math.PI;   // dolly-zoom: subject size kept
-    return { pos: [-10.85 - d, 0.5, 0.2], look: [-10.85, 0.32, 0], fov, roll: 1.5 * k }; },
-  orjump: [K(0, [-11.9, 0.1, 0.1], [-15, -7, -0.6], 62), K(1, [-12.0, 0.0, 0.1], [-15, -8, -0.6], 30, { ease: 'easeIn', roll: 9 })],
-  chooses: [K(0, [-13.7, 0.5, 0.4], [-10.85, 0.3, 0], 38), K(1, [-12.4, 0.42, 0.24], [-10.85, 0.34, 0], 27, { ease: 'easeIn' })],
-  falls: [K(0, [-12.4, 0.8, 3.0], [-11, 0.0, 0.3], 44), K(1, [-13.2, -4.6, 5.6], [-11.6, -3.2, 2.2], 48, { ease: 'easeIn', roll: 8 })],
-  dark: (f) => { const u = U(SA.dark, f), c = fallC(f), k = M.easeOut(u); return { pos: lerp3(addv(c, [1.6, 0.4, 2.6]), [-34, 6, 44], k), look: lerp3(c, addv(c, [3, 6, 0]), 0.6 * k), fov: lerp(44, 50, k), roll: lerp(6, 0, k) }; },
-  feet: (f) => { const u = U(SA.feet, f), c = fallC(f), k = M.smooth(u); return { pos: addv(c, [0.02, lerp(2.4, 8, k), 0.3]), look: addv(c, [0, -10, 0]), fov: 56, roll: lerp(0, 110, k) }; },
-  mph: (f) => { const u = M.smooth(U(SA.mph, f)); const [p, l] = fallCam(f, [lerp(14, 3, u), lerp(2, 0.5, u), lerp(16, 4, u)]); return { pos: p, look: l, fov: 44 }; },
-  cold: (f) => { const u = U(SA.cold, f), c = fallC(f); return { pos: orbit(c, 0.6, 2.2, 2.3, 1.6, 0.35, 0.3, u), look: addv(c, [0, 0.35, 0]), fov: 40, roll: 3 * Math.sin(f * 0.21) }; },
-  stars: (f) => { const u = U(SA.stars, f), c = fallC(f); return { pos: addv(c, [0.3, 0.6, 0.4]), look: addv(c, [2, 14, 1]), fov: lerp(64, 44, M.smooth(u)), roll: 150 * M.smooth(u) }; },
-  blackout: (f) => { const u = M.easeIn(U(SA.blackout, f)); const [p, l] = fallCam(f, [lerp(2.3, 0.95, u), 0.4, lerp(3.1, 1.3, u)], [0, 0.4, 0]); return { pos: p, look: l, fov: lerp(44, 32, u), roll: 4 * Math.sin(f * 0.07) }; },
-  forest: [K(0, fo(2, 150, 24), fo(0, 0, -6), 50), K(1, fo(1.5, 26, 8), fo(0, 0, -2), 50, { roll: 40 })],
-  pines: (f) => { const u = U(SA.pines, f), C = fo(-2.6, 0, -1.8); return { pos: orbit(C, 0.35, 1.9, 6.2, 5.2, 0.7, 1.2, u), look: fo(-2.6, 11, -1.8), fov: 58, roll: -3 + 6 * u }; },
-  branches: (f) => { const u = U(SA.branches, f), c = brC(f); return { pos: addv(c, lerp3([2.4, 3.6, 3.4], [3.1, -0.2, 4.1], M.smooth(u))), look: addv(c, [0, -0.2, 0]), fov: 50 }; },
-  snow: [K(0, fo(2.6, 1.4, 4.2), fo(0, 0.6, 0), 46), K(0.34, fo(2.5, 1.35, 4.0), fo(0, 0.4, 0), 45), K(1, fo(9, 6.5, 15.5), fo(0, 0, 0), 44, { ease: 'easeOut' })],
-  eyes: [K(0, fo(1.7, 0.2, 2.2), fo(0, 0.38, 0), 40), K(1, fo(0.8, 0.26, 1.05), fo(0, 0.36, 0), 32)],
-  alive: [K(0, fo(2.6, 3.0, 4.2), fo(0, 0.3, 0), 46), K(1, fo(0.75, 0.75, 1.0), fo(0, 0.35, 0), 34, { ease: 'easeIn' })],
-  bones: (f) => { const u = U(SA.bones, f), C = fo(0, 0, 0); return { pos: orbit(C, 0.15, 1.35, 2.7, 2.3, 1.0, 0.9, u), look: fo(0, 0.62, 0), fov: 40 }; },
-  knee: [K(0, fo(-3.6, 1.5, 4.6), fo(0, 0.5, 0), 44), K(1, fo(-1.2, 0.8, 1.6), fo(0, 0.55, 0), 38)],
-  walk: [K(0, fo(1.2, 1.0, 1.9), fo(0, 0.8, 0), 40), K(1, fo(6, 4, 11), fo(0, 0.3, 0), 46, { ease: 'easeOut' })],
-  whistle: [K(0, fo(2.3, 0.85, 3.4), fo(0, 0.45, 0), 42), K(1, fo(0.9, 0.55, 1.3), fo(0, 0.42, 0), 32, { ease: 'easeIn' })],
-  village: [K(0, fo(4.2, 2.8, 15), fo(1, 1.0, 9), 46), K(1, fo(0.9, 0.75, -2.6), fo(0.1, 0.75, 8), 42, { path: [fo(4.4, 1.6, 5)] })],
-  officers: [K(0, ir(0.3, 1.55, 1.9), ir(0.3, 1.5, 0.7), 36), K(1, ir(-0.1, 1.8, 5.4), ir(-0.3, 1.3, -1.2), 48, { ease: 'easeOut' })],
-  impossible: [K(0, ir(-0.9, 1.55, 2.8), ir(-1.3, 1.5, -1.6), 46), K(1, ir(-1.3, 1.62, -0.5), ir(-1.4, 1.62, -1.9), 34, { ease: 'easeIn' })],
-  wreck: [K(0, wr(14, 18, 22), wr(0, 0, 0), 48), K(1, wr(6, 1.8, 10), wr(1.2, 0.9, 3.0), 44, { ease: 'easeOut' })],
-  there: [K(0, wr(6.2, 1.8, 11), wr(1.6, 1.2, 3.6), 44), K(1, wr(3.6, 1.6, 6.8), wr(2.6, 1.35, 4.4), 38)],
-  burned: [K(0, wr(5.5, 5.0, 12), wr(1.6, 0.25, 4.2), 48), K(1, wr(2.7, 2.5, 7.2), wr(1.6, 0.25, 4.2), 40, { ease: 'easeIn' })],
-  true: [K(0, ir(1.3, 1.6, 4.4), ir(0.3, 1.5, 0.6), 44), K(1, ir(0.5, 1.62, 2.5), ir(0.3, 1.6, 0.7), 32, { ease: 'easeIn' })],
-  twist: [K(0, ir(-2.6, 1.6, 2.2), ir(-0.8, 1.5, -0.4), 44), K(0.08, ir(-2.5, 1.6, 2.4), ir(0.3, 1.5, 0), 44, { ease: 'easeOut' }), K(1, ir(0.3, 1.6, 3.2), ir(0.2, 1.5, 0), 48)],
-  cert: [K(0, ir(0.35, 2.4, -0.5), ir(0.35, 0.85, -0.65), 46), K(1, ir(0.35, 1.5, -0.56), ir(0.35, 0.85, -0.65), 38)],
-  happened: [K(0, ir(0.95, 1.6, 2.4), ir(0.9, 1.6, 1.0), 34), K(1, ir(1.6, 1.9, 5.2), ir(0.7, 1.4, 0.6), 48, { ease: 'easeOut' })],
-  ask: [K(0, fo(0.6, 1.3, 13.8), fo(-1.7, 1.4, 6.3), 46), K(1, fo(-1.9, 1.5, 10.4), fo(-2.05, 1.55, 6.3), 38, { path: [fo(0.2, 1.1, 12.2)] })],
-  end: (f) => { const u = M.smooth(U(SA.end, f)); const hk = CAMS.hook(SA.hook.a); const [p, l] = fallCam(f, [9, -8, 14], [2, 4, 0]);
-    return { pos: lerp3(p, hk.pos, u), look: lerp3(l, hk.look, u), fov: lerp(52, hk.fov, u), roll: lerp(0, hk.roll, u) }; },
+// ---------- cameras v3: the Zelva grammar (beomap-lab zelva-animated) + the centering rule ----------
+// CUTS: 34 compositions, hard cuts on sentence starts (a new composition every ~2.7 s). Content (actors, world, light,
+// sound cues) still runs on the 46 sentence beats above (PLAN), so every hit stays where the sound mix has it.
+// Camera = HOLD, or HOLD -> ONE FAST MOVE (0.45-0.8 s, eased) -> HOLD. Every person shot looks AT the main person's head
+// (camAt), placed at head height hy, and the lens never cuts the head. Sizes are frame heights in units of his scale:
+// ECU 1.2 / CU 1.5 / MCU 1.9 / MS 2.6 / WS >= 5 (big caricature heads: the whole head always fits the 9:16 width).
+const ECU = 1.2, CU = 1.5, MCU = 1.9, MS = 2.6;
+const CUTLIST = ['hook', 'nochute', 'lived', 'name', 'gunner', 'march', 'night', 'fighter', 'reach', 'flames', 'burn', 'falls', 'dark', 'feet',
+  'mph', 'cold', 'blackout', 'forest', 'pines', 'snow', 'eyes', 'bones', 'knee', 'walk', 'village', 'officers', 'impossible', 'wreck', 'there',
+  'true', 'cert', 'happened', 'ask', 'end'];
+export const CUTS = CUTLIST.map((id, i) => ({ id, a: F(TM[id]), b: i + 1 < CUTLIST.length ? F(TM[CUTLIST[i + 1]]) - 1 : TOTAL - 1 }));
+export const cutAt = (f) => CUTS.find((S) => f >= S.a && f <= S.b) || CUTS[CUTS.length - 1];
+const CA = Object.fromEntries(CUTS.map((S) => [S.id, S]));
+const nrm = (a) => { const n = Math.hypot(...a) || 1; return a.map((v) => v / n); };
+const TURH = [-10.78, 0.15, 0];                                   // his head in the turret
+const fallsC = (f) => { const k = M.easeIn(ramp(f, at('falls', 0.35), SA.falls.b)); return [TUR[0] - 0.1 - 0.6 * k, TUR[1] - 0.15 - 3.2 * k * k, TUR[2] + 0.25 + 2.0 * k]; };
+const forestC = (f) => { const k = U(SA.forest, f); return fo(0, lerp(26, 8, k), -2 + 0.5 * k); };
+const pinesC = (f) => fo(-0.8, lerp(19, 11.5, U(SA.pines, f)), 0.7);
+const snowC = (f) => { const k = ramp(f, SA.snow.a, at('snow', 0.32)); return fo(lerp(-0.4, 0, k), lerp(3.4, 0.32, M.easeIn(k)), 0); };
+const headAt0 = (f) => (shotAt(f).id === 'pines' ? pinesC(f) : brC(f));
+const sunkH = () => fo(0, 0.61, 0), roomH = () => ir(0.3, 1.46, 0.7);
+// rawHead: head of the main person for shots whose cards do not depend on the camera (standing / walking people)
+const NOT = { zrick() {} };
+const rawHead = (f) => { const m = actorsAt(f, NOT).find((a) => a.main); return m ? [m.x, m.y + 1.46 * (m.s || 1), m.z] : [0, 0, 0]; };
+const smoothA = (fn, f, S) => { let s = [0, 0, 0]; for (let i = -6; i <= 6; i += 2) { const g = clamp(f + i, S.a, S.b); s = addv(s, fn(g)); } return s.map((v) => v / 7); };
+// one rig per cut: A = anchor (point or fn(f)), dir = camera direction from the anchor, H = frame height (x scale s),
+// fov, hy = head height on screen, mv = { t (s, absolute), d (s), H/dir/fov/roll targets }. pos = fixed camera (look still AT him).
+const R = {
+  hook: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [-2.2, -2.6, 3.6], H: CU, fov: 46, hy: 0.45, roll: -4, mv: { t: 1.32, d: 0.6, H: ECU, cell: 'hold 1.3 s -> fast push-in 0.6 s -> hold' } },
+  nochute: { size: 'MS', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [4.8, 0.4, 5.2], H: MS, fov: 44, hy: 0.42 },
+  lived: { size: 'MS', ang: 'low', A: sunkH, dir: [1.0, 0.05, 2.0], H: MS, fov: 44, hy: 0.42 },
+  name: { size: 'WS', ang: 'low', A: rawHead, fol: 1, dir: [-4.8, -0.6, 2.8], H: 6.0, fov: 40, hy: 0.42, cell: 'truck with him walking -> hold' },
+  gunner: { size: 'MS', ang: 'eye', s: 0.72, A: () => TURH, dir: [-1, 0.08, 0.12], H: MS, fov: 40, hy: 0.42, mv: { t: 11.3, d: 0.5, H: CU, cell: 'hold 2.3 s -> fast push-in 0.5 s ("21") -> hold' } },
+  march: { size: 'WS', ang: 'eye', place: { pos: [14, 9, 26], look: [-2, -0.5, 0], fov: 44 } },
+  night: { size: 'MCU', ang: 'eye', s: 0.72, A: () => TURH, dir: [-0.35, 0.12, 1], H: MCU, fov: 40, hy: 0.42 },
+  fighter: { size: 'WS', ang: 'eye', place: { pos: [-36, 10, 15], look: [-8, 0, 4], fov: 44 } },
+  reach: { size: 'MS', ang: 'eye', A: rawHead, fol: 1, dir: [1, 0.03, 0.4], H: MS, fov: 44, hy: 0.42, cell: 'truck with him -> hold' },
+  flames: { size: 'MS', ang: 'eye', A: rawHead, dir: [1, 0.05, 0.35], H: MS, fov: 44, hy: 0.42, mv: { t: 24.55, d: 0.45, H: CU, cell: 'hold 0.9 s -> fast push-in 0.45 s ("flames") -> hold' } },
+  burn: { size: 'MCU', ang: 'eye', s: 0.72, A: () => TURH, dir: [-1, 0.05, -0.15], H: MCU, fov: 40, hy: 0.42, mv: { t: 26.95, d: 0.5, H: ECU, cell: 'hold 1.1 s -> fast push-in 0.5 s ("jump") -> hold' } },
+  falls: { size: 'MS', ang: 'eye', s: 0.72, pos: [-13.6, -0.6, 5.6], fov: 36, hy: 0.45, cell: 'hold -> tilt down with his fall -> hold' },
+  dark: { size: 'WS', ang: 'low', s: 0.72, A: (f) => fallC(f), fol: 1, dir: [1.0, -0.6, 2.5], H: 9, fov: 44, hy: 0.45 },
+  feet: { size: 'MS', ang: 'high', A: (f) => fallC(f), fol: 1, dir: [0.4, 1, 0.6], H: MS, fov: 48, hy: 0.45 },
+  mph: { size: 'MS', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [3, 0.5, 4], H: MS, fov: 44, hy: 0.45 },
+  cold: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [0.6, -1.5, 1.0], H: CU, fov: 44, hy: 0.5, mv: { t: 40.44, d: 0.8, roll: 140, cell: 'hold 1.5 s -> fast roll spin 0.8 s ("stars spinning") -> hold' } },
+  blackout: { size: 'CU', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [2.3, 0.4, 3.1], H: CU, fov: 40, hy: 0.45, mv: { t: 42.3, d: 0.6, H: ECU, cell: 'hold 0.4 s -> push-in 0.6 s -> hold (fade)' } },
+  forest: { size: 'WS', ang: 'top-down', s: 0.9, A: forestC, fol: 1, dir: [0.25, 1, 0.35], H: 7, fov: 50, hy: 0.45, cell: 'drop with him (truck down) to the forest' },
+  pines: { size: 'MS', ang: 'low', pos: (f) => { const h = headAt0(f); return [h[0] + 2.4, Math.max(FO[1] + terrainH(2.6, 4.6) + 0.9, h[1] - 4.5), h[2] + 4.0]; }, fov: 40, hy: 0.45, cell: 'drop with him (pedestal down) through the branches' },
+  snow: { size: 'WS', ang: 'eye', pos: addv(fo(0, 0.32, 0), [3.2, 2.2, 5.4]), fov: 44, hy: 0.45 },
+  eyes: { size: 'CU', ang: 'high', A: () => fo(-0.45, 0.4, 0), dir: [0.8, 2.2, 1.4], H: CU, fov: 40, hy: 0.45, mv: { t: 55.3, d: 0.5, H: ECU, cell: 'hold 1.6 s -> fast push-in 0.5 s ("alive") -> hold' } },
+  bones: { size: 'MS', ang: 'eye', A: sunkH, dir: [0.8, 0.15, 2], H: MS, fov: 44, hy: 0.42 },
+  knee: { size: 'MS', ang: 'eye', A: sunkH, dir: [-1.6, 0.2, 2], H: MS, fov: 44, hy: 0.42, mv: { t: 59.1, d: 0.6, H: CU, cell: 'hold 1.0 s -> push-in 0.6 s ("twisted knee") -> hold' } },
+  walk: { size: 'MS', ang: 'eye', A: sunkH, dir: [1.0, 0.2, 2.0], H: MS, fov: 44, hy: 0.42 },
+  village: { size: 'WS', ang: 'eye', pos: fo(1.0, 1.35, 1.6), fov: 46, hy: 0.42, cell: 'hold (his POV) -> they walk in to him' },
+  officers: { size: 'MS', ang: 'eye', A: roomH, dir: [0.05, 0.05, 1], H: MS, fov: 40, hy: 0.42 },
+  impossible: { size: 'CU', ang: 'low', A: () => ir(-1.4, 1.46, -1.9), dir: [0.15, -0.12, 1], H: CU, fov: 40, hy: 0.42, mv: { t: 72.1, d: 0.45, H: ECU, cell: 'hold 1.2 s -> fast push-in 0.45 s ("Impossible") -> hold' } },
+  wreck: { size: 'WS', ang: 'high', A: rawHead, fol: 1, dir: [1, 0.7, 1.4], H: 6, fov: 44, hy: 0.42, cell: 'truck with the officer walking to the wreck' },
+  there: { size: 'MS', ang: 'eye', A: () => wr(2.6, 1.26, 4.4), dir: [0.6, 0.1, 1], H: MS, fov: 44, hy: 0.42, mv: { t: 79.4, d: 0.5, H: CU, cell: 'hold 2.9 s -> fast push-in 0.5 s ("Burned") -> hold' } },
+  true: { size: 'MS', ang: 'eye', A: roomH, dir: [0.3, 0.05, 1], H: MS, fov: 40, hy: 0.42 },
+  cert: { size: 'CU', ang: 'high', place: { pos: ir(0.35, 1.55, -0.5), look: ir(0.35, 0.85, -0.66), fov: 40 }, cell: 'one long hold on the certificate' },
+  happened: { size: 'ECU', ang: 'eye', A: () => ir(-0.6, 1.46, -0.6), dir: [0.25, 0.05, 1], H: ECU, fov: 40, hy: 0.45, cell: 'hold (reaction ECU of the officer)' },
+  ask: { size: 'WS', ang: 'low', A: () => fo(-1.25, 1.46, 6.6), dir: [-0.45, 0.0, 1], H: 5.5, fov: 40, hy: 0.42, mv: { t: 89.4, d: 0.7, H: 7.5, cell: 'hold 1.8 s -> short pull-out 0.7 s -> hold' } },
+  end: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [-2.2, -2.6, 3.6], H: CU, fov: 46, hy: 0.45, roll: -4, cell: 'hold on the hook framing (loop)' },
 };
-Object.assign(MOVES, {
-  hook: 'orbit around the falling body + push', miles: 'pull-back reveal (body tiny under the burning bomber)', nochute: 'crash push-in',
-  lived: 'crane down to a low hero angle', name: 'low orbit around the hero (airfield)', gunner: 'tracking along the bomber into the turret',
-  age: 'ECU bridge pull-out', march: 'wide orbit around the bomber', night: 'tracking alongside the bomber, moon behind', home: 'crane down from above the clouds',
-  fighter: 'whip-in + tracking with the night fighter', fire: 'crash push-in + impact shakes', reach: 'tracking along the fuselage',
-  flames: 'crash push-in on the burning parachute', burn: 'dolly-zoom (vertigo)', orjump: 'POV crash push down + roll', chooses: 'push-in to ECU',
-  falls: 'crane down following the fall + roll + impact shake', dark: 'pull-back reveal (bomber flies on)', feet: 'top-down spin of the fall, pulling up',
-  mph: 'tracking alongside through the clouds, closing in', cold: 'orbit around the falling body', stars: 'POV roll spin up at the stars + push',
-  blackout: 'crash push-in to ECU, fade', forest: 'top-down crane down + spin', pines: 'low-angle orbit looking up the pine',
-  branches: 'crane down through the branches + shakes', snow: 'impact shake, then pull-back reveal (alone in the snow)', eyes: 'low-angle push-in',
-  alive: 'crash push-in', bones: 'orbit around the hero in the snow', knee: 'push-in', walk: 'pull-back reveal', whistle: 'crash push-in',
-  village: 'crane/track in behind the villagers to him', officers: 'pull-back reveal from his face to the room', impossible: 'crash push-in',
-  wreck: 'crane down to the wreck', there: 'push-in', burned: 'crash push-in', true: 'push-in to ECU', twist: 'whip-in + slide',
-  cert: 'top-down push-in', happened: 'ECU bridge pull-back', ask: 'arc + push-in (outdoors)', end: 'pull-out, then back to the hook framing (loop)',
-});
-export const MOVE_OF = MOVES;
+export const RIG = R;
+export const cellOf = (id) => R[id].mv ? R[id].mv.cell : (R[id].cell || 'hold');
 // impact shakes (frames)
 const KICKS = () => [
-  { f: at('fire', 0.08), a: 0.06 }, { f: at('fire', 0.45), a: 0.05 }, { f: at('fighter', 0.5), a: 0.03 }, { f: at('fighter', 0.7), a: 0.03 },
-  { f: at('falls', 0.35), a: 0.05 }, { f: at('orjump', 0.9), a: 0.03 },
-  { f: at('branches', 0.3), a: 0.04 }, { f: at('branches', 0.6), a: 0.05 }, { f: at('snow', 0.32), a: 0.08 }, { f: at('flames', 0.85), a: 0.03 },
+  { f: at('fire', 0.08), a: 0.06 }, { f: at('fire', 0.45), a: 0.05 }, { f: at('fighter', 0.5), a: 0.03 },
+  { f: at('falls', 0.35), a: 0.05 }, { f: at('branches', 0.3), a: 0.04 }, { f: at('branches', 0.6), a: 0.05 }, { f: at('snow', 0.32), a: 0.08 },
 ];
-// whip transitions (3 frames whip-in at these shots, 2 frames whip-out at the end of the shot before); blurred in post (whipblur.py)
-export const WHIP_IN = ['fighter', 'twist', 'officers', 'forest'];
-export const whipFrames = () => { const out = []; for (const id of WHIP_IN) { const S = SA[id]; for (let d = -2; d < 3; d++) out.push({ f: S.a + d, k: d < 0 ? (3 + d) / 3 : (3 - d) / 3 }); } return out; };
+export const WHIP_IN = [];   // hard cuts only (no pair of shots moves the same way at a join)
+export const whipFrames = () => [];
 let KK = null;
-export const camAt = (f) => {
-  const S = shotAt(f), Kk = CAMS[S.id];
+const sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const camBase = (f) => {
+  const S = cutAt(f), r = R[S.id], ts = f / 30;
+  const k = r.mv ? sm((ts - r.mv.t) / r.mv.d) : 0, mv = r.mv || {};
   let c;
-  if (typeof Kk === 'function') c = { ...Kk(f) };
-  else c = camFromKeys(Kk.map((k) => ({ ...k, f: Math.round(S.a + k.u * (S.b - S.a)) })), f, { kicks: KK || (KK = KICKS()) });
-  if (typeof Kk === 'function') for (const k of (KK || (KK = KICKS()))) { const d = f - k.f; if (d >= 0 && d < 7) { const s = (d % 2 ? -1 : 1) * k.a * (1 - d / 7); c.look = [c.look[0], c.look[1] + s * 3, c.look[2] + s * 2]; c.roll = (c.roll || 0) + s * 20; } }
-  // handheld jitter everywhere (~5 Hz), more in the air and the fire
-  const jit = ['fire', 'flames', 'reach', 'burn', 'feet', 'cold', 'falls', 'fighter'].includes(S.id) ? 0.012 : 0.005;
+  if (r.place) c = { pos: r.place.pos, look: r.place.look, fov: r.place.fov };
+  else if (r.pos) { const P = typeof r.pos === 'function' ? r.pos(f) : r.pos; c = { pos: P, look: P, fov: r.fov }; }
+  else {
+    const A = typeof r.A === 'function' ? (r.fol ? smoothA(r.A, f, S) : r.A(S.a)) : r.A;
+    const s = r.s || 1, H = Math.exp(lerp(Math.log(r.H), Math.log(mv.H ?? r.H), k)) * s, fov = lerp(r.fov, mv.fov ?? r.fov, k);
+    const d = H / (2 * Math.tan(fov / 2 * Math.PI / 180)), dir = nrm(lerp3(nrm(r.dir), nrm(mv.dir ?? r.dir), k));
+    c = { pos: addv(A, dir.map((v) => v * d)), look: A, fov };
+  }
+  c.roll = (r.roll || 0) + lerp(0, mv.roll || 0, k);
+  if (Math.abs(c.pos[0] - FO[0]) < 400) { const g = FO[1] + terrainH(c.pos[0] - FO[0], c.pos[2] - FO[2]) + 0.35; if (c.pos[1] < g) c.pos = [c.pos[0], g, c.pos[2]]; }
+  const jit = 0.0003 * Math.max(0.5, dist(c.pos, c.look === c.pos ? c.pos.map((v, i) => v + 1) : c.look));   // tiny handheld life, scaled to the framing (flowcheck must still read holds as "not moving")
   c.pos = [c.pos[0] + jit * Math.sin(f * 1.05) * Math.sin(f * 0.31), c.pos[1] + jit * Math.sin(f * 0.93 + 1), c.pos[2] + jit * 0.6 * Math.sin(f * 1.21 + 2)];
-  c.roll = (c.roll || 0) + 0.8 * Math.sin(f * 0.045);   // ~1 degree of slow roll
-  // whips: the view swings sideways out of the old shot and into the new one (blurred in post)
-  for (const id of WHIP_IN) { const W0 = SA[id].a, d = f - W0;
-    if (d >= 0 && d < 3 && S.id === id) { c.look = swing(c.pos, c.look, (3 - d) / 3 * -0.5); c.roll += (3 - d) * 2; }
-    if (d >= -2 && d < 0) { c.look = swing(c.pos, c.look, (3 + d) / 3 * 0.5); c.roll -= (3 + d) * 2; } }
+  c.roll += 0.5 * Math.sin(f * 0.045);
+  return c;
+};
+// the main person's head in world space (card feet + the card's up axis x 1.46 m x scale), as drawActors places it
+export const headAt = (f) => {
+  const m = actorsAt(f, NOT).find((a) => a.main); if (!m) return null;
+  const C = camBase(f).pos, yaw = Math.atan2(C[0] - m.x, C[2] - m.z) + (m.yaw || 0), r = m.roll || 0, p = m.pitch || 0, s = m.s || 1;
+  const ux = -Math.sin(r), uy = Math.cos(r) * Math.cos(p), uz = Math.cos(r) * Math.sin(p);
+  const up = [ux * Math.cos(yaw) + uz * Math.sin(yaw), uy, -ux * Math.sin(yaw) + uz * Math.cos(yaw)];
+  return { head: [m.x + up[0] * 1.46 * s, m.y + up[1] * 1.46 * s, m.z + up[2] * 1.46 * s], s, who: m.who };
+};
+export const camAt = (f) => {
+  const S = cutAt(f), r = R[S.id], c = camBase(f), H = r.place ? null : headAt(f);
+  if (H) {   // CHANNEL RULE: the person is always in the centre: aim at the head, head at height hy, whole head in the lens
+    const v = [H.head[0] - c.pos[0], H.head[1] - c.pos[1], H.head[2] - c.pos[2]], d = Math.hypot(...v), fw = v.map((x) => x / d);
+    const rt = nrm([-fw[2], 0, fw[0]]), up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
+    c.fov = Math.max(c.fov, 2 * Math.atan(0.34 * H.s / (d * 0.5625 * 0.92)) * 180 / Math.PI);
+    const o = (0.5 - (r.hy ?? 0.45)) * 2 * d * Math.tan(c.fov / 2 * Math.PI / 180);
+    c.look = H.head.map((x, i) => x - up[i] * o);
+  }
+  const d0 = dist(c.pos, c.look);
+  for (const k of (KK || (KK = KICKS()))) { const d = f - k.f; if (d >= 0 && d < 7) { const s = (d % 2 ? -1 : 1) * k.a * (1 - d / 7); c.look = [c.look[0], c.look[1] + s * 0.15 * d0, c.look[2] + s * 0.1 * d0]; c.roll += s * 40; } }
   c.flash = 0;
-  if (S.id === 'fire') { const d = f - at('fire', 0.08); if (d >= 0 && d < 6) c.flash = 0.5 * (1 - d / 6); }
+  if (oldAt(f) === 'fire') { const d = f - at('fire', 0.08); if (d >= 0 && d < 6) c.flash = 0.5 * (1 - d / 6); }
   if (S.id === 'snow') { const d = f - at('snow', 0.32); if (d >= 0 && d < 5) c.flash = 0.3 * (1 - d / 5); }
   return c;
 };
-const swing = (p, l, a) => { const dx = l[0] - p[0], dz = l[2] - p[2], c = Math.cos(a), s = Math.sin(a); return [p[0] + dx * c - dz * s, l[1], p[2] + dx * s + dz * c]; };
+const oldAt = (f) => shotAt(f).id;
 
 // ---------- lens ----------
 const dist = (a, b2) => Math.hypot(a[0] - b2[0], a[1] - b2[1], a[2] - b2[2]);
 export const dofAt = (f) => {
-  const S = shotAt(f), C = camAt(f), d = dist(C.pos, C.look);
-  const strong = { age: 10, burn: 10, chooses: 9, nochute: 9, cold: 10, blackout: 12, eyes: 12, whistle: 11, bones: 8, knee: 8, true: 9, happened: 8, impossible: 8, flames: 9, reach: 6, there: 7, burned: 9, ask: 7, cert: 8, name: 6, lived: 6, walk: 6 };
-  let focus = d;
-  if (S.id === 'age' || S.id === 'burn' || S.id === 'chooses') focus = dist(C.pos, [-10.85, 0.32, 0]);
-  return { focus, cinf: strong[S.id] ?? 3, near: 1 };
+  const S = cutAt(f), C = camAt(f), d = dist(C.pos, C.look);
+  const strong = { hook: 8, nochute: 6, gunner: 8, night: 8, reach: 6, flames: 9, burn: 10, cold: 9, blackout: 12, eyes: 12, bones: 8, knee: 8, walk: 6,
+    officers: 6, impossible: 9, there: 7, true: 8, cert: 8, happened: 10, lived: 6, ask: 6 };
+  return { focus: d, cinf: strong[S.id] ?? 3, near: 1 };
 };
 
 // ---------- world state ----------
@@ -221,7 +232,7 @@ export const worldAt = (f) => {
   const S = shotAt(f), t = f / 30, u = U(S, f), W = { flames: [], smoke: [], puffs: [], breath: [], lanterns: [] };
   const sky = ['hook', 'miles', 'nochute', 'gunner', 'age', 'march', 'night', 'home', 'fighter', 'fire', 'burn', 'orjump', 'chooses', 'falls', 'dark', 'feet', 'mph', 'cold', 'stars', 'blackout', 'end'].includes(S.id);
   W.fallClouds = sky; W.land = sky; W.cloudDrift = sky && !['feet', 'mph', 'cold', 'stars', 'blackout'].includes(S.id);
-  const bx = BOMBX(f); W.bomber = { x: bx, y: 0, roll: 0.02 * Math.sin(t * 0.7), pitch: 0.01 * Math.sin(t * 0.5) };
+  const bx = BOMBX(f); W.bomber = { x: bx, y: 0, roll: 0.02 * Math.sin(t * 0.7), pitch: 0.01 * Math.sin(t * 0.5), bars: !['gunner', 'age', 'night', 'home', 'burn', 'orjump', 'chooses', 'falls'].includes(S.id) };
   const burning = ['hook', 'miles', 'nochute', 'fire', 'burn', 'orjump', 'chooses', 'falls', 'dark', 'end'].includes(S.id) || (['feet', 'stars'].includes(S.id));
   if (burning) { const k = S.id === 'fire' ? M.easeOut(ramp(f, at('fire', 0.06), at('fire', 0.5))) : 1; if (k > 0) W.flames.push(...BFIRE(bx, k)); W.fire = { pos: [bx - 2, 0.5, 3], i: 6 * k, d: 30 }; W.smokeCol = '#26202a'; }
   if (['burn', 'chooses', 'orjump', 'age'].includes(S.id)) { W.fire2 = { pos: [-9.4, 0.5, 0.6], i: S.id === 'age' ? 0 : 3 }; if (S.id !== 'age') W.flames.push({ p: [-9.3, -0.2, 0.0], s: 0.5, n: 6, spread: 0.4, h: 0.6, smoke: false }); }
@@ -231,7 +242,7 @@ export const worldAt = (f) => {
   if (S.id === 'fighter') { const k = M.smooth(u); const p = [lerp(-70, -24, k), lerp(26, 7, k), lerp(26, 9, k)];
     W.fighter = { pos: p, yaw: -0.35, pitch: -0.28, roll: 0.2, flash: u > 0.35 && (f % 4 < 2) };
     if (u > 0.35) W.tracers = [{ a: [p[0] + 6, p[1] - 1.4, p[2] - 0.6], b: [-3, 0.2, 2.5], n: 6, k: (t * 2.2) % 1 }]; }
-  if (S.id === 'fire') { W.fighter = { pos: [lerp(-14, 30, u), lerp(4, -6, u), lerp(10, 26, u)], yaw: -0.5, pitch: 0.2, roll: -0.4 }; }
+  if (S.id === 'fire') { const k = M.smooth(u); W.fighter = { pos: [lerp(-24, 30, u), lerp(7, -6, u), lerp(9, 26, u)], yaw: lerp(-0.35, -0.5, k), pitch: lerp(-0.28, 0.2, k), roll: lerp(0.2, -0.4, k) }; }   // continues the pass (same cut)
   // fuselage interior fire + the burning parachute pack
   if (S.id === 'reach' || S.id === 'flames') {
     const pk = S.id === 'flames' ? M.easeOut(ramp(f, S.a, at('flames', 0.4))) : 0.25 + 0.2 * u;
@@ -239,7 +250,7 @@ export const worldAt = (f) => {
     W.flames.push({ p: fu(-5.0, 0.05, 0.2), s: 0.6, n: 8, spread: 0.9, h: 0.7 }, { p: fu(-2.2, 0.05, -0.6), s: 0.45, n: 6, spread: 0.6, h: 0.6 });
     W.fire = { pos: fu(-3.6, 1.2, -0.3), i: 4.5, d: 9 }; W.fire2 = { pos: fu(-5, 0.6, 0.3), i: 2.5 }; W.packBurn = S.id === 'flames' ? pk : 0; W.smokeCol = '#2a2426'; W.smokeO = 0.35; }
   // falling: wind streaks, clouds rushing up
-  if (['feet', 'mph', 'cold', 'stars', 'blackout', 'hook', 'nochute', 'end'].includes(S.id)) W.streaks = { c: fallC(f), v: ['feet', 'cold'].includes(S.id) ? 60 : 40, n: S.id === 'mph' ? 160 : 110 };
+  if (['feet', 'mph', 'cold', 'stars', 'blackout', 'hook', 'miles', 'nochute', 'end'].includes(S.id)) W.streaks = { c: fallC(f), v: ['feet', 'cold', 'stars'].includes(S.id) ? 60 : 40, n: S.id === 'mph' ? 160 : 110 };
   if (S.id === 'stars') W.starSpin = (f - S.a) * 0.01;
   // forest
   if (['forest', 'pines', 'branches', 'snow', 'eyes', 'alive', 'bones', 'knee', 'walk', 'whistle', 'village', 'lived', 'ask'].includes(S.id)) W.snowfall = S.light === 'dawnsnow' ? 0.25 : 0.55;
@@ -262,11 +273,11 @@ export const worldAt = (f) => {
 // ---------- actors (Zelva caricature cards) ----------
 const CH = CHX;
 const SC = 1.15;
-const card = (T, who, opts, pos, extra = {}) => ({ key: who + JSON.stringify(opts), draw: (p) => { const gg = p.g; gg.save(); gg.translate(300, 975); gg.scale(SC, SC); T.zrick(gg, CH[who], opts); gg.restore(); }, x: pos[0], y: pos[1], z: pos[2], ...extra });
+const card = (T, who, opts, pos, extra = {}) => ({ who, key: who + JSON.stringify(opts), draw: (p) => { const gg = p.g; gg.save(); gg.translate(300, 975); gg.scale(SC, SC); T.zrick(gg, CH[who], opts); gg.restore(); }, x: pos[0], y: pos[1], z: pos[2], ...extra });
 const opt = (f, seed, o = {}) => { const I = idle(f, seed); return { blink: blinkAt(f, seed), headTilt: q(I.headTilt + (o.headTilt || 0), 1), ...o }; };
 const bob = (f, seed, k = 1) => idle(f, seed).bob * k * 6;
 // feet position for a card whose body centre is c, rotated by roll, seen from the camera (rotation about the body, not the feet)
-const spun = (f, c, roll, s = 1, h = 1.0) => { const C = camAt(f).pos, yaw = Math.atan2(C[0] - c[0], C[2] - c[2]); const up = [-Math.sin(roll) * Math.cos(yaw), Math.cos(roll), Math.sin(roll) * Math.sin(yaw)]; return [c[0] - up[0] * h * s, c[1] - up[1] * h * s, c[2] - up[2] * h * s]; };
+const spun = (f, c, roll, s = 1, h = 1.0) => { const C = camBase(f).pos, yaw = Math.atan2(C[0] - c[0], C[2] - c[2]); const up = [-Math.sin(roll) * Math.cos(yaw), Math.cos(roll), Math.sin(roll) * Math.sin(yaw)]; return [c[0] - up[0] * h * s, c[1] - up[1] * h * s, c[2] - up[2] * h * s]; };
 
 export const actorsAt = (f, T) => {
   const S = shotAt(f), out = [], L = lightFor(S, f), tint = L.tint, t = f / 30, u = U(S, f);
@@ -284,10 +295,10 @@ export const actorsAt = (f, T) => {
       add('alk', opt(f, 1, { expr: u < 0.55 ? 'smile' : 'grin', L: 'hang', R: u > 0.55 ? 'wave' : 'hang', walk: u < 0.55 ? q(w.phase, 2) : null, look: u < 0.55 ? -0.8 : 0 }), af(Math.min(x, -8.2), 0, 3.2), { ground: AF[1], flip: u < 0.55 }); break; }
     case 'gunner': inTurret({ expr: 'smile', L: 'hold', R: 'hold', look: 0.4 }); break;
     case 'age': inTurret({ expr: u < 0.4 ? 'smile' : 'grin', L: 'hold', R: u > 0.4 ? 'wave' : 'hold', headTilt: 6 }); break;
-    case 'burn': inTurret({ expr: 'nervous', L: 'hold', R: 'hold', look: q(-0.8 + 0.4 * Math.sin(f * 0.12), 1) }); break;
+    case 'burn': case 'orjump': inTurret({ expr: 'nervous', L: 'hold', R: 'hold', look: q(-0.8 + 0.4 * Math.sin(f * 0.12), 1) }); break;
     case 'chooses': inTurret({ expr: u < 0.45 ? 'stern' : 'think', L: 'hold', R: 'hold', look: u < 0.45 ? 0 : 0.6, headTilt: u > 0.45 ? q(-6 * Math.sin((u - 0.45) * 14), 1) : 0 }); break;
-    case 'night': inTurret({ expr: 'neutral', L: 'hold', R: 'hold' }, { tint: '#8090b8' }); break;
-    case 'falls': { const k = M.easeIn(ramp(f, at('falls', 0.35), S.b)); const c = [TUR[0] - 0.1 - 0.6 * k, TUR[1] - 0.15 - 3.2 * k * k, TUR[2] + 0.25 + 2.0 * k]; const r = lerp(0, 1.9, k);
+    case 'night': case 'home': inTurret({ expr: S.id === 'home' ? 'smile' : 'neutral', L: 'hold', R: 'hold', look: S.id === 'home' ? 0.4 : 0 }, { tint: '#9aa8d0' }); break;
+    case 'falls': { const k = M.easeIn(ramp(f, at('falls', 0.35), S.b)); const c = fallsC(f); const r = lerp(0, 1.9, k);
       add('alk', opt(f, 1, { expr: k > 0.05 ? 'shock' : 'stern', L: k > 0.1 ? 'up' : 'hold', R: k > 0.1 ? 'up' : 'hold' }), spun(f, c, r, 0.72), { s: 0.72, roll: r, shadow: false }); break; }
     case 'dark': { const c = fallC(f), r = 1.9 + 2.0 * u; add('alk', opt(f, 1, { expr: 'shock', L: 'up', R: 'up' }), spun(f, c, r, 0.72), { s: 0.72, roll: r, shadow: false }); break; }
     case 'reach': { const x = lerp(-1.6, -2.85, M.smooth(ramp(f, S.a, at('reach', 0.75)))); const w = walk(f, S.a, 0.7, 0.45);
@@ -295,20 +306,21 @@ export const actorsAt = (f, T) => {
     case 'flames': { const k = ramp(f, S.a, at('flames', 0.3));
       add('alk', opt(f, 1, { expr: k < 0.5 ? 'nervous' : 'shock', L: 'up', R: k < 0.5 ? 'point' : 'up', squash: f - at('flames', 0.3) < 6 && f > at('flames', 0.3) ? 0.05 : 0, look: -0.8 }), fu(-2.9 + 0.25 * k, 0, -0.25), { flip: true, ground: FU[1] }); break; }
     // ---- snow ----
-    case 'forest': { const k = u; const c = fo(0, lerp(26, 8, k), -2 + 0.5 * k); add('alk', opt(f, 1, { expr: 'sleepy', L: 'up', R: 'up' }), c, { pitch: -Math.PI / 2 + 0.2, roll: 0.6 + k, s: 0.9, shadow: false }); break; }
-    case 'pines': break;
+    case 'forest': { const k = u; const c = forestC(f); add('alk', opt(f, 1, { expr: 'sleepy', L: 'up', R: 'up' }), c, { pitch: -Math.PI / 2 + 0.2, roll: 0.6 + k, s: 0.9, shadow: false }); break; }
+    case 'pines': { const c = pinesC(f), r = lerp(1.6, 2.4, u); add('alk', opt(f, 1, { expr: 'sleepy', L: 'up', R: 'up' }), spun(f, c, r), { roll: r, shadow: false }); break; }
     case 'branches': { const k = u, c = brC(f), r = 2.4 + 1.6 * k;
       add('alk', opt(f, 1, { expr: 'sleepy', L: 'up', R: 'hang' }), spun(f, c, r), { roll: r, shadow: false }); break; }
     case 'snow': { const k = ramp(f, S.a, at('snow', 0.32)); const y = lerp(3.4, 0.32, M.easeIn(k)); const r = lerp(3.6, Math.PI / 2 + 0.05, k);
       const c = fo(lerp(-0.4, 0, k), y, 0); add('alk', opt(f, 1, { expr: 'sleepy', L: 'up', R: 'hang', squash: k >= 1 && f - at('snow', 0.32) < 5 ? 0.06 : 0 }), spun(f, c, r), { roll: r, shadow: false }); break; }
     case 'eyes': { const c = fo(0, 0.32, 0), r = Math.PI / 2 + 0.08; add('alkS', opt(f, 1, { expr: u < 0.35 ? 'sleepy' : u < 0.6 ? 'neutral' : 'shock', L: 'hang', R: u > 0.6 ? 'up' : 'hang', look: q(u > 0.35 ? 0.5 * Math.sin(f * 0.15) : 0, 1) }), spun(f, c, r), { roll: r, shadow: false }); break; }
-    case 'alive': { const c = fo(0, 0.32, 0), r = Math.PI / 2 + 0.05; add('alkS', opt(f, 1, { expr: 'beam', L: 'up', R: 'up' }), spun(f, c, r), { roll: r, shadow: false }); break; }
+    case 'alive': { const c = fo(0, 0.32, 0), r = Math.PI / 2 + 0.08; add('alkS', opt(f, 1, { expr: 'beam', L: 'up', R: 'up' }), spun(f, c, r), { roll: r, shadow: false }); break; }
     case 'lived': add('alkS', opt(f, 1, { expr: 'beam', L: 'up', R: 'wave', headTilt: 5 }), fo(0, -0.85 + bob(f, 1), 0), { roll: 0.05 * Math.sin(t * 2) }); break;
     case 'bones': add('alkS', opt(f, 1, { expr: 'think', L: { a: 'hold', b: 'holdUp', t: q(0.5 + 0.5 * Math.sin(f * 0.12), 1) }, R: 'holdUp', look: q(0.4 * Math.sin(f * 0.08), 1), headTilt: 8 }), fo(0, -0.85 + bob(f, 1), 0)); break;
     case 'knee': add('alkS', opt(f, 1, { expr: f % 50 < 25 ? 'nervous' : 'stern', L: 'hold', R: 'hold', headTilt: -10, squash: q(0.02 * Math.sin(f * 0.4), 2) }), fo(0, -0.85 + bob(f, 1), 0), { roll: -0.08 }); break;
     case 'walk': { const k1 = M.back(ramp(f, S.a, at('walk', 0.4))), k2 = M.easeIn(ramp(f, at('walk', 0.55), at('walk', 0.72)));
       const y = -0.85 + 0.55 * k1 - 0.6 * k2; add('alkS', opt(f, 1, { expr: k2 > 0.2 ? 'nervous' : 'stern', L: k2 > 0.2 ? 'up' : 'hip', R: 'hold', squash: k2 >= 1 && f - at('walk', 0.72) < 6 ? 0.06 : 0 }), fo(0, y, 0), { roll: -0.25 * k2 + 0.1 * k1 * (1 - k2) }); break; }
-    case 'whistle': add('alkS', opt(f, 1, { expr: 'nervous', L: 'hang', R: 'mouth', propR: 'whistle', squash: q(0.03 * Math.max(0, Math.sin(f * 0.6)), 2) }), fo(0, -0.85 + bob(f, 1), 0)); break;
+    case 'whistle': { const k = M.smooth(ramp(f, S.a, S.a + 10));   // eases out of the end of 'walk' (same cut)
+      add('alkS', opt(f, 1, { expr: 'nervous', L: 'hang', R: 'mouth', propR: 'whistle', squash: q(0.03 * Math.max(0, Math.sin(f * 0.6)), 2) }), fo(0, lerp(-0.9, -0.85 + bob(f, 1), k), 0), { roll: lerp(-0.25, 0, k) }); break; }
     case 'village': {
       add('alkS', opt(f, 1, { expr: u < 0.5 ? 'nervous' : 'smile', L: 'hang', R: u > 0.5 ? 'wave' : 'mouth', propR: u > 0.5 ? null : 'whistle', look: 0.7 }), fo(0.55, -0.85, 0));
       const w1 = walk(f, S.a, 1.0, 0.5), w2 = walk(f, S.a + 7, 1.0, 0.5), w3 = walk(f, S.a + 4, 1.0, 0.5);
@@ -333,11 +345,12 @@ export const actorsAt = (f, T) => {
       add('off2', opt(f, 3, { expr: 'shock', L: 'holdUp', propL: 'scrap', R: 'hang' }), ir(0.9, 0, -2.0));
       add('alkS', opt(f, 1, { expr: u < 0.4 ? 'smile' : 'smugsmile', L: 'cross', R: 'cross', look: 0.2 }), ir(0.3, 0, 0.7)); break; }
     case 'twist': { const k = ramp(f, at('twist', 0.2), at('twist', 0.7));
-      add('off1', opt(f, 2, { expr: 'smile', L: 'hang', R: k < 0.6 ? 'holdUp' : 'point', propR: k < 0.6 ? 'cert' : null, walk: k < 1 && k > 0 ? q(walk(f, S.a, 0.6, 0.4).phase, 2) : null }), ir(lerp(-0.8, -0.2, k), 0, lerp(-1.6, -0.1, k)));
-      add('alkS', opt(f, 1, { expr: k > 0.6 ? 'shock' : 'think', L: 'hang', R: k > 0.6 ? 'holdUp' : 'hang', propR: k > 0.6 ? 'cert' : null, look: -0.6 }), ir(0.5, 0, 0.7), { flip: true }); break; }
+      add('off1', opt(f, 2, { expr: 'smile', L: 'hang', R: k < 0.6 ? 'holdUp' : 'point', propR: k < 0.6 ? 'cert' : null, walk: k < 1 && k > 0 ? q(walk(f, S.a, 0.6, 0.4).phase, 2) : null }), ir(lerp(-1.4, -0.2, k), 0, lerp(-1.9, -0.1, k)));
+      add('off2', opt(f, 3, { expr: 'shock', L: 'holdUp', propL: 'scrap', R: 'hang' }), ir(0.9, 0, -2.0));
+      add('alkS', opt(f, 1, { expr: k > 0.6 ? 'shock' : 'think', L: 'hang', R: k > 0.6 ? 'holdUp' : 'hang', propR: k > 0.6 ? 'cert' : null, look: -0.6 }), ir(0.3, 0, 0.7)); break; }
     case 'cert': break;
     case 'happened': add('alkS', opt(f, 1, { expr: u < 0.3 ? 'shock' : 'beam', L: 'up', R: 'holdUp', propR: 'cert', squash: q(0.02 * Math.sin(f * 0.5), 2) }), ir(0.9, 0, 1.0));
-      add('off1', opt(f, 2, { expr: 'smile', L: 'hip', R: 'hang' }), ir(-0.6, 0, -0.6)); break;
+      add('off1', opt(f, 2, { expr: u < 0.35 ? 'shock' : 'smile', L: 'hip', R: 'hang', look: 0.4 }), ir(-0.6, 0, -0.6)); break;
     // ---- wreck ----
     case 'wreck': { const w = walk(f, S.a, 0.8, 0.5);
       add('off2', opt(f, 3, { expr: 'stern', L: 'hang', R: 'point', walk: q(w.phase, 2) }), wr(lerp(4.5, 2.8, u), -0.2, lerp(6.5, 4.6, u)), { ground: null });
@@ -345,8 +358,11 @@ export const actorsAt = (f, T) => {
     case 'there': { const k = M.back(ramp(f, at('there', 0.15), at('there', 0.45)));
       add('off2', opt(f, 3, { expr: k > 0.5 ? 'shock' : 'think', L: 'hang', R: k > 0.3 ? 'holdUp' : 'hold', propR: k > 0.3 ? 'scrap' : null, squash: k > 0 && k < 1 ? 0.03 : 0 }), wr(2.6, -0.2, 4.4));
       add('off3', opt(f, 4, { expr: 'shock', L: 'up', R: 'hang' }), wr(0.4, -0.2, 3.2)); break; }
-    case 'burned': break;
+    case 'burned': add('off2', opt(f, 3, { expr: 'shock', L: 'hang', R: 'holdUp', propR: 'scrap' }), wr(2.6, -0.2, 4.4));
+      add('off3', opt(f, 4, { expr: 'shock', L: 'up', R: 'hang' }), wr(0.4, -0.2, 3.2)); break;
   }
+  const mw = MAINWHO[S.id], m = (mw && out.find((a) => a.who === mw)) || out[0]; if (m) m.main = true;
   return out;
 };
+const MAINWHO = { officers: 'alkS', true: 'alkS', twist: 'alkS', impossible: 'off1', there: 'off2', burned: 'off2', wreck: 'off2', village: 'vil1', happened: 'off1' };
 export const fxAt = () => [];

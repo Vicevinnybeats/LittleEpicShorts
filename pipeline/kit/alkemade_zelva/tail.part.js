@@ -11,7 +11,7 @@ function worldState(W, f, cam) {
   // bomber
   const B = W.bomber || {}; bomber.g.position.set(B.x ?? 0, B.y ?? 0, B.z ?? 0); bomber.g.rotation.set(B.roll ?? 0, B.yaw ?? 0, B.pitch ?? 0); bomber.g.visible = B.vis !== false;
   bomber.props.forEach((p, i) => { p.rotation.x = t * 31 + i; });
-  bomber.turret.rotation.y = B.turret ?? 0;
+  bomber.turret.rotation.y = B.turret ?? 0; bomber.turret.userData.bars.forEach((m) => { m.visible = B.bars !== false; });
   const pb = af.userData.bomber; pb.props.forEach((p, i) => { p.rotation.x = (W.afProps ?? 0) * t * 31 + i * 0.7; });
   af.userData.sock.rotation.y = 0.2 * Math.sin(t * 0.8);
   // fighter
