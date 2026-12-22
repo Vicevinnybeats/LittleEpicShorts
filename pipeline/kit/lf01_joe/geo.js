@@ -17,7 +17,9 @@ export const wallZ = (x, h) => -h * WALLK + 0.9 * S(x * 0.22 + h * 0.13) + 0.5 *
 // ---- crevasse: along x; back wall near z = -3; snow bridge at x 0, y 0; floor (x < 12), then a slope up to the sun hole ----
 export const HOLE_Y = 15, FLOOR = -19, SUN = [46, 9, 0];
 export const crevFloor = (x) => x < 12 ? FLOOR + 0.12 * S(x) : FLOOR + (x - 12) * (SUN[1] - 1.6 - FLOOR) / (SUN[0] - 12) + 0.12 * S(x * 0.8);
-export const bridgeY = (x) => 0.08 * S(x * 1.3) - 0.03 * x * x;
+export const bridgeY = (x) => 0.08 * S(x * 1.3) - 0.03 * Math.max(x, -4) ** 2 + 5 * sm((-4 - x) / 9) + 1.1 * Math.max(0, -9.5 - x);   // left: a snow bank that fills the crevasse; right: the broken edge
+export const bridgeE = (z) => 5.15 + 0.4 * S(z * 1.7) + 0.22 * S(z * 4.1);
+export const HC = [0, 500, 0];   // the hole in the snow seen from above has its own patch of glacier, high over the slope set
 // ---- glacier: snow plain, crawl direction +x; moraine: rocks; camp: valley floor ----
 export const glacY = (x, z) => 0.3 * wob(x * 0.6, z * 0.6) + (z < -14 ? (-14 - z) * 0.05 : 0);
 export const morY = (x, z) => 0.38 * wob(x * 0.8, z * 0.8) + (z < -9 ? (-9 - z) * 0.32 : 0);

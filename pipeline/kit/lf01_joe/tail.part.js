@@ -7,7 +7,7 @@ const personCard = (i) => { if (!cards[i]) { const c = cards[i] = new Card(); co
 function drawPeople(list, L) { cards.forEach((c) => { c.mesh.visible = c.blob.visible = false; });
   list.forEach((a, i) => { const c = personCard(i); c.draw(a.key, (g) => T.drawMan(g, a.o, a.p, a.J)); const s = a.s, m = c.mesh; m.visible = true; m.position.set(...a.org); m.scale.set(s * (a.flip ? -1 : 1), s, s); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...a.rt), new THREE.Vector3(...a.up), new THREE.Vector3(...a.fw)));
     c.mat.color.set(a.tint || L.tint || '#ffffff'); c.mat.opacity = a.alpha ?? 1; m.castShadow = a.shadow !== false; m.renderOrder = 2 + (a.order || 0) * 0.01; c.mat.fog = a.fog !== false;
-    if (a.ground != null) { c.blob.visible = true; c.blob.position.set(a.org[0] + (a.bx || 0), a.ground + 0.04, a.org[2]); c.blob.scale.set(0.95 * s * (a.bw || 1), 0.55 * s, 1); c.blob.rotation.set(-Math.PI / 2, 0, 0); } }); }
+    if (a.ground != null) { c.blob.visible = true; c.blob.position.set(a.org[0] + (a.bx || 0), a.ground + 0.04, a.org[2]); c.blob.scale.set(0.95 * s * (a.bw || 1), 0.55 * s, 1); c.blob.rotation.set(-Math.PI / 2, 0, Math.atan2(-a.rt[2], a.rt[0])); } }); }
 function worldState(W, R, L, t, C) { const S = R.S;
   for (const k in SETS) SETS[k].visible = k === S.set || (W.also || []).includes(k);
   const wq = camera.quaternion; crev.children.forEach((m) => { if (m.userData.front) m.visible = camera.position.z - crev.position.z < 2.5; });

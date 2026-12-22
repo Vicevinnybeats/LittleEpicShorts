@@ -7,7 +7,10 @@ import os, sys
 d = sys.argv[1]; bad = [f for f in range(13598) if not os.path.exists(f'{d}/f{f:05d}.jpg') or os.path.getsize(f'{d}/f{f:05d}.jpg') < 9000 or open(f'{d}/f{f:05d}.jpg', 'rb').read()[-2:] != b'\xff\xd9']
 print('missing or broken frames:', bad[:20], len(bad)); sys.exit(bool(bad))
 P
-ffmpeg -loglevel error -y -framerate 24 -i "$B/frames/f%05d.jpg" -i "$MIX" -frames:v 13598 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 320k -t 566.583 -movflags +faststart "$S/.lf01-joe-v1.tmp.mp4"
+# two passes at 9 Mbit/s: about 660 MB for the whole film
+P=(-framerate 24 -i "$B/frames/f%05d.jpg"); V=(-c:v libx264 -preset medium -b:v 9M -maxrate 16M -bufsize 24M -passlogfile "$B/x264")
+ffmpeg -loglevel error -y "${P[@]}" -frames:v 13598 "${V[@]}" -pass 1 -pix_fmt yuv420p -an -f null /dev/null
+ffmpeg -loglevel error -y "${P[@]}" -i "$MIX" -frames:v 13598 "${V[@]}" -pass 2 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 320k -t 566.583 -movflags +faststart "$S/.lf01-joe-v1.tmp.mp4"
 mv "$S/.lf01-joe-v1.tmp.mp4" "$S/lf01-joe-v1.mp4"; cp "$B/lf01-joe-v1.srt" "$S/lf01-joe-v1.srt"
 python3 - "$B" "$S" <<'P'
 import json, sys

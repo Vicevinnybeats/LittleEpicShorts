@@ -20,7 +20,7 @@ export const TOTAL = () => tw(LINE.length - 1, 0, true) + 2.2;
 export const finish = () => { SHOTS.forEach((s, i) => { s.i = i; s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : TOTAL(); if (s.t1 <= s.t0) throw new Error(`shot ${i} line ${s.line} ${s.phrase} order`); }); };
 export const SIZE = { ECU: 0.7, CU: 0.52, MCU: 0.37, MS: 0.26, MLS: 0.18, WS: 0.115, XWS: 0.055, XXWS: 0.028 };
 const HEADM = 188 * DU, D2R = Math.PI / 180;
-const ground = { slope: (p) => p[2] > 17.6 ? -99 : G.slopeY(p[0], p[2]), ridge: (p) => G.ridgeY(p[0], p[2]), wall: () => -99, crev: (p) => p[1] > -3 && Math.abs(p[0]) < 5 ? G.bridgeY(p[0]) : G.crevFloor(p[0]), glac: (p) => G.glacY(p[0], p[2]), mor: (p) => G.morY(p[0], p[2]), camp: (p) => G.campY(p[0], p[2]), home: () => 0 };
+const ground = { slope: (p) => p[2] > 17.6 ? -99 : G.slopeY(p[0], p[2]), ridge: (p) => G.ridgeY(p[0], p[2]), wall: () => -99, crev: (p) => p[1] > -3 && p[0] < 5.2 ? G.bridgeY(p[0]) : G.crevFloor(p[0]), glac: (p) => G.glacY(p[0], p[2]), mor: (p) => G.morY(p[0], p[2]), camp: (p) => G.campY(p[0], p[2]), home: () => 0 };
 export const gy = (set, x, z) => ground[set]([x, 99, z]);
 const META = new Set(['w', 'P', 'at', 's', 'flip', 'roll', 'tint', 'alpha', 'br', 'shadow', 'pull', 'gr', 'brs', 'order', 'bw', 'bx', 'fogOff']);
 export const A = (w, P, at, o = {}) => ({ w, P, at, ...o });
