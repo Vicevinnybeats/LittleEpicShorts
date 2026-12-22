@@ -6,7 +6,7 @@ subprocess.run([sys.executable, os.path.join(K, 'tools/build_toon.py'), PJ], che
 rd = lambda p: open(p, encoding='utf-8').read()
 toon = rd(os.path.join(W, 'toon.js')) + '\n' + rd(os.path.join(D, 'zel.js')) + '\n' + rd(os.path.join(D, 'jcast.js'))
 open(os.path.join(W, 'toon.js'), 'w', encoding='utf-8').write(toon)
-for f in ('rig.js', 'chx.js', 'geo.js', 'story.js', 'overlay.js', 'sheet.html', 'times.js'):
+for f in [x for x in sorted(os.listdir(D)) if x.endswith(('.js', '.html')) and not x.endswith('.part.js') and x not in ('zel.js', 'jcast.js')]:
     if os.path.exists(os.path.join(D, f)): shutil.copy(os.path.join(D, f), W)
 if os.path.exists(os.path.join(D, 'world.part.js')):
     t = rd(os.path.join(W, 'main_template.js')).split('\n'); head = '\n'.join(t[:89])
@@ -18,7 +18,14 @@ if os.path.exists(os.path.join(D, 'world.part.js')):
     mid = sub(mid, 'flash: { value: 0 } };', 'flash: { value: 0 }, seed: { value: 0 }, night: { value: 0 } };')
     mid = sub(mid, 'uniform float px, sat, vig, flash; uniform vec3 fogCol, lift, gain; varying vec2 vUv;', 'uniform float px, sat, vig, flash, seed, night; uniform vec3 fogCol, lift, gain; varying vec2 vUv;\n  float hh(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }')
     mid = sub(mid, 'dot(q*vec2(1.,.75), q*vec2(1.,.75))', 'dot(q*vec2(.85,1.), q*vec2(.85,1.))')
-    mid = sub(mid, '    c = mix(c, vec3(1.), flash);', "    c = mix(c, vec3(1.), flash);\n    { float lz = clamp(dot(c, vec3(.299,.587,.114)), 0., 1.);\n      c = mix(c, c*vec3(.74,.86,1.2), (1.-lz)*.45);\n      c = mix(c, c*vec3(1.08,.98,.9), smoothstep(.35,.95,lz)*.4*(1.-night));\n      vec2 gp = floor(vUv*res/(1.5*max(1.,res.y/1080.))); float n = hh(gp + seed*17.13) - .5; c += n*.04;\n      float sp = step(.9968, hh(gp*.37 + seed*3.1)); c = mix(c, c*.6, sp*.5); }")
+    mid = sub(mid, '    c = mix(c, vec3(1.), flash);', "    c = mix(c, vec3(1.), flash);\n    { float lz = clamp(dot(c, vec3(.299,.587,.114)), 0., 1.);\n      c = mix(c, c*vec3(.74,.86,1.2), (1.-lz)*.45);\n      c = mix(c, c*vec3(1.08,.98,.9), smoothstep(.35,.95,lz)*.4*(1.-night));\n      vec2 gp = floor(vUv*res/(1.5*max(1.,res.y/1080.))); float n = hh(gp + seed*17.13) - .5; c += n*.055*(.12+lz);\n      float sp = step(.9968, hh(gp*.37 + seed*3.1)); c = mix(c, c*.75, sp*.4); }")
+    i0 = mid.index('    float e = 0.; float rr'); i1 = mid.index('    return e * (1. - smoothstep(140.')
+    mid = mid[:i0] + '''    float e = 0.; float rr = r * clamp(7./d, .55, 1.25);
+    for (int i=0;i<8;i++){ float a = float(i)*.785398 + (i>3 ? .39 : 0.); float k = i>3 ? .5 : 1.; vec2 o = vec2(cos(a), sin(a))*rr*k/res; float inv = 0.;
+      for (int j=0;j<2;j++){ vec4 s = texture2D(nd, j==0 ? uv+o : uv-o); bool card = dot(s.rgb,s.rgb) < .01; if (card && s.a > 0.) { inv += 1./d; continue; } if (card) continue; inv += 1./s.a;
+        if (abs(s.a-d)/d < .06) e = max(e, smoothstep(.88, .72, dot(n, s.rgb*2.-1.)) * .9 * (1.-smoothstep(60.,220.,d))); }
+      e = max(e, smoothstep(.007, .022, (2./d - inv)*d)); }   // zero on any flat surface, also at grazing angles
+''' + mid[i1:]
     for f in ('world.part.js', 'tail.part.js'): mid += '\n' + rd(os.path.join(D, f)) if f == 'tail.part.js' else ''
     open(os.path.join(W, 'main.js'), 'w', encoding='utf-8').write(head + '\n' + rd(os.path.join(D, 'world.part.js')) + '\n' + mid)
     h = rd(os.path.join(W, 'index.html')).replace('<style>', "<style>@font-face{font-family:'PopX';src:url(font.ttf)}").replace('<canvas id="c" width="1080" height="1920"></canvas>', '<canvas id="c"></canvas><canvas id="out"></canvas>'); open(os.path.join(W, 'index.html'), 'w').write(h)

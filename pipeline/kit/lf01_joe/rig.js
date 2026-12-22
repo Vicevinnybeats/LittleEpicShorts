@@ -2,7 +2,7 @@
 // ropes, breath and props must end exactly in the hand / harness / mouth. Units = design units (DU metres at s = 1),
 // origin on the ground under the body, y up is negative, x right on the picture (before flip).
 export const DU = 0.002588;
-export const BW = 74, BH = 212, UL = 128, LL = 122, UA = 104, FA = 100, NECK = 88;
+export const BW = 74, BH = 212, UL = 122, LL = 117, UA = 104, FA = 100, NECK = 88;
 const D = Math.PI / 180;
 export const rot = (v, a) => { const c = Math.cos(a * D), s = Math.sin(a * D); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -49,9 +49,9 @@ export const POSE = {
   sitHurt: (t, k = 0) => ({ hip: [-70, -34], tor: 14 + 10 * k + 1.5 * S(t * 6), turn: 0.5, tw: 0.9, nk: 0.4, ht: 4, FL: [70, -6], kL: [10, -118], FR: [172, -8], kR: [58, -52], L: [44, -72], R: [84, -74], eL: [-6, -150], eR: [70, -160], legsFront: 1 }),
   kneel: (t) => ({ hip: [-10, -128], tor: 6 + 1.5 * S(t * 1.5), turn: 0.4, tw: 0.92, FL: [-118, -14], kL: [6, -16], FR: [-90, -10], kR: [40, -14], L: [70, -190], R: [96, -176], legsFront: 0 }),
   // hanging from the harness: leaning back, legs dangling
-  hang: (t, k = 0) => ({ hip: [0, -246], tor: -14 + 5 * S(t * 0.9), nk: 0.5, ht: 5 * S(t * 0.7), FL: [-46 + 12 * S(t * 1.1), -34], FR: [40 + 9 * S(t * 1.1 + 1), -20], kL: 1, kR: -1, L: [-6, -470 + 8 * S(t * 2)], R: [16, -420], eL: [-112, -400], eR: [104, -360], ropeIn: 2 }),
+  hang: (t, k = 0) => ({ hip: [0, -246], tor: -25 + 4 * S(t * 0.9), nk: 0.75, ht: -4 + 5 * S(t * 0.7), turn: 0.25, FL: [-30 + 14 * S(t * 1.1), -44], FR: [44 + 10 * S(t * 1.1 + 1), -24], kL: 1, kR: -1, L: [14, -452 + 8 * S(t * 2)], R: [16, -352], eL: [-70, -392], eR: [84, -330], ropeIn: 2 }),
   // climbing the rope with a loop: arm k = 0..1 reach
-  haul: (t, k = 0) => ({ hip: [0, -250 - 10 * k], tor: -6, nk: 0.4, FL: [-40, -60 - 60 * k], FR: [44, -20], kL: 1, kR: -1, L: [-4, -590 + 90 * k], R: [14, -430], eL: [-108, -470 + 40 * k], eR: [104, -370], ropeIn: 2 }),
+  haul: (t, k = 0) => ({ hip: [0, -250 - 14 * k], tor: -20, nk: 0.7, ht: 4, turn: 0.35, up: 1, FL: [-40, -60 - 60 * k], FR: [44, -20], kL: 1, kR: -1, L: [12, -560 + 110 * k], R: [16, -380], eL: [-40, -470 + 40 * k], eR: [96, -350], ropeIn: 2 }),
   // forearm crawl to the right, side view: the left leg pushes, the right leg drags straight behind
   crawl: (t, k = 1, sp = 1) => { const p = t * 3.0 * sp, s = S(p), u = Math.max(0, s), v = Math.max(0, -s); return { hip: [-96, -64 - 12 * u], tor: 72 - 5 * u, nk: 0.16, ho: [16, 4], ht: 5 + 4 * s, turn: 0.45, tw: 0.62,
     L: [170 + 54 * u - 26 * v, -12 - 30 * Math.max(0, Math.cos(p))], R: [150 + 54 * v - 26 * u, -10 - 30 * Math.max(0, -Math.cos(p))], eL: 1, eR: 1,
@@ -67,8 +67,8 @@ export const POSE = {
   // tumbling / falling with everything spread
   fall: (t) => ({ hip: [0, -246], tor: 8 * S(t * 9), FL: [-96 + 24 * S(t * 13), -58], FR: [104, -40 + 26 * S(t * 12)], kL: 1, kR: -1, L: [-176, -500 + 34 * S(t * 15)], R: [182, -470 + 34 * S(t * 14 + 1)], eL: 1, eR: -1 }),
   // back to the camera, both axes in the ice; a = phase (arms and legs alternate)
-  climb: (t, k = 1, sp = 1) => { const p = t * 2.6 * sp, s = k ? S(p) : 0; return { hip: [6 * s, -262 - 8 * Math.abs(s)], tor: 3 * s, back: 1, ht: -4, turn: 0.35, FL: [-70, -30 - 34 * Math.max(0, s)], FR: [70, -30 - 34 * Math.max(0, -s)], kL: 1, kR: -1, L: [-88, -560 - 46 * Math.max(0, -s)], R: [92, -560 - 46 * Math.max(0, s)], eL: 1, eR: -1 }; },
+  climb: (t, k = 1, sp = 1) => { const p = t * 2.6 * sp, s = k ? S(p) : 0; return { hip: [6 * s, -262 - 8 * Math.abs(s)], tor: 3 * s, back: 1, ht: -4, turn: 0.35, FL: [-70, -30 - 34 * Math.max(0, s)], FR: [70, -30 - 34 * Math.max(0, -s)], kL: 1, kR: -1, L: [-138, -560 - 46 * Math.max(0, -s)], R: [142, -560 - 46 * Math.max(0, s)], eL: 1, eR: -1 }; },
   // both hands at the mouth, shouting
-  shout: (t) => ({ hip: [0, -246], tor: 3 * S(t * 11), L: [-62, -482], R: [62, -482], eL: [-150, -400], eR: [150, -400], armsTop: 1 }),
+  shout: (t) => ({ hip: [0, -246], tor: 3 * S(t * 11), L: [-74, -470], R: [74, -470], eL: [-160, -390], eR: [160, -390], armsTop: 1 }),
   arms: (t) => ({ hip: [0, -246 - 10 * Math.abs(S(t * 7))], tor: 3 * S(t * 5), L: [-126, -640 + 12 * S(t * 8)], R: [126, -640 - 12 * S(t * 8)], eL: [-150, -520], eR: [150, -520] }),
 };
