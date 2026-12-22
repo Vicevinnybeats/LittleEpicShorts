@@ -94,7 +94,7 @@ const zface = (g, cx, cy, expr, look, o, opts) => {
   const mx = cx + look * 4, my = cy + (young ? 59 : 62);
   if (o.moustache && o.bigMo) { const c = o.moustache; for (const s of [-1, 1]) { zfill(g, [...qc([mx, my - 16], [mx + s * 24, my - 26], [mx + s * 42, my + 1], 10), ...qc([mx + s * 42, my + 1], [mx + s * 26, my + 1], [mx + s * 18, my - 3], 8), ...qc([mx + s * 18, my - 3], [mx + s * 8, my + 1], [mx, my - 4], 6)], c, 3.4); for (let i = 1; i < 5; i++) zline(g, [[mx + s * i * 7, my - 17 + i * 1.6], [mx + s * i * 8.4, my - 7 + i * 1.6]], 2, mulc(c, 0.66)); } } else if (o.moustache) { for (const s of [-1, 1]) zfill(g, [...qc([mx + s * 2, my - 14], [mx + s * 22, my - 20], [mx + s * 34, my - 4]), ...qc([mx + s * 34, my - 4], [mx + s * 20, my - 6], [mx + s * 2, my - 6])], o.moustache, 2.8); }
   zmouth(g, opts.talk ? (opts.talk > 0.5 ? "talkB" : "talkA") : F.m, mx, my + (o.bigMo ? 11 : o.moustache ? 3 : 0), o);
-  if (F.sweat) { P(g, [[cx + 74, cy - 58], [cx + 64, cy - 38], [cx + 74, cy - 28], [cx + 84, cy - 38]]); fillLine(g, "#dff3fb", 3, ZI); }
+  if (F.sweat) { g.beginPath(); g.moveTo(cx + 66, cy - 22); g.quadraticCurveTo(cx + 78, cy - 2, cx + 66, cy + 4); g.quadraticCurveTo(cx + 54, cy - 2, cx + 66, cy - 22); fillLine(g, "#a8defa", 3, ZI); }
 };
 
 const ZHAIR = {

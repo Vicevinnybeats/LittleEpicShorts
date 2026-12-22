@@ -16,6 +16,7 @@ function worldState(W, f, cam) {
   ckLamp.forEach((m, i) => { const a = W.alarm || 0; if (i % 2) { m.visible = a > 0.3; m.material.opacity = 0.42 * a; } else m.material.color.set(a > 0.3 ? '#ff3a24' : '#6a1c18'); });
   // cabin water
   const fl = W.set === 'cb' && W.flood != null; flood.visible = floatT.visible = fl; if (fl) { flood.position.y = W.flood + 0.012 * Math.sin(t * 2.4); floodTex.offset.set(0.04 * Math.sin(t * 1.1), 0.06 * t); if (W.junk) { floatT.position.set(W.junk[0], W.flood + 0.05 + 0.03 * Math.sin(t * 2.6), W.junk[1]); floatT.rotation.set(0.08 * Math.sin(t * 2.1), t * 0.25, 0.16 * Math.sin(t * 1.7)); } else floatT.visible = false; }
+  bulk.visible = !!W.bulk;
   ripM.forEach((m, i) => { m.visible = !!W.ripple; if (W.ripple) { const k = (t * 0.9 + i / 3) % 1; m.position.set(W.ripple[0], W.ripple[1] + 0.02 + i * 0.002, W.ripple[2]); m.scale.setScalar(0.3 + 0.75 * k); m.material.opacity = 0.85 * (1 - k); } });
   tw.userData.sweep.rotation.z = -t * 2.4;
   place(clk, W.clock); if (W.clock) { drawClock(W.clock.n, W.clock.on !== false); if (W.clock.face) clk.quaternion.copy(cam.quaternion); if (W.clock.tilt) clk.rotateZ(W.clock.tilt); clk.userData.rods.forEach((r_) => (r_.visible = !!W.clock.rods)); }
