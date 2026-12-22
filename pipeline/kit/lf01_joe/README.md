@@ -6,3 +6,6 @@
 - Render: `tools/worker.sh <id> <web dir> <frames dir>` (start up to 3; it takes free 120-frame chunks and skips finished frames).
 - Sound: `sfx_joe.py <voice.wav> <dir>` makes effects and score, `mix_joe.py <voice.wav> <dir> <out.wav>` makes the -14 LUFS master.
 - `finish.sh <mix.wav> <share dir>`: encode, captions, chapter times, sheets.
+
+## Thumbnails
+`node thumbs/render.mjs <tmp dir>` draws the four posed thumbnails at 2560x1440, `python3 thumbs/finish.py <tmp dir> <out dir>` writes the 1280x720 jpgs and the 168x94 sheet.
