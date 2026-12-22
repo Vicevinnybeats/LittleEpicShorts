@@ -43,7 +43,7 @@ mix = v + fx + m
 mix *= 10 ** ((-14 - lufs(mix)) / 20)
 pre = out + '.pre.wav'; sf.write(pre, mix, SR, subtype='FLOAT'); sf.write(os.path.join(st, 'music_v3.wav'), m, SR, subtype='PCM_16')
 for _ in range(4):
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'alimiter=limit=0.84:attack=2:release=60:level=false', '-ar', '48000', '-c:a', 'pcm_s16le', out], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'aresample=192000,alimiter=limit=0.74:attack=2:release=60:level=false,aresample=48000', '-c:a', 'pcm_s16le', out], check=True)
     d = -14 - lufs(sf.read(out, always_2d=True)[0])
     if abs(d) <= 0.2: break
     mix *= 10 ** (d / 20); sf.write(pre, mix, SR, subtype='FLOAT')
