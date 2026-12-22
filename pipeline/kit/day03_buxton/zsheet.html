@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff"><canvas id="c" width="3000" height="1500"></canvas>
+<script type="module">
+import * as T from './toon.js';
+import { CHX } from './chx.js';
+const g=document.getElementById('c').getContext('2d');
+g.fillStyle='#cfe6d0'; g.fillRect(0,0,3000,1500);
+const A=[['l1',{expr:'shock',R:'up',L:'hang'},'L1'],['l1',{expr:'smile',L:'lift',R:'lift',look:.5},'L1 card'],['l1',{expr:'beam',front:'cake'},'cake'],['l1',{expr:'grin',front:'rabbit'},'rabbit'],['l1',{expr:'nervous',onHead:'pig'},'pig'],
+ ['l2',{expr:'smile',R:'wave',L:'hip'},'L2'],['l2',{expr:'think',L:'chin',R:'reach'},'think'],['l2',{expr:'beam',front:'cake'},'cake'],['l2',{expr:'grin',front:'rabbit'},'rabbit'],['l2',{expr:'laugh',onHead:'pig',L:'cheeks',R:'cheeks'},'pig']];
+const B=[['farmer',{expr:'think',R:'holdUp',L:'hip'},'farmer'],['farmer',{expr:'shock',R:'lift',L:'chin'},'farmer'],['farmer',{back:true},'back'],['mum1',{expr:'smile',R:'ear',propR:'handset'},'mum1'],['mum2',{expr:'shock',L:'ear',propL:'handset'},'mum2'],['roofer',{expr:'shock',R:'holdUp',propR:'hammer'},'roofer'],['walker',{expr:'grin',R:'pointUp',L:'holdUp',propL:'stick'},'walker'],['l1t',{expr:'laugh',L:'hang'},'l1t'],['l2t',{expr:'beam',R:'reach'},'l2t']];
+const row=(L,y)=>L.forEach(([k,o,n],i)=>{const x=150+i*295; g.save(); g.translate(x,y); g.scale(0.9,0.9); T.zrick(g,CHX[k],o); g.restore(); g.fillStyle='#2e211d'; g.font='bold 24px sans-serif'; g.textAlign='center'; g.fillText(n,x,y+30);});
+row(A,660); row(B,1440);
+g.save(); g.translate(2830,1420); g.scale(0.9,0.9); T.zlab(g,{open:1,wag:.4,tilt:6}); g.restore();
+window.done=1;
+</script></body></html>
