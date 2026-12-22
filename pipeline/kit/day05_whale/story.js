@@ -85,12 +85,12 @@ export const faceOf = (a) => a.face;
 const wpt = (W, p) => { const s = W.s || 1, [x, y, z] = p.map((v) => v * s), cr = Math.cos(W.roll || 0), sr = Math.sin(W.roll || 0), y1 = y * cr - z * sr, z1 = y * sr + z * cr, cp = Math.cos(W.pitch || 0), sp = Math.sin(W.pitch || 0), x2 = x * cp - y1 * sp, y2 = x * sp + y1 * cp, cy = Math.cos(W.yaw || 0), sy = Math.sin(W.yaw || 0); return [W.p[0] + x2 * cy + z1 * sy, W.p[1] + y2, W.p[2] - x2 * sy + z1 * cy]; };
 const D2 = RD;
 const DP0 = dp(0, 0, 0), UWC = uw(0, 5.2, 0), SW = su(-7.5, 0, 6.5);
-export const whaleAt = (f) => { const S = shotAt(f), t = f / 30, u = U(S, f), lt = (f - S.a) / 30, br = 0.05 * Math.sin(t * 1.7);
+export const whaleAt = (f) => { const S = shotAt(f), t = f / 30, u = U(S, f), lt = (f - S.a) / 30, br = 0.012 * Math.sin(t * 1.7);
   switch (S.id) {
-    case 'still': return { p: addv(DP0, [0, br, 0]), yaw: 0.12, pitch: 0.5 + 0.02 * Math.sin(t * 1.3), s: 1, cut: 1, bulge: 0.45 + 0.05 * Math.sin(t * 2.4), look: [0.35, 0.0], lid: 0.3, t };
+    case 'still': return { p: addv(DP0, [0, br, 0]), yaw: 0.12, pitch: 0.5 + 0.003 * Math.sin(t * 1.3), s: 1, cut: 1, bulge: 0.45 + 0.05 * Math.sin(t * 2.4), look: [0.35, 0.0], lid: 0.3, t };
     case 'inmouth': return { p: addv(DP0, [0, br, 0]), yaw: -0.2, pitch: 0.34, s: 1, cut: 1, bulge: 0.45 + 0.05 * Math.sin(t * 2.4), look: [0.5, -0.6], lid: 0.25, t };
     case 'inside': return { p: addv(DP0, [0, br, 0]), yaw: Math.PI + 0.24, pitch: 0.16, roll: 0, s: 1, cut: 1, side: -1, bulge: 0.45 + 0.05 * Math.sin(t * 2.4), look: [0.2, 0.2], lid: 0.3, t };
-    case 'reveal': return { p: addv(DP0, [0, br, 0]), yaw: 0.3, pitch: 1.22 + 0.02 * Math.sin(t * 1.4), roll: 0.12, s: 1, cut: 1, bulge: 0.5, look: [0.4, -0.3], lid: 0.2, flipZ: 0.1, flipY: 1.9, t };
+    case 'reveal': return { p: addv(DP0, [0, br, 0]), yaw: 0.3, pitch: 1.22 + 0.003 * Math.sin(t * 1.4), roll: 0.12, s: 1, cut: 1, bulge: 0.5, look: [0.4, -0.3], lid: 0.2, flipZ: 0.1, flipY: 1.9, t };
     case 'boom': { const k = M.smooth(ramp(f, S.a, T('boomw') + 6)), k2 = ramp(f, T('boomw'), S.b); return { p: addv(UWC, [0.2, lerp(-8.4, -2.4, k) + 0.3 * k2, lerp(-17, -12.6, k) + 0.9 * k2]), yaw: -Math.PI / 2, pitch: 0.24, s: 1.6, jaw: lerp(18, 66, k), bulge: 0.25, lid: 0, t }; }
     case 'black': { const k = M.smooth(ramp(f, S.a - 3, T('goes') + 6)), c = M.easeIn(ramp(f, T('goes') - 3, T('blackw') + 7)); return { p: addv(UWC, [lerp(-8.4, -3.5, k), 0.62 - 0.1 * c, -0.1]), yaw: 0, pitch: 0.06, s: 1.12, jaw: lerp(68, 6, c), bulge: lerp(0.2, 0.5, c), lid: 0.1, look: [0.5, 0], hideBal: 1, t }; }
     case 'fish': return { p: addv(UWC, [lerp(-6.8, -5.6, u), lerp(-3.4, -2.4, u), lerp(-5.6, -4.9, u)]), yaw: -0.5, pitch: 0.36, s: 1.15, jaw: 58 + 3 * Math.sin(t * 3), bulge: 0.3, lid: 0.1, t };
@@ -109,7 +109,7 @@ const loopT = (f) => (shotAt(f).id === 'end' ? (f - TOTAL) / 30 : f / 30);
 
 // face position of every person in a shot (independent of the camera)
 export const MOF = mo(0, 1.22, 0);
-const facesAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), u = U(S, f), fl = [0.015 * Math.sin(lt * 1.9), 0.022 * Math.sin(lt * 2.7), 0], W = whaleAt(f);
+const facesAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), u = U(S, f), fl = [0.004 * Math.sin(lt * 1.9), 0.007 * Math.sin(lt * 2.4), 0], W = whaleAt(f);
   if (MOUTH.has(S.id)) { const jol = S.id === 'light' ? [0, 0.05 * M.smooth(ramp(f, T('lightw'), T('lightw') + 6)), 0] : [0, 0, 0]; return { mike: addv(addv(MOF, fl), jol) }; }
   switch (S.id) {
     case 'still': case 'inmouth': case 'inside': case 'reveal': case 'shake': return { mike: addv(wpt(W, LOC[S.id]), S.id === 'shake' ? [0, 0, 0] : fl) };
@@ -135,7 +135,7 @@ const HOOK_A = [-9, -5, 1.28, 58, -0.02, 0.43];
 const CAM = {
   hook: { A: HOOK_A, B: [3, -2, 0.86, 58, 0, 0.44], t: EV.insidew - 0.08, df: 0.45, dr: 0.12 },
   still: { A: [4, 1, 3.3, 44, 0, 0.44], B: [-6, 3, 14.5, 44, 0.02, 0.4], t: EV.stillw - 0.08, df: 0.5, dr: 0.05, cr: 0.14 },
-  lobster: { A: [16, 3, 3.0, 46, 0.03, 0.4], B: [2, 1, 1.75, 46, 0.03, 0.4], t: EV.lobsters - 0.22, df: 0.45 },
+  lobster: { A: [16, 3, 3.0, 46, 0.03, 0.4], B: [2, 1, 1.95, 46, -0.1, 0.4], t: EV.lobsters - 0.22, df: 0.45 },
   deep: { A: [-10, 0, 2.6, 50, 0, 0.46], B: [6, -6, 17, 56, 0, 0.595], t: EV.down - 0.42, df: 0.6, dr: 0.04, cr: 0.1 },
   calm: { A: [-20, 1, 3.6, 46, 0, 0.42], B: [-6, 0, 1.95, 46, 0, 0.42], t: EV.normal - 0.08, df: 0.45 },
   boom: { A: [6, 2, 1.8, 52, 0, 0.43], B: [-2, -3, 3.7, 56, 0, 0.45], t: EV.boomw - 0.18, df: 0.36, dr: 0.06 },
@@ -150,21 +150,21 @@ const CAM = {
   fish: { A: [-12, 6, 4.2, 56, 0.02, 0.46], B: [12, 2, 6.4, 56, 0.04, 0.46], t: EV.fishw - 0.45, df: 0.5, dr: 0.12 },
   way: { A: [10, 2, 2.5, 46, 0.05, 0.46], B: [-2, 0, 1.6, 46, 0.05, 0.46], t: EV.wayw - 0.35, df: 0.42, dr: 0.08 },
   air: { A: [-14, 2, 1.6, 50, 0, 0.42], B: [-3, -5, 0.92, 50, 0, 0.4], t: EV.airw - 0.12, df: 0.42 },
-  breathe: { A: [12, -2, 1.75, 52, 0, 0.44], B: [6, -3, 1.6, 52, 0, 0.44], t: TM.breathe, df: 1.4, cr: 0 },
-  dark: { A: [-6, 0, 1.35, 50, 0, 0.44], B: [-2, 0, 1.2, 50, 0, 0.44], t: TM.dark, df: 1.4, cr: 0 },
+  breathe: { A: [9, -3, 1.65, 52, 0, 0.44], B: [8.6, -3, 1.64, 52, 0, 0.44], t: TM.breathe, df: 1.4, cr: 0 },
+  dark: { A: [-4, 0, 1.27, 50, 0, 0.44], B: [-3.6, 0, 1.26, 50, 0, 0.44], t: TM.dark, df: 1.4, cr: 0 },
   inside: { A: [6, 2, 3.6, 44, 0, 0.44], B: [-7, 6, 11.4, 46, -0.03, 0.45], t: EV.whale2 - 0.5, df: 0.5, dr: 0.04, cr: 0.14 },
   count: { A: [-4, 1, 2.35, 48, -0.135, 0.44], B: [1, 0, 1.78, 48, -0.135, 0.44], t: EV.thirty - 0.08, df: 0.4, dr: 0.1 },
   family: { A: [-8, 3, 4.6, 44, -0.06, 0.38], B: [2, 1, 3.4, 44, -0.06, 0.36], t: EV.sons - 0.1, df: 0.45, dr: 0.14 },
-  thisis: { A: [10, 6, 1.65, 50, 0, 0.42], B: [5, 4, 1.45, 50, 0, 0.42], t: TM.thisis, df: 1.6, cr: 0 },
+  thisis: { A: [10, 6, 1.65, 50, 0, 0.42], B: [9, 6, 1.6, 50, 0, 0.42], t: TM.thisis, df: 1.6, cr: 0 },
   how: { A: [-4, 2, 1.35, 48, 0, 0.43], B: [0, 0, 0.8, 48, 0, 0.45], t: EV.die - 0.12, df: 0.5, dr: 0.12 },
   light: { A: [3, 1, 1.15, 56, 0, 0.45], B: [-4, -3, 2.55, 58, 0, 0.46], t: EV.lightw - 0.02, df: 0.42, dr: 0.06, cr: 0.16 },
   shake: { A: [-4, 3, 4.6, 50, 0, 0.42], B: [4, 2, 8.6, 50, 0, 0.42], t: EV.head - 0.1, df: 0.45, dr: 0.06 },
-  spit: { A: [2, -4, 4.4, 54, 0, 0.45], B: [-8, -9, 5.6, 56, 0, 0.44], t: EV.spits, df: 0.6, track: 1 },
+  spit: { A: [-20, -5, 3.9, 54, 0, 0.45], B: [-8, -9, 5.6, 56, 0, 0.44], t: EV.spits, df: 0.6, track: 1 },
   pull: { A: [10, 6, 4.0, 46, 0, 0.44], B: [-2, 3, 2.9, 46, 0, 0.45], t: EV.water - 0.3, df: 0.45, dr: 0.12 },
   bones: { A: [-16, 6, 3.6, 44, 0, 0.42], B: [0, 2, 1.8, 44, -0.02, 0.41], t: EV.zero - 0.1, df: 0.45, dr: 0.08 },
   bruises: { A: [16, 4, 2.3, 44, -0.04, 0.42], B: [4, 2, 1.65, 44, -0.05, 0.42], t: EV.bruisesw - 0.05, df: 0.4 },
   crazier: { A: [-10, 0, 1.95, 44, 0, 0.42], B: [0, -1, 1.3, 44, 0, 0.43], t: EV.crazierw - 0.1, df: 0.45 },
-  before: { A: [8, 2, 2.3, 46, 0, 0.44], B: [4, 1, 2.15, 46, 0, 0.44], t: TM.before, df: 1.8, cr: 0, at: 1 },
+  before: { A: [6, 2, 2.2, 46, 0, 0.44], B: [5.6, 2, 2.19, 46, 0, 0.44], t: TM.before, df: 1.8, cr: 0, at: 1 },
   crash: { A: [-6, 2, 2.2, 46, 0, 0.44], B: [-14, 7, 7.2, 48, 0.07, 0.42], t: EV.planew - 0.1, df: 0.5, dr: 0.04, cr: 0.14 },
   jungle: { A: [14, 0, 2.6, 46, 0, 0.44], B: [4, 0, 1.45, 46, 0, 0.44], t: EV.junglew - 0.12, df: 0.42, dr: 0.06 },
   lucky: { A: [18, 0, 3.0, 46, 0, 0.42], B: [4, -2, 1.5, 46, 0, 0.43], t: EV.luckiest - 0.1, df: 0.45, dr: 0.12 },
@@ -181,7 +181,7 @@ const aim = (c, P, s, half, fx, fy, asp) => {
   return { ...c, pos, look: [P[0] + v[2] / rn * sx, P[1] - d * (1 - 2 * fy) * th / up, P[2] - v[0] / rn * sx] }; };
 let KK = null; const KICKS = () => [{ f: T('boomw'), a: 0.07 }, { f: T('blackw') + 6, a: 0.08 }, { f: T('no') + 1, a: 0.03 }, { f: T('are'), a: 0.03 }, { f: T('lightw'), a: 0.04 }, { f: T('spits') - 2, a: 0.05 }, { f: T('planew') + 12, a: 0.02 }];
 export const camAt = (f) => {
-  const S = shotAt(f), c = CAM[S.id], dr = c.dr ?? 0.16, k = dr * M.smooth(clamp((f - S.a) / Math.max(1, F(c.t) - S.a))) + (1 - dr) * burst(f, c.t, c.df, (S.b + 1) / 30, c.cr ?? 0.2), p = c.A.map((v, i) => (i === 2 ? v * (c.B[i] / v) ** k : lerp(v, c.B[i], k)));   // distance eases in log space: an even zoom
+  const S = shotAt(f), c = CAM[S.id], dr = 0.3 * (c.dr ?? 0.16), k = dr * M.smooth(clamp((f - S.a) / Math.max(1, F(c.t) - S.a))) + (1 - dr) * burst(f, c.t, c.df, (S.b + 1) / 30, 0.3 * (c.cr ?? 0.2)), p = c.A.map((v, i) => (i === 2 ? v * (c.B[i] / v) ** k : lerp(v, c.B[i], k)));   // distance eases in log space: an even zoom
   const m0 = mainFaces(c.at ? S.b : S.a); let P = m0.length > 1 ? lerp3(m0[0], m0[1], 0.5) : m0[0]; if (S.id === 'end') P = MOF; if (S.id === 'hook') P = MOF;
   if (c.track) { const n = 3; let q_ = [0, 0, 0], w = 0; for (let i = -n; i <= n; i++) { const g = clamp(f + i, S.a, S.b); q_ = addv(q_, mainFaces(g)[0]); w++; } P = q_.map((v) => v / w); }
   if (S.id === 'pull') { const n = mainFaces(f); P = lerp3(P, lerp3(n[0], n[1], 0.5), 0.6); }
@@ -202,8 +202,8 @@ export const worldAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), 
   const wetShot = MOUTH.has(S.id) || ['still', 'inmouth', 'inside', 'reveal', 'lobster', 'deep', 'boom', 'black', 'fish', 'way'].includes(S.id);
   if (wetShot && S.id !== 'light') W.breath = { p: FC, s: ms, rate: S.id === 'air' || S.id === 'breathe' ? 1.7 : S.id === 'boom' ? 1.8 : 1 };
   if (MOUTH.has(S.id)) { W.mouth = true; W.motes = 26;
-    W.sq = S.id === 'hook' || S.id === 'end' ? 0.86 + 0.045 * Math.sin(lt * 4.2) : S.id === 'moving' ? 1.02 - 0.17 * M.smooth(ramp(f, T('are') - 3, T('are') + 9)) + 0.05 * Math.sin((f - T('are')) * 0.35) * ramp(f, T('are'), T('are') + 8) : S.id === 'feel' ? 0.98 : 0.97 + 0.03 * Math.sin(t * 2.1);
-    W.amp = S.id === 'moving' ? 0.4 + 0.9 * ramp(f, T('are') - 4, T('are') + 6) : S.id === 'hook' || S.id === 'end' ? 0.6 : 0.35;
+    W.sq = S.id === 'hook' || S.id === 'end' ? 0.86 + 0.018 * Math.sin(lt * 4.2) : S.id === 'moving' ? 1.02 - 0.17 * M.smooth(ramp(f, T('are') - 3, T('are') + 9)) + 0.05 * Math.sin((f - T('are')) * 0.35) * ramp(f, T('are'), T('are') + 8) : S.id === 'feel' ? 0.98 : 0.97 + 0.008 * Math.sin(t * 2.1);
+    W.amp = S.id === 'moving' ? 0.4 + 0.9 * ramp(f, T('are') - 4, T('are') + 6) : S.id === 'hook' || S.id === 'end' ? 0.25 : 0.12;
     if (['hook', 'end', 'notshark', 'air', 'breathe', 'dark', 'thisis', 'moving', 'wait', 'shark'].includes(S.id)) W.torch = { who: 'mike', side: 1, len: S.id === 'dark' || S.id === 'thisis' ? 1.7 : 1.5, o: S.light === 'dark' ? 0.62 : 0.5 };
     if (S.id === 'how') W.lampK = 0.75;
     if (S.id === 'light') { W.open = 1.55 * M.back(clamp((f - T('lightw')) / 9), 1.25); W.openGlow = clamp((f - T('lightw')) / 4); } }
@@ -213,7 +213,7 @@ export const worldAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), 
   if (S.id === 'boom') W.school = { c: addv(UWC, [0.2, 0.4, -3.2]), R: 2.4, n: 60, sp: 1.6, k: 0.17, flee: M.smooth(ramp(f, T('boomw') - 4, S.b)) };
   if (S.id === 'fish') W.school = { c: addv(UWC, [-0.6, 0, -1.4]), R: 1.9, n: 170, sp: 1.1, k: 0.2, hole: 0.75 };
   if (S.id === 'way') W.school = { c: addv(UWC, [0, 0, -0.4]), R: 1.25, n: 70, sp: 0.9, k: 0.16, hole: 0.62 };
-  if (S.id === 'black') { W.black = M.smooth(ramp(f, T('blackw') + 3, T('blackw') + 9)); W.school = { c: addv(UWC, [-1.6, 0.1, -0.6]), R: 1.6, n: 60, sp: 1.4, k: 0.18 }; }
+  if (S.id === 'black') { W.black = M.smooth(ramp(f, T('blackw') + 5, T('blackw') + 10)); W.school = { c: addv(UWC, [-1.6, 0.1, -0.6]), R: 1.6, n: 60, sp: 1.4, k: 0.18 }; }
   if (S.id === 'shark' || S.id === 'wait') W.tall = 1.45; if (['still', 'inmouth', 'inside', 'reveal'].includes(S.id)) W.halo = S.id === 'reveal' ? 2.6 : 2.0;
   if (S.id === 'shark') W.black = 1 - M.smooth(ramp(f, S.a - 1, S.a + 3));
   if (S.id === 'wait') { const d = f - T('no') - 1; if (d >= 0 && d < 16) W.pop = { p: rel(FC, 0, 0.62, 0.35), k: d / 16 }; }
@@ -221,7 +221,7 @@ export const worldAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), 
   if (S.id === 'family') W.frame = true;
   if (['calm', 'shake', 'spit', 'pull', 'lucky', 'unlucky'].includes(S.id)) W.gulls = { c: S.id === 'calm' || S.id === 'lucky' ? addv(FC, [0.9, 2.0, -7]) : addv(FC, [0, 3.2, -9]) };
   if (S.id === 'shake') { const d = f - S.a, w = W.whale; for (let i = 0; i < 5; i++) { const f0 = S.a + 2 + i * 8; if (f >= f0) W.spray.push({ p: wpt(whaleAt(f0), [5.4, -0.5, i % 2 ? 1 : -1]), k: (f - f0) / 26, n: 26, v: [(i % 2 ? 1 : -1) * 2.6, 3.2, 1.2], sp: 1.6, s: 0.14, seed: i * 40 }); } W.foam = { p: addv(SW, [1.0, 0.05, 1.2]), r: 2.4 }; void d; void w; }
-  if (S.id === 'spit') { const f0 = T('spits') - 3, tw = f0 + Math.round(TW() * 30), a = SPIT0(); if (f >= f0) { W.spray.push({ p: addv(a, [-0.5, -0.5, -0.9]), k: (f - f0) / 34, n: 110, v: [3.2, 6.2, 2.4], sp: 2.2, s: 0.2, seed: 7 }); W.wind.push({ p: FC, v: [3.6, 6.2 - 26 * (f - f0) / 30, 3.2], n: 7, len: 1.3, w: 0.42, off: 0.7 }); } if (f >= tw) W.spray.push({ p: [arc(TW())[0], 0.05 + SU[1], arc(TW())[2]], k: (f - tw) / 24, n: 130, v: [0, 5.4, 0.4], sp: 2.4, s: 0.2, seed: 60, r0: 0.75 }); W.foam = { p: addv(SW, [1.0, 0.05, 1.2]), r: 2.6 }; }
+  if (S.id === 'spit') { const f0 = T('spits') - 3, tw = f0 + Math.round(TW() * 30), a = SPIT0(); if (f >= f0) { W.spray.push({ p: addv(a, [-0.5, -0.5, -0.9]), k: (f - f0) / 34, n: 110, v: [3.2, 6.2, 2.4], sp: 2.2, s: 0.2, seed: 7, r0: 0.5 }); if (f < tw) W.wind.push({ p: FC, v: [3.6, 6.2 - 26 * (f - f0) / 30, 3.2], n: 7, len: 1.3, w: 0.42, off: 0.7 }); } if (f >= tw) W.spray.push({ p: [arc(TW())[0], 0.05 + SU[1], arc(TW())[2]], k: (f - tw) / 24, n: 130, v: [0, 5.4, 0.4], sp: 2.4, s: 0.2, seed: 60, r0: 0.75 }); W.foam = { p: addv(SW, [1.0, 0.05, 1.2]), r: 2.6 }; }
   if (S.id === 'pull') { W.spray.push({ p: su(-1.55, 0.05, 2.2), k: ((f - S.a) % 22) / 22, n: 16, v: [0, 1.7, 0.4], sp: 0.9, s: 0.07, seed: Math.floor((f - S.a) / 22) * 20 }); W.foam = { p: su(-1.55, 0.05, 2.25), r: 0.75 }; W.drip = FC; }
   if (S.id === 'unlucky') { const d = f - S.a - 4; if (d > 0) W.spray.push({ p: su(-1.6, 0.05, -4.2), k: d / 30, n: 70, v: [0, 4.4, 0], sp: 2.4, s: 0.17, seed: 5 }); W.foam = { p: su(-1.0, 0.05, -3.6), r: 2.0 }; }
   if (['before', 'crash', 'jungle'].includes(S.id)) { W.bush = S.id === 'before' ? 0.13 * Math.sin(f * 1.5) * (1 - ramp(f, S.a + 14, S.a + 26)) : 0; if (S.id === 'before' && f > S.a + 7) W.leaves = { p: ju(0, 0.7, 0.4), k: (f - S.a - 7) / 26 }; }
@@ -239,13 +239,13 @@ const G = { mask: 1, reg: 1 };
 export const actorsAt = (f, T_) => { const S = shotAt(f), C = camAt(f), A = facesAt(f), out = [], tint = lightFor(S).tint, t = f / 30, lt = loopT(f), u = U(S, f), ms = manS(S);
   const st = (who, seed, o, x = {}, e = {}) => { const op = opt(f, seed, o); const a = card(T_, who, op, { ...place(C, who, op, A[who], x), tint, tintMix: 0.2, ground: null, ...e }); out.push(a); return a; };
   const hit = (k, a = 0.05) => { const d = f - T(k); return d >= 0 && d < 6 ? q(a * (1 - d / 6) * (d % 2 ? -1 : 1), 3) : 0; };
-  const kick = q(0.55 * Math.sin(lt * 4.6), 1), sway = 0.06 * Math.sin(lt * 1.6), fl = (k = 0.5) => ({ a: 'float', b: 'hang', t: q(k + 0.18 * Math.sin(lt * 2.3), 1) });
+  const kick = q(0.55 * Math.sin(lt * 4.6), 1), sway = 0.035 * Math.sin(lt * 1.6), fl = (k = 0.5) => ({ a: 'float', b: 'hang', t: q(k + 0.18 * Math.sin(lt * 2.3), 1) });
   switch (S.id) {
     case 'hook': case 'end': { const z = S.id === 'hook' && f >= T('insidew'); st('mike', 1, { ...G, expr: z ? 'nervous' : 'shock', L: fl(0.6), R: 'torch', propR: 'torch', tuck: 0.4, look: q(z ? 0.5 * Math.sin(f * 0.16) : 0, 1), headTilt: 3, blink: S.id === 'end' || f < 8 ? 0 : undefined, squash: q(0.012 * Math.sin(lt * 4.2), 3) }, { roll: sway * 0.6 }); break; }
     case 'still': case 'inmouth': case 'inside': case 'reveal': { const sd = S.id === 'inmouth' && f >= T('mouth') - 4; st('mike', 1, { ...G, expr: S.id === 'still' ? 'nervous' : S.id === 'reveal' ? 'shock' : sd ? 'nervous' : 'think', L: S.id === 'reveal' ? 'up' : fl(0.3), R: S.id === 'reveal' ? 'up' : 'torch', propR: S.id === 'reveal' ? null : 'torch', tuck: S.id === 'reveal' ? 0.15 : 0.75, kick: S.id === 'reveal' ? kick : 0, look: 0, blink: S.id === 'reveal' ? 0 : undefined }, { s: ms, roll: S.id === 'reveal' ? 0.1 : sway }, { order: 3 }); break; }
     case 'lobster': st('mike', 1, { ...G, expr: f >= T('lobsters') - 6 ? 'grin' : 'smile', L: fl(0.4), R: { a: 'hold', b: 'holdUp', t: q(M.smooth(ramp(f, S.a - 4, S.a + 12)), 1) }, propR: 'lobster', look: f < T('lobsters') - 4 ? 1 : 0.4, tuck: 0.35, kick, headTilt: 5 }, { roll: sway }); break;
     case 'deep': st('mike', 1, { ...G, expr: 'smile', L: fl(0.5), R: f < T('down') - 8 ? 'wave' : 'wave', kick, look: 0, up: f < T('down') - 10, headTilt: -4 }, { roll: sway }); break;
-    case 'calm': { const z = f >= T('normal') - 2; st('crew', 14, { expr: z ? 'grin' : 'smile', L: 'holdUp', propL: 'mug', R: z ? 'thumbUp' : 'hip', look: z ? 0 : -0.8, headTilt: z ? 4 : -3, squash: hit('normal', 0.03) }, { roll: 0.02 * Math.sin(t * 1.6) }); break; }
+    case 'calm': { const z = f >= T('normal') - 2; st('crew', 14, { expr: z ? 'wink' : 'smile', L: 'holdUp', propL: 'mug', R: z ? 'thumbUp' : 'hip', look: z ? 0 : -0.8, headTilt: z ? 4 : -3, squash: hit('normal', 0.03) }, { roll: 0.02 * Math.sin(t * 1.6) }); break; }
     case 'boom': { const z = f >= T('boomw') - 1; st('mike', 1, { ...G, expr: z ? 'shock' : 'think', L: z ? 'up' : fl(0.4), R: z ? 'up' : fl(0.5), tuck: z ? 0.5 : 0.2, kick, look: z ? 0 : 1.2, blink: z ? 0 : undefined, squash: hit('boomw', 0.08) }, { roll: z ? 0.08 * Math.sin((f - T('boomw')) * 0.9) : sway }); break; }
     case 'black': { const k = M.smooth(ramp(f, T('goes') - 4, T('blackw'))); st('mike', 1, { ...G, expr: 'shock', L: 'up', R: 'up', kick, tuck: q(0.6 * k, 1), look: -0.8, blink: 0 }, { roll: lerp(0.05, -0.3, k) }); break; }
     case 'shark': { const o = q(0.5 + 0.5 * Math.sin((f - S.a) * 0.55), 1), g = M.back(clamp((f - T('sharkw') + 4) / 6), 1.6); st('mike', 1, { ...G, expr: f >= T('has') ? 'nervous' : 'shock', L: 'cheeks', R: 'torch', propR: 'torch', up: true, look: 0, tuck: 0.4, blink: 0, squash: q(0.012 * Math.sin(f * 1.7), 3) }, { roll: 0.015 * Math.sin(f * 1.9) }); bubble(T_, out, C, A.mike, o, f, g, 1); break; }
@@ -260,17 +260,17 @@ export const actorsAt = (f, T_) => { const S = shotAt(f), C = camAt(f), A = face
     case 'count': st('mike', 1, { ...G, expr: f >= T('thirty') ? 'nervous' : 'think', L: fl(0.5), R: { k: [112, 104], h: [104, 38], front: 1 }, tuck: 0.4, look: 1.3, headTilt: 4 }, { roll: 0 }); break;
     case 'light': { const z = f >= T('lightw'); st('mike', 1, { ...G, expr: z ? 'shock' : 'sleepy', L: z ? 'up' : 'hug', R: z ? 'up' : 'hug', tuck: 0.3, look: 0, up: z, blink: z ? 0 : undefined, squash: hit('lightw', 0.06) }, { roll: z ? 0.03 * Math.sin(f * 0.9) : 0 }); break; }
     case 'shake': { const w = whaleAt(f).shake; st('mike', 1, { ...G, expr: 'shock', L: 'up', R: 'up', look: q(-w, 1), tuck: 0.5, blink: 0 }, { roll: 0.42 * w }, { order: 3 }); break; }
-    case 'spit': { const f0 = T('spits') - 3, k = (f - f0) / 30, tw = TW(); if (k > tw + 0.12) { st('mike', 1, { ...G, reg: 0, expr: 'grin', L: 'up', R: 'up', tuck: 0.5, blink: 0 }, { roll: 0.1 }); break; } st('mike', 1, { mask: 1, reg: k < 0.05 ? 1 : 0, expr: k > 0 ? 'laugh2' : 'shock', L: 'up', R: 'up', tuck: 0.35, kick: q(0.8 * Math.sin(f * 0.8), 1), blink: 0 }, { roll: k < 0 ? 0 : lerp(0.35, -0.5, M.smooth(k / tw)) }); break; }
-    case 'pull': { const mk = st('mike', 1, { mask: 1, expr: f >= T('water') - 4 ? 'laugh' : 'nervous', L: 'up', R: 'up', look: 0, up: 1, blink: 0, fins: false }, { roll: 0.03 * Math.sin(f * 0.5) }); const cw = A.crew, op = { expr: f >= T('water') - 4 ? 'laugh' : 'stern', look: 0, headTilt: q(4 * Math.sin(f * 0.35), 1) }, pl = place(C, 'crew', op, cw, {}), hd = (s) => { const h = handOf(mk, s), dx = (h[0] - pl.x) * Math.cos(pl.yawAbs) - (h[2] - pl.z) * Math.sin(pl.yawAbs), dy = h[1] - pl.y, D = dims(CHX.crew), x = Math.abs(dx) / DU, y = -(dy + 0.02) / DU - D.bodyTop; return { k: [q(Math.max(x + 26, 100), 0), q(y * 0.45 + 10, 0)], h: [q(x, 0), q(y, 0)], front: 1 }; };
+    case 'spit': { const f0 = T('spits') - 3, k = (f - f0) / 30, tw = TW(); if (k > tw + 0.12) { st('mike', 1, { ...G, reg: 0, expr: 'cheer', L: 'up', R: 'up', tuck: 0.5, blink: 0 }, { roll: 0.1 }); break; } st('mike', 1, { mask: 1, reg: k < 0.05 ? 1 : 0, expr: k > 0 ? 'cheer' : 'shock', L: 'up', R: 'up', tuck: 0.35, kick: q(0.8 * Math.sin(f * 0.8), 1), blink: 0 }, { roll: k < 0 ? 0 : lerp(0.35, -0.5, M.smooth(k / tw)) }); break; }
+    case 'pull': { const mk = st('mike', 1, { mask: 1, expr: f >= T('water') - 4 ? 'laugh' : 'nervous', L: 'up', R: 'up', look: 0, up: 1, blink: 0, fins: false }, { roll: 0.03 * Math.sin(f * 0.5) }); const cw = A.crew, op = { expr: f >= T('water') - 4 ? 'laugh' : 'nervous', look: 0, headTilt: q(4 * Math.sin(f * 0.35), 1) }, pl = place(C, 'crew', op, cw, {}), hd = (s) => { const h = handOf(mk, s), dx = (h[0] - pl.x) * Math.cos(pl.yawAbs) - (h[2] - pl.z) * Math.sin(pl.yawAbs), dy = h[1] - pl.y, D = dims(CHX.crew), x = Math.abs(dx) / DU, y = -(dy + 0.02) / DU - D.bodyTop; return { k: [q(Math.max(x + 26, 100), 0), q(y * 0.45 + 10, 0)], h: [q(x, 0), q(y, 0)], front: 1 }; };
       st('crew', 14, { ...op, L: hd(-1), R: hd(1), blink: 0 }, {}); break; }
     case 'family': st('mikes', 5, { expr: 'beam', L: 'hang', R: 'hang', headTilt: 3 }); st('wife', 9, { expr: f >= T('wife') ? 'laugh' : 'smile', L: 'hang', R: 'hang', headTilt: -6, look: -0.6 }); st('son1', 3, { expr: f >= T('sons') - 3 ? 'laugh' : 'smile', L: 'hang', R: f >= T('sons') - 3 ? 'up' : 'hip', squash: hit('sons', 0.05) }, { s: 0.82 }); st('son2', 8, { expr: f >= T('sons') - 3 ? 'laugh' : 'beam', L: f >= T('sons') ? 'up' : 'hang', R: 'hip', squash: hit('sons', 0.05) }, { s: 0.82 }); break;
-    case 'bones': { const z = f >= T('zero') - 2; st('mikeh', 5, { pose: 'sit', expr: z ? 'grin' : 'think', L: 'hold', R: z ? 'thumbUp' : 'hold', armBruise: 1, look: 0, headTilt: z ? 4 : -4, squash: hit('zero', 0.04) }); break; }
+    case 'bones': { const z = f >= T('zero') - 2; st('mikeh', 5, { pose: 'sit', expr: z ? 'laugh' : 'think', L: 'hold', R: z ? 'thumbUp' : 'hold', armBruise: 1, look: 0, headTilt: z ? 4 : -4, squash: hit('zero', 0.04) }); break; }
     case 'bruises': { const k = q(M.smooth(ramp(f, S.a, S.a + 9)), 1); st('mikeh', 5, { pose: 'sit', expr: f >= T('bruisesw') ? 'smirk' : 'think', L: { k: [58, 104], h: [lerp(-20, -44, k), 78], front: 1 }, R: { k: [130, lerp(110, 96, k)], h: [lerp(60, 128, k), lerp(110, -34, k)], front: 1 }, armBruise: 1, look: 1.1, headTilt: 5 }); break; }
     case 'crazier': st('mikeh', 5, { pose: 'sit', expr: f >= T('crazierw') - 2 ? 'sly' : 'smugsmile', L: 'hold', R: f >= T('crazierw') - 4 ? 'pointUp' : 'hold', armBruise: 1, look: 0, headTilt: 6, squash: hit('crazierw', 0.03) }); break;
     case 'before': { const z = f >= T('years') + 4; st('mikey', 6, { expr: z ? 'nervous' : 'shock', L: 'hang', R: 'hang', onHead: 'leaf', look: q(1.4 * Math.sin((f - S.a) * 0.19), 1), headTilt: 4, blink: 0 }); break; }
-    case 'crash': st('mikey', 6, { expr: f >= T('planew') ? 'nervous' : 'think', L: 'hip', R: f >= T('planew') - 3 ? { a: 'point', b: 'pointUp', t: 0.2 } : 'chin', onHead: 'leaf', look: f >= T('planew') ? 0 : 1, headTilt: 4 }); break;
-    case 'jungle': st('mikey', 6, { expr: 'grin', L: 'hip', R: { a: 'wave', b: 'reach', t: q(0.5 + 0.5 * Math.sin(f * 0.55), 1) }, onHead: 'leaf', headTilt: 6 }); break;
-    case 'lucky': { const z = f >= T('luckiest') - 2; st('mikeb', 5, { expr: z ? 'grin' : 'smile', maskUp: 1, L: z ? 'shrug' : 'hip', R: z ? 'shrug' : 'hang', look: 0, headTilt: z ? 6 : -3, squash: hit('luckiest', 0.03) }); break; }
+    case 'crash': st('mikey', 6, { expr: f >= T('planew') ? 'nervous' : 'think', blink: 0, L: 'hip', R: f >= T('planew') - 3 ? { a: 'point', b: 'pointUp', t: 0.2 } : 'chin', onHead: 'leaf', look: f >= T('planew') ? 0 : 1, headTilt: 4 }); break;
+    case 'jungle': st('mikey', 6, { expr: 'laugh', L: 'hip', R: { a: 'wave', b: 'reach', t: q(0.5 + 0.5 * Math.sin(f * 0.55), 1) }, onHead: 'leaf', headTilt: 6 }); break;
+    case 'lucky': { const z = f >= T('luckiest') - 2; st('mikeb', 5, { expr: 'smile', maskUp: 1, L: z ? 'shrug' : 'hip', R: z ? 'shrug' : 'hang', look: 0, headTilt: z ? 6 : -3, squash: hit('luckiest', 0.03) }); break; }
     case 'unlucky': { const z = f >= T('unluckiest') - 2; st('mikeb', 5, { expr: z ? 'nervous' : 'smile', maskUp: 1, L: z ? 'cheeks' : 'shrug', R: z ? 'cheeks' : 'shrug', look: z ? q(-1.3, 1) : 0, headTilt: z ? 0 : 5, blink: z ? 0 : undefined }); break; }
   }
   return out; };

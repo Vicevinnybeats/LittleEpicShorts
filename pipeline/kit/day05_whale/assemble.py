@@ -23,5 +23,7 @@ rep.append(("      e = max(e, smoothstep(.006, .02, (ds - d)/d));",
 for a, b in rep:
     assert a in mid, a
     mid = mid.replace(a, b)
+clouds = clouds.replace('pen.g.scale(1.4, 1.2)', 'pen.g.scale(0.95, 0.9)')   # the whole cloud stays inside its canvas
+assert '0.95, 0.9' in clouds
 open('web/main.js', 'w').write(head + '\n' + open('world.part.js').read() + '\n' + clouds + '\n' + mid + '\n' + open('tail.part.js').read())
 print('wrote web/main.js')

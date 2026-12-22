@@ -18,6 +18,7 @@ const zrand = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; retur
 const ZF = {
   neutral:   { e: ["open", "open"],   b: [[0, 0], [0, 0]],       m: "flat" },
   grin:      { e: ["open", "open"],   b: [[-5, -2], [-5, -2]],   m: "grin" },
+  cheer:     { e: ["open", "open"],   b: [[-8, -5], [-8, -5]],   m: "laugh" },
   beam:      { e: ["happy", "happy"], b: [[-7, -4], [-7, -4]],   m: "grin" },
   smile:     { e: ["open", "open"],   b: [[-3, -1], [-3, -1]],   m: "smile" },
   smugsmile: { e: ["lid", "lid"],     b: [[-2, -2], [-2, -2]],   m: "smile" },
@@ -171,7 +172,7 @@ const zBody = (g, o, opts = {}) => {
     zline(g, qc([h[0] - s * 4, h[1] - 6], [h[0] + s * 12, h[1] - 12], [h[0] + s * 14, h[1] - 2], 6), 3);
     if (p === "wall") for (const dy of [-13, -4.5, 4, 12]) { zline(g, [[h[0], h[1] + dy * 0.5], [h[0] + s * 17, h[1] + dy * 1.5 - 4]], 11, ZI); zline(g, [[h[0], h[1] + dy * 0.5], [h[0] + s * 16, h[1] + dy * 1.5 - 4]], 6, glove); }
     if (p === "point" || p === "pointUp") { zline(g, [[h[0], h[1]], [h[0] + s * 26, h[1] - 3]], 11, ZI); zline(g, [[h[0], h[1]], [h[0] + s * 25, h[1] - 3]], 6, glove); }
-    if (p === "thumb" || p === "thumbUp") { zline(g, [[h[0], h[1]], [h[0] + s * 4, h[1] - 26]], 11, ZI); zline(g, [[h[0], h[1]], [h[0] + s * 4, h[1] - 25]], 6, glove); }
+    if (p === "thumb" || p === "thumbUp") { const X = h[0], Y = h[1]; zline(g, [[X - s * 7, Y - 2], [X - s * 10, Y - 27]], 19, ZI); g.save(); g.lineJoin = 'round'; g.beginPath(); if (g.roundRect) g.roundRect(X - 17, Y - 14, 34, 32, 9); else g.rect(X - 17, Y - 14, 34, 32); g.fillStyle = glove; g.fill(); g.lineWidth = 5; g.strokeStyle = ZI; g.stroke(); g.restore(); zline(g, [[X - s * 7, Y - 2], [X - s * 10, Y - 27]], 11.5, glove); for (const k of [-3, 5]) zline(g, [[X + s * 1, Y + k], [X + s * 13, Y + k]], 3, ZI); }
   };
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (!front.has(pname(p)) && !pr) drawArm(s, p, pr); });
   // neck
