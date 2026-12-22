@@ -8,6 +8,6 @@ W = json.loads(subprocess.check_output(['node', '-e', "import('./story.js').then
 for w in W:
     p = os.path.join(d, f"f{w['f']:04d}.jpg"); a = np.asarray(Image.open(p)).astype(np.float32)
     n = int(6 + 18 * w['k']); step = max(1, int(110 * w['k'] / n))
-    acc = sum(np.roll(a, i * step - n * step // 2, axis=1) for i in range(n)) / n
+    acc = sum(np.roll(a, i * step - n * step // 2, axis=w.get('axis', 1)) for i in range(n)) / n
     Image.fromarray(acc.clip(0, 255).astype(np.uint8)).save(p, quality=95)
 print(len(W), 'whip frames blurred')

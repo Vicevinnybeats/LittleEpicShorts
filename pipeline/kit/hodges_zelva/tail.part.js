@@ -22,6 +22,8 @@ function worldState(W, f, cam) {
   // cars
   placeCar(policeCar, W.police, f); placeCar(offCar, W.offCar, f); placeCar(passCar, W.passCar, f); placeCar(farmCar, W.farmCar, f);
   saleT.visible = !!W.saleT; if (W.saleT) saleT.position.set(...W.saleT);
+  scaleP.visible = !!W.scaleP; if (W.scaleP) scaleP.position.set(...W.scaleP);
+  cashB.visible = !!W.cashB; if (W.cashB) cashB.position.set(...W.cashB);
   bills.forEach((b, i) => { const B = W.bills; b.visible = !!B && i < B.n; if (b.visible) { b.position.set(B.p[0] + (i - 2) * 0.05 + 0.02 * Math.sin(i * 3), B.p[1] + i * 0.007, B.p[2] + 0.015 * Math.cos(i * 2)); b.rotation.y = 0.15 * Math.sin(i * 1.7); } });
   // the fireball: head + camera-facing glow + tail stretched back along the flight path
   const Fb = W.fb; fireball.visible = !!Fb;
