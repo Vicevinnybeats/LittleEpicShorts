@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="3000" height="2300"></canvas><script type="module">
+import * as T from './toon.js'; import { CHX } from './chx.js';
+const g=document.getElementById('c').getContext('2d'); g.fillStyle='#7f9cc0'; g.fillRect(0,0,3000,2300);
+const H=(x,y)=>({k:[x+34,y-10],h:[x,y],front:1});
+const A=[['cmd',{expr:'shock',L:'up',R:'float'},'cmd'],['fred',{expr:'nervous',L:'float',R:'up'},'fred'],['jack',{expr:'cold',L:'hug',R:'hug'},'jack'],['cmd',{expr:'tired',L:'hug',R:'hug',frost:1},'tired'],['cmd',{expr:'think',front:'fit',L:H(92,90),R:H(92,90),frontHandX:92,frontHandY:90,bonk:1},'fit'],['fred',{expr:'grin',front:'filter',L:H(80,104),R:H(80,104),frontHandX:80,frontHandY:104},'filter'],['cmd',{expr:'grin',front:'adapter',L:H(86,130),R:H(86,130),frontHandX:86,frontHandY:130},'adapter'],['cmd',{expr:'smirk',front:'tape',L:H(88,110),R:H(88,110),frontHandX:88,frontHandY:110},'tape']];
+const B=[['chief',{expr:'stern',front:'crate',L:H(104,130),R:H(104,130),frontHandX:104,frontHandY:130},'crate'],['chief',{expr:'grin',front:'bag',L:H(70,36),R:H(70,36),frontHandX:70,frontHandY:36},'bag'],['eng2',{expr:'smile',front:'board',L:H(116,120),R:H(116,120),frontHandX:116,frontHandY:120},'board'],['eng3',{expr:'grin',front:'hose',L:H(96,190),R:H(120,190),frontHandX:104,frontHandY:200},'hose'],['chief',{expr:'nervous',dry:1,headset:1,L:'hang',R:'chin'},'headset'],['eng4',{expr:'nervous',headset:1},'e4'],['eng5',{expr:'nervous',headset:1},'e5'],['eng2',{expr:'cheer',L:'up',R:'up'},'e2']];
+const row=(L,y)=>L.forEach(([k,o,n],i)=>{const x=190+i*365; g.save(); g.translate(x,y); g.scale(0.86,0.86); T.zrick(g,CHX[k],o); g.restore(); g.fillStyle='#123'; g.font='bold 24px sans-serif'; g.textAlign='center'; g.fillText(n,x,y+40);});
+row(A,640); row(B,1370);
+const e=(x)=>({expr:x,L:'hang',R:'hang'});
+g.save(); g.translate(0,1430); T.zport(g,'three',[[CHX.fred,e('shock'),150,520,.8],[CHX.jack,e('shock'),450,520,.8],[CHX.cmd,e('shock'),300,510,.86]],{lamp:'rgba(255,80,60,.8)'}); g.restore();
+g.save(); g.translate(700,1430); T.zport(g,'one',[[CHX.cmd,e('hope'),300,520,1.8]],{lamp:'rgba(255,220,150,.8)',ice:1}); g.restore();
+g.save(); g.translate(1400,1430); T.zport(g,'lm',[[CHX.cmd,e('smile'),165,500,.95],[CHX.fred,e('smile'),435,500,.95]],{lamp:'rgba(255,220,150,.8)'}); g.restore();
+window.done=1;
+</script></body></html>
