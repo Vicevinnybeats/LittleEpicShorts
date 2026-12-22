@@ -26,10 +26,10 @@ const META = new Set(['w', 'P', 'at', 's', 'flip', 'roll', 'tint', 'alpha', 'br'
 export const A = (w, P, at, o = {}) => ({ w, P, at, s: (SCALE_OF[w] ?? 1.1) * (o.big || 1), wide: WIDE[w], ...(CHX[w].boy ? G_ : {}), ...o });
 // how far the months have gone (set per chapter with age()): hair, clothes, skin
 export const G_ = { grow: 0, torn: 0, fade: 0 }; let AGE = { grow: 0, torn: 0, fade: 0 }; export const age = (grow, torn = grow, fade = torn) => { AGE = { grow, torn, fade }; };
-const isPt = (q) => Array.isArray(q) && q.length === 3 && !(q[0] === 0 && q[1] === 1 && q[2] === 2);   // a point in the set, not three actors
+const isPt = (q) => Array.isArray(q) && q.length === 3 && !(Number.isInteger(q[0]) && q[1] === q[0] + 1 && q[2] === q[1] + 1);   // a point in the set, not three actors
 const basis = (az, el) => { const a = az * D2R, e = el * D2R, dir = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], r = [Math.cos(a), 0, -Math.sin(a)], u = [-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e)]; return { dir, r, u }; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, addk = (a, b, k) => a.map((v, i) => v + b[i] * k);
-export function solveShot(s, t) { Object.assign(G_, s.age); const O = G.O[s.set], d = s.t1 - s.t0, u = t - s.t0, uq = Math.floor(u * 12 + 1e-6) / 12, L = { ...LIGHT[s.light], ...(s.o.L || {}) };
+export function solveShot(s, t) { Object.assign(G_, s.age); const O = G.O[s.set], d = s.t1 - s.t0, u = t - s.t0, uq = Math.floor(u * 12 + 1e-6) / 12, L = { ...LIGHT[s.light], ...(s.o.L || {}) }; if (s.set === 'top' && !(s.o.L || {}).fogFar) { L.fogNear = 260; L.fogFar = 4200; }
   // ---- camera parameters for this moment ----
   const c0 = typeof s.cam === 'function' ? s.cam(u, d, t) : s.cam, keys = [{ s: 'MCU', az: 0, el: 2, fov: 34, fx: 0.5, fy: 0.42, on: 0, roll: 0, ...c0 }]; for (const k of c0.to ? (Array.isArray(c0.to) ? c0.to : [c0.to]) : []) keys.push({ ...keys[keys.length - 1], ...k });
   const acts = (x) => s.acts(x, d, s.t0 + x), LA = acts(uq), LB = acts(u);
@@ -56,7 +56,7 @@ export function solveShot(s, t) { Object.assign(G_, s.age); const O = G.O[s.set]
   const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), fireT = (at) => { if (!W.fire || !L.night) return undefined; const dd = Math.hypot(at[0] + O[0] - W.fire.p[0], at[2] + O[2] - W.fire.p[2]), k = clamp(1.25 - dd / 6) * (W.fire.w ?? 1), a = hx(L.tint), b = hx('#ffc48c'); return '#' + a.map((v, i) => Math.round(lerp(v, b[i], k)).toString(16).padStart(2, '0')).join(''); };
   const actors = P.map((c, i) => { const { r: _, ...k } = c.p; return { o: c.o, p: c.p, J: c.J, key: c.w + JSON.stringify(k, (q, v) => typeof v === 'number' ? Math.round(v * 100) / 100 : v), org: addk(c.org, O, 1), rt: c.rt, up: c.up, fw: c.fw, s: c.s, flip: c.flip, tint: c.tint ?? fireT(LA[i].at), alpha: c.alpha, shadow: c.shadow ?? (c.p.prone ? false : undefined), order: c.order, ground: c.a.gr == null ? (c.p.prone && c.a.gr !== null && !(c.a.shadow === false) ? c.a.at[1] - 0.02 + O[1] : null) : c.a.gr + O[1], bw: c.a.bw ?? (c.p.prone ? 1.7 : 1), bx: c.a.bx, head: addk(c.pt(c.J.head), O, 1), w: c.w }; });
   const ropes = (s.o.ropes ? s.o.ropes(u, H, d, t) : []).filter(Boolean).map((r) => ({ ...r, pts: r.pts.map((p) => addk(p, O, 1)) }));
-  const ov = (s.o.ov || []).map((e) => { const a = e.w ? tw(...e.w) : s.t0 + (e.t || 0); return { ...e, u: t - a, d: e.dur ?? (s.t1 - a) }; }).filter((e) => e.u >= 0 && e.u <= e.d); if (s.title) ov.push({ k: 'title', text: s.title, u: u - 0.06, d: Math.min(1.5, tw(s.line) - s.t0 + 0.12) });
+  const ov = (s.o.ov || []).map((e) => { const a = e.w ? tw(...e.w) : s.t0 + (e.t || 0); return { ...e, u: t - a, d: e.dur ?? (s.t1 - a) }; }).filter((e) => e.u >= 0 && e.u <= e.d); if (s.title) ov.push({ k: 'title', text: s.title, y: s.o.titleY, u: u - 0.06, d: Math.min(1.5, tw(s.line) - s.t0 + 0.12) });
   return { S: s, L, cam: C, actors, ropes, W, ov, u, d, t, half: s.half ? solveShot({ ...s, half: null, ...s.half }, t) : null }; }
 export const solve = (t) => { let a = 0, b = SHOTS.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (SHOTS[m].t0 <= t) a = m; else b = m - 1; } return solveShot(SHOTS[a], t); };
 
