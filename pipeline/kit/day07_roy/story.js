@@ -79,7 +79,7 @@ const SEASON = [
   { ground: '#5cb832', crown: '#3f9c30', far: '#58a83a', skyTop: '#1a90f0', skyHor: '#c8f0ff', fog: '#c8ecfa', snow: 0, p: null },
   { ground: '#e0a040', crown: '#f0702a', far: '#e08a34', skyTop: '#5a9ad0', skyHor: '#ffe4b8', fog: '#ffe0b8', snow: 0, p: 'leaf' },
   { ground: '#f0f6ff', crown: null, far: '#c8d8ea', skyTop: '#88b0dc', skyHor: '#f0f8ff', fog: '#e8f2fc', snow: 1, p: 'snow' }];
-const seasonIdx = (f) => { const S = SA.years, e = T('nothing') - 3, n = 6; return f >= e ? n - 1 : Math.min(n - 1, Math.floor((f - S.a - 5) / ((e - S.a - 5) / (n - 0.6)))); };
+const seasonIdx = (f) => { const S = SA.years, e = T('nothing') - 3, n = 6; return f >= e ? n - 1 : clamp(n - 1, Math.floor((f - S.a - 5) / ((e - S.a - 5) / (n - 0.6))), 0, n - 1); };
 const seasonOf = (f) => SEASON[((seasonIdx(f) % 4) + 4) % 4];
 export const lightFor = (S, f = S.a) => { if (S.light !== 'season') return { ...LIGHTS[S.light] }; const s = seasonOf(f); return { ...base, skyTop: s.skyTop, skyHor: s.skyHor, fog: s.fog, ground: s.snow ? '#c8d8f0' : '#a8c8a0', sat: 1.14 }; };
 
@@ -122,8 +122,8 @@ const facesAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), u = U(S
     case 'ankle': { const h = d < 0 ? 0 : d < 11 ? jump(d, 0.24, 11) : 0.11 * Math.abs(Math.sin((d - 11) * 0.33)); return { roy: tr(d < 11 ? 0 : 0.1 * Math.sin((d - 11) * 0.165), H0 + h, 0) }; }
     case 's7': case 'fishing': return { roy: lk(0, BOAT[1] + HS + 0.03 * Math.sin(t * 1.9) + (S.id === 'fishing' ? jump(d, 0.2, 10) : 0), 0) };
     case 'record': return { roy: pd(0, 1.0 + H0 + 0.05 * Math.abs(Math.sin((f - S.a) * 0.3)) * ramp(f, T('recordw') - 2, T('recordw') + 3), 0) };
-    case 'nobody': { const k = M.smooth(ramp(f, T('nobodyw') + 2, T('breakw') + 4)), hp = (a, o) => 0.04 * Math.abs(Math.sin(f * 0.5 + o)) * (k > 0.02 && k < 0.98 ? 1 : 0); const step = (h) => lerp(h, 0, M.smooth(clamp((k - 0.22) / 0.2))); return { roy: pd(0, 1.0 + H0 + br, 0), w1: pd(-1.15 - 1.5 * k, step(0.62) + FH('w1') + hp(0, 0), 0 - 0.4 * k), w2: pd(1.15 + 1.5 * k, step(0.42) + FH('w2') + hp(0, 1), 0 - 0.4 * k) }; }
-    case 'walk': { const k = M.smooth(ramp(f, T('go') - 2, T('royq') + 6)), hp = (o) => 0.05 * Math.abs(Math.sin(f * 0.42 + o)) * (k > 0.02 && k < 0.98 ? 1 : 0); return { roy: tr(0, H0 + br, 0), w1: tr(-0.92 - 0.35 * k, FH('w1') + hp(0), -1.5 - 3.4 * k), w2: tr(0.95 + 0.3 * k, FH('w2') + hp(1), -1.6 - 3.6 * k), w3: tr(-0.38 - 0.2 * k, FH('w3') + hp(2), -2.2 - 3.6 * k), w4: tr(0.5 + 0.25 * k, FH('w4') + hp(3), -2.6 - 3.6 * k) }; }
+    case 'nobody': { const k = M.smooth(ramp(f, T('nobodyw') + 13, S.b - 8)), hp = (a, o) => 0.04 * Math.abs(Math.sin(f * 0.5 + o)) * (k > 0.02 && k < 0.98 ? 1 : 0); const step = (h) => lerp(h, 0, M.smooth(clamp((k - 0.22) / 0.2))); return { roy: pd(0, 1.0 + H0 + br, 0), w1: pd(-1.15 - 0.5 * k, step(0.62) + FH('w1') + hp(0, 0), -2.2 * k), w2: pd(1.15 + 0.5 * k, step(0.42) + FH('w2') + hp(0, 1), -2.2 * k) }; }
+    case 'walk': { const k = M.smooth(ramp(f, T('go') - 2, T('royq') + 6)), hp = (o) => 0.05 * Math.abs(Math.sin(f * 0.42 + o)) * (k > 0.02 && k < 0.98 ? 1 : 0); return { roy: tr(0, H0 + br, 0), w1: tr(-0.92 - 0.35 * k, FH('w1') + hp(0), -1.5 - 3.4 * k), w2: tr(1.05 + 0.4 * k, FH('w2') + hp(1), -1.6 - 3.6 * k), w3: tr(-0.38 - 0.2 * k, FH('w3') + hp(2), -2.2 - 3.6 * k), w4: tr(0.5 + 0.25 * k, FH('w4') + hp(3), -2.6 - 3.6 * k) }; }
   } return {}; };
 
 // ---------- cameras: [az, el, d, fov, fx, face y (0..1 of the height)] around the face ----------
@@ -133,20 +133,20 @@ const CAM = {
   again: { A: [3, 1, 1.42, 54, 0, 0.5], B: [2.5, 1, 1.38, 54, 0, 0.5], t: TM.again, df: 0.6, cr: 0 },
   name: { A: [12, 0, 1.75, 48, 0, 0.45], B: [-6, 2, 4.4, 48, 0, 0.42], t: EV.park - 0.12, df: 0.5, dr: 0.06, cr: 0.16 },
   sky: { A: [-14, -14, 3.0, 52, 0, 0.55], B: [6, -16, 1.9, 54, 0, 0.55], t: EV.hates - 0.08, df: 0.45, dr: 0.08 },
-  s1: { A: [10, -12, 2.6, 50, 0, 0.5], B: [-14, -15, 13.5, 50, 0, 0.4], t: EV.y42 - 0.14, df: 0.6, dr: 0.04, cr: 0.1 },
-  shoe: { A: [-10, 2, 2.3, 46, -0.05, 0.44], B: [2, 0, 1.75, 46, -0.05, 0.44], t: EV.hole - 0.02, df: 0.42, dr: 0.1 },
+  s1: { A: [10, -12, 2.6, 50, 0, 0.5], B: [-14, -15, 11.5, 50, 0, 0.4], t: EV.y42 - 0.14, df: 0.6, dr: 0.04, cr: 0.1 },
+  shoe: { A: [-10, 2, 2.6, 46, -0.12, 0.44], B: [2, 0, 2.0, 46, -0.12, 0.44], t: EV.hole - 0.02, df: 0.42, dr: 0.1 },
   okay: { A: [10, 0, 4.7, 46, 0, 0.36], B: [-4, 0, 2.5, 46, 0, 0.42], t: EV.happens - 0.1, df: 0.45, dr: 0.08 },
   years: { A: [-3, 1, 4.6, 46, -0.03, 0.44], B: [0, -3, 1.75, 46, 0, 0.5], t: EV.nothing - 0.08, df: 0.45, dr: 0.08 },
   s2: { A: [22, 3, 9.5, 46, 0, 0.47], B: [-4, 2, 3.0, 46, 0, 0.46], t: EV.driving - 0.16, df: 0.55, dr: 0.05, cr: 0.1 },
   brows: { A: [-8, 1, 2.0, 46, 0, 0.45], B: [3, 0, 1.6, 46, 0, 0.45], t: EV.browsw - 0.06, df: 0.38, dr: 0.12 },
-  s3: { A: [-10, -1, 4.6, 48, 0, 0.45], B: [16, 38, 4.4, 48, 0, 0.42], t: EV.own - 0.1, df: 0.55, dr: 0.05, cr: 0.1 },
+  s3: { A: [-10, -2, 4.9, 48, 0, 0.55], B: [16, 38, 4.4, 48, 0, 0.42], t: EV.own - 0.1, df: 0.55, dr: 0.05, cr: 0.1 },
   shoulder: { A: [-12, 1, 2.5, 46, -0.04, 0.46], B: [-2, 0, 1.75, 46, -0.05, 0.46], t: EV.shoulderw - 0.06, df: 0.4, dr: 0.1 },
   safe: { A: [-24, 1, 3.3, 48, -0.12, 0.44], B: [-14, 0, 2.3, 48, -0.12, 0.45], t: EV.right - 0.12, df: 0.42, dr: 0.12 },
   s4: { A: [-12, 1, 1.95, 50, -0.02, 0.46], B: [-20, 4, 3.5, 54, -0.05, 0.45], t: EV.inside - 0.04, df: 0.4, dr: 0.12 },
   fire4: { A: [8, 0, 2.2, 46, -0.02, 0.5], B: [0, -1, 1.6, 46, -0.02, 0.52], t: EV.firew - 0.08, df: 0.42, dr: 0.12 },
   sees: { A: [16, 1, 4.0, 48, -0.04, 0.46], B: [6, 0, 1.9, 48, -0.05, 0.47], t: EV.seesw - 0.06, df: 0.45, dr: 0.12 },
   away: { A: [-14, -4, 3.4, 50, 0, 0.5], B: [14, 2, 8.4, 50, 0, 0.5], t: EV.drives - 0.02, df: 0.5, dr: 0.05, cr: 0.12 },
-  follow: { A: [70, 2, 2.5, 48, 0.09, 0.45], B: [66, 1, 1.85, 48, 0.1, 0.45], t: EV.followed - 0.06, df: 0.42, dr: 0.12 },
+  follow: { A: [70, 2, 3.4, 48, 0.12, 0.45], B: [66, 1, 2.55, 48, 0.13, 0.45], t: EV.followed - 0.06, df: 0.42, dr: 0.12 },
   out: { A: [-18, 2, 3.4, 48, 0, 0.5], B: [-6, -4, 2.3, 48, 0, 0.53], t: EV.car - 0.1, df: 0.42, dr: 0.12 },
   boom5: { A: [0, -2, 2.0, 52, 0, 0.55], B: [-10, -4, 4.6, 54, 0, 0.5], t: EV.boom + 0.12, df: 0.42, dr: 0.06 },
   again5: { A: [5, 0, 1.62, 46, 0, 0.55], B: [5, 0, 1.58, 46, 0, 0.55], t: TM.again5, df: 0.6, cr: 0 },
@@ -176,7 +176,7 @@ export const camAt = (f) => {
   let P = FACE0[S.id] ? FACE0[S.id]() : mainFaces(S.a)[0]; if (S.id === 'end' || S.id === 'hook' || S.id === 'again') P = MOF; if (S.id === 'follow' || S.id === 'away' || S.id === 's2' || S.id === 'brows') P = addv(P, [0, 0.4 * (mainFaces(f)[0][1] - P[1]), 0]);
   const o = aim({ pos: orb(P, p[0], p[1], p[2]), fov: p[3] }, P, p[4], p[5], 1080 / 1920); o.roll = 0; o.flash = 0;
   const gy = { TW: 0.3 }; void gy; if (S.id !== 's1' && S.id !== 'shoe' && o.pos[1] < 0.28) o.pos[1] = 0.28;
-  const d = hitOf(f); if (d >= 0 && d < 9) { o.flash = d === 0 ? 0.45 : 0.8 * (1 - (d - 1) / 8) ** 1.7; if (S.id === 'again') o.flash = 0.9 * (1 - d / 9) ** 1.6; }
+  const d = hitOf(f); if (d >= 0 && d < 9) { o.flash = d === 0 ? 0.45 : 0.8 * (1 - (d - 1) / 8) ** 1.7; if (S.id === 'again') o.flash = 0.9 * (1 - d / 9) ** 1.6; if (xrayAt(f)) o.flash = 0; else if (S.id === 'boom5' && d > 0) o.flash = 0.6 * (1 - (d - 1) / 8); }
   if (d >= 0 && d < 9) { const s = (d % 2 ? -1 : 1) * 0.032 * (1 - d / 9), D = dist(o.pos, o.look); o.look = addv(o.look, [s * D * 0.25, s * D * 0.4, 0]); o.roll += s * 26; }
   return o; };
 export const whipFrames = () => [];
@@ -192,20 +192,20 @@ const cloudAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), u = U(S
     case 's1': return h(0.12, 1.75 + 0.05 * Math.sin(t * 3) + (0.25 - jump(d, 0.25, 11)), 0.55, 0.62, { sq });
     case 'shoe': return h(0.75, 1.0 + 0.03 * Math.sin(t * 3), -0.2, 0.3, { lean: 0.12 * Math.sin(f * 0.7) });      // it giggles
     case 'okay': return h(lerp(0.9, 3.4, M.smooth(ramp(f, S.a, S.a + 50))), 1.5 + 0.08 * Math.sin(t * 5), -1.6, 0.42, { lean: -0.2 });
-    case 's2': return h(-0.1, 1.42 + 0.06 * Math.sin(t * 5), -0.6, 0.7, { sq, lean: 0.12 });
-    case 's3': { const k = M.smooth(ramp(f, S.a + 2, T('own') - 5)); return f < T('own') - 1 ? { p: yd(-1.1 + 0.4 * k, lerp(4.3, 5.75, k), -9.6), s: 1.25, lean: 0.1 * Math.sin(t * 3), sq: 0.05 * Math.sin(t * 4) } : h(-0.1, 1.5 - jump(d, 0.22, 11), -0.5, 0.55, { sq }); }
+    case 's2': return h(-0.1, 1.6 + 0.06 * Math.sin(t * 5), -0.6, 0.7, { sq, lean: 0.12 });
+    case 's3': { const k = M.smooth(ramp(f, S.a + 2, T('own') - 5)); return f < T('own') - 1 ? { p: yd(-1.1 + 0.4 * k, lerp(4.4, 6.9, k), -9.6), s: 1.35, lean: 0.1 * Math.sin(t * 3), sq: 0.05 * Math.sin(t * 4) } : h(-0.1, 1.5 - jump(d, 0.22, 11), -0.5, 0.55, { sq }); }
     case 'safe': return { p: st(1.42 + 0.06 * Math.sin(t * 2.2), 1.68 + 0.04 * Math.sin(t * 3.1), -2.75), s: 0.72, lean: 0.12 * Math.sin(t * 2.2), sq: 0.04 * Math.sin(t * 4) };
     case 's4': return { p: st(1.45, 1.75, -2.6), s: 0.78, lean: 0.1, sq };
     case 'fire4': return { p: st(1.4, 1.75, -2.75), s: 0.7, lean: 0.14 * Math.sin(f * 0.7), sq: 0.05 * Math.sin(f * 0.5) };
-    case 'sees': { const k = u; return { p: rd(lerp(-5.6, -4.9, k), lerp(4.6, 4.3, k) + 0.1 * Math.sin(t * 3), -16 + 4 * k), s: 2.1, lean: 0.15, sq: 0.05 * Math.sin(t * 3) }; }
-    case 'away': return { p: rd(0.2 + 0.7 * Math.sin(t * 2.4), 3.7 + 0.2 * Math.sin(t * 5.1), lerp(-7.5, -2.8, M.smooth(u))), s: 1.05, lean: 0.3 * Math.cos(t * 2.4), sq: 0.08 * Math.sin(t * 9) };
+    case 'sees': { const k = u; return { p: rd(lerp(-7.4, -5.0, k), lerp(6.9, 6.0, k) + 0.1 * Math.sin(t * 3), -18 + 4 * k), s: 1.9, lean: 0.15, sq: 0.05 * Math.sin(t * 3) }; }
+    case 'away': return { p: rd(0.2 + 0.7 * Math.sin(t * 2.4), 3.9 + 0.2 * Math.sin(t * 5.1), lerp(-7.5, -2.8, M.smooth(u))), s: 1.05, lean: 0.3 * Math.cos(t * 2.4), sq: 0.08 * Math.sin(t * 9) };
     case 'out': { const k = M.smooth(ramp(f, S.a + 12, S.b)); return h(-0.06, lerp(2.5, 1.12, k), -0.25, 0.55, { sq: 0.05 * Math.sin(t * 6) }); }
     case 'boom5': return h(-0.06, 1.4 - jump(d, 0.3, 12), -0.35, 0.6, { sq });
     case 's6': { const p = Math.floor(f / 9) + M.smooth((f % 9) / 5); return h(0.5 + 0.05 * Math.sin(p * 3.14), 0.95 + 0.05 * Math.abs(Math.sin(p * 3.14)), -1.7, 0.42, { lean: 0.12 * Math.sin(p * 3.14) }); }   // tiptoes behind him
     case 'ankle': return { p: tr(0.95, 2.5 + 0.05 * Math.sin(t * 3), -0.35), s: 0.5, lean: d < 0 ? 0.2 : 0.14 * Math.sin(f * 0.7), sq };
     case 's7': { const k = M.smooth(ramp(f, S.a, S.b)); return h(lerp(-2.6, -0.9, k), 1.5 + 0.05 * Math.sin(t * 3), -1.6, 0.6, { lean: -0.12 }); }
     case 'fishing': return h(-0.05, 1.42 - jump(d, 0.2, 10), -0.35, 0.56, { sq });
-    case 'nobody': { const k = M.smooth(ramp(f, T('breakw') - 4, S.b)); return h(lerp(3.6, 2.0, k), 1.9, -3, 0.6, { lean: 0.15 }); }
+    case 'nobody': { const k = M.smooth(ramp(f, T('breakw') - 4, S.b)); return h(lerp(2.8, 1.25, k), 1.75, -1.2, 0.6, { lean: 0.15 }); }
     case 'walk': { const k = M.back(ramp(f, T('walk2') - 6, T('royq') + 4), 1.15); return h(lerp(2.6, 0.1, k), lerp(1.5, 1.0, k), -0.5, 0.55, { lean: 0.2 * (1 - k) }); }
   } return null; };
 const SPD = { s2: 13, brows: 5, away: 17, follow: 15 };
@@ -219,7 +219,7 @@ export const worldAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), 
   const smoke = (p, t0, o = {}) => W.smoke.push({ p, t0, rate: 7, r: 0.085, up: 0.5, dark: 0, ...o });
   if (S.light === 'storm') W.rain = 130;
   if (S.id === 'again') { smoke(rel(FC, -0.22, 0.46, 0.05), S.a - 12, { rate: 9, dark: 1 }); smoke(rel(FC, 0.24, 0.44, 0.05), S.a - 12, { rate: 8, dark: 1 }); W.sparks.push({ p: rel(FC, 0, 0.42, -0.1), k: d / 16, n: 14, r: 0.7 }); }
-  const cl = W.cloud, bolt = (b, o = {}) => { if (d >= 0 && d < 6 && cl) W.bolts.push({ a: addv(cl.p, [0, -0.25 * cl.s, 0]), b, w: 0.5, seed: d >> 1, ...o }); if (d >= 0 && d < 18) { W.sparks.push({ p: b, k: d / 18, n: 16, r: o.sr || 0.8 }); W.boom = { p: b, i: 30 * (1 - d / 18) }; } };
+  const cl = W.cloud, bolt = (b, o = {}) => { if (d >= 0 && d < 6 && cl) W.bolts.push({ a: addv(cl.p, [0, -0.25 * cl.s, 0]), b, w: 0.5, seed: d >> 1, ...o }); if (d >= 0 && d < 18) { W.sparks.push({ p: b, k: d / 18, n: 16, r: o.sr || 0.8 }); W.boom = { p: b, i: (S.id === 's2' ? 5 : 15) * (1 - d / 18) }; } };
   const top = addv(FC, [0, 0.5, 0.06]);
   if (S.id === 's1') { bolt(top); if (d > 2) { smoke(rel(tw(0.12, 7.45, 0.7), 0, 0, -0.1), HIT.s1 + 2, { r: 0.13 }); smoke(addv(top, [0, 0, -0.1]), HIT.s1 + 2, {}); } W.sway = 0.028 * Math.exp(-Math.max(0, d) / 22) * Math.sin(Math.max(0, d) * 0.55); W.rain = 70; }
   if (S.id === 'shoe') { W.boot = 1; const h = handAt(f, 'roy', 1); smoke(rel(h, 0.12, 0.02, -0.04), S.a - 20, { rate: 6, r: 0.06 }); }
@@ -227,23 +227,23 @@ export const worldAt = (f) => { const S = shotAt(f), t = f / 30, lt = loopT(f), 
   if (S.id === 'years') { const s = seasonOf(f); W.season = s; W.part = s.p; }
   if (S.id === 'name' || S.id === 'okay') W.birds = 5;
   if (S.id === 's2' || S.id === 'brows' || S.id === 'away' || S.id === 'follow') { W.drive = SPD[S.id] * t; W.bob = bobT(f); W.wind = S.id === 'away' ? 10 : S.id === 's2' ? 6 : 0; }
-  if (S.id === 's2') { bolt(rd(SEAT[0], 2.42, 0.1), { w: 0.6 }); if (d > 3) smoke(rd(0.3, 2.45, 0.1), HIT.s2 + 3, { r: 0.16, back: 3 }); }
-  if (S.id === 'brows') { const e = f - T('browsw') - 1; if (e >= 0 && e < 40) for (const s of [-1, 1]) W.spray.push({ kind: 'puff', p: rel(FC, s * 0.085, 0.2, -0.12), k: e / 26, n: 7, r: 0.17, s: 0.12, up: 0.18, seed: 5 + s }); }
+  if (S.id === 's2') { bolt(rd(SEAT[0], 2.64, 0.1), { w: 0.6 }); if (d > 3) smoke(rd(0.3, 2.68, 0.1), HIT.s2 + 3, { r: 0.16, back: 3 }); }
+  if (S.id === 'brows') { const e = f - T('browsw') - 1; if (e >= 0 && e < 40) for (const s of [-1, 1]) W.spray.push({ kind: 'puff', p: rel(FC, s * 0.13, 0.14, -0.12), k: e / 24, n: 7, r: 0.2, s: 0.11, up: 0.1, seed: 5 + s }); }
   if (S.id === 's3') { bolt(addv(FC, [0.2, 0.1, 0.06])); W.pour = f < HIT.s3 ? 'canOut' : null; if (d > 2) smoke(addv(FC, [0.17, -0.12, -0.08]), HIT.s3 + 2, {}); }
-  if (S.id === 'shoulder') { W.pour = 'canTip'; const z = f >= T('shoulderw'); smoke(rel(FC, 0.17, -0.2, -0.04), S.a - 14, { rate: z ? 11 : 7, r: 0.075, side: 0.22 }); }
+  if (S.id === 'shoulder') { W.pour = 'canTip'; const z = f >= T('shoulderw'); smoke(rel(FC, 0.25, -0.14, 0.12), S.a - 14, { rate: z ? 10 : 7, r: 0.055, side: 0.3, bias: 0.25 }); }
   if (S.id === 's4') { if (d >= 0 && d < 6) { W.bolts.push({ a: st(1.4, 1.9, -1.9), b: addv(FC, [0.05, 0.42, 0.02]), w: 0.42, seed: d >> 1 }); } if (d >= 0 && d < 18) { W.sparks.push({ p: top, k: d / 18, n: 18, r: 0.8 }); W.boom = { p: top, i: 14 * (1 - d / 18) }; } if (d > 2) smoke(addv(top, [0, 0.2, -0.1]), HIT.s4 + 2, { dark: 1 }); }
   if (S.id === 'fire4') smoke(addv(FC, [0, 0.72, -0.1]), S.a - 30, { rate: 9, dark: 1, r: 0.1, up: 0.7 });
   if (S.id === 's4' || S.id === 'fire4' || S.id === 'safe') { W.rainOut = 1; W.lampFlick = S.id === 's4' && d >= 0 && d < 20 ? (d % 6 < 3 ? 0.5 : 1) : 1; }
   if (['sees', 'out', 'boom5', 'again5'].includes(S.id)) { W.drive = 7; W.parked = 1; }
-  if (S.id === 'follow') W.mirror = { p: rel(FC, -0.52, -0.02, -0.55), s: 0.2, k: M.smooth(ramp(f, S.a, T('followed') + 12)) };
+  if (S.id === 'follow') W.mirror = { p: rel(FC, -0.36, -0.06, -1.12), s: 0.135, k: M.smooth(ramp(f, S.a, T('followed') + 12)) };
   if (S.id === 'boom5') { bolt(top, { w: 0.6 }); if (xrayAt(f)) W.sil = 1; if (d > 5) smoke(addv(FC, [0, 0.8, -0.1]), HIT.boom5 + 5, { dark: 1, rate: 10, r: 0.13, up: 0.8 }); }
   if (S.id === 'again5') { smoke(addv(FC, [0, 0.72, -0.1]), S.a - 30, { rate: 10, dark: 1, r: 0.1, up: 0.8 }); }
   if (S.set === 'TR' || S.light === 'autumn' || S.light === 'trstorm') { W.walkZ = S.id === 's6' ? 1.35 * t : S.id === 'ankle' ? 1.35 * (SA.s6.b / 30) : 3; W.part = 'leaf'; }
-  if (S.id === 'ankle') { const an = tr(0.16, 0.16, 0.1); if (d >= 0 && d < 6) W.bolts.push({ a: addv(cl.p, [0, -0.2, 0]), b: an, w: 0.36, seed: d >> 1 }); if (d >= 0 && d < 18) { W.sparks.push({ p: an, k: d / 18, n: 16, r: 0.7 }); W.boom = { p: an, i: 24 * (1 - d / 18) }; } if (d > 3) smoke(addv(FC, [0.15, -1.0, 0.1]), HIT.ankle + 3, { r: 0.07 }); }
+  if (S.id === 'ankle') { const an = tr(0.16, 0.16, 0.1); if (d >= 0 && d < 6) W.bolts.push({ a: addv(cl.p, [0, -0.2, 0]), b: an, w: 0.36, seed: d >> 1 }); if (d >= 0 && d < 18) { W.sparks.push({ p: an, k: d / 18, n: 16, r: 0.7 }); W.boom = { p: an, i: 6 * (1 - d / 18) }; } if (d > 3) smoke(rel(FC, 0.24, -0.86, 0.1), HIT.ankle + 3, { r: 0.045, side: 0.2, bias: 0.3 }); }
   if (S.set === 'LK' || S.light === 'lake') { W.boatY = 0.03 * Math.sin(t * 1.9); W.boatR = 0.03 * Math.sin(t * 1.6) + (d >= 0 ? 0.12 * Math.exp(-d / 14) * Math.sin(d * 0.5) : 0); W.fish = S.id === 'fishing' ? { d } : null; W.birds = S.id === 's7' ? 4 : 0; }
   if (S.id === 'fishing') { bolt(addv(top, [0.05, 0, 0])); if (d > 2) smoke(addv(top, [0, 0, -0.1]), HIT.fishing + 2, { dark: 1 }); if (d >= 0) W.spray.push({ kind: 'drop', p: lk(0, 0.1, 0.9), k: d / 26, n: 40, r: 1.7, s: 0.09, up: 1.9, seed: 3 }); }
-  if (S.id === 'hero' || S.id === 'record' || S.id === 'nobody') W.rays = { p: rel(FC, 0, 0.1, 2.2), s: S.id === 'nobody' ? 5 : 4, o: 0.24 };
-  if (S.id === 'hero' || S.id === 'seven' || S.id === 'age') { smoke(addv(FC, [0.1, 0.52, -0.08]), S.a - 40, { rate: 4, r: 0.05, up: 0.35 }); W.birds = S.id === 'hero' ? 5 : 0; }
+  if (S.id === 'hero' || S.id === 'record' || S.id === 'nobody') W.rays = { p: rel(FC, 0, 0.1, 4.6), s: 9, o: 0.24 };
+  if (S.id === 'hero' || S.id === 'seven' || (S.id === 'age' && ageIdx(f) > 1)) { smoke(addv(FC, [0.1, 0.52, -0.08]), S.a - 40, { rate: 4, r: 0.05, up: 0.35 }); W.birds = S.id === 'hero' ? 5 : 0; }
   if (S.id === 'record') W.conf = (f - T('world') + 4) / 30; if (S.id === 'nobody') W.conf = (f - T('world') + 4) / 30;
   if (S.id === 'walk') W.rain = 0;
   if (cl && ['sky', 's2', 'away', 's6', 'walk', 's7', 'okay', 'ankle', 'nobody', 'sees', 'out', 'safe', 'fire4'].includes(S.id)) W.drizzle = 1;
@@ -289,7 +289,7 @@ export const actorsAt = (f, T_) => { const S = shotAt(f), C = camAt(f), A = face
     case 'boom5': { const fl = clamp((d - 4) / 8); roy({ expr: d < 0 ? 'nervous' : 'shock', up: d < 0 ? 1 : 0, L: d < 0 ? 'hang' : 'up', R: d < 0 ? 'hang' : 'up', stand: d >= 0 ? 1 : 0, noHat: d >= 5 ? 1 : 0, n: 5, burn: 2, fseed: sd, fire: d >= 5 ? q(M.back(fl, 1.6), 1) : 0, singe: 1, soot: d >= 5 ? 0.8 : 0, squash: zsq, blink: 0 }); if (d >= 5) { const k = (d - 4) / 30; hatCard(T_, out, C, addv(MOB(), [0.95 * k, 0.72 + 3.6 * k - 3.4 * k * k, 0.05]), 7 * k, { n: 5, burn: 2 }, L); } break; }
     case 'again5': roy({ expr: 'tired', noHat: 1, fire: 1, singe: 1, fseed: sd, soot: 1, brow: 0.5, L: 'hang', R: 'hang', look: 0, blink: u > 0.55 && u < 0.78 ? 1 : 0 }); break;
     case 's6': { const w = q((t * 0.89) % 1, 2); roy({ expr: f >= T('walkw') ? 'beam' : 'smile', walk: w, L: { a: 'hang', b: 'hip', t: q(0.3 + 0.3 * Math.sin(t * 5.6), 1) }, R: { a: 'holdUp', b: 'torch', t: q(0.5 + 0.5 * Math.sin(t * 5.6), 1) }, propR: 'stick', n: 5, burn: 2, headTilt: q(4 * Math.sin(t * 5.6), 1) }, { roll: 0.025 * Math.sin(t * 5.6) }); break; }
-    case 'ankle': roy({ expr: d < 0 ? 'smile' : d < 12 ? 'shock' : f >= T('anklew') - 2 ? 'oops' : 'nervous', L: d < 0 ? 'hang' : d < 10 ? 'up' : { k: [86, 170], h: [-34, 286], front: 1 }, R: d < 0 ? 'hang' : d < 10 ? 'up' : { k: [112, 160], h: [78, 292], front: 1 }, hop: d >= 1 ? 1 : 0, n: d >= 0 ? 6 : 5, pop, burn: 3, stand: d >= 0 && d < 24 ? 0.6 : 0, fseed: sd, squash: zsq, blink: d >= 0 ? 0 : undefined }, { roll: d > 11 ? 0.06 * Math.sin((d - 11) * 0.33) : 0 }); break;
+    case 'ankle': roy({ expr: d < 0 ? 'smile' : d < 12 ? 'shock' : f >= T('anklew') - 2 ? 'gulp' : 'nervous', L: d < 0 ? 'hang' : d < 10 ? 'up' : { k: [86, 170], h: [-34, 286], front: 1 }, R: d < 0 ? 'hang' : d < 10 ? 'up' : { k: [112, 160], h: [78, 292], front: 1 }, hop: d >= 1 ? 1 : 0, n: d >= 0 ? 6 : 5, pop, burn: 3, stand: d >= 0 && d < 24 ? 0.6 : 0, fseed: sd, squash: zsq, blink: d >= 0 ? 0 : undefined }, { roll: d > 11 ? 0.06 * Math.sin((d - 11) * 0.33) : 0 }); break;
     case 's7': roy({ pose: 'sit', expr: f >= T('sevenw') ? 'beam' : 'smile', L: 'hold', R: 'hold', propR: 'rod', n: 6, burn: 3, look: q(-0.8 + 1.6 * u, 1) }, { roll: 0.02 * Math.sin(t * 1.6) }); break;
     case 'fishing': { const z = d > 14; roy({ pose: 'sit', expr: d < 0 ? 'beam' : z ? 'tired' : 'shock', L: 'hold', R: 'hold', propR: 'rod', n: d >= 0 ? 7 : 6, pop, burn: 3, burnC: d >= 1 ? 1 : 0, soot: d >= 1 ? 1 : 0, stand: d >= 0 ? q(lerp(1, 0.4, M.smooth(ramp(d, 8, 20))), 1) : 0, singe: 1, fseed: sd, squash: zsq, blink: 0 }, { roll: 0.02 * Math.sin(t * 1.6) }); break; }
     case 'seven': { const k = hd(S.a + 2, 7); roy({ expr: 'proud', L: 'hip', R: { k: [lerp(100, 134, k), lerp(110, 24, k)], h: [lerp(92, 128, k), lerp(160, -150, k)] }, n: 7, pop: q(clamp(1 - Math.abs(f - T('strikes') - 6) / 9) * 0.7, 1), burn: 3, headTilt: 3, up: k > 0.6 && f < T('strikes') ? 0.6 : 0 }); break; }
@@ -297,7 +297,7 @@ export const actorsAt = (f, T_) => { const S = shotAt(f), C = camAt(f), A = face
     case 'hero': { const z = f >= T('every') - 3; roy({ expr: z ? 'proud' : 'beam', L: 'hip', R: 'hip', n: 7, burn: 3, soot: 0.3, headTilt: z ? -3 : 3, squash: sq('survived', 0.03) }); break; }
     case 'record': { const z = f >= T('recordw') - 3; roy({ expr: z ? 'cheer' : 'proud', L: z ? 'up' : 'hip', R: { k: [lerp(118, 132, z ? 1 : 0.5), 30], h: [q(lerp(124, 150, z ? 1 : 0.3), 0), q((z ? -56 : 30) + 5 * Math.sin(f * 0.6), 0)] }, propR: 'cup', n: 7, burn: 3, blink: z ? 0 : undefined }); break; }
     case 'nobody': { const z = f >= T('nobodyw'), sh = q(9 * Math.sin(f * 0.75), 0); other('w1', 14, { expr: z ? 'nervous' : 'smile', L: z ? 'shrug' : 'hang', R: z ? 'shrug' : 'hang', walk: z ? q((f * 0.05) % 1, 1) : undefined, headTilt: z ? sh : 0, look: z ? 1 : 0.6 }, { ground: null }); other('w2', 9, { expr: z ? 'shock' : 'smile', L: z ? 'wall' : 'hang', R: z ? 'wall' : 'hang', walk: z ? q((f * 0.05) % 1, 1) : undefined, headTilt: z ? -sh : 0, look: z ? -1 : -0.6 }, { ground: null }); roy({ expr: z ? (f >= T('breakw') ? 'oops' : 'smile') : 'beam', L: 'hip', R: { k: [124, 60], h: [136, 6] }, propR: 'cup', n: 7, burn: 3, look: z ? q(-1.4 + 2.8 * M.smooth(ramp(f, T('nobodyw') + 8, T('breakw') + 4)), 1) : 0 }, {}, { order: 3 }); break; }
-    case 'walk': { const z = f >= T('go') - 2, bk = { w1: ['nervous', 'wall', 'wall'], w2: ['shock', 'cheeks', 'cheeks'], w3: ['gulp', 'hang', 'hang'], w4: ['nervous', 'wall', 'wall'] }; for (const w of ['w4', 'w3', 'w2', 'w1']) other(w, 9 + w.charCodeAt(1), { expr: z ? bk[w][0] : 'smile', L: z ? bk[w][1] : 'hang', R: z ? bk[w][2] : 'hang', walk: z && f < T('royq') + 6 ? q((f * 0.055 + w.charCodeAt(1) * 0.3) % 1, 1) : undefined, blink: z ? 0 : undefined }); const k = hd(T('would') - 2, 8); roy({ expr: f >= T('walk2') ? 'beam' : 'smile', L: 'hip', R: { k: [lerp(100, 116, k), lerp(110, 96, k)], h: [lerp(94, 104, k), lerp(180, 66, k)], front: k > 0.4 ? 1 : 0 }, offer: k > 0.4 ? 1 : 0, n: 7, burn: 3, soot: 0.3, headTilt: 5, up: 0 }, {}, { order: 4 }); break; }
+    case 'walk': { const z = f >= T('go') - 2, bk = { w1: ['nervous', 'wall', 'wall'], w2: ['shock', 'cheeks', 'cheeks'], w3: ['gulp', 'hang', 'hang'], w4: ['nervous', 'wall', 'wall'] }; for (const w of ['w4', 'w3', 'w2', 'w1']) other(w, 9 + w.charCodeAt(1), { expr: z ? bk[w][0] : 'smile', L: z ? bk[w][1] : 'hang', R: z ? bk[w][2] : 'hang', walk: z && f < T('royq') + 6 ? q((f * 0.055 + w.charCodeAt(1) * 0.3) % 1, 1) : undefined, blink: z ? 0 : undefined }); const k = hd(T('would') - 2, 8); roy({ expr: f >= T('walk2') ? 'beam' : 'smile', L: 'hip', R: { k: [lerp(100, 112, k), lerp(110, 116, k)], h: [lerp(94, 96, k), lerp(180, 96, k)], front: k > 0.4 ? 1 : 0 }, offer: k > 0.4 ? 1 : 0, n: 7, burn: 3, soot: 0.3, headTilt: 5, up: 0 }, {}, { order: 4 }); break; }
   }
   return out; };
 const MOB = () => rd(-2.0, H0, 1.4);
