@@ -14,10 +14,15 @@ Free tools only: no Higgsfield / ElevenLabs. The Zelva kit is used only for its 
   centering rule. Content (actors, world, lights, sound cues) runs on the 46 sentence beats (`times.js`); the picture is cut
   into 34 compositions (`CUTS`, hard cuts on sentence starts, ~2.7 s each). Each cut has one rig (`RIG`): size
   (ECU/CU/MCU/MS/WS as frame heights in units of the character), angle, and a camera cell: a hold, or hold -> ONE fast
-  move (push-in / pull-out / roll / truck, 0.45-0.8 s, eased) -> hold. Every person shot aims AT the main person's head
-  (`headAt`), head at 42-50 % height, lens never narrower than the whole head. The last cut holds the hook framing (loop).
+  move (push-in / pull-out / roll / pedestal, 0.4-0.8 s, eased) -> a slow even settle-creep (share `tl`, up to 2.5 s, so
+  flowcheck counts it) -> hold. Every person shot aims AT the main person's head (`aimHead`: the head averaged over +-6
+  frames so quick pose changes don't snap the camera; `aimFix` = locked-off on his mean head), head at 42-50 % height,
+  lens never narrower than the whole head. Re-render a WHOLE cut after changing its base framing (not only from mv.t).
+  The last cut holds the hook framing (loop).
 - `centercheck.mjs` projects the head of the main person to the screen for every frame of every person shot and fails
   any shot where it leaves 35-65 % of the width / 25-60 % of the height or touches an edge (run in the web dir)
+- `camproxy.mjs` no-render camera-motion proxy (screen px/frame at 270 wide of a grid at the look depth, from camAt): tunes each
+  move's settle-creep share `tl` so the settle reads as moving (>= 0.4 px) and holds as not; follow shots read high, ignore them
 - `flowcheck.py` OpenCV Farneback flow (270 px wide), RANSAC similarity per frame = camera motion; reports moving %
   (>= 0.4 px/frame) and fast % (>= 2.0 px/frame) per cut and in total (Zelva target 45-51 % / 15-26 %)
 - `remix_v3.py` re-levels the music bed of the v2 stems (never silent, swells at the attack / before "Every word was

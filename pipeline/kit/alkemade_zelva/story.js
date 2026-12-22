@@ -121,39 +121,39 @@ const smoothA = (fn, f, S) => { let s = [0, 0, 0]; for (let i = -6; i <= 6; i +=
 // one rig per cut: A = anchor (point or fn(f)), dir = camera direction from the anchor, H = frame height (x scale s),
 // fov, hy = head height on screen, mv = { t (s, absolute), d (s), H/dir/fov/roll targets }. pos = fixed camera (look still AT him).
 const R = {
-  hook: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [-2.2, -2.6, 3.6], H: CU, fov: 46, hy: 0.45, roll: -4, mv: { t: 1.32, d: 0.6, H: ECU, cell: 'hold 1.3 s -> fast push-in 0.6 s -> hold' } },
+  hook: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [-2.2, -2.6, 3.6], H: CU, fov: 46, hy: 0.45, roll: -4, mv: { t: 1.32, d: 0.7, H: ECU, cell: 'hold 1.3 s -> fast push-in 0.7 s -> settle' } },
   nochute: { size: 'MS', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [4.8, 0.4, 5.2], H: MS, fov: 44, hy: 0.42 },
   lived: { size: 'MS', ang: 'low', A: sunkH, dir: [1.0, 0.05, 2.0], H: MS, fov: 44, hy: 0.42 },
-  name: { size: 'WS', ang: 'low', A: rawHead, fol: 1, dir: [-4.8, -0.6, 2.8], H: 6.0, fov: 40, hy: 0.42, cell: 'truck with him walking -> hold' },
-  gunner: { size: 'MS', ang: 'eye', s: 0.72, A: () => TURH, dir: [-1, 0.08, 0.12], H: MS, fov: 40, hy: 0.42, mv: { t: 11.3, d: 0.5, H: CU, cell: 'hold 2.3 s -> fast push-in 0.5 s ("21") -> hold' } },
-  march: { size: 'WS', ang: 'eye', place: { pos: [14, 9, 26], look: [-2, -0.5, 0], fov: 44 } },
+  name: { size: 'WS', ang: 'low', A: rawHead, fol: 1, dir: [-4.8, -0.6, 2.8], H: 6.0, fov: 40, hy: 0.42, mv: { tl: 0.35, t: 7.75, d: 0.5, H: 3.8, cell: 'truck with him -> fast push-in 0.5 s ("Alkemade") -> settle' } },
+  gunner: { size: 'MS', ang: 'eye', s: 0.72, A: () => TURH, dir: [-1, 0.08, 0.12], H: MS, fov: 40, hy: 0.42, mv: { tl: 0.5, t: 11.3, d: 0.6, H: CU, cell: 'hold 2.3 s -> fast push-in 0.6 s ("21") -> settle' } },
+  march: { size: 'WS', ang: 'eye', place: { pos: [14, 9, 26], look: [-2, -0.5, 0], fov: 44 }, mv: { t: 13.5, d: 0.8, pos: [7, 5, 15], cell: 'hold 0.7 s -> push-in 0.8 s to the bomber -> settle' } },
   night: { size: 'MCU', ang: 'eye', s: 0.72, A: () => TURH, dir: [-0.35, 0.12, 1], H: MCU, fov: 40, hy: 0.42 },
   fighter: { size: 'WS', ang: 'eye', place: { pos: [-36, 10, 15], look: [-8, 0, 4], fov: 44 } },
-  reach: { size: 'MS', ang: 'eye', A: rawHead, fol: 1, dir: [1, 0.03, 0.4], H: MS, fov: 44, hy: 0.42, cell: 'truck with him -> hold' },
-  flames: { size: 'MS', ang: 'eye', A: rawHead, dir: [1, 0.05, 0.35], H: MS, fov: 44, hy: 0.42, mv: { t: 24.55, d: 0.45, H: CU, cell: 'hold 0.9 s -> fast push-in 0.45 s ("flames") -> hold' } },
-  burn: { size: 'MCU', ang: 'eye', s: 0.72, A: () => TURH, dir: [-1, 0.05, -0.15], H: MCU, fov: 40, hy: 0.42, mv: { t: 26.95, d: 0.5, H: ECU, cell: 'hold 1.1 s -> fast push-in 0.5 s ("jump") -> hold' } },
-  falls: { size: 'MS', ang: 'eye', s: 0.72, pos: [-13.6, -0.6, 5.6], fov: 36, hy: 0.45, cell: 'hold -> tilt down with his fall -> hold' },
+  reach: { size: 'MS', ang: 'eye', A: rawHead, fol: 1, dir: [1, 0.03, 0.4], H: MS, fov: 44, hy: 0.42, mv: { tl: 0.4, t: 22.5, d: 0.5, H: CU, cell: 'truck with him -> fast push-in 0.5 s ("parachute") -> settle' } },
+  flames: { size: 'MS', ang: 'eye', A: rawHead, dir: [1, 0.05, 0.35], H: MS, fov: 44, hy: 0.42, mv: { t: 24.5, d: 0.55, H: CU, cell: 'hold 0.8 s -> fast push-in 0.55 s ("flames") -> settle' } },
+  burn: { size: 'MCU', ang: 'eye', s: 0.72, A: () => TURH, dir: [-1, 0.05, -0.15], H: MCU, fov: 40, hy: 0.42, mv: { tl: 0.4, t: 26.95, d: 0.6, H: ECU, cell: 'hold 1.1 s -> fast push-in 0.6 s ("jump") -> settle' } },
+  falls: { size: 'MS', ang: 'eye', s: 0.72, pos: [-13.6, -0.6, 5.6], fov: 36, hy: 0.45, mv: { t: 30.6, d: 0.8, pos: [-13.4, -2.8, 5.2], cell: 'hold 1.3 s -> fast pedestal down with his fall 0.8 s -> settle' } },
   dark: { size: 'WS', ang: 'low', s: 0.72, A: (f) => fallC(f), fol: 1, dir: [1.0, -0.6, 2.5], H: 9, fov: 44, hy: 0.45 },
   feet: { size: 'MS', ang: 'high', A: (f) => fallC(f), fol: 1, dir: [0.4, 1, 0.6], H: MS, fov: 48, hy: 0.45 },
   mph: { size: 'MS', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [3, 0.5, 4], H: MS, fov: 44, hy: 0.45 },
-  cold: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [0.6, -1.5, 1.0], H: CU, fov: 44, hy: 0.5, mv: { t: 40.44, d: 0.8, roll: 140, cell: 'hold 1.5 s -> fast roll spin 0.8 s ("stars spinning") -> hold' } },
-  blackout: { size: 'CU', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [2.3, 0.4, 3.1], H: CU, fov: 40, hy: 0.45, mv: { t: 42.3, d: 0.6, H: ECU, cell: 'hold 0.4 s -> push-in 0.6 s -> hold (fade)' } },
+  cold: { aimN: 0, size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [0.6, -1.5, 1.0], H: CU, fov: 44, hy: 0.5, mv: { t: 40.44, d: 0.8, roll: 140, cell: 'hold 1.5 s -> fast roll spin 0.8 s ("stars spinning") -> settle' } },
+  blackout: { size: 'CU', ang: 'eye', A: (f) => fallC(f), fol: 1, dir: [2.3, 0.4, 3.1], H: CU, fov: 40, hy: 0.45, mv: { t: 42.3, d: 0.6, H: ECU, cell: 'hold 0.4 s -> push-in 0.6 s -> settle (fade)' } },
   forest: { size: 'WS', ang: 'top-down', s: 0.9, A: forestC, fol: 1, dir: [0.25, 1, 0.35], H: 7, fov: 50, hy: 0.45, cell: 'drop with him (truck down) to the forest' },
   pines: { size: 'MS', ang: 'low', pos: (f) => { const h = headAt0(f); return [h[0] + 2.4, Math.max(FO[1] + terrainH(2.6, 4.6) + 0.9, h[1] - 4.5), h[2] + 4.0]; }, fov: 40, hy: 0.45, cell: 'drop with him (pedestal down) through the branches' },
-  snow: { size: 'WS', ang: 'eye', pos: addv(fo(0, 0.32, 0), [3.2, 2.2, 5.4]), fov: 44, hy: 0.45 },
-  eyes: { size: 'CU', ang: 'high', A: () => fo(-0.45, 0.4, 0), dir: [0.8, 2.2, 1.4], H: CU, fov: 40, hy: 0.45, mv: { t: 55.3, d: 0.5, H: ECU, cell: 'hold 1.6 s -> fast push-in 0.5 s ("alive") -> hold' } },
-  bones: { size: 'MS', ang: 'eye', A: sunkH, dir: [0.8, 0.15, 2], H: MS, fov: 44, hy: 0.42 },
-  knee: { size: 'MS', ang: 'eye', A: sunkH, dir: [-1.6, 0.2, 2], H: MS, fov: 44, hy: 0.42, mv: { t: 59.1, d: 0.6, H: CU, cell: 'hold 1.0 s -> push-in 0.6 s ("twisted knee") -> hold' } },
-  walk: { size: 'MS', ang: 'eye', A: sunkH, dir: [1.0, 0.2, 2.0], H: MS, fov: 44, hy: 0.42 },
-  village: { size: 'WS', ang: 'eye', pos: fo(1.0, 1.35, 1.6), fov: 46, hy: 0.42, cell: 'hold (his POV) -> they walk in to him' },
-  officers: { size: 'MS', ang: 'eye', A: roomH, dir: [0.05, 0.05, 1], H: MS, fov: 40, hy: 0.42 },
-  impossible: { size: 'CU', ang: 'low', A: () => ir(-1.4, 1.46, -1.9), dir: [0.15, -0.12, 1], H: CU, fov: 40, hy: 0.42, mv: { t: 72.1, d: 0.45, H: ECU, cell: 'hold 1.2 s -> fast push-in 0.45 s ("Impossible") -> hold' } },
+  snow: { size: 'WS', ang: 'eye', pos: addv(fo(0, 0.32, 0), [3.2, 2.2, 5.4]), fov: 44, hy: 0.45, mv: { tl: 0.4, t: 52.15, d: 0.6, pos: addv(fo(0, 0.32, 0), [2.1, 1.5, 3.6]), cell: 'hold through the landing -> fast push-in 0.6 s ("soft snow") -> settle' } },
+  eyes: { size: 'CU', ang: 'high', A: () => fo(-0.45, 0.4, 0), dir: [0.8, 2.2, 1.4], H: CU, fov: 40, hy: 0.45, mv: { t: 55.3, d: 0.6, H: ECU, cell: 'hold 1.6 s -> fast push-in 0.6 s ("alive") -> settle' } },
+  bones: { size: 'MS', ang: 'eye', A: sunkH, dir: [0.8, 0.15, 2], H: MS, fov: 44, hy: 0.42, mv: { tl: 0.4, t: 57.3, d: 0.4, H: MCU, cell: 'hold 0.6 s -> fast push-in 0.4 s ("broken bone") -> settle' } },
+  knee: { size: 'MS', ang: 'eye', A: sunkH, dir: [-1.6, 0.2, 2], H: MS, fov: 44, hy: 0.42, mv: { tl: 0.4, t: 59.1, d: 0.7, H: CU, cell: 'hold 1.0 s -> push-in 0.7 s ("twisted knee") -> settle' } },
+  walk: { size: 'WS', ang: 'eye', A: sunkH, dir: [1.0, 0.2, 2.0], H: 4.3, fov: 44, hy: 0.42, aimFix: 1, cell: 'locked-off hold: he tries to stand and falls back' },
+  village: { size: 'WS', ang: 'eye', pos: fo(1.0, 1.35, 1.6), fov: 46, hy: 0.42, mv: { tl: 0.45, t: 65.5, d: 0.8, pos: fo(1.1, 1.35, 3.8), cell: 'hold 0.8 s (his POV) -> push-in 0.8 s toward them -> settle' } },
+  officers: { size: 'MS', ang: 'eye', A: roomH, dir: [0.05, 0.05, 1], H: 1.7, fov: 40, hy: 0.42, mv: { tl: 0.4, t: 68.7, d: 0.6, H: 3.2, cell: 'hold 0.5 s -> fast pull-out 0.6 s to the officers -> settle' } },
+  impossible: { size: 'CU', ang: 'low', A: () => ir(-1.4, 1.46, -1.9), dir: [0.15, -0.12, 1], H: 2.1, fov: 40, hy: 0.42, mv: { tl: 0.4, t: 72.1, d: 0.55, H: 1.3, cell: 'hold 1.2 s -> fast push-in 0.55 s ("Impossible") -> settle' } },
   wreck: { size: 'WS', ang: 'high', A: rawHead, fol: 1, dir: [1, 0.7, 1.4], H: 6, fov: 44, hy: 0.42, cell: 'truck with the officer walking to the wreck' },
-  there: { size: 'MS', ang: 'eye', A: () => wr(2.6, 1.26, 4.4), dir: [0.6, 0.1, 1], H: MS, fov: 44, hy: 0.42, mv: { t: 79.4, d: 0.5, H: CU, cell: 'hold 2.9 s -> fast push-in 0.5 s ("Burned") -> hold' } },
-  true: { size: 'MS', ang: 'eye', A: roomH, dir: [0.3, 0.05, 1], H: MS, fov: 40, hy: 0.42 },
+  there: { size: 'MS', ang: 'eye', A: () => wr(2.6, 1.26, 4.4), dir: [0.6, 0.1, 1], H: MS, fov: 44, hy: 0.42, mv: { t: 79.4, d: 0.6, H: CU, cell: 'hold 2.9 s -> fast push-in 0.6 s ("Burned") -> settle' } },
+  true: { size: 'MS', ang: 'eye', A: roomH, dir: [0.3, 0.05, 1], H: MS, fov: 40, hy: 0.42, mv: { tl: 0.45, t: 81.45, d: 0.6, H: 1.6, cell: 'hold 0.8 s -> fast push-in 0.6 s ("true") -> settle' } },
   cert: { size: 'CU', ang: 'high', place: { pos: ir(0.35, 1.55, -0.5), look: ir(0.35, 0.85, -0.66), fov: 40 }, cell: 'one long hold on the certificate' },
-  happened: { size: 'ECU', ang: 'eye', A: () => ir(-0.6, 1.46, -0.6), dir: [0.25, 0.05, 1], H: ECU, fov: 40, hy: 0.45, cell: 'hold (reaction ECU of the officer)' },
-  ask: { size: 'WS', ang: 'low', A: () => fo(-1.25, 1.46, 6.6), dir: [-0.45, 0.0, 1], H: 5.5, fov: 40, hy: 0.42, mv: { t: 89.4, d: 0.7, H: 7.5, cell: 'hold 1.8 s -> short pull-out 0.7 s -> hold' } },
+  happened: { size: 'ECU', ang: 'eye', A: () => ir(-0.6, 1.46, -0.6), dir: [0.25, 0.05, 1], H: 2.0, fov: 40, hy: 0.45, mv: { tl: 0.4, t: 86.55, d: 0.45, H: 1.3, cell: 'hold 0.6 s -> fast push-in 0.45 s to the reaction ECU ("really happened") -> settle' } },
+  ask: { size: 'WS', ang: 'low', A: () => fo(-1.25, 1.46, 6.6), dir: [-0.45, 0.0, 1], H: 5.5, fov: 40, hy: 0.42, mv: { tl: 0.55, t: 89.4, d: 0.7, H: 7.5, cell: 'hold 1.8 s -> short pull-out 0.7 s -> settle' } },
   end: { size: 'CU', ang: 'low', A: (f) => fallC(f), fol: 1, dir: [-2.2, -2.6, 3.6], H: CU, fov: 46, hy: 0.45, roll: -4, cell: 'hold on the hook framing (loop)' },
 };
 export const RIG = R;
@@ -169,10 +169,14 @@ let KK = null;
 const sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const camBase = (f) => {
   const S = cutAt(f), r = R[S.id], ts = f / 30;
-  const k = r.mv ? sm((ts - r.mv.t) / r.mv.d) : 0, mv = r.mv || {};
+  // the move: (1 - tl) of it in the fast eased burst (d s), then the rest as a slow, even settle-creep (tl, about 0.7 px/frame at
+  // 270 px wide, up to T = 2.5 s, eased out at the very end) and a hold to the cut. Hold -> ONE fast move -> settle -> hold, never a drift.
+  const mv = r.mv || {}, avail = r.mv ? (S.b + 1) / 30 - (mv.t + 0.6 * mv.d) - 0.15 : 0, T = Math.min(mv.T ?? 2.5, avail), tl = T > 0.3 ? (mv.tl ?? 0.3) : 0;
+  const u = clamp((ts - mv.t - 0.6 * mv.d) / Math.max(T, 0.01)), creep = u < 0.8 ? u : 0.8 + 0.2 * (1 - (1 - (u - 0.8) / 0.2) ** 2);
+  const k = !r.mv ? 0 : (1 - tl) * sm((ts - mv.t) / mv.d) + tl * creep;
   let c;
-  if (r.place) c = { pos: r.place.pos, look: r.place.look, fov: r.place.fov };
-  else if (r.pos) { const P = typeof r.pos === 'function' ? r.pos(f) : r.pos; c = { pos: P, look: P, fov: r.fov }; }
+  if (r.place) c = { pos: mv.pos ? lerp3(r.place.pos, mv.pos, k) : r.place.pos, look: r.place.look, fov: r.place.fov };
+  else if (r.pos) { let P = typeof r.pos === 'function' ? r.pos(f) : r.pos; if (mv.pos) P = lerp3(P, mv.pos, k); c = { pos: P, look: P, fov: r.fov }; }
   else {
     const A = typeof r.A === 'function' ? (r.fol ? smoothA(r.A, f, S) : r.A(S.a)) : r.A;
     const s = r.s || 1, H = Math.exp(lerp(Math.log(r.H), Math.log(mv.H ?? r.H), k)) * s, fov = lerp(r.fov, mv.fov ?? r.fov, k);
@@ -194,8 +198,17 @@ export const headAt = (f) => {
   const up = [ux * Math.cos(yaw) + uz * Math.sin(yaw), uy, -ux * Math.sin(yaw) + uz * Math.cos(yaw)];
   return { head: [m.x + up[0] * 1.46 * s, m.y + up[1] * 1.46 * s, m.z + up[2] * 1.46 * s], s, who: m.who };
 };
+// the aim: the head averaged over a symmetric window (<= +-6 frames, inside the cut, same person), so a quick pose change
+// (sitting up, lying back) is followed smoothly instead of snapping the camera; even motion (a fall) is followed exactly
+// aimFix: a locked-off hold aimed at his mean head over the whole cut (he moves inside the frame; centercheck still applies)
+const aimHead = (f, S) => {
+  const h0 = headAt(f); if (!h0) return null;
+  const n = R[S.id].aimFix ? Math.max(f - S.a, S.b - f) : Math.min(R[S.id].aimN ?? 6, f - S.a, S.b - f), acc = [0, 0, 0]; let k = 0;
+  for (let g = Math.max(S.a, f - n); g <= Math.min(S.b, f + n); g++) { const h = g === f ? h0 : headAt(g); if (!h || h.who !== h0.who) continue; acc[0] += h.head[0]; acc[1] += h.head[1]; acc[2] += h.head[2]; k++; }
+  return { head: acc.map((v) => v / k), s: h0.s, who: h0.who };
+};
 export const camAt = (f) => {
-  const S = cutAt(f), r = R[S.id], c = camBase(f), H = r.place ? null : headAt(f);
+  const S = cutAt(f), r = R[S.id], c = camBase(f), H = r.place ? null : aimHead(f, S);
   if (H) {   // CHANNEL RULE: the person is always in the centre: aim at the head, head at height hy, whole head in the lens
     const v = [H.head[0] - c.pos[0], H.head[1] - c.pos[1], H.head[2] - c.pos[2]], d = Math.hypot(...v), fw = v.map((x) => x / d);
     const rt = nrm([-fw[2], 0, fw[0]]), up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];

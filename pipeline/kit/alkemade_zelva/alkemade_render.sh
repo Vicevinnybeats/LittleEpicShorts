@@ -26,7 +26,9 @@ cp $D/story.js $D/world.part.js $D/tail.part.js $D/assemble.py $P/; cp $D/story.
 # 3. checks before the full render (v3: beomap-lab zelva-animated grammar + the centering rule)
 (cd $P/web && node $D/centercheck.mjs) || { echo "centercheck failed"; exit 1; }   # head 35-65 % wide / 25-60 % high, whole head in frame, every frame
 (cd $P/web && node -e "import('./story.js').then(S=>console.log(JSON.stringify(S.CUTS.map(c=>({...c,size:S.RIG[c.id].size,ang:S.RIG[c.id].ang,cell:S.cellOf(c.id)})))))") > $B/cuts.json
-if [ -n "$DRAFT" ]; then   # optional: 270x480 draft (~0.2 s/frame) to measure the camera with optical flow before the full render
+# NOTE: the 270x480 draft OVER-counts camera motion (aliasing shimmer: draft 47 % vs the final 32 % on the same camera).
+# Trust only flowcheck on the full-res mp4; camproxy.mjs (no render) predicts the moves' settle speed.
+if [ -n "$DRAFT" ]; then   # optional: 270x480 draft (~0.2 s/frame), a rough look only
   rm -rf $B/wd $B/draft && cp -r $P/web $B/wd && sed -i 's/const W = 1080, H = 1920;/const W = 270, H = 480;/' $B/wd/main.js && sed -i 's/width="1080" height="1920"/width="270" height="480"/' $B/wd/index.html
   (cd $P && WEB=$B/wd node ../../tools/render.mjs $B/draft 0-1399 & cd $P && WEB=$B/wd node ../../tools/render.mjs $B/draft 1400-$(($(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))"))) & wait) | grep done
   python3 $D/flowcheck.py $B/draft $B/cuts.json; exit 0
