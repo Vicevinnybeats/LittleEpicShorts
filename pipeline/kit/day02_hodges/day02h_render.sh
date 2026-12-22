@@ -6,7 +6,7 @@
 set -e
 R=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd); D=$(dirname "$(readlink -f "$0")")
 K=${K:-/home/user/kit/src/ricksclips-style}; P=$K/projects/day02h; SP=${SP:-/tmp/claude-0/s/254337065712/scratchpad/hodges}
-B=$R/build/day02h; V=$B/voice; FR=$B/frames; SHARE=${SHARE:-/home/user/LittleEpicShorts/build/share}; OUT=$SHARE/day02-hodges-v1.mp4
+B=$R/build/day02h; V=$B/voice; FR=$B/frames; SHARE=${SHARE:-/home/user/LittleEpicShorts/build/share}; OUT=$SHARE/day02-hodges-v2.mp4
 mkdir -p $B
 STEP=${1:-all}
 if [ $STEP = build ] || [ $STEP = all ]; then

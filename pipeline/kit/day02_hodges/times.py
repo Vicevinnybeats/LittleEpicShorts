@@ -1,7 +1,7 @@
 """Shot start times from the script-aligned word list: every shot keys on the exact start of a sentence/phrase.
 usage: python3 times.py words.json web/times.js [voice_seconds]   (words.json = [{"w","s","e"}] in script order, or {"words": [...]})"""
 import json, re, sys
-KEYS = [('hook', 'A rock from'), ('hit', 'roof...'), ('landlady', 'And now her'), ('asleep', 'Ann Hodges is'),
+KEYS = [('hook', 'A rock from'), ('dive', 'just smashed'), ('hit', 'roof...'), ('landlady', 'And now her'), ('asleep', 'Ann Hodges is'),
         ('bang', 'Then... bang.'), ('smash', 'It rips'), ('hip', 'and slams'), ('pounds', 'Eight and'), ('side', "She's black"),
         ('crowd', 'Within hours'), ('reporters', 'Police.'), ('airforce', 'Even the'), ('real', 'They check'), ('first', "She's the first"),
         ('house', 'Then her landlady'), ('tug', 'my rock.'), ('letgo', "But Ann won't"), ('hitme', 'After all,'), ('pays', 'She pays'),

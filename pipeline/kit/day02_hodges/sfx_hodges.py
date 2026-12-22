@@ -33,7 +33,7 @@ drone = es('drone/dark', seed=4)
 engine = es('tractor/idle', seed=2).lp(700)
 
 # ---------- beds, per shot ----------
-ROOM = ['hook', 'hit', 'asleep', 'smash', 'hip', 'pounds', 'end']
+ROOM = ['hook', 'dive', 'hit', 'asleep', 'bang', 'smash', 'hip', 'pounds', 'end']
 for k in ROOM:
     a, b = span(k)
     m.bed(room, a, b, db=-6, fade=.05, kind='living room')
@@ -41,7 +41,7 @@ for k in ROOM:
         m.bed(tick, a, b, db=-7, fade=.05, kind='wall clock')
 for k in ('hit', 'smash', 'hip', 'pounds'):
     a, b = span(k); m.bed(window.lp(1500), a, b, db=-16, fade=.05, kind='draught from the hole')
-for k in ('landlady', 'bang', 'house', 'tug', 'letgo', 'hitme', 'sale', 'whose', 'woman'):
+for k in ('landlady', 'house', 'tug', 'letgo', 'hitme', 'sale', 'whose', 'woman'):
     a, b = span(k)
     m.bed(town, a, b, db=-10, fade=.05, kind='small town afternoon')
     m.bed(trees, a, b, db=-12, fade=.05, kind='wind in the trees')
@@ -59,6 +59,9 @@ for k in ('pays',):
 # ---------- cold open: the rock is already through the ceiling; it hits her on "hit her" ----------
 m.at(es('crash/bright', seed=2).lp(4500), 0.0, db=-5, kind='ceiling bursts (frame 0)')
 m.seq(lambda i: es('land/wood', seed=i % 4 + 1), [0.25 + 0.3 * k for k in range(5)], db=-15, kind='plaster bits')
+m.at(es('whoosh_big/deep', seed=2).pitch(-7), S('dive', 0), db=-6, kind='slow-motion fall (dive)')
+m.at(es('rumble/quake', seed=3).lp(400), S('dive', 0), db=-12, kind='slow-motion rumble')
+m.at(es('whoosh/pass', seed=3), EV['hitw'] - .25, db=-7, kind='rock snaps down')
 m.swell(es('riser/rush', seed=4), EV['hitw'], db=-8, kind='rock falls')
 m.at(es('impact/punch', seed=2), EV['hitw'], db=-2, kind='rock hits her', layer='hit')
 m.at(es('hurt/thud', seed=3), EV['hitw'], db=-4, kind='thud')
@@ -70,7 +73,7 @@ m.at(es('gavel/strike', seed=3), EV['suingw'] + .2, db=-4, kind='gavel (suing)',
 # ---------- the night it happened ----------
 m.at(es('whoosh/cloth', seed=2), S('asleep', .1), db=-13, kind='quilt')
 m.swell(es('rise/tension', seed=3), EV['bangw'], db=-9, kind='then...')
-m.at(es('whoosh_big/deep', seed=4), S('bang', 0), db=-6, kind='falls on the roof')
+m.at(es('whoosh_big/deep', seed=4).lp(1500), EV['bangw'] - .5, db=-9, kind='falls on the roof (heard inside)')
 m.at(es('boom/heavy', seed=5), EV['bangw'], db=0, kind='BANG', layer='hit')
 m.at(es('break/rock', seed=3), EV['bangw'] + .02, db=-3, kind='roof breaks', layer='hit')
 m.at(es('crash/dark', seed=4), EV['bangw'] + .04, db=-4, kind='shingles')
