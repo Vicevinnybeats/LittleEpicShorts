@@ -79,7 +79,7 @@ export const POSE = {
   // one hand holds the washing line / post beside her
   line: (t, k = 0) => ({ hip: [0, -246], tor: 2 * S(t * 0.9), L: [-112, -250], eL: [-120, -345], R: [104, -262] }),
   // hand on the burner tap over the head
-  tap: (t, k = 0) => ({ hip: [0, -246], tor: 2 * S(t), R: [98, -636 + 8 * k], eR: [150, -536], L: [-96, -280], oR: 'b' }),
+  tap: (t, k = 0) => ({ hip: [0, -246], tor: 2 * S(t), R: [98, -636 + 8 * k], eR: [122, -520], L: [-96, -280], oR: 'b' }),
   // small match flame between both hands, up at the burner or in front of the chest
   match: (t, k = 0) => ({ hip: [0, -246], tor: 1.5 * S(t * 1.2), L: [-34, -368 + 3 * S(t * 5)], eL: [-120, -330], R: [34, -372 + 3 * S(t * 6)], eR: [120, -330], ht: 5, oL: 'f', oR: 'f' }),
   matchUp: (t) => ({ hip: [0, -246], tor: 2 * S(t * 1.2), R: [92, -600 + 4 * S(t * 6)], eR: [150, -500], L: [-90, -300], ht: -6, up: 1, oR: 'f' }),
