@@ -13,7 +13,7 @@ function worldState(W, f, cam) {
   place(ex, W.plane); if (W.plane) { fans.forEach((F, i) => { F.f.rotation.z = (i ? -1 : 1) * (W.fan ?? 0); F.gl.visible = (W.live ?? 0) > 0.02; F.gl.material.opacity = 0.6 * (W.live ?? 0); }); ex.userData.door.visible = !W.door; }
   ferries.forEach((g, i) => place(g, (W.ferries || [])[i]));
   // cockpit warning lamps
-  ckLamp.forEach((m, i) => { const a = W.alarm || 0; if (i % 2) { m.visible = a > 0.3; m.material.opacity = 0.42 * a; } else m.material.color.set(a > 0.3 ? '#ff3a24' : '#6a1c18'); });
+  ckLamp.forEach((m, i) => { const a = W.alarm || 0; if (i % 2) { m.visible = a > 0.3; m.material.opacity = (m.userData.face ? 0.75 : 0.42) * a; if (m.userData.face) m.quaternion.copy(cam.quaternion); } else m.material.color.set(a > 0.3 ? '#ff3a24' : '#6a1c18'); });
   // cabin water
   const fl = W.set === 'cb' && W.flood != null; flood.visible = floatT.visible = fl; if (fl) { flood.position.y = W.flood + 0.012 * Math.sin(t * 2.4); floodTex.offset.set(0.04 * Math.sin(t * 1.1), 0.06 * t); if (W.junk) { floatT.position.set(W.junk[0], W.flood + 0.05 + 0.03 * Math.sin(t * 2.6), W.junk[1]); floatT.rotation.set(0.08 * Math.sin(t * 2.1), t * 0.25, 0.16 * Math.sin(t * 1.7)); } else floatT.visible = false; }
   bulk.visible = !!W.bulk;
