@@ -13,22 +13,23 @@ function worldState(W, f, cam) {
   place(ex, W.plane); if (W.plane) { fans.forEach((F, i) => { F.f.rotation.z = (i ? -1 : 1) * (W.fan ?? 0); F.gl.visible = (W.live ?? 0) > 0.02; F.gl.material.opacity = 0.6 * (W.live ?? 0); }); ex.userData.door.visible = !W.door; }
   ferries.forEach((g, i) => place(g, (W.ferries || [])[i]));
   // cockpit warning lamps
-  ckLamp.forEach((m, i) => { const a = W.alarm || 0; if (i % 2) { m.visible = a > 0.3; m.material.opacity = (m.userData.face ? 0.75 : 0.42) * a; if (m.userData.face) m.quaternion.copy(cam.quaternion); } else m.material.color.set(a > 0.3 ? '#ff3a24' : '#6a1c18'); });
+  ckLamp.forEach((m, i) => { const a = W.alarm || 0; if (i > 3) m.parent.visible = !W.noSill; if (i % 2) { m.visible = a > 0.3; m.material.opacity = (m.userData.face ? 0.22 : 0.42) * a; if (m.userData.face) m.quaternion.copy(cam.quaternion); } else m.material.color.set(a > 0.3 ? '#ff3a24' : '#6a1c18'); });
   // cabin water
   const fl = W.set === 'cb' && W.flood != null; flood.visible = floatT.visible = fl; if (fl) { flood.position.y = W.flood + 0.012 * Math.sin(t * 2.4); floodTex.offset.set(0.04 * Math.sin(t * 1.1), 0.06 * t); if (W.junk) { floatT.position.set(W.junk[0], W.flood + 0.05 + 0.03 * Math.sin(t * 2.6), W.junk[1]); floatT.rotation.set(0.08 * Math.sin(t * 2.1), t * 0.25, 0.16 * Math.sin(t * 1.7)); } else floatT.visible = false; }
   bulk.visible = !!W.bulk;
   ripM.forEach((m, i) => { m.visible = !!W.ripple; if (W.ripple) { const k = (t * 0.9 + i / 3) % 1; m.position.set(W.ripple[0], W.ripple[1] + 0.02 + i * 0.002, W.ripple[2]); m.scale.setScalar(0.3 + 0.75 * k); m.material.opacity = 0.85 * (1 - k); } });
   tw.userData.sweep.rotation.z = -t * 2.4;
   place(clk, W.clock); if (W.clock) { drawClock(W.clock.n, W.clock.on !== false); if (W.clock.face) clk.quaternion.copy(cam.quaternion); if (W.clock.tilt) clk.rotateZ(W.clock.tilt); clk.userData.rods.forEach((r_) => (r_.visible = !!W.clock.rods)); }
-  rwys.forEach((g, i) => place(g, (W.rwy || [])[i]));
+  place(field, W.field); place(eng2, W.eng);
   geese.forEach((g, i) => { const o = (W.geese || [])[i]; place(g, o); if (o) g.userData.w.forEach((w, j) => { w.rotation.z = (j ? 1 : -1) * 0.75 * Math.sin(o.fl); }); });
   const B = W.beam; beam.visible = spot.visible = !!B; if (B) { const a = V3(B.a), d = V3(B.b).sub(a), l = d.length(); beam.position.copy(a); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); beam.scale.set(B.r, l, B.r); spot.position.copy(V3(B.b)); spot.quaternion.copy(cam.quaternion); spot.scale.setScalar(B.r * 1.05); spot.visible = !B.noSpot; }
   // puffs {p, v (per s), n, life, r0, r1, spread, rate offset, g (gravity), t0 (start time: puffs born before it are not drawn), pool}
-  const pools = { smoke: [], light: [], foam: [], drop: [], breath: [], feather: [], featherD: [], spark: [] };
+  const pools = { smoke: [], light: [], foam: [], drop: [], breath: [], feather: [], featherD: [], spark: [], soft: [], softW: [] };
   for (const e of W.puffs || []) for (let i = 0; i < e.n; i++) { const L = e.life, ph = e.once ? t - e.t0 - (e.stag || 0) * hash(i + 3) : ((t / L + i / e.n + 0.37 * hash(i)) % 1 + 1) % 1 * L; if (ph < 0 || ph > L) continue; if (!e.once && e.t0 != null && t - ph < e.t0) continue; if (e.t1 != null && t - ph > e.t1) continue;
     const cyc = e.once ? 0 : Math.floor(t / L + i / e.n + 0.37 * hash(i)), h = (k) => hash(i * 7 + k + cyc * 31 + (e.seed || 0)) - 0.5, u = ph / L, sp = e.spread, r_ = (e.r0 + (e.r1 - e.r0) * Math.sqrt(u)) * (0.7 + 0.7 * hash(i + 20)) * (e.shrink ? 1 - 0.9 * u * u * u : 1);
     const j0 = e.jit || [0, 0, 0], x = e.p[0] + j0[0] * h(1) * 2 + (e.v[0] + sp[0] * h(4) * 2) * ph, y = e.p[1] + j0[1] * h(2) * 2 + (e.v[1] + sp[1] * h(5) * 2) * ph - 0.5 * (e.g || 0) * ph * ph, z = e.p[2] + j0[2] * h(3) * 2 + (e.v[2] + sp[2] * h(6) * 2) * ph; if (e.floor != null && y < e.floor) continue;
-    pools[e.pool || 'smoke'].push([x, y, z, r_, t * 2 * h(7) + i, i + (e.spin || 0) * ph * h(8) * 2, undefined, i * 2 + (e.spin || 0) * ph]); }
+    pools[e.pool || 'smoke'].push([x, y, z, r_, t * 2 * h(7) + i, i + (e.spin || 0) * ph * h(8) * 2, undefined, i * 2 + (e.spin || 0) * ph, (e.al ?? 1) * Math.min(1, u / 0.12) * Math.pow(1 - u, 1.1)]); }
+  for (const [k, m] of [['soft', softM], ['softW', softW]]) { pools[k].slice(0, softN).forEach((it, i) => (m.userData.aA.array[i] = it[8])); m.userData.aA.needsUpdate = true; fillPool(m, pools[k], cam.quaternion); }
   fillPool(smokeM, pools.smoke); fillPool(smokeL, pools.light); fillPool(foamM, pools.foam); fillPool(dropM, pools.drop); fillPool(breathM, pools.breath); fillPool(featherM, pools.feather); fillPool(featherD, pools.featherD); fillPool(sparkM, pools.spark);
   // speed lines {p, v, n, len, w, th}: streaks along v around p
   { let k = 0; for (const e of W.wind || []) { const v = V3(e.v).normalize(), s1 = new THREE.Vector3().crossVectors(v, UPV).normalize(), s2 = new THREE.Vector3().crossVectors(s1, v); for (let i = 0; i < e.n && k < 60; i++) { const a = hash(i + 3) * 6.283, d = e.w[0] + (e.w[1] - e.w[0]) * hash(i + 60), u = (t * e.sp + hash(i + 90)) % 1; dummy.position.set(...e.p).addScaledVector(s1, Math.cos(a) * d).addScaledVector(s2, Math.sin(a) * d).addScaledVector(v, (u - 0.5) * e.run); dummy.quaternion.setFromUnitVectors(UPV, v); const th = e.th || 0.015; dummy.scale.set(th, e.len * (0.5 + hash(i)), th); dummy.updateMatrix(); windM.setMatrixAt(k++, dummy.matrix); } } windM.count = k; windM.instanceMatrix.needsUpdate = true; }

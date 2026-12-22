@@ -24,7 +24,7 @@ def hum(dur, f0=lambda t: 1 + 0 * t, lev=lambda t: 1 + 0 * t):
     y = (np.stack([x, np.roll(x, 180)]) * .12 * (1 + .12 * np.sin(2 * np.pi * 1.7 * t)) + air * .5) * lev(t); return Clip((y * .5).astype(np.float32), 'synth:engine hum')
 # ---------- beds ----------
 wind, wtr, room = es('wind/trees', seed=5), es('wind/trees', seed=2).hp(900), es('room_tone/quiet', seed=5)
-AIR = {'hook': -9, 'above': -3, 'people': -14, 'secs': -10, 'birds': -8, 'thump': -6, 'dead': -4, 'grabs': -8, 'unable': -9, 'another': -9, 'canhe': -3, 'cantdo': -10, 'where': -2, 'middle': -7, 'hudson': -9, 'river': -7, 'brace': -7, 'splash': -5, 'climb': -10, 'freezing': -5, 'ferries': -7, 'nobody': -10, 'all': -13, 'trusted': -13, 'end': -9}
+AIR = {'hook': -9, 'above': -3, 'people': -14, 'secs': -10, 'birds': -8, 'thump': -6, 'dead': -4, 'grabs': -8, 'unable': -9, 'another': -9, 'canhe': -3, 'cantdo': -10, 'where': -2, 'middle': -7, 'hudson': -9, 'river': -7, 'brace': -7, 'land': -5, 'splash': -5, 'climb': -10, 'freezing': -5, 'ferries': -7, 'nobody': -10, 'all': -13, 'trusted': -13, 'end': -9}
 for k, db in AIR.items(): m.bed(wind if db < -6 else wind.hp(250), TM[k], END[k], db=db, fade=.05, kind='air')
 for k in ('tower', 'notair'): m.bed(room, TM[k], END[k], db=-6, fade=.05, kind='tower room')
 lap = lambda a, b, db, st=.55: m.seq(lambda i: es('step/puddle', seed=i % 4 + 1).lp(1800), list(np.arange(a, b, st)), db=db, kind='water laps')
@@ -44,7 +44,7 @@ one('boom/heavy', 0.0, -8, 'shudder', seed=5, f=lambda c: c.lp(260)); one('whoos
 one('whoosh_big/deep', EV['york'] - .5, -3, 'pull-out over the city', seed=4); one('gasp/breath', TM['people'] + .15, -13, 'passengers', seed=2); one('whoosh/airy', EV['fifty'] - .1, -9, 'push-in', seed=3)
 one('toggle/key_down', TM['secs'] + .02, -5, 'clock'); one('stab/chord', EV['eight'], -9, '208', 'hit', seed=5, f=lambda c: c.lp(1800))
 # ---------- birds ----------
-one('whoosh/airy', EV['birdsw'] - .15, -8, 'push-in', seed=5); m.seq(lambda i: es('wings/flap', seed=i % 3 + 1), [TM['birds'] + .1, TM['birds'] + .35], db=-7, kind='wings')
+one('whoosh/airy', EV['birdsw'] - .15, -8, 'push-in', seed=5); m.seq(lambda i: es('wings/flap', seed=i % 3 + 1), [TM['birds'] + .05, TM['birds'] + .3, TM['birds'] + .6], db=-7, kind='wings')
 for k, s_ in (('th1', 5), ('th2', 4)): one('boom/heavy', EV[k], 0, 'THUMP', 'hit', seed=s_, f=lambda c: c.lp(900)); one('land/wood', EV[k], -3, 'thump', 'hit', seed=2, f=lambda c: c.lp(900)); one('impact/metal', EV[k] + .02, -9, 'blades', seed=s_, f=lambda c: c.lp(4000)); one('whoosh/cloth', EV[k] + .05, -9, 'feathers', seed=s_)
 one('switch/industrial', EV['deadw'] + .02, -7, 'dead', 'hit', seed=2, f=lambda c: c.lp(1400).trim(0, .5).fade(.002, .3))
 # ---------- no engines ----------
@@ -59,6 +59,7 @@ crackle(TM['notair'], -12); one('note/pizzicato', EV['airport2'] + .22, -7, 'dea
 one('whoosh/pass', TM['river'], -8, 'hard cut', seed=3); one('ice/crack', EV['january'] + .05, -3, 'ice', 'hit'); one('whoosh/airy', EV['january'] - .1, -8, 'push-in', seed=4); one('note/pizzicato', EV['january'] + .42, -7, 'brr', pitch='F#3')
 # ---------- brace, splash, quiet ----------
 m.swell(es('riser/rush', seed=4), EV['impact'], db=-4, kind='brace'); m.seq(lambda i: es('whoosh/cloth', seed=i % 4 + 1), [TM['brace'] + .25, TM['brace'] + .32, TM['brace'] + .4], db=-9, kind='they duck')
+one('pass/jet', TM['land'] + .02, -3, 'comes down', f=lambda c: c.lp(2500).trim(1.6, 3.0).fade(.15, .7)); one('whoosh_big/deep', EV['it'] - .1, -7, 'crane out over the river', seed=3, f=lambda c: c.lp(2500))
 one('boom/heavy', EV['impact'], 2, 'IMPACT', 'hit', seed=5); one('thunder/crack', EV['impact'] + .02, -4, 'wall of water', seed=2, f=lambda c: c.lp(3500).trim(0, 1.3).fade(.01, .6)); one('splash/plunge', EV['impact'] + .02, 0, 'splash', 'hit', f=lambda c: c.pitch(-7)); one('splash/plunge', EV['impact'] + .2, -2, 'splash', seed=3, f=lambda c: c.pitch(-10)); one('splash/plunge', EV['impact'] + .42, -5, 'splash', seed=4, f=lambda c: c.pitch(-5))
 one('water/plop', EV['it'] + .1, -9, 'it floats', seed=2); one('note/glockenspiel', EV['it'] + .3, -13, 'it floats', pitch='G5'); one('note/glockenspiel', EV['it'] + .44, -13, 'it floats', pitch='D6')
 # ---------- rescue ----------
