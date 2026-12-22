@@ -9,7 +9,7 @@ W, H, EM, OUTL, Y, MAXW = 1080, 1920, 118, 9, round(1920 * 0.76), 960
 d = open(sys.argv[2], 'rb').read(); tb = {d[12 + 16 * i:16 + 16 * i]: struct.unpack('>I', d[20 + 16 * i:24 + 16 * i])[0] for i in range(struct.unpack('>H', d[4:6])[0])}
 upm = struct.unpack('>H', d[tb[b'head'] + 18:tb[b'head'] + 20])[0]; wa, wd = struct.unpack('>HH', d[tb[b'OS/2'] + 74:tb[b'OS/2'] + 78])
 SIZE = 212   # house value for Poppins ExtraBold at a ~118 px drawn em
-FONT = ImageFont.truetype(sys.argv[2], EM); words = json.load(open(sys.argv[3]))['words']
+FONT = ImageFont.truetype(sys.argv[2], 121); words = json.load(open(sys.argv[3]))['words']
 width = lambda c: FONT.getlength(" ".join(w["w"] for w in c))
 # every sentence is cut on its own: fewest chunks first, then no chunk ending on a small word, then the most even widths
 WEAK = {'a', 'the', 'to', 'an', 'this', 'just', 'on', 'and', 'or', 'they', 'for', 'of', 'into', 'at'}
