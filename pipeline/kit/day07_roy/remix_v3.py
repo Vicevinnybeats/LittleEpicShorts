@@ -1,6 +1,6 @@
-"""Day 5 (whale) sound: same voice + effects stems, music bed re-levelled for the Zelva grammar:
+"""Day 7 (Roy) sound: same voice + effects stems, music bed re-levelled for the Zelva grammar:
 - the bed is never silent (dips lifted to <= 8 dB under its median): a low-passed blend of the bed itself (offsets 0 / 4.1 / 8.3 s) runs under it at -9 dB;
-- swells: the hook, the reveal of the whale, the family, LIGHT + the launch, the ending; a dip on "this is how I die";
+- swells: the hook, the quiet years, the chase, the seven strikes; a dip after the boom;
 - bed at ~11 LU under the voice (-15 -> ~-26), master -14 LUFS through a transparent limiter (as mix_real.py).
 usage: python3 remix_v3.py <stems dir: v_n.wav fx_n.wav music.wav> <times.js> <out mix.wav>"""
 import sys, os, re, json, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
@@ -34,14 +34,19 @@ t = np.arange(n) / SR
 def bump(t0, t1, t2, t3, db):   # ramp up t0->t1, hold, ramp down t2->t3
     g = np.interp(t, [0, t0, t1, t2, t3, t[-1] + 1], [0, 0, 1, 1, 0, 0]); return 10 ** (db * g / 20)
 D = n / SR
-env = bump(-1, 0, TM['lobster'] - 0.3, TM['lobster'] + 0.4, 3)
-env *= bump(EV['humpback'] - 0.2, EV['humpback'] + 0.1, TM['fish'] - 0.2, TM['fish'] + 0.6, 5)
-env *= bump(TM['family'] - 0.2, TM['family'] + 0.4, TM['thisis'] - 0.3, TM['thisis'] + 0.4, 2.5)
-env *= bump(EV['lightw'] - 0.05, EV['lightw'] + 0.05, TM['pull'], TM['pull'] + 0.8, 5)
-env *= bump(TM['lucky'] - 0.3, TM['lucky'] + 0.3, D + 1, D + 2, 3)
-env *= bump(TM['thisis'] - .2, TM['thisis'] + .5, EV['lightw'] - .1, EV['lightw'], -2.5)
+env = bump(-1, 0, TM['name'] - 0.2, TM['name'] + 0.3, 2)
+env *= bump(TM['years'] - 0.2, TM['years'] + 0.2, EV['nothing'] - .1, EV['nothing'] + 0.2, 3)
+env *= bump(TM['away'] - 0.2, TM['away'] + 0.2, EV['boom'] - 0.1, EV['boom'], 3)
+env *= bump(TM['seven'] - 0.1, TM['seven'] + 0.3, TM['walk'] - 0.2, TM['walk'] + 0.4, 4)
+env *= bump(EV['boom'], EV['boom'] + .2, TM['s6'] - .2, TM['s6'], -2.5)
 m = m * env[:, None]
 m *= 10 ** ((lufs(v) - 11 - lufs(m)) / 20)
+# every word stays >= 7 dB over the effects in the speech band (300-5000 Hz): the effects dip under just the words that need it (max 11 dB)
+from scipy.signal import butter, sosfilt
+bs = butter(4, [300, 5000], 'bp', fs=SR, output='sos'); vb, fb = (sosfilt(bs, x.mean(1)) for x in (v, fx)); dip = np.zeros(n); r_ = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+for w in json.load(open(os.path.join(st, '..', 'words.final.json')))['words']:
+    a, e = int(w['s'] * SR), int(w['e'] * SR); need = np.clip(7 - (r_(vb[a:e]) - r_(fb[a:e])), 0, 11); a = max(0, a - SR // 50); dip[a:e] = np.maximum(dip[a:e], need)
+dip = mov(dip, SR // 16); fx = fx * (10 ** (-dip / 20))[:, None]; sf.write(os.path.join(st, 'fx_v3.wav'), fx, SR, subtype='PCM_16')
 mix = v + fx + m
 mix *= 10 ** ((-14 - lufs(mix)) / 20)
 pre = out + '.pre.wav'; sf.write(pre, mix, SR, subtype='FLOAT'); sf.write(os.path.join(st, 'music_v3.wav'), m, SR, subtype='PCM_16')
