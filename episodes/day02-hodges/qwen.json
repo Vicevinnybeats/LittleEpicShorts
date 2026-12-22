@@ -1,0 +1,80 @@
+{
+ "engine": "chatterbox",
+ "seed": 11,
+ "takes": 4,
+ "gap": 0.22,
+ "pause_cap": 0.42,
+ "temperature": 0.8,
+ "beats": [
+  {
+   "lines": "1",
+   "exaggeration": 0.75,
+   "cfg_weight": 0.35
+  },
+  {
+   "lines": "2",
+   "exaggeration": 0.7,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "3",
+   "exaggeration": 0.55,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "4",
+   "exaggeration": 0.8,
+   "cfg_weight": 0.35
+  },
+  {
+   "lines": "5",
+   "exaggeration": 0.6,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "6",
+   "exaggeration": 0.65,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "7",
+   "exaggeration": 0.6,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "8",
+   "exaggeration": 0.65,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "9",
+   "exaggeration": 0.75,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "10",
+   "exaggeration": 0.8,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "11",
+   "exaggeration": 0.6,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "12",
+   "exaggeration": 0.65,
+   "cfg_weight": 0.4
+  },
+  {
+   "lines": "13",
+   "exaggeration": 0.6,
+   "cfg_weight": 0.45
+  },
+  {
+   "lines": "14",
+   "exaggeration": 0.5,
+   "cfg_weight": 0.45
+  }
+ ]
+}

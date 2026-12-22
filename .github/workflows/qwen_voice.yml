@@ -16,17 +16,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with: { python-version: "3.11" }
       - name: Install (CPU torch)
         run: |
           sudo apt-get install -y -q sox libsox-fmt-all >/dev/null
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts numpy soundfile scipy faster-whisper
-          pip install -q -U faster-whisper
+          if grep -q '"engine": "chatterbox"' "$EP/qwen.json"; then
+            pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q chatterbox-tts "setuptools<81" soundfile scipy faster-whisper
+          else
+            pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+            pip install -q qwen-tts numpy soundfile scipy faster-whisper
+            pip install -q -U faster-whisper
+          fi
           python -c "import av;print('av',av.__version__)"
       - name: Qwen voice
         if: github.event.inputs.voice_from == ''
-        run: python pipeline/voice/qwen_voice.py "$EP" build/voice
+        run: |
+          if grep -q '"engine": "chatterbox"' "$EP/qwen.json"; then python pipeline/voice/chatterbox_voice.py "$EP" build/voice
+          else python pipeline/voice/qwen_voice.py "$EP" build/voice; fi
       - name: Reuse voice
         if: github.event.inputs.voice_from != ''
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -45,4 +52,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           T="qwen-${{ github.event.inputs.episode }}-${{ github.run_number }}"
-          gh release create "$T" $(ls build/voice/*.wav build/words.json build/words.heard.json build/voice_qa.txt 2>/dev/null) --draft --prerelease --title "$T" --notes "qwen voice only" --target "${{ github.sha }}"
+          gh release create "$T" $(ls build/voice/*.wav build/voice/takes.json build/words.json build/words.heard.json build/voice_qa.txt 2>/dev/null) --draft --prerelease --title "$T" --notes "qwen voice only" --target "${{ github.sha }}"
