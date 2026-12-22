@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#9fb8d0"><canvas id="c" width="2400" height="1500"></canvas><script type="module">
+import * as T from './toon.js'; import { POSE, joints } from './rig.js'; import { CHX } from './chx.js';
+window.addEventListener('error', e => console.log('ERR', e.message));
+const g = document.getElementById('c').getContext('2d'); g.fillStyle = '#9fb8d0'; g.fillRect(0, 0, 2400, 1500);
+const L = [['joe','stand',{expr:'grin'}],['simon','hips',{expr:'will'}],['rich','stand',{expr:'smile'}],['joeBare','walk',{expr:'smile'}],['simon','seat',{expr:'strain',frost:.7}],['simon','seatF',{expr:'strain',frost:.7}],['joe','hang',{expr:'fear',frost:.6}],['joe','haul',{expr:'strain',propL:'loop'}],
+ ['joe','crawl',{expr:'pain'}],['joeWorn','crawlF',{expr:'willgrit'}],['joe','lie',{expr:'pain'}],['joe','prop',{expr:'fear'}],['joe','sitHurt',{expr:'agony'}],['joe','climb',{propL:'axe',propR:'axe',expr:'will'}],['joe','fall',{expr:'scream'}],['joeWorn','hop',{expr:'strain',propR:'axe'}],
+ ['simon','kneel',{expr:'will',propR:'axe'}],['joeWorn','shout',{expr:'roar'}],['joe','arms',{expr:'joy'}],['joeHome','sit',{expr:'smile'}],['simonHome','stand',{expr:'sad'}],['c1','stand',{expr:'angry'}],['doc','stand',{expr:'stern',propR:'pad'}],['simon','plod',{expr:'grief',frost:.8}]];
+L.forEach(([w, p, x], i) => { g.save(); g.translate(150 + (i % 8) * 300, 470 + Math.floor(i / 8) * 490); g.scale(.62, .62); const q = { ...POSE[p](0.4, p === 'seat' || p === 'seatF' ? .5 : 1), ...x }; T.drawMan(g, CHX[w], q, joints(q)); g.restore(); });
+window.done = true;</script></body></html>
