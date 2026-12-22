@@ -86,7 +86,7 @@ export const POSE = {
   crouch: (t) => ({ hip: [0, -96 + 2 * S(t * 1.4)], tor: 1.5 * S(t), FL: [-46, -12], FR: [46, -12], kL: [-92, -118], kR: [92, -118], L: [-70, -140], R: [70, -140], eL: [-120, -210], eR: [120, -210], legsFront: 1 }),
   crouchHug: (t) => ({ ...POSE.crouch(t), L: [-22, -170], R: [26, -160], eL: [-116, -190], eR: [116, -190] }),
   // behind a table (table top at y = -285): sewing, both hands lead the cloth
-  sew: (t, k = 1) => ({ hip: [0, -180 - 2 * k * Math.abs(S(t * 9))], tor: 4, nk: 1, ht: 7, noLegs: 1, L: [-92 + 14 * S(t * 2.1) * k, -296], R: [78 + 12 * S(t * 2.1 + 0.6) * k, -296], eL: [-138, -312], eR: [138, -312], oL: 'f', oR: 'f' }),
+  sew: (t, k = 1) => ({ hip: [0, -180 - 2 * k * Math.abs(S(t * 9))], tor: 4, nk: 1, ht: 7, noLegs: 1, L: [-64 + 12 * S(t * 2.1) * k, -296], R: [34 + 12 * S(t * 2.1 + 0.6) * k, -290], eL: [-132, -300], eR: [104, -262], oL: 'f', oR: 'f' }),
   table: (t) => ({ hip: [0, -180], tor: 1.5 * S(t * 1.1), noLegs: 1, L: [-84, -294], R: [84, -294], eL: [-132, -320], eR: [132, -320], oL: 'f', oR: 'f' }),
   tableR: (t, k = 0) => ({ ...POSE.table(t), R: [56, -368], eR: [128, -300] }),
   tableStand: (t) => ({ hip: [0, -246], tor: 3 + 1.5 * S(t * 1.1), L: [-104, -294], R: [104, -294], eL: [-140, -350], eR: [140, -350], oL: 'f', oR: 'f' }),

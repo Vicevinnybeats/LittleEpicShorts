@@ -37,6 +37,6 @@ export { S, sm, bu, ei, jerk, nz, clamp, lerp };
 // a person in a place: at(w, pose, [x, y, z], o) with a soft shadow under the feet
 export const M = (w, P, at, o = {}) => A(w, P, at, { gr: at[1], ...o });
 export const item = (p, o = {}) => ({ k: 'item', p, y: -335, ...o });
-export const sewF = (t, o = {}) => ({ k: 'sew', y: -285, t, ...o });
+export const sewF = (t, o = {}) => ({ k: 'sew', x: 126, y: -285, t, ...o });
 export const rigOf = (o = {}) => (u, d, t) => { const e = { n: 2, f: 1, fl: 0, ...(typeof o === 'function' ? o(u, d, t) : o) }; return { ...e, fl: e.fl * flick(t), T: { rz: 0, yaw: 0, ...e.T, p: e.p || [0, 0.07, 0] } }; };
 export const full = (k, o = {}) => ({ ov: [{ k, ...o }] });

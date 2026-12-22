@@ -15,12 +15,12 @@ export const LIGHT = {
   // 3: warm brown rooms, blue-green forest night, bright Leipzig
   attic: { ...room }, cellar: { ...room, sky: '#d8c0a0', hemi: 0.8, sunI: 0.75, tint: '#e8c8a0', vig: 0.46 },
   shop: { ...day, az: 65, el: 52, sky: '#fff6ea', ground: '#c8b498', hemi: 1.45, sun: '#fff0d0', sunI: 1.2, fog: '#f0e4d0', fogNear: 60, fogFar: 300, tint: '#fffaf0', shadowExt: 9 },
-  wood: { ...night, sky: '#4f7fa8', ground: '#1c3a44', hemi: 0.95, sunI: 1.05, fog: '#102a3a', fogNear: 12, fogFar: 80, skyTop: '#061224', skyHor: '#1d4458', tint: '#9ab4d0' },
+  wood: { ...night, sky: '#4f7fa8', ground: '#1c3a44', hemi: 0.95, sunI: 1.05, fog: '#102a3a', fogNear: 12, fogFar: 80, skyTop: '#061224', skyHor: '#1d4458', tint: '#b0c6de' },
   // 4: July night, then grey cloud, then the wood
   july: { ...night, sky: '#5a6cc0', ground: '#28305a', hemi: 0.85, fog: '#1a2250', skyTop: '#0a1034', skyHor: '#3a3f86', tint: '#a0a8dc' },
   julyHigh: { ...night, sky: '#5a6cc0', ground: '#1a2248', hemi: 0.75, sunI: 0.7, fogNear: 300, fogFar: 2200, skyTop: '#080e30', skyHor: '#343a80', tint: '#8c96cc' },
   cloud: { ...night, sky: '#aab4c4', ground: '#6a7484', hemi: 1.15, sun: '#c8d0dc', sunI: 0.4, fog: '#8a94a4', fogNear: 3, fogFar: 26, skyTop: '#7a8494', skyHor: '#8a94a4', sat: 0.72, tint: '#c4ccd8', stars: 0, moon: null, night: 0.5, mist: 1, mistC: '#c8d0dc', vig: 0.3 },
-  woodDeep: { ...night, sky: '#47689a', ground: '#1a2c40', hemi: 0.85, sunI: 0.9, fog: '#0e1c30', fogNear: 9, fogFar: 60, skyTop: '#050c1c', skyHor: '#16304c', tint: '#94a8cc' },
+  woodDeep: { ...night, sky: '#47689a', ground: '#1a2c40', hemi: 0.85, sunI: 0.9, fog: '#0e1c30', fogNear: 9, fogFar: 60, skyTop: '#050c1c', skyHor: '#16304c', tint: '#aebfe0' },
   // 5: August forest, grey office, yellow kitchen
   august: { ...day, az: 40, el: 44, sky: '#f0f4d8', ground: '#8a8a50', hemi: 1.35, sun: '#ffeaa8', sunI: 2.0, fog: '#cddca8', fogNear: 14, fogFar: 90, skyTop: '#8ac8e8', skyHor: '#eef4cc', tint: '#fffbe8' },
   office: { ...room, sky: '#c8d4dc', ground: '#6a727a', hemi: 0.95, sun: '#dce8f0', sunI: 0.9, tint: '#d4dee6', sat: 0.78, vig: 0.46 },
@@ -28,8 +28,8 @@ export const LIGHT = {
   // 7: launch night
   launch: { ...night, sky: '#4a6ab4', ground: '#1c2a50', hemi: 0.8, sunI: 0.85, fog: '#0c1734', fogNear: 14, fogFar: 110, skyTop: '#04091c', skyHor: '#162a5c', tint: '#8c9ed0' },
   // 9: small hours in Bavaria, dark teal
-  field: { ...night, sky: '#4f8a9a', ground: '#1a3a40', hemi: 0.85, sun: '#a8d8e0', sunI: 0.85, fog: '#0e2830', fogNear: 14, fogFar: 130, skyTop: '#041018', skyHor: '#1c4a54', tint: '#8fb0bc', sat: 1.0 },
-  fieldSoft: { ...night, sky: '#6aa0a8', ground: '#24484a', hemi: 1.0, sun: '#c0e4e4', sunI: 0.9, fog: '#1c3c44', fogNear: 14, fogFar: 150, skyTop: '#0a2430', skyHor: '#5a8a88', tint: '#a4c4c8' },
+  field: { ...night, sky: '#4f8a9a', ground: '#1a3a40', hemi: 0.85, sun: '#a8d8e0', sunI: 0.85, fog: '#0e2830', fogNear: 14, fogFar: 130, skyTop: '#041018', skyHor: '#1c4a54', tint: '#b2cdd4', sat: 1.0 },
+  fieldSoft: { ...night, sky: '#6aa0a8', ground: '#24484a', hemi: 1.0, sun: '#c0e4e4', sunI: 0.9, fog: '#1c3c44', fogNear: 14, fogFar: 150, skyTop: '#0a2430', skyHor: '#5a8a88', tint: '#bcd6d8' },
   // 10: sepia doors, white museum, old man's room
   sepia: { ...day, az: 60, el: 28, sky: '#d8ccc0', ground: '#8a7a6a', hemi: 1.15, sun: '#f0d8b8', sunI: 0.9, fog: '#c8bcac', fogNear: 20, fogFar: 160, skyTop: '#a89c90', skyHor: '#dcd0c0', sat: 0.62, tint: '#efe4d6', vig: 0.4 },
   museum: { ...day, az: 60, el: 60, sky: '#ffffff', ground: '#c0c4c8', hemi: 1.35, sun: '#ffffff', sunI: 0.9, fog: '#eef0f2', fogNear: 60, fogFar: 300, tint: '#ffffff', shadowExt: 9, sat: 1.1 },
