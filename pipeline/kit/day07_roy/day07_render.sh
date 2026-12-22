@@ -36,8 +36,9 @@ python3 $D/caps.py $SP/zk/tools $SP/zk/fonts/Poppins-ExtraBold.ttf $B/capwords.j
 fi
 if [ $STEP = frames ] || [ $STEP = all ]; then
 grep -q "all shots pass" $B/centercheck.txt
-N=$(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))"); H=$(( (N + 1) / 2 ))
-(cd $P; for p in 0-$((H-1)) $H-$N; do RESUME=1 /home/user/ext/renderslot.sh node ../../tools/render.mjs $FR $p & done; wait) 2>&1 | grep -E "ERR|done"
+N=$(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))")
+# short parts (so machine-wide render slots rotate), two at a time, resumable
+(cd $P; seq 0 90 $N | RESUME=1 xargs -P 2 -I{} bash -c 'b=$(( {} + 89 )); [ $b -gt '$N' ] && b='$N'; ${SLOT:-/home/user/ext/renderslot.sh} node ../../tools/render.mjs '$FR' {}-$b') 2>&1 | grep -E "ERR|done"
 fi
 if [ $STEP = post ] || [ $STEP = all ]; then
 python3 $D/sfx_roy.py $V/voice.wav $P/web/times.js $B/fx.wav $B/music.wav
