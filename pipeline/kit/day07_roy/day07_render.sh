@@ -6,7 +6,7 @@
 set -e
 R=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd); D=$(dirname "$(readlink -f "$0")")
 K=${K:-/home/user/kit/src/ricksclips-style}; P=$K/projects/day07r; SP=${SP:-/tmp/claude-0/s/254337065712/scratchpad/hodges}
-B=$R/build/day07; V=$R/episodes/day07-roy; FR=$B/frames; SHARE=${SHARE:-/home/user/LittleEpicShorts/build/share}; OUT=$SHARE/day07-roy-v1.mp4
+B=$R/build/day07; V=$R/episodes/day07-roy; FR=${FR:-$B/frames}; SHARE=${SHARE:-/home/user/LittleEpicShorts/build/share}; OUT=$SHARE/day07-roy-v1.mp4
 mkdir -p $B; STEP=${1:-all}
 if [ $STEP = build ] || [ $STEP = all ]; then
 [ -d $P ] || (cd $K && python3 tools/new_project.py day07r)
@@ -46,7 +46,7 @@ VD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $V/voice.wav)
 ffmpeg -y -loglevel error -f lavfi -i color=black:s=108x192:r=30 -t $VD -pix_fmt yuv420p $B/black.mp4
 python3 $R/pipeline/audio/mix_real.py $V/voice.wav $B/fx.wav $B/black.mp4 $B/mixed.mp4 --fx -26 --music $B/music.wav --keep $B/stems
 python3 $D/remix_v3.py $B/stems $P/web/times.js $B/mix.wav
-(cd $B && ffmpeg -y -loglevel error -framerate 30 -i frames/f%04d.jpg -i mix.wav -map 0:v -map 1:a -vf "subtitles=caps.ass:fontsdir=$SP/zk/fonts" \
+(cd $B && ffmpeg -y -loglevel error -framerate 30 -i $FR/f%04d.jpg -i mix.wav -map 0:v -map 1:a -vf "subtitles=caps.ass:fontsdir=$SP/zk/fonts" \
   -c:v libx264 -crf 18 -maxrate 8M -bufsize 16M -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart $B/out_tmp.mp4)
 mv $B/out_tmp.mp4 $OUT
 python3 $D/flowcheck.py $OUT $B/cuts.json > $B/flowcheck.txt; tail -3 $B/flowcheck.txt

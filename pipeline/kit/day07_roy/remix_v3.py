@@ -47,6 +47,10 @@ bs = butter(4, [300, 5000], 'bp', fs=SR, output='sos'); vb, fb = (sosfilt(bs, x.
 for w in json.load(open(os.path.join(st, '..', 'words.final.json')))['words']:
     a, e = int(w['s'] * SR), int(w['e'] * SR); need = np.clip(7 - (r_(vb[a:e]) - r_(fb[a:e])), 0, 11); a = max(0, a - SR // 50); dip[a:e] = np.maximum(dip[a:e], need)
 dip = mov(dip, SR // 16); fx = fx * (10 ** (-dip / 20))[:, None]; sf.write(os.path.join(st, 'fx_v3.wav'), fx, SR, subtype='PCM_16')
+mb = sosfilt(bs, m.mean(1)); dm = np.zeros(n)   # the same for the music: small quiet words ("He", "it.") stay >= 5 dB over it (max 8 dB dip, soft edges)
+for w in json.load(open(os.path.join(st, '..', 'words.final.json')))['words']:
+    a, e = int(w['s'] * SR), int(w['e'] * SR); need = np.clip(5 - (r_(vb[a:e]) - r_(mb[a:e])), 0, 8); a = max(0, a - SR // 12); dm[a:e + SR // 12] = np.maximum(dm[a:e + SR // 12], need)
+m = m * (10 ** (-mov(dm, SR // 6) / 20))[:, None]
 mix = v + fx + m
 mix *= 10 ** ((-14 - lufs(mix)) / 20)
 pre = out + '.pre.wav'; sf.write(pre, mix, SR, subtype='FLOAT'); sf.write(os.path.join(st, 'music_v3.wav'), m, SR, subtype='PCM_16')
