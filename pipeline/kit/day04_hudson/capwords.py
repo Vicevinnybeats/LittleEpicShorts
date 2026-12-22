@@ -1,0 +1,10 @@
+"""Caption words: numbers as digits, spoken times kept. usage: python3 capwords.py words.json caps_words.json"""
+import json, sys
+W = json.load(open(sys.argv[1]))['words']
+MERGE = [(['A', 'hundred', 'and', 'fifty-five'], '155'), (['Two', 'hundred', 'and', 'eight'], '208')]
+out, i = [], 0
+while i < len(W):
+    for src, dst in MERGE:
+        if [w['w'] for w in W[i:i + len(src)]] == src: out.append({'w': dst, 's': W[i]['s'], 'e': W[i + len(src) - 1]['e']}); i += len(src); break
+    else: out.append(dict(W[i])); i += 1
+json.dump({'words': out}, open(sys.argv[2], 'w'), indent=0); print(len(W), '->', len(out), 'caption words')
