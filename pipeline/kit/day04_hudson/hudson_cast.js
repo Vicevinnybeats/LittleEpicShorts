@@ -1,0 +1,24 @@
+// Day 4 cast clothes: two pilots in plain shirts (NO wings, badge, stripes, airline marks), a tower controller, six passengers, a New Yorker,
+// a ferry captain. Stylised caricatures, no real faces, no lettering or logos.
+
+// plain white pilot shirt + dark tie
+OUTFIT.pshirt = (g, b, o) => { const c = o.top; g.fillStyle = c; g.fillRect(b.x0 - 30, b.y0 - 30, b.w + 60, b.h + 60);
+  line(g, [[0, b.y0 + 20], [0, b.y1 + 10]], 2.4, mulc(c, 0.7)); P(g, [[-10, b.y0 + 8], [10, b.y0 + 8], [15, b.y0 + 118], [0, b.y0 + 136], [-15, b.y0 + 118]]); fillLine(g, o.tie, 3.6); P(g, [[-12, b.y0 + 2], [12, b.y0 + 2], [8, b.y0 + 24], [-8, b.y0 + 24]]); fillLine(g, mulc(o.tie, 1.35), 3.4);
+  for (const s of [-1, 1]) { P(g, [[0, b.y0 + 12], [s * 15, b.y0 - 16], [s * 44, b.y0 - 4], [s * 28, b.y0 + 34]]); fillLine(g, mulc(c, 1.0), 3.6); P(g, [[s * 30, b.y0 + 62], [s * 58, b.y0 + 62], [s * 58, b.y0 + 94], [s * 44, b.y0 + 100], [s * 30, b.y0 + 94]]); fillLine(g, mulc(c, 0.95), 2.6); line(g, [[s * 30, b.y0 + 72], [s * 58, b.y0 + 72]], 2.4); }
+  g.fillStyle = "#23242c"; g.fillRect(b.x0 - 20, b.y1 - 20, b.w + 40, 18); line(g, [[b.x0 - 20, b.y1 - 20], [b.x1 + 20, b.y1 - 20]], 2.6); P(g, [[-14, b.y1 - 22], [14, b.y1 - 22], [14, b.y1 + 0], [-14, b.y1 + 0]]); fillLine(g, "#d8c070", 2.6); };
+// first officer: navy V-neck over the shirt
+OUTFIT.vneck = (g, b, o) => { OUTFIT.pshirt(g, b, { top: o.shirt, tie: o.tie }); const c = o.top; for (const s of [-1, 1]) { P(g, [[0, b.y0 + 104], [s * 38, b.y0 - 20], [s * 130, b.y0 - 20], [s * 130, b.y1 + 40], [0, b.y1 + 40]]); fillLine(g, c, 0); line(g, [[0, b.y0 + 104], [s * 38, b.y0 - 20]], 10, mulc(c, 1.5)); line(g, [[s * -3, b.y0 + 110], [s * 32, b.y0 - 20]], 3); }
+  g.fillStyle = mulc(c, 0.75); g.fillRect(b.x0 - 20, b.y1 - 18, b.w + 40, 40); line(g, [[b.x0 - 20, b.y1 - 18], [b.x1 + 20, b.y1 - 18]], 3); };
+OUTFIT.jumper = (g, b, o) => { const c = o.top; g.fillStyle = c; g.fillRect(b.x0 - 30, b.y0 - 30, b.w + 60, b.h + 60); for (let y = b.y0 + 34; y < b.y1; y += 26) line(g, Array.from({ length: 13 }, (_, i) => [b.x0 - 6 + i * (b.w + 12) / 12, y + (i % 2 ? 7 : 0)]), 3, o.knit ?? mulc(c, 1.25));
+  P(g, sup(b.cx, b.y0 - 2, 40, 17, 2, 2)); fillLine(g, mulc(c, 0.85), 3.4); g.fillStyle = mulc(c, 0.82); g.fillRect(b.x0 - 20, b.y1 - 16, b.w + 40, 40); line(g, [[b.x0 - 20, b.y1 - 16], [b.x1 + 20, b.y1 - 16]], 3); };
+// checked shirt (big bearded man)
+OUTFIT.check = (g, b, o) => { const c = o.top; g.fillStyle = c; g.fillRect(b.x0 - 30, b.y0 - 30, b.w + 60, b.h + 60); g.fillStyle = "rgba(20,16,30,0.35)"; for (let x = b.x0 - 16; x < b.x1 + 20; x += 34) g.fillRect(x, b.y0 - 20, 13, b.h + 40); for (let y = b.y0 - 6; y < b.y1 + 20; y += 34) g.fillRect(b.x0 - 20, y, b.w + 40, 13); line(g, [[0, b.y0], [0, b.y1 + 10]], 3); for (let y = b.y0 + 40; y < b.y1; y += 40) ell(g, 0, y, 4.5, 4.5, "#fff4dc", 2.4); for (const s of [-1, 1]) { P(g, [[0, b.y0 + 12], [s * 15, b.y0 - 16], [s * 44, b.y0 - 4], [s * 28, b.y0 + 34]]); fillLine(g, mulc(c, 1.12), 3.4); } };
+// winter coat with a scarf
+OUTFIT.coat = (g, b, o) => { const c = o.top; g.fillStyle = c; g.fillRect(b.x0 - 30, b.y0 - 30, b.w + 60, b.h + 60); line(g, [[6, b.y0], [6, b.y1 + 20]], 3.4); for (const y of [70, 116, 162]) { ell(g, -10, b.y0 + y, 6, 6, mulc(c, 0.6), 2.6); } for (const s of [-1, 1]) { P(g, [[s * 34, b.y1 - 64], [s * 64, b.y1 - 70], [s * 66, b.y1 - 52], [s * 35, b.y1 - 46]]); fillLine(g, mulc(c, 0.86), 3); }
+  if (o.scarf) { P(g, sup(0, b.y0 + 4, 56, 24, 2.4, 2.4)); fillLine(g, o.scarf, 4.4); P(g, [[14, b.y0 + 14], [42, b.y0 + 12], [46, b.y0 + 92], [18, b.y0 + 96]]); fillLine(g, o.scarf, 4.2); for (let i = 0; i < 3; i++) line(g, [[17, b.y0 + 36 + i * 20], [44, b.y0 + 33 + i * 20]], 5, mulc(o.scarf, 0.7)); for (const x of [-34, -14, 8, 30]) line(g, [[x, b.y0 - 8], [x + 4, b.y0 + 16]], 3, mulc(o.scarf, 0.7)); } };
+
+PROPS.torch = (g, x, y) => { g.save(); g.translate(x, y); g.rotate(-0.25); P(g, [[-9, -16], [9, -16], [9, 44], [-9, 44]]); fillLine(g, "#2f3440", 4, "#141012"); P(g, [[-10, -16], [10, -16], [19, -42], [-19, -42]]); fillLine(g, "#e2a81e", 4, "#141012"); ell(g, 0, -43, 19, 8, "#fff8c8", 4); g.restore(); };
+PROPS.cup = (g, x, y) => { P(g, [[x - 19, y - 34], [x + 19, y - 34], [x + 14, y + 22], [x - 14, y + 22]]); fillLine(g, "#fffaf0", 4, "#141012"); P(g, [[x - 18, y - 18], [x + 18, y - 18], [x + 15, y + 4], [x - 15, y + 4]]); fillLine(g, "#4a8ad0", 2.6, "#141012"); P(g, [[x - 23, y - 43], [x + 23, y - 43], [x + 22, y - 33], [x - 22, y - 33]]); fillLine(g, "#6a4630", 3.6, "#141012"); };
+PROPS.broom = (g, x, y) => { line(g, [[x - 10, y - 120], [x + 12, y + 150]], 12, "#141012"); line(g, [[x - 10, y - 120], [x + 12, y + 150]], 7, "#c08a50"); P(g, [[x - 14, y + 146], [x + 38, y + 142], [x + 48, y + 196], [x - 22, y + 202]]); fillLine(g, "#e8c060", 4, "#141012"); };
+
+export const CAST = {};
