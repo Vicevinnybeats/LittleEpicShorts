@@ -36,8 +36,12 @@ python3 $D/caps.py $SP/zk/tools $SP/zk/fonts/Poppins-ExtraBold.ttf $B/capwords.j
 fi
 if [ $STEP = frames ] || [ $STEP = all ]; then
 grep -q "all shots pass" $B/centercheck.txt
-N=$(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))"); A=$(( (N + 1) / 3 )); C=$(( 2 * (N + 1) / 3 ))
-(cd $P; for p in 0-$((A-1)) $A-$((C-1)) $C-$N; do RESUME=1 node ../../tools/render.mjs $FR $p & done; wait) 2>&1 | grep -E "ERR|done"
+N=$(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))")
+# J workers over short parts (each < 10 min) so that machine-wide render slots rotate; SLOT = optional slot wrapper; RESUME skips finished frames
+J=${J:-2}; L=${PART:-240}; SLOT=${SLOT:-$([ -x /home/user/ext/renderslot.sh ] && echo /home/user/ext/renderslot.sh)}; cd $P
+for try in 1 2 3; do [ "$(ls $FR 2>/dev/null | wc -l)" -gt $N ] && break
+seq 0 $L $N | while read a; do z=$((a + L - 1)); [ $z -gt $N ] && z=$N; echo $a-$z; done | xargs -P $J -I{} sh -c "RESUME=1 $SLOT node ../../tools/render.mjs $FR {} 2>&1 | grep -E 'ERR|rror|done' || true"; done
+echo frames $(ls $FR | wc -l) of $((N + 1)); [ "$(ls $FR | wc -l)" -gt $N ]
 fi
 if [ $STEP = post ] || [ $STEP = all ]; then
 python3 $D/sfx_apollo.py $V/voice.wav $P/web/times.js $B/fx.wav $B/music.wav

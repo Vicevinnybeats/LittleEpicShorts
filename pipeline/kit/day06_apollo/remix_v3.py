@@ -1,6 +1,6 @@
-"""Day 5 (whale) sound: same voice + effects stems, music bed re-levelled for the Zelva grammar:
+"""Day 6 (Apollo 13) sound: same voice + effects stems, music bed re-levelled for the Zelva grammar:
 - the bed is never silent (dips lifted to <= 8 dB under its median): a low-passed blend of the bed itself (offsets 0 / 4.1 / 8.3 s) runs under it at -9 dB;
-- swells: the hook, the reveal of the whale, the family, LIGHT + the launch, the ending; a dip on "this is how I die";
+- the bed builds from the table to the Moon, drops hard when the radio goes silent, and comes back in full on the parachutes;
 - bed at ~11 LU under the voice (-15 -> ~-26), master -14 LUFS through a transparent limiter (as mix_real.py).
 usage: python3 remix_v3.py <stems dir: v_n.wav fx_n.wav music.wav> <times.js> <out mix.wav>"""
 import sys, os, re, json, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
@@ -34,12 +34,13 @@ t = np.arange(n) / SR
 def bump(t0, t1, t2, t3, db):   # ramp up t0->t1, hold, ramp down t2->t3
     g = np.interp(t, [0, t0, t1, t2, t3, t[-1] + 1], [0, 0, 1, 1, 0, 0]); return 10 ** (db * g / 20)
 D = n / SR
-env = bump(-1, 0, TM['lobster'] - 0.3, TM['lobster'] + 0.4, 3)
-env *= bump(EV['humpback'] - 0.2, EV['humpback'] + 0.1, TM['fish'] - 0.2, TM['fish'] + 0.6, 5)
-env *= bump(TM['family'] - 0.2, TM['family'] + 0.4, TM['thisis'] - 0.3, TM['thisis'] + 0.4, 2.5)
-env *= bump(EV['lightw'] - 0.05, EV['lightw'] + 0.05, TM['pull'], TM['pull'] + 0.8, 5)
-env *= bump(TM['lucky'] - 0.3, TM['lucky'] + 0.3, D + 1, D + 2, 3)
-env *= bump(TM['thisis'] - .2, TM['thisis'] + .5, EV['lightw'] - .1, EV['lightw'], -2.5)
+env = bump(-1, 0, TM['ago'] - 0.2, TM['ago'] + 0.3, 3)
+env *= bump(EV['bangw'] - 0.05, EV['bangw'], TM['away'] - 0.2, TM['away'] + 0.4, 2)
+env *= bump(TM['earth'], TM['build'], EV['silent'] - 0.05, EV['silent'], 3.5)
+env *= bump(EV['itw'], EV['worksw'], TM['fall'], TM['fall'] + 0.5, 2)
+env *= bump(EV['silent'] - 0.05, EV['silent'], EV['chutew'] - 0.04, EV['chutew'], -11)
+env *= bump(EV['chutew'] - 0.04, EV['chutew'], TM['nobody'] - 0.2, TM['nobody'] + 0.5, 6)
+env *= bump(TM['tape'], TM['tape'] + 0.4, D + 1, D + 2, 2)
 m = m * env[:, None]
 m *= 10 ** ((lufs(v) - 11 - lufs(m)) / 20)
 mix = v + fx + m

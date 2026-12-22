@@ -182,23 +182,23 @@ const CAM = {
   poison: { A: [-6, 0, 2.2, 46, -0.11, 0.44], B: [2, 0, 1.62, 46, -0.1, 0.45], t: EV.poisonw - 0.05, df: 0.42, dr: 0.08 },
   filt: { A: [10, -4, 2.1, 46, 0, 0.36], B: [0, 0, 1.6, 46, 0, 0.375], t: EV.fix - 0.1, df: 0.4, dr: 0.08 },
   square: { A: [-6, 8, 1.85, 46, 0, 0.31], B: [0, 6, 1.72, 46, 0, 0.33], t: EV.squarew - 0.05, df: 0.36 },
-  round: { A: [11, 13, 2.45, 46, 0, 0.32], B: [2, 9, 1.68, 46, 0, 0.31], t: EV.roundw - 0.1, df: 0.42, dr: 0.06 },
+  round: { A: [11, 13, 2.1, 46, 0, 0.32], B: [2, 9, 1.68, 46, 0, 0.31], t: EV.roundw - 0.1, df: 0.42, dr: 0.06 },
   earth: { A: [-12, 4, 5.0, 46, 0, 0.42], B: [2, 1, 2.9, 46, 0, 0.4], t: EV.engs - 0.02, df: 0.46, dr: 0.06, at: 1 },
   only: { A: [4, 50, 3.5, 48, 0, 0.27], B: [-4, 40, 2.6, 48, 0, 0.26], t: EV.board - 0.42, df: 0.45, dr: 0.06 },
   bag: { A: [6, 0, 1.75, 46, 0, 0.36], B: [5, 0, 1.7, 46, 0, 0.36], t: TM.bag, df: 0.9, cr: 0 },
   card: { A: [-8, -3, 1.85, 46, 0, 0.36], B: [-7, -3, 1.8, 46, 0, 0.36], t: TM.card, df: 0.8, cr: 0 },
   hose: { A: [9, 2, 1.6, 46, 0, 0.36], B: [8, 2, 1.56, 46, 0, 0.36], t: TM.hose, df: 0.6, cr: 0 },
   build: { A: [0, 3, 2.7, 46, 0, 0.35], B: [0, 2, 2.05, 46, 0, 0.33], t: EV.buildw - 0.12, df: 0.35, dr: 0.05 },
-  copy: { A: [0, 2, 2.05, 46, 0, 0.33], B: [0, 2, 1.98, 46, 0, 0.33], t: TM.copy, df: 1, cr: 0 },
+  copy: { A: [0, 2, 2.05, 46, 0, 0.33], B: [0, 2, 1.98, 46, 0, 0.33], t: TM.copy, df: 0.01, cr: 0 },
   works: { A: [-6, 0, 1.85, 46, -0.06, 0.45], B: [2, 0, 2.5, 46, -0.04, 0.45], t: EV.worksw - 0.08, df: 0.42, dr: 0.05 },
   moon: { A: [-8, -16, 2.9, 52, 0, 0.56], B: [8, -8, 2.35, 52, 0, 0.55], t: EV.around - 0.02, df: 0.46, dr: 0.08 },
   fall: { A: [-8, 6, 13, 48, 0, 0.5], B: [4, 0, 5.6, 48, 0, 0.46], t: EV.back - 0.06, df: 0.45, dr: 0.06 },
   radio: { A: [-6, -3, 1.6, 50, 0, 0.44], B: [2, 0, 1.0, 50, 0, 0.44], t: EV.silent - 0.05, df: 0.36, dr: 0.06 },
-  waits: { A: [0, 3, 3.3, 44, 0, 0.42], B: [0, 3, 3.2, 44, 0, 0.42], t: TM.waits, df: 1.5, cr: 0 },
+  waits: { A: [0, 3, 3.5, 44, 0, 0.42], B: [0, 3, 3.5, 44, 0, 0.42], t: TM.waits, df: 0.01, cr: 0 },
   chutes: { A: [4, 8, 3.4, 48, 0, 0.5], B: [-6, -4, 15.5, 54, 0, 0.588], t: EV.chutew - 0.06, df: 0.5, dr: 0.03, cr: 0.06 },
   all: { A: [-12, 14, 8, 46, 0, 0.38], B: [3, 11, 4.9, 46, 0, 0.38], t: EV.alive - 0.05, df: 0.42, dr: 0.08, at: 1 },
-  nobody: { A: [2, 10, 74, 46, 0, 0.45], B: [-2, 0, 2.0, 46, 0, 0.44], t: EV.homew - 0.3, df: 0.62, dr: 0.03, cr: 0.06 },
-  tape: { A: [-8, -2, 2.1, 48, 0, 0.36], B: [1, 0, 1.4, 48, 0, 0.37], t: EV.roll - 0.08, df: 0.42, dr: 0.1 },
+  nobody: { A: [2, 7, 30, 46, 0, 0.45], B: [-2, 0, 2.0, 46, 0, 0.44], t: EV.farther + 0.12, df: 0.62, dr: 0.03, cr: 0.06 },
+  tape: { A: [-8, -2, 2.35, 48, 0, 0.37], B: [1, 0, 1.6, 48, 0, 0.37], t: EV.roll - 0.08, df: 0.42, dr: 0.1 },
   end: { A: [12, 3, 2.0, 56, 0, 0.42], B: HOOK_A, t: TM.end + 0.12, df: 0.5, cr: 0 },
 };
 export const mainFaces = (f) => { const A = facesAt(f), S = shotAt(f); return [].concat(MAIN[S.id]).map((w) => A[w]); };
@@ -209,9 +209,12 @@ const aim = (c, P, s, half, fx, fy, asp) => {
   if (d < dmin) { v = v.map((x) => x * dmin / d); d = dmin; }
   const pos = addv(P, v), rn = Math.hypot(v[0], v[2]) || 1, sx = -fx * 2 * d * th * asp, up = Math.cos(Math.asin(clamp(v[1] / d, -1, 1)));
   return { ...c, pos, look: [P[0] + v[2] / rn * sx, P[1] - d * (1 - 2 * fy) * th / up, P[2] - v[0] / rn * sx] }; };
+// a slow push during a hold (fraction of the distance per second, before / after the fast move): only where the hold is long
+const CREEP = { away: [0, 0.12], nobody: [0.1, 0.12], copy: [0, 0.13], waits: [0, 0.13], only: [0, 0.12], climb: [0, 0.12], tape: [0.12, 0], lander: [0, 0.1] };
 let KK = null; const KICKS = () => [{ f: SA.blown.a, a: 0.07 }, { f: T('bangw'), a: 0.09 }, { f: T('threem'), a: 0.03 }, { f: T('squarew') + 1, a: 0.025 }, { f: T('roundw') - 5, a: 0.025 }, { f: T('chutew'), a: 0.03 }];
 export const camAt = (f) => {
   const S = shotAt(f), c = CAM[S.id], dr = 0.55 * (c.dr ?? 0.16), k = dr * M.smooth(clamp((f - S.a) / Math.max(1, F(c.t) - S.a))) + (1 - dr) * burst(f, c.t, c.df, (S.b + 1) / 30, 0.55 * (c.cr ?? 0.2)), p = c.A.map((v, i) => (i === 2 ? v * (c.B[i] / v) ** k : lerp(v, c.B[i], k)));   // distance eases in log space: an even zoom
+  const CR_ = CREEP[S.id]; if (CR_) { const pre = Math.max(0, Math.min(f / 30, c.t) - S.a / 30), post = Math.max(0, f / 30 - c.t - c.df); p[2] *= Math.exp(-(CR_[0] * pre + CR_[1] * post)); }
   const m0 = mainFaces(c.at ? S.b : S.a); let P = c.P || (m0.length > 1 ? lerp3(m0[0], m0[1], 0.5) : m0[0]); if (S.id === 'end' || S.id === 'hook') P = ca(...F0);
   if (['blown', 'way', 'oxy', 'nobody', 'fall', 'chutes', 'lander'].includes(S.id)) { const n = mainFaces(clamp(f, S.a, S.b)); P = n.length > 1 ? lerp3(n[0], n[1], 0.5) : n[0]; if (S.id === 'fall') P = mainFaces(S.a)[0]; }
   const o = aim({ pos: orb(P, p[0], p[1], p[2]), fov: p[3] }, P, manS(S), S.id === 'two' ? 0.37 : 0, p[4], p[5], 1080 / 1920); o.roll = 0; o.flash = 0;
@@ -300,7 +303,7 @@ export const actorsAt = (f, T_) => { const S = shotAt(f), C = camAt(f), A = face
     case 'square': case 'round': { const b = S.id === 'square' ? T('squarew') + 1 : T('roundw') - 5, hd = (dy) => hold(92, 90 + dy); let y, r = 0, e = 'think', lk = 0, bonk = 0;
       if (S.id === 'square') { const k = ramp(f, b - 5, b); y = lerp(-6, 32, k * k); if (f > b) { const d = f - b; y = 32 - 26 * Math.sin(clamp(d / 9) * Math.PI) * 0.6; bonk = d < 7 ? q(1 - d / 7, 1) : 0; } e = f >= b ? 'nervous' : 'grin'; }
       else { const a = T('holes') - 4; r = f < a + 9 ? 0.5 * Math.sin(ramp(f, S.a, a + 9) * Math.PI * 2) : 0; const k = ramp(f, b - 5, b); y = lerp(-4, 32, k * k); if (f > b) { const d = f - b; y = 32 - 14 * Math.sin(clamp(d / 8) * Math.PI); bonk = d < 8 ? q(1 - d / 8, 1) : 0; } e = f >= b + 6 ? 'stern' : 'think'; lk = f >= b + 6 ? 0 : 0; }
-      const down = f < b + 5; st('fred', 9, { expr: f >= b ? 'nervous' : 'think', dry: 1, frost: 1, L: fl(0.4), R: S.id === 'round' ? 'chin' : fl(0.3), look: 1.2, tuck: 0.4 }, { roll: -0.1 + sway(1) }); const ho = hd(q(y, 0)); st('cmd', 5, { expr: e, dry: 1, frost: 1, front: 'fit', ...ho, frontHandY: 90 + q(y, 0), fy: q(y, 0), fr: q(r * 0.35, 2), bonk, look: lk, headTilt: S.id === 'round' && !down ? 7 : 0, blink: f >= b ? 0 : undefined, squash: f >= b && f < b + 5 ? q(0.03 * (f % 2 ? 1 : -1), 3) : 0 }, { roll: 0 }); break; }
+      const down = f < b + 5; st('fred', 9, { expr: f >= b ? 'nervous' : 'think', dry: 1, frost: 1, L: fl(0.4), R: S.id === 'round' ? 'chin' : fl(0.3), look: 1.2, tuck: 0.4 }, { roll: -0.1 + sway(1) }); const ho = hd(q(y, 0)); st('cmd', 5, { expr: e, dry: 1, frost: 1, front: 'fit', ...ho, frontHandY: 90 + q(y, 0), fy: q(y, 0), fr: q(r * 0.7, 2), bonk, look: lk, headTilt: S.id === 'round' && !down ? 7 : 0, blink: f >= b ? 0 : undefined, squash: f >= b && f < b + 5 ? q(0.03 * (f % 2 ? 1 : -1), 3) : 0 }, { roll: 0 }); break; }
     case 'copy': case 'works': { const z = S.id === 'works' && f >= T('worksw') - 3, w = S.id === 'works' && !z; for (const [k, sd, r, lk] of [['fred', 9, -0.08, 1.1], ['jack', 14, 0.08, -1.1]]) st(k, sd, { expr: z ? 'laugh' : w ? 'hope' : 'think', frost: z ? 0.4 : 1, L: z ? 'up' : fl(0.3), R: z ? 'up' : fl(0.4), look: z ? 0 : lk, tuck: 0.4, squash: z ? hit('worksw', 0.05) : 0 }, { roll: r + (z ? 0.08 * Math.sin((f - T('worksw')) * 0.5) : 0) }); st('cmd', 5, { expr: z ? 'cheer' : w ? 'hope' : 'think', frost: z ? 0.4 : 1, front: 'adapter', ...hold(86, 128), tk: q(S.id === 'copy' ? lerp(0.35, 1, M.smooth(ramp(f, S.a + 4, S.b - 6))) : 1, 2), look: z ? 0 : w ? 1.3 : 0, blink: w || z ? 0 : undefined, tuck: 0.4, squash: z ? hit('worksw', 0.05) : 0 }, { roll: sway(0, 0.02) }); break; }
     case 'moon': { const z = f >= T('around'); for (const [k, sd, r] of [['fred', 9, -0.06], ['jack', 14, 0.06], ['cmd', 5, 0]]) st(k, sd, { expr: z ? (k === 'cmd' ? 'smile' : 'cheer') : 'hope', L: fl(0.4, sd), R: fl(0.5, sd + 1), look: k === 'fred' ? 0.7 : k === 'jack' ? -0.7 : 0, up: k !== 'cmd' || !z, tuck: 0.4, blink: 0 }, { roll: r + sway(sd, 0.03) }); break; }
     case 'radio': for (const [k, sd, r] of [['jack', 14, 0.05], ['fred', 9, -0.05], ['cmd', 5, 0]]) st(k, sd, { expr: k === 'cmd' ? (f >= T('silent') - 2 ? 'nervous' : 'strain') : k === 'fred' ? 'strain' : 'nervous', dry: k !== 'cmd', L: 'hug', R: 'hug', look: 0, blink: k === 'cmd' ? 0 : undefined, squash: q(0.018 * Math.sin(f * 2.5 + sd), 3), headTilt: q(2.5 * Math.sin(f * 1.7 + sd), 1) }, { roll: r + 0.02 * Math.sin(f * 1.9 + sd) }); break;
