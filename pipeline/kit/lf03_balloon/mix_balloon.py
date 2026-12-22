@@ -14,12 +14,12 @@ n = max(len(fx), len(mu), len(v)); pad = lambda x: np.pad(x, ((0, n - len(x)), (
 v, fx, mu = pad(v), pad(fx), pad(mu)
 v *= 10 ** ((-15 - lufs(v)) / 20)
 for x, o in ((fx, FX), (mu, MU)): x *= 10 ** ((-15 - o - lufs(x)) / 20)
-# speech band (600-5000 Hz) of effects + score: dips under speech until the voice is CLEAR dB over it there (at most 16 dB), so the storm keeps its weight
-CLEAR = 13; sos = butter(2, [600, 5000], 'bp', fs=SR, output='sos'); bp = lambda x: sosfiltfilt(sos, x, axis=0).astype('float32')
+# speech band (600-5000 Hz) of effects + score: dips under speech until the voice is CLEAR dB over it there (at most 20 dB), so the wind keeps its weight
+CLEAR = 15.5; sos = butter(2, [600, 5000], 'bp', fs=SR, output='sos'); bp = lambda x: sosfiltfilt(sos, x, axis=0).astype('float32')
 def env(x, s):
     k = int(s * SR); c = np.cumsum(np.concatenate([np.zeros(k // 2), (x.mean(1).astype('f8')) ** 2, np.zeros(k - k // 2)])); return 10 * np.log10((c[k:] - c[:-k])[:len(x)] / k + 1e-10)
 bf, bm = bp(fx), bp(mu); ev, eb = env(bp(v), .35), env(bf + bm, .25)
-cut = np.clip(ev - CLEAR - eb, -16, 0) * (ev > -42); k = int(.12 * SR); cut = np.convolve(cut[::48], np.hanning(k // 48 * 2 + 1) / np.hanning(k // 48 * 2 + 1).sum(), 'same')
+cut = np.clip(ev - CLEAR - eb, -20, 0) * (ev > -42); k = int(.12 * SR); cut = np.convolve(cut[::48], np.hanning(k // 48 * 2 + 1) / np.hanning(k // 48 * 2 + 1).sum(), 'same')
 cut = (10 ** (np.interp(np.arange(n), np.arange(len(cut)) * 48, cut) / 20) - 1).astype('float32')[:, None]
 fx += bf * cut; mu += bm * cut
 sf.write(d + '/bg.wav', fx + mu, SR, subtype='FLOAT'); sf.write(d + '/v48.wav', v, SR, subtype='FLOAT')

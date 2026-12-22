@@ -120,7 +120,9 @@ for c_ in range(2, 11): m.at(es('impact/deep', seed=c_ % 4 + 1), CH[c_][0] + 0.1
 # ---------- score ----------
 def place(buf, clip, t, g=1.0):
     i = int(t * SR); x = clip.x[:, :max(0, buf.shape[1] - i)]; buf[:, i:i + x.shape[1]] += x * g
-note = lambda n, p, seed=2: es('note/' + n, seed=seed, pitch=p)  # noqa: E731
+def note(n, p, seed=2):
+    try: return es('note/' + n, seed=seed, pitch=p)
+    except RuntimeError: return es('note/' + n, seed=seed, pitch=p[:-1] + str(int(p[-1]) + 1))   # below the instrument: an octave up
 PATCH = {'strings': 'string_pad', 'warm': 'warm_pad', 'glass': 'glass_pad'}; _ch = {}
 def chord(name, notes, dur, seed):
     k = (name, tuple(notes), dur, seed)
