@@ -170,19 +170,19 @@ const CAM = {
   bang: { A: [9, -3, 1.75, 50, 0, 0.44], B: [-3, 0, 1.12, 50, 0, 0.44], t: EV.bangw - 0.02, df: 0.28 },
   oxy: { A: [-20, 5, 3.1, 48, 0, 0.44], B: [-6, 1, 1.85, 48, 0, 0.44], t: EV.leaking - 0.05, df: 0.42, dr: 0.1 },
   power: { A: [14, -8, 1.3, 50, 0, 0.47], B: [4, -10, 2.15, 52, 0, 0.5], t: EV.dying - 0.15, df: 0.42, dr: 0.06 },
-  away: { A: [4, -3, 1.5, 48, -0.08, 0.46], B: [-7, -1, 2.35, 48, -0.1, 0.48], t: EV.two00 - 0.05, df: 0.5, dr: 0.08 },
+  away: { A: [4, -3, 1.5, 48, -0.08, 0.46], B: [-7, -1, 2.65, 48, -0.1, 0.48], t: EV.two00 - 0.05, df: 0.5, dr: 0.08 },
   climb: { A: [10, 4, 3.2, 50, 0, 0.42], B: [-4, 0, 1.9, 50, 0, 0.43], t: EV.works0 - 0.5, df: 0.48, dr: 0.12, at: 1 },
   lander: { A: [-16, -5, 13, 46, 0, 0.44], B: [6, 0, 5.4, 46, 0, 0.45], t: EV.landerw - 0.25, df: 0.45, dr: 0.06 },
   problem: { A: [-8, -2, 1.85, 48, 0, 0.44], B: [3, 0, 1.2, 48, 0, 0.44], t: EV.probw - 0.02, df: 0.36 },
-  two: { A: [8, 3, 3.5, 48, 0, 0.42], B: [0, 1, 2.75, 48, 0, 0.43], t: EV.twod - 0.1, df: 0.42, dr: 0.06 },
-  three: { A: [0, 1, 2.85, 48, 0, 0.44], B: [-3, 0, 2.15, 48, 0, 0.44], t: EV.threem + 0.04, df: 0.36, dr: 0.02, P: la(0, 1.16, -0.2) },
+  two: { A: [8, 3, 3.9, 48, 0, 0.42], B: [0, 1, 2.75, 48, 0, 0.43], t: EV.twod - 0.1, df: 0.42, dr: 0.06 },
+  three: { A: [0, 1, 2.85, 48, 0, 0.44], B: [-3, 0, 2.4, 48, 0, 0.44], t: EV.threem + 0.04, df: 0.36, dr: 0.02, P: la(0, 1.16, -0.2) },
   switch: { A: [16, -9, 2.0, 48, 0, 0.46], B: [-10, -4, 1.6, 48, 0, 0.45], t: EV.everyt - 0.02, df: 0.45, dr: 0.08 },
   cold: { A: [-8, 3, 3.1, 48, 0, 0.42], B: [2, 0, 1.95, 48, 0, 0.43], t: EV.freezing - 0.08, df: 0.45, dr: 0.08 },
   worse: { A: [10, -3, 1.6, 48, 0, 0.44], B: [2, 0, 0.92, 48, 0, 0.45], t: EV.worsew - 0.12, df: 0.36, dr: 0.1 },
   poison: { A: [-6, 0, 2.2, 46, -0.11, 0.44], B: [2, 0, 1.62, 46, -0.1, 0.45], t: EV.poisonw - 0.05, df: 0.42, dr: 0.08 },
   filt: { A: [10, -4, 2.1, 46, 0, 0.36], B: [0, 0, 1.6, 46, 0, 0.375], t: EV.fix - 0.1, df: 0.4, dr: 0.08 },
   square: { A: [-6, 8, 1.85, 46, 0, 0.31], B: [0, 6, 1.72, 46, 0, 0.33], t: EV.squarew - 0.05, df: 0.36 },
-  round: { A: [11, 13, 2.1, 46, 0, 0.32], B: [2, 9, 1.68, 46, 0, 0.31], t: EV.roundw - 0.1, df: 0.42, dr: 0.06 },
+  round: { A: [11, 13, 1.92, 46, 0, 0.32], B: [2, 9, 1.68, 46, 0, 0.31], t: EV.roundw - 0.1, df: 0.42, dr: 0.06 },
   earth: { A: [-12, 4, 5.0, 46, 0, 0.42], B: [2, 1, 2.9, 46, 0, 0.4], t: EV.engs - 0.02, df: 0.46, dr: 0.06, at: 1 },
   only: { A: [4, 50, 3.5, 48, 0, 0.27], B: [-4, 40, 2.6, 48, 0, 0.26], t: EV.board - 0.42, df: 0.45, dr: 0.06 },
   bag: { A: [6, 0, 1.75, 46, 0, 0.36], B: [5, 0, 1.7, 46, 0, 0.36], t: TM.bag, df: 0.9, cr: 0 },
@@ -197,7 +197,7 @@ const CAM = {
   waits: { A: [0, 3, 3.5, 44, 0, 0.42], B: [0, 3, 3.5, 44, 0, 0.42], t: TM.waits, df: 0.01, cr: 0 },
   chutes: { A: [4, 8, 3.4, 48, 0, 0.5], B: [-6, -4, 15.5, 54, 0, 0.588], t: EV.chutew - 0.06, df: 0.5, dr: 0.03, cr: 0.06 },
   all: { A: [-12, 14, 8, 46, 0, 0.38], B: [3, 11, 4.9, 46, 0, 0.38], t: EV.alive - 0.05, df: 0.42, dr: 0.08, at: 1 },
-  nobody: { A: [2, 7, 30, 46, 0, 0.45], B: [-2, 0, 2.0, 46, 0, 0.44], t: EV.farther + 0.12, df: 0.62, dr: 0.03, cr: 0.06 },
+  nobody: { A: [2, 7, 30, 46, 0, 0.45], B: [-2, 0, 2.4, 46, 0, 0.44], t: EV.farther + 0.12, df: 0.62, dr: 0.03, cr: 0.06 },
   tape: { A: [-8, -2, 2.35, 48, 0, 0.37], B: [1, 0, 1.6, 48, 0, 0.37], t: EV.roll - 0.08, df: 0.42, dr: 0.1 },
   end: { A: [12, 3, 2.0, 56, 0, 0.42], B: HOOK_A, t: TM.end + 0.12, df: 0.5, cr: 0 },
 };
@@ -210,7 +210,7 @@ const aim = (c, P, s, half, fx, fy, asp) => {
   const pos = addv(P, v), rn = Math.hypot(v[0], v[2]) || 1, sx = -fx * 2 * d * th * asp, up = Math.cos(Math.asin(clamp(v[1] / d, -1, 1)));
   return { ...c, pos, look: [P[0] + v[2] / rn * sx, P[1] - d * (1 - 2 * fy) * th / up, P[2] - v[0] / rn * sx] }; };
 // a slow push during a hold (fraction of the distance per second, before / after the fast move): only where the hold is long
-const CREEP = { away: [0, 0.12], nobody: [0.1, 0.12], copy: [0, 0.13], waits: [0, 0.13], only: [0, 0.12], climb: [0, 0.12], tape: [0.12, 0], lander: [0, 0.1] };
+const CREEP = { away: [0, 0.18], nobody: [0.12, 0.18], two: [0.15, 0], three: [0, 0.16], copy: [0, 0.13], waits: [0, 0.13], only: [0, 0.12], climb: [0, 0.12], tape: [0.12, 0], lander: [0, 0.1] };
 let KK = null; const KICKS = () => [{ f: SA.blown.a, a: 0.07 }, { f: T('bangw'), a: 0.09 }, { f: T('threem'), a: 0.03 }, { f: T('squarew') + 1, a: 0.025 }, { f: T('roundw') - 5, a: 0.025 }, { f: T('chutew'), a: 0.03 }];
 export const camAt = (f) => {
   const S = shotAt(f), c = CAM[S.id], dr = 0.55 * (c.dr ?? 0.16), k = dr * M.smooth(clamp((f - S.a) / Math.max(1, F(c.t) - S.a))) + (1 - dr) * burst(f, c.t, c.df, (S.b + 1) / 30, 0.55 * (c.cr ?? 0.2)), p = c.A.map((v, i) => (i === 2 ? v * (c.B[i] / v) ** k : lerp(v, c.B[i], k)));   // distance eases in log space: an even zoom
