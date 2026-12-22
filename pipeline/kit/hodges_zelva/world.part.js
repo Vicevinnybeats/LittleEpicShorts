@@ -1,7 +1,7 @@
 // ---------- world ----------
 // Hodges: small Alabama town on a November afternoon (TOWN, origin) with Ann's white wooden house, her living room (LR),
 // a doctor's office that also serves as the lab (DR), a small courtroom (CT), the museum hall (MU) and a country road (CR).
-// Set origins come from story.js. Plain paint only: NO logos, brand names, insignia, flags or readable text anywhere.
+// Set origins come from story.js. Plain paint only: NO logos, brand names, insignia or flags; the only text is the two number props ("8.5 lb", "$500").
 const world = new THREE.Group(); scene.add(world);
 const col = (c, o = {}) => toon({ color: c, ...o });
 const lit = (c) => new THREE.MeshBasicMaterial({ color: c, fog: true });
@@ -100,9 +100,10 @@ function makeCar(parent, x, z, ry, body, opts = {}) {   // a rounded 1950s sedan
   const bg = new THREE.ExtrudeGeometry(prof, { depth: 1.9, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2 }); bg.translate(0, 0, -0.95); add(bg, M_, 0, 0, 0, c);
   const cab = new THREE.Shape(); cab.moveTo(-1.5, 0); cab.lineTo(0.95, 0); cab.quadraticCurveTo(0.6, 0.6, 0.2, 0.62); cab.lineTo(-1.0, 0.62); cab.quadraticCurveTo(-1.45, 0.55, -1.5, 0);
   // hollow cabin: roof slab + pillars, so whoever drives can be seen through the side glass
-  add(box(1.45, 0.08, 1.82), top, -0.4, 1.6, 0, c); for (const s of [-1, 1]) { add(box(0.07, 0.62, 0.07), top, 0.72, 1.3, s * 0.9, c).rotation.z = 0.75; add(box(0.07, 0.62, 0.07), top, -1.32, 1.3, s * 0.9, c).rotation.z = -0.8; add(box(0.07, 0.55, 0.07), top, -0.3, 1.3, s * 0.9, c); }
+  if (!opts.open) { add(box(1.45, 0.08, 1.82), top, -0.4, 1.6, 0, c); for (const s of [-1, 1]) { add(box(0.07, 0.62, 0.07), top, 0.72, 1.3, s * 0.9, c).rotation.z = 0.75; add(box(0.07, 0.62, 0.07), top, -1.32, 1.3, s * 0.9, c).rotation.z = -0.8; add(box(0.07, 0.55, 0.07), top, -0.3, 1.3, s * 0.9, c); }
   for (const s of [-1, 1]) { add(box(2.1, 0.42, 0.02), carGlass, -0.3, 1.3, s * 0.93, c, { cast: false }).userData.ndSkip = true; }
-  add(box(0.02, 0.45, 1.5), MC.glassD, 0.78, 1.28, 0, c, { cast: false }).rotation.z = 0.75; add(box(0.02, 0.45, 1.5), MC.glassD, -1.4, 1.28, 0, c, { cast: false }).rotation.z = -0.8;
+  add(box(0.02, 0.45, 1.5), MC.glassD, 0.78, 1.28, 0, c, { cast: false }).rotation.z = 0.75; add(box(0.02, 0.45, 1.5), MC.glassD, -1.4, 1.28, 0, c, { cast: false }).rotation.z = -0.8; }
+  else { add(box(0.02, 0.3, 1.5), MC.glassD, 0.95, 1.15, 0, c, { cast: false }).rotation.z = 0.6; add(box(1.6, 0.12, 1.6), col('#8a5a3a'), -0.6, 1.02, 0, c); }   // open top (convertible): windscreen + seat back
   for (const [wx, wz] of [[1.6, 0.9], [-1.6, 0.9], [1.6, -0.9], [-1.6, -0.9]]) { const w = add(cyl(0.36, 0.36, 0.26, 16), MC.tyre, wx, 0.36, wz * 1.02, c); w.rotation.x = Math.PI / 2; add(cyl(0.18, 0.18, 0.28, 12), MC.chrome, wx, 0.36, wz * 1.03, c).rotation.x = Math.PI / 2; }
   for (const s of [-1, 1]) { add(box(0.12, 0.14, 2.1), MC.chrome, s * 2.68, 0.42, 0, c); add(cyl(0.11, 0.11, 0.06, 12), lampOn, s > 0 ? 2.69 : -2.69, 0.75, 0.7, c, { cast: false }).rotation.z = Math.PI / 2; add(cyl(0.11, 0.11, 0.06, 12), s > 0 ? lampOn : MC.red, s > 0 ? 2.69 : -2.69, 0.75, -0.7, c, { cast: false }).rotation.z = Math.PI / 2; }
   add(box(0.04, 0.3, 1.2), MC.chrome, 2.7, 0.62, 0, c);   // grille bars
@@ -358,7 +359,7 @@ const cr = grp(world, ...CR);
   for (let i = 0; i < 10; i++) { const a = -1.4 + i * 0.3, d = 420; add(new THREE.SphereGeometry(110, 14, 8, 0, 6.3, 0, 1.4), col(i % 2 ? '#8a8a62' : '#7a7a5a'), Math.sin(a) * d, -50, -Math.cos(a) * d, cr, { cast: false }).scale.y = 0.4; }
   // the furrow where he finds it: a little crater in the dirt at the field edge
   const cr0 = add(new THREE.TorusGeometry(0.22, 0.07, 6, 14), col('#7a5a3a'), 1.2, 0.04, -2.2, cr); cr0.rotation.x = Math.PI / 2; }
-const farmCar = makeCar(world, CR[0], CR[2], 0, '#3ea0b8', { top: '#f4f0e6' });
+const farmCar = makeCar(world, CR[0], CR[2], 0, '#3ea0b8', { top: '#f4f0e6', open: true });
 
 // ---------- lights + FX pools ----------
 const fireL = new THREE.PointLight('#ffb060', 0, 40, 1.4); scene.add(fireL);
@@ -385,3 +386,12 @@ const bills = []; for (let i = 0; i < 5; i++) { const b = add(box(0.16, 0.006, 0
 // a little table on the sidewalk (nobody wants to buy the rock)
 const saleT = grp(world, 0, 0, 0); add(box(0.7, 0.04, 0.5), MC.woodL, 0, 0.72, 0, saleT); for (const [a, b] of [[-0.3, -0.2], [0.3, -0.2], [-0.3, 0.2], [0.3, 0.2]]) add(box(0.04, 0.72, 0.04), MC.woodD, a, 0.36, b, saleT);
 add(box(0.72, 0.02, 0.52), col('#e8dcc4'), 0, 0.75, 0, saleT, { cast: false }); saleT.visible = false;
+// v3 numbers as in-world props (the only printed text in the film): a kitchen scale reading "8.5 lb", a banded "$500" brick of bills
+const labelTex = (txt, bg, fg, px) => canvasTex(720, 260, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = '#141012'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+  g.fillStyle = fg; g.font = `900 ${px}px Arial Black, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 6); });
+const scaleP = grp(world, 0, 0, 0); scaleP.visible = false;
+add(box(0.44, 0.17, 0.38), col('#e4ddce'), 0, 0.085, 0, scaleP); add(cyl(0.21, 0.21, 0.03, 28), col('#b8bcc0'), 0, 0.185, 0, scaleP); add(cyl(0.03, 0.03, 0.02, 8), col('#8a8e92'), 0, 0.172, 0, scaleP);
+add(new THREE.PlaneGeometry(0.38, 0.137), toon({ map: labelTex('8.5 lb', '#fff6dc', '#141012', 200) }), 0, 0.085, 0.191, scaleP, { cast: false });
+const cashB = grp(world, 0, 0, 0); cashB.visible = false;
+add(box(0.36, 0.09, 0.17), col('#8ab890'), 0, 0.045, 0, cashB); add(box(0.3, 0.075, 0.172), col('#6a9a72'), 0, 0.045, 0, cashB, { cast: false });
+add(new THREE.PlaneGeometry(0.3, 0.108), toon({ map: labelTex('$500', '#f4ead0', '#1e5a2a', 210) }), 0, 0.054, 0.0875, cashB, { cast: false });
