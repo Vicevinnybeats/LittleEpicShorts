@@ -4,6 +4,7 @@ usage: python3 sfx_joe.py <voice.wav> <out dir>   -> fx.wav (float), music.wav (
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(D, '..', '..', 'audio'))
+from earshot.synth import patches  # noqa: E402
 from realsfx import Mix, es, SR, loop_fill, movavg, Clip  # noqa: E402
 voice, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
 Q = [['cut1', 11, 'he cuts'], ['rope1', 11, 'the rope', 1], ['dead1', 12, 'dead'], ['isnt', 14, "isn't"], ['breaks', 36, 0], ['fall', 37, 0], ['legs', 37, 'legs first'], ['leg2', 40, 0],
@@ -119,11 +120,20 @@ for c in range(2, 11): m.at(es('impact/deep', seed=c % 4 + 1), CH[c][0] + 0.12, 
 def place(buf, clip, t, g=1.0):
     i = int(t * SR); x = clip.x[:, :max(0, buf.shape[1] - i)]; buf[:, i:i + x.shape[1]] += x * g
 note = lambda n, p, seed=2: es('note/' + n, seed=seed, pitch=p)  # noqa: E731
+PATCH = {'strings': 'string_pad', 'warm': 'warm_pad', 'glass': 'glass_pad'}; _ch = {}
+def chord(name, notes, dur, seed):
+    """the exact notes of a chord on an earshot patch (es('pad/..', pitch=n) would play a whole MAJOR chord on every n); one note = root + fifth + octave"""
+    k = (name, tuple(notes), dur, seed)
+    if k not in _ch:
+        f = [patches.knobs.hz(n) for n in notes]
+        if len(f) == 1: f = [f[0], f[0] * 2 ** (7 / 12), f[0] * 2]
+        _ch[k] = Clip(patches.play(PATCH[name], [float(q) for q in f], vel=.6, dur=dur, r=seed).T, 'pad ' + name)   # earshot renders at 48 kHz
+    return _ch[k]
 def pads(d, prog, bar, name='strings', g=0.45, lp=2200, drone=None, seed=3):
     b = np.zeros((2, int((d + 3) * SR)), np.float32)
     if drone: b += loop_fill(es('drone/dark', seed=5, dur=12, pitch=drone).lp(420).x, b.shape[1], 2 * SR, 0) * 0.45
     for k in range(int(d / bar) + 1):
-        for n in prog[k % len(prog)]: place(b, es('pad/' + name, seed=seed, dur=bar + 1.4, pitch=n).lp(lp), k * bar, g)
+        place(b, chord(name, prog[k % len(prog)], bar + 1.4, seed).lp(lp), k * bar, g * 1.6)
     return b
 def piano(b, d, arps, bar, steps=6, g=0.55, name='felt_piano'):
     for k in range(int(d / bar) + 1):
@@ -154,7 +164,7 @@ a, b = A(144), A(146); buf = np.zeros((2, int((b - a + 3) * SR)), np.float32); m
 for k, t in enumerate(np.arange(0, b - a, 0.28)):
     n = mel[k % 16]
     if n: place(buf, es('note/glockenspiel', seed=2, pitch=n).pitch(-0.9 * max(0, t - 5) / 6), t, .5)
-    if k % 4 == 0: place(buf, es('note/pizzicato', seed=2, pitch=['C3', 'A2', 'F3', 'G3'][(k // 4) % 4]), t, .6)
+    if k % 4 == 0: place(buf, es('note/pizzicato', seed=2, pitch=['C3', 'A3', 'F3', 'G3'][(k // 4) % 4]), t, .6)
 cue(a, b + .1, buf, 1, .2, .2)
 a, b = A(146), A(153) + .9; cue(a, b, pads(b - a + 1, [['A2', 'E3'], ['F2', 'C3'], ['D3', 'A3'], ['E2', 'B2']], 5.5, 'warm', .42, 1300, seed=4, drone='A1' if False else 'A2'), 0, 1.5, 1.0)
 a, b = A(157), A(161); cue(a + .6, b + .2, pulse(pads(b - a + 1, [['A2', 'E3'], ['A2', 'F3'], ['B2', 'F3']], 3.6, 'strings', .42, 2200), b - a, 1.0, .35, 4), 0, 1.4, .5)
