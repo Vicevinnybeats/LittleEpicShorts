@@ -32,6 +32,7 @@ def split(P):   # best cut of one phrase: full lines, no lone words, no line tha
     r = []; j = n
     while j: r.insert(0, P[prev[j]:j]); j = prev[j]
     return r
+if len(sys.argv) > 6: lift += [tuple(x) for x in json.loads(sys.argv[6])]   # extra windows [from s, to s, bottom y]
 chunks = []
 for L in LINE[1:]:
     cur = []
@@ -58,6 +59,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     for i, c in enumerate(chunks):
         s = c[0][1]; e = c[-1][2]; nx = chunks[i + 1][0][1] if i + 1 < len(chunks) else e + .6
         e = nx if nx - e < .45 else e + .3
-        y = min([BASE] + [Y for p, q, Y in lift if min(e, q) - max(s, p) > .12])
+        y = min([Y for p, q, Y in lift if min(e, q) - max(s, p) > .12] or [BASE])
         o.write(f"Dialogue: 0,{T(s)},{T(e)},C,,0,0,0,,{{\\pos(960,{y:.0f})}}{' '.join(w[0] for w in c)}\n")
 print(len(chunks), 'captions, widest', round(max(wid([w[0] for w in c]) for c in chunks)), 'px, shortest', round(min((chunks[i + 1][0][1] if i + 1 < len(chunks) else c[-1][2]) - c[0][1] for i, c in enumerate(chunks)), 2), 's; lifted:', [(round(p, 1), round(q, 1), round(Y)) for p, q, Y in lift])
