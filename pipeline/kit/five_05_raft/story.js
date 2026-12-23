@@ -35,7 +35,7 @@ const DROP = w(13) + 0.1, HIT1 = w(115) + 0.12, HIT2 = w(118) + 0.02;
 const mouthShot = (id, t, k, note, az, o = {}) => ({ id, t, size: 'ECU', note, main: k, macro: 1, ink: 60, cam: { A: [az, 2, 1.08, 30, 0, 0.46], B: [-az * 0.3, 1, 0.88, 30, 0, 0.45], t: t + 0.12, df: 0.4, dr: 0.4 }, sc: () => ({ [k]: at(0, 0, { b: FL, expr: 'stare', macro: 1, headTilt: 0, flat: 1, L: 'none', R: 'none', propL: null, propR: null, look: 0, blink: 0, ...o.p }) }) });
 const PLAN = [
   { id: 'hook', t: 0, size: 'WS', note: 'five on a small raft, wide sea, the empty bottle upside down', main: 'hero', ink: 45, wide: 1,
-    cam: { A: [-6, 15, 5.7, 46, 0, 0.47], B: [2, 13, 5.3, 46, 0, 0.47], t: w(3), df: 0.7, dr: 0.4 },
+    cam: { A: [-6, 15, 5.0, 46, 0, 0.53], B: [2, 13, 4.7, 46, 0, 0.53], t: w(3), df: 0.7, dr: 0.4 },
     sc: (f, u) => all({ hero: { expr: 'shock', R: { k: [176, -44], h: [152, -178], late: 1 }, propR: 'bottle', bot: { rot: 180, dy: -34, dx: -36, sc: 1.3, ds: 1.7, drop: q(0.7 + 0.3 * u, 1) }, look: 1.2, up: 1, blink: 0 }, boy: { look: 1.1, up: 0.5 }, lady: { look: -1.2, up: 0.3 }, old: { x: -0.66, look: 1.2, up: 0.3, expr: 'sad' }, red: { x: -0.05, b: UP + 0.2, look: 1.2, up: 0.2 } }) },
   { id: 'bottle', t: T0(5), size: 'MCU', note: 'you look at the bottle', main: 'hero', ink: 60, soft: 1,
     cam: { A: [10, 8, 2.9, 46, -0.1, 0.42], B: [-2, 6, 2.35, 46, -0.12, 0.42], t: w(6) - 0.1, df: 0.45, dr: 0.4 },
@@ -103,9 +103,9 @@ const PLAN = [
     cam: { A: [6, 15, 4.8, 48, 0, 0.36], B: [-2, 14, 4.35, 48, 0, 0.36], t: w(96) - 0.1, df: 0.4, dr: 0.45 },
     sc: (f, u, t) => { const h = (i) => { const k = M.back(clamp((t - w(93) - 0.13 * i) / 0.25)); return { k: [R0(lerp(106, 120, k)), R0(lerp(100, 6, k))], h: [R0(lerp(88, 116, k)), R0(lerp(150, -112, k))], front: k < 0.5 ? 1 : 0 }; };
       return all({ hero: { ...SLEEP, z: 0.68 }, boy: { expr: 'kind', R: h(0), look: 0.8 }, red: { x: 0.46, b: UP + 0.12, expr: 'kind', R: h(1), look: -0.8 }, old: { x: -0.4, b: UP + 0.12, expr: 'kind', L: h(2), look: 0.8 }, lady: { expr: 'kind', L: h(3), propL: null, look: -0.8 } }); } },
-  { id: 'gave', t: T0(97), size: 'MS', note: 'all four hold the bottle to your mouth while you sleep', main: 'hero', ink: 60, lt: 'eve', feed: 1, faceMax: 0.66,
+  { id: 'gave', t: T0(97), size: 'MS', note: 'three hold the bottle to your mouth, the boy holds your shoulder', main: 'hero', ink: 60, lt: 'eve', feed: 1, faceMax: 0.66,
     cam: { A: [-6, 8, 3.6, 48, -0.05, 0.54], B: [0, 7, 2.7, 48, -0.06, 0.53], t: w(101), df: 0.6, dr: 0.45 },
-    sc: () => ({ hero: sit('hero', { ...SLEEP, x: -0.1, z: 0.4, expr: 'sip', headTilt: 6, roll: 0 }), boy: sit('boy', { x: -0.62, z: 0.5, b: FL + 0.2, expr: 'kind', look: 1.2, R: 'none' }), old: sit('old', { x: -0.06, z: -0.55, b: UP + 0.42, expr: 'kind', look: 0.8, up: -0.9, R: 'none' }), red: sit('red', { x: 0.5, z: -0.5, b: UP + 0.24, expr: 'kind', look: -0.8, up: -0.9, L: 'none' }), lady: sit('lady', { x: 0.74, z: 0.1, b: FL + 0.08, expr: 'kind', look: -1.2, L: 'none', propL: null, propR: null, R: KNEE }) }) },
+    sc: () => ({ hero: sit('hero', { ...SLEEP, x: -0.1, z: 0.4, expr: 'sip', headTilt: 6, roll: 0 }), boy: sit('boy', { x: -0.62, z: 0.5, b: FL + 0.2, expr: 'kind', look: 1.2, R: { k: [112, 78], h: [146, 40], late: 1 } }), old: sit('old', { x: -0.06, z: -0.55, b: UP + 0.42, expr: 'kind', look: 0.8, up: -0.9, R: 'none' }), red: sit('red', { x: 0.5, z: -0.5, b: UP + 0.24, expr: 'kind', look: -0.8, up: -0.9, L: 'none' }), lady: sit('lady', { x: 0.74, z: 0.1, b: FL + 0.08, expr: 'kind', look: -1.2, L: 'none', propL: null, propR: null, R: KNEE }) }) },
   { id: 'shame', t: T0(106), size: 'CU', note: 'shame', main: 'hero', ink: 80, soft: 1,
     cam: { A: [8, 3, 2.2, 48, 0, 0.42], B: [0, 2, 1.6, 48, 0, 0.42], t: w(108), df: 0.5, dr: 0.35 },
     sc: (f, u) => ({ hero: sit('hero', { ...LIE, expr: 'shame', look: u < 0.35 ? -0.4 : 0, up: -1, headTilt: 7, blink: 0 }), old: sit('old', { expr: 'sad' }), red: sit('red', { expr: 'sad' }) }) },
@@ -170,7 +170,6 @@ export const dofAt = (f) => { const S = shotAt(f), C = camAt(f), P = facesAt(f)[
 export const worldAt = (f) => { const S = shotAt(f), t = f / 30, P = facesAt(f), splash = [], drops = [], C = camAt(f), near = (p, d) => p.map((v, i) => v + (C.pos[i] - v) * d);
   const fall = (k, T) => { const n = near([P[k][0], P[k][1] - 0.005, P[k][2]], 0.12), d = T - t; if (d > 0 && d < 0.45) drops.push([n[0], n[1] + 5.5 * d * (0.35 + d), n[2], 0.021]); if (d <= 0 && d > -0.42) splash.push([...n, -d / 0.42, 0.62, 11, 0.017]); };
   if (S.id === 'drop1') fall('hero', HIT1); if (S.id === 'drop2') fall('old', HIT2);
-  if (S.rain) for (const k in P) for (let j = 0; j < 3; j++) { const n = Math.floor(t * 3.4 + j / 3), a = (t * 3.4 + j / 3) % 1, h = (i) => { const x = Math.sin(i * 91.7 + n * 37.1 + j * 11) * 43758.5; return x - Math.floor(x); }; splash.push([P[k][0] + (h(1) - 0.5) * 0.34, P[k][1] + 0.31 - 0.05 * h(2), P[k][2] + 0.05, a, 0.2, 5]); }
   return { rain: S.rain || 0, ink: S.ink, splash, drops }; };
 
 // ---------- actors ----------
@@ -185,13 +184,13 @@ export const actorsAt = (f, T_) => { const S = shotAt(f), C = camAt(f), R = peop
     const s = SIZE[k], br = 0.004 * Math.sin(2 * Math.PI * (f / 78 + SEED[k] * 0.17)), yawAbs = Math.atan2(C.pos[0] - x, C.pos[2] - z), a = { who: k, face: [x, FHU[k] * s + y, z], x, y: y + br, z, s, roll: roll || 0, yawAbs, ...tint, ground: S.macro ? null : null, shadow: !S.macro, order: 2 };
     if (S.macro) { const my = FHU[k] * s + y - MOUTH(k), mu = -(DM[k].hcy + (CHX[k].kid ? 59 : 62)); out.push({ ...card(T_, k, o, a), y: my - 475 * U * s / Z, s: s / Z, mouth: [x, my, z], draw: (pn) => { const g = pn.g; g.save(); g.translate(300, 500); g.scale(SC * Z, SC * Z); g.translate(0, mu); T_.zme(g, CHX[k], o); g.restore(); } }); continue; }
     out.push(card(T_, k, o, a)); }
-  if (S.feed) {   // one card in front: four arms, one bottle, four hands. Shoulders are projected from every person onto the plane of this card
+  if (S.feed) {   // one card in front: three arms, one bottle, three hands (the boy's hand is on your shoulder). Shoulders are projected from every person onto the plane of this card
     const K = 1.6, O = [0.1, R.hero.y, R.hero.z + 0.16], yw = Math.atan2(C.pos[0] - O[0], C.pos[2] - O[2]), r = [Math.cos(yw), 0, -Math.sin(yw)], n = [Math.sin(yw), 0, Math.cos(yw)];
     const loc = (P) => { const d = v3.sub(P, C.pos), kk = v3.dot(v3.sub(O, C.pos), n) / v3.dot(d, n), Q = v3.sub(C.pos.map((c, i) => c + d[i] * kk), O); return [R0(v3.dot(Q, r) / DU), R0(-Q[1] / DU)]; };
     const sh = (k, s) => { const D = DM[k], yk = Math.atan2(C.pos[0] - R[k].x, C.pos[2] - R[k].z), e = s * (D.BW - 6) * DU * SIZE[k]; return loc([R[k].x + e * Math.cos(yk), R[k].y - (D.bodyTop + 28 * D.k) * DU * SIZE[k], R[k].z - e * Math.sin(yk)]); };
     const M0 = loc([R.hero.x, FHU.hero + R.hero.y - MOUTH('hero') + 0.0, R.hero.z]), rot = -114, sc = 1.12, tip = [84 * Math.sin(rot * RAD) * sc, -84 * Math.cos(rot * RAD) * sc], B = [R0(M0[0] + 10 - tip[0]), R0(M0[1] - 1 - tip[1])], on = (u, v) => { const c = Math.cos(rot * RAD), s = Math.sin(rot * RAD); return [R0(B[0] + (u * c - v * s) * sc), R0(B[1] + (u * s + v * c) * sc)]; };
     const arm = (k, s, h, ex, ey, an, col) => { const a = sh(k, s); return [a, [R0((a[0] + h[0]) / 2 + ex), R0((a[1] + h[1]) / 2 + ey)], h, col, CHX[k].skin, an]; };
-    const A = [arm('old', 1, on(24, -8), 26, -6, 0.2, CHX.old.top), arm('red', -1, on(22, 34), -8, 10, 0.1, CHX.red.top), arm('lady', -1, on(-16, 62), -10, 34, 0.4, CHX.lady.top), arm('boy', 1, on(-32, -20), -10, 44, -0.2, CHX.boy.top)], lvl = R0(lerp(-8, 12, (f - S.a) / (S.b - S.a)));
+    const A = [arm('old', 1, on(24, -8), 26, -6, 0.2, CHX.old.top), arm('red', -1, on(22, 34), -8, 10, 0.1, CHX.red.top), arm('lady', -1, on(-16, 62), -10, 34, 0.4, CHX.lady.top)], lvl = R0(lerp(-8, 12, (f - S.a) / (S.b - S.a)));
     out.push({ key: 'feed' + JSON.stringify([A, B, lvl]), draw: (p) => { const g = p.g; g.save(); g.translate(300, 975); g.scale(SC / K, SC / K); T_.zfeed(g, A, [B[0], B[1], { rot, lvl, sc }]); g.restore(); }, who: 'feed', face: O, x: O[0], y: O[1], z: O[2], s: K, roll: 0, yawAbs: yw, ...tint, ground: null, shadow: false, order: 3 }); }
   return out; };
 export { WHO, swell };
