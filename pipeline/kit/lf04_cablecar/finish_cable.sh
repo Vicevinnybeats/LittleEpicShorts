@@ -15,7 +15,7 @@ python3 - "$O" "$B" "$S" "$V" <<'P'
 import json, subprocess, sys
 from PIL import Image
 O, B, S, V = sys.argv[1:]; sh = json.load(open(B + '/snd/shots.json'))['shots']; import tempfile, os
-T = ['The hook', 'Forty metres', 'The food cabin', 'The light', 'One minute a day', 'No answer', 'The cable', 'Two people', 'Zero', 'The white road']
+T = ['The stop', 'Forty metres', 'The food cabin', 'The light', 'One minute a day', 'No answer', 'The cable', 'Two people', 'Zero', 'The white road']
 with open(O + '-chapters.txt', 'w') as o:
     for c in range(1, 11):
         q = [s for s in sh if s['ch'] == c]; t = int(q[0]['a']) if c > 1 else 0; o.write(f'{t // 60}:{t % 60:02d} {T[c - 1]}\n'); w, h, n = 480, 270, 5; I = Image.new('RGB', (n * w, -(-len(q) // n) * h))

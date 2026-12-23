@@ -7,8 +7,8 @@ out(2, 0, 1, 'storm', { s: 0.36, fy: 0.42, az: 10, el: -10, free: 1 }, (u, d, t)
 out(3, 0, 1, 'storm', { s: 0.24, fy: 0.38, az: -4, el: 0, free: 1, drift: 0.04 }, (u, d, t) => [A('you', u > 0.5 ? POSE.shrug(t) : POSE.stand(t), door(0), { expr: u < 1.2 ? 'smile' : 'smugsmile' })], { cab: D, sw: 0.4 });
 out(4, 0, 1, 'storm', { s: 0.40, fy: 0.42, az: 6, el: 4, drift: 0.09, fx: 0.46 }, (u, d, t) => [A('you', { ...POSE.lean(t, 0.4), R: [150, -350], eR: [140, -270], oR: 'o' }, door(), { expr: u < 1.3 ? 'hopesmile' : 'think', look: 0.7, ht: 5 })], { cab: D, w: { snow: 1, flake: 1.5, wind: 0.6 }, sw: 0.5 });
 const far = (L, a, b, cam, d0, d1, m0, m1) => out(L, 0, 1, 'tele', cam, (u, d, t) => [A('you', POSE.stand(t), door(0), { expr: 'awe' })], { lvl: (u, d) => lerp(a, b, sm(u, 0.1, d - 0.35)), cab: { ...D, lamp: 1 }, w: { snow: 1, wind: 0.9 }, sw: 0.4, ov: [cnt(d1, m1, 0, { t: 0.15, from: [d0, m0], lin: 1, run: (L === 5 ? 3.0 : 2.7) - 0.45, dur: 9 })] });
-far(5, 39, 27, { h: 44, fx: 0.56, fy: 0.16, az: -22, el: 3, free: 1, drift: 0.05 }, 1, 25, 40, 30);
-far(6, 36, 23, { pt: [-15, 29.5, -8], h: 54, az: -14, el: 10, free: 1, drift: 0.05 }, 25, 60, 30, 15);
+far(5, 40, 30, { h: 44, fx: 0.56, fy: 0.16, az: -22, el: 3, free: 1, drift: 0.05 }, 1, 25, 40, 30);
+far(6, 30, 15, { pt: [-15, 29.5, -8], h: 54, az: -14, el: 10, free: 1, drift: 0.05 }, 25, 60, 30, 15);
 out(7, 0, 1, 'storm', { s: 0.12, fy: 0.26, az: -12, el: 6, free: 1, drift: 0.06 }, (u, d, t) => [A('you', { ...POSE.edge(t, 0), ht: 6 }, edge0, { expr: u < 1.5 ? 'awe' : 'shock', shadow: false })], { lvl: (u, d) => lerp(9, 0.42, sm(u, 0, d - 0.3)), cab: D, w: { snow: 1, wind: 0.7 }, ov: [cnt(90, 0, 0, { t: 0.15, from: [60, 15], run: 1.9, dur: 9 })] });
 ins(8, 0, 1, 'inDay', { s: 0.21, fy: 0.36, az: -6, el: 3, drift: 0.04 }, (u, d, t) => [you(LOOKW(t), mid, { expr: 'worry', look: -0.6 })], { cab: lit1, sw: 0.3 });
 ins(8, 'and think', 1, 'inDay', { s: 0.42, fy: 0.43, az: 8, el: 0, drift: 0.05 }, (u, d, t) => [you(LOOKW(t), mid, { expr: 'tired', up: u > 0.9 ? 1 : 0, look: u > 0.9 ? 0.5 : -0.5, talk: said(t, 8, 'great') ? talk(t) : 0, br: false })], { cab: lit1, sw: 0.3 });
