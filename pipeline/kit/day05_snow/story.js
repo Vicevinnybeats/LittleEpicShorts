@@ -5,7 +5,7 @@ const D1 = { door: 1, lamp: 0, btn: 1 };
 const lean = (t, k, o = {}) => A('you', { ...POSE.lean(t, k) }, door(-0.05), o);
 // the long rope out of the door: m metres of it, with its loose end
 const ropeD = (t, m = 30, sw = 0.5) => rope([0.42, G.CF - 0.12, 1.42], [0.42, G.CF - m, 1.5], t, { n: 40, sw, r: 0.03 });
-const TIE = [[0.70, G.CF + 1.02, 1.37], [0.60, G.CF + 0.5, 1.40], [0.45, G.CF + 0.06, 1.42]], tied = (r) => ({ ...r, pts: [...TIE, ...r.pts] });         // tied to the door handle, over the edge, down
+const TIE = [[0.585, G.CF + 1.0, 1.42], [0.54, G.CF + 0.5, 1.42], [0.45, G.CF + 0.06, 1.42]], tied = (r) => ({ ...r, pts: [...TIE, ...r.pts] });         // tied to the door handle, over the edge, down
 
 // 1 --- the hook: he hangs in the door, the car jerks, the camera falls back until you see how high it is
 sh(1, 0, 'mt', 'storm', { s: 'MLS', fy: 0.36, az: -12, el: 4, drift: 0, shake: (u) => 0.012 * Math.exp(-3 * Math.abs(u - 0.55)), to: [{ s: 0.40, t: 0.0, dur: 1.1, ease: 'glide' }, { h: 50, fy: 0.13, el: 7, az: -30, w: [1, 'forty'], dur: 0.95, ease: 'glide' }] }, (u, d, t) => [lean(t, 1, { expr: u < 0.5 ? 'shock' : 'fear', look: 0.4, talk: 0, ht: 8 })],

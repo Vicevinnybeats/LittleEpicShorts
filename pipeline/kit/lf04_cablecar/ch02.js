@@ -1,7 +1,7 @@
 // 2 FORTY METRES (57 - 115 s)
 import { S, A, M, G, POSE, mixPose, tw, sh, ins, out, stage, cA, talk, said, item, rope, EDGE, dn, sm, bu, ei, jerk, clamp, lerp, seated, mid, you, D0, cnt, L_ } from './parts.js';
 const door = (x = -0.05) => cA(x, 1.3), edge0 = cA(0, 1.3, -EDGE), D = { ...D0, door: 1, btn: 0 }, Y = (m) => G.CF - m, C1 = { btn: 0 };
-const TIE = [[0.70, G.CF + 1.02, 1.37], [0.60, G.CF + 0.5, 1.40], [0.45, G.CF + 0.06, 1.42]], tied = (r) => ({ ...r, pts: [...TIE, ...r.pts] }), RP = (t, m = 30, sw = 0.5, r = 0.03) => tied(rope([0.42, Y(0.12), 1.42], [0.42, Y(m), 1.5], t, { n: 40, sw, r }));
+const TIE = [[0.585, G.CF + 1.0, 1.42], [0.54, G.CF + 0.5, 1.42], [0.45, G.CF + 0.06, 1.42]], tied = (r) => ({ ...r, pts: [...TIE, ...r.pts] }), RP = (t, m = 30, sw = 0.5, r = 0.03) => tied(rope([0.42, Y(0.12), 1.42], [0.42, Y(m), 1.5], t, { n: 40, sw, r }));
 out(17, 0, 1, 'night', { h: 26, fy: 0.42, az: -24, el: 2, free: 1, drift: 0.03, to: { s: 0.17, fy: 0.36, w: [17, 'and the cold'], dur: 1.1, ease: 'glide' } }, (u, d, t) => [A('you', POSE.huddle(t, 0.8), cA(0, 0.75), { expr: 'worry' })], { cab: { ...D0, btn: 0 }, sw: 0.5, w: { L: [L_(cA(0, 1.6), '#8fb0ff', 2, 4, 0.3, 3)] } });
 ins(18, 0, 1, 'inNight', { s: 0.24, fx: 0.55, fy: 0.40, az: -8, el: 2, drift: 0.05 }, (u, d, t) => [you({ ...POSE.stand(t), L: [-150, -430 + 10 * S(t * 12)], eL: [-150, -330] }, cA(-1.05, -0.4), { expr: 'worry', look: -1, frost: 0.2 })], { cab: C1 });
 ins(18, 'the windows', 1, 'inNight', { s: 0.34, fy: 0.42, az: 6, el: 0, drift: 0.05 }, (u, d, t) => [you({ ...POSE.stand(t), R: [70, -486], eR: [140, -380], oR: 'f' }, cA(0, -0.75), { expr: 'dread', look: 0.7, frost: 0.4 })], { cab: C1 });
