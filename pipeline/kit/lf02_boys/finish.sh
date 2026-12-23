@@ -1,5 +1,5 @@
 #!/bin/bash
-# finish.sh <mix.wav> <share dir>: final mp4 (temp name, then mv), review mp4 (< 190 MB), srt, chapter times, one sheet per chapter
+# finish.sh <mix.wav> <share dir> [noenc]: noenc = no video (the captioned versions are encoded from the frames by pipeline/longcaps.py). Otherwise final mp4 (temp name, then mv), review mp4 (< 190 MB), srt, chapter times, one sheet per chapter
 set -e
 D=$(cd "$(dirname "$0")" && pwd); B=$(realpath "$D/../../../build/lf02"); MIX=$1; S=$2; N=16124; L=671.833; mkdir -p "$S"
 python3 - "$B/frames" $N <<'P'
@@ -12,8 +12,8 @@ enc() { # <name> <video rate> <max> <audio rate> <filter>
   local T="$S/.$1.tmp.mp4"
   ffmpeg -loglevel error -y "${P[@]}" -frames:v $N $5 -c:v libx264 -preset ${6:-medium} -b:v $2 -maxrate $3 -bufsize 24M -passlogfile "$B/x264-$1" -pass 1 -pix_fmt yuv420p -an -f null /dev/null
   ffmpeg -loglevel error -y "${P[@]}" -i "$MIX" -frames:v $N $5 -c:v libx264 -preset ${6:-medium} -b:v $2 -maxrate $3 -bufsize 24M -passlogfile "$B/x264-$1" -pass 2 "${C[@]}" -af volume=-0.3dB -c:a aac -b:a $4 -t $L "$T"; mv "$T" "$S/$1.mp4"; }
-enc lf02-boys-v1 9M 16M 320k ""
-enc lf02-boys-v1-review 2050k 5M 160k "-vf scale=1280:720:flags=lanczos"
+[ "$3" = noenc ] || { enc lf02-boys-v1 9M 16M 320k ""
+enc lf02-boys-v1-review 2050k 5M 160k "-vf scale=1280:720:flags=lanczos"; }
 cp "$B/lf02-boys-v1.srt" "$S/lf02-boys-v1.srt"
 python3 - "$B" "$S" <<'P'
 import json, sys
