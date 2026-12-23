@@ -87,7 +87,8 @@ def under(x, want, cap):   # every word stays `want` dB over x in the speech ban
     b = sosfilt(bs, x.mean(1)); d = np.zeros(n)
     for q in WD: a, e = int(q['s'] * SR), int(q['e'] * SR); d[max(0, a - SR // 40):e] = np.maximum(d[max(0, a - SR // 40):e], np.clip(want - (db(vb[a:e]) - db(b[a:e])), 0, cap))
     return x * (10 ** (-mov(d, SR // 18) / 20))[:, None]
-fx = under(fx, 13, 22); score = under(score, 16, 14); rest = fx + score; mix = v + rest
+fx = under(fx, 13, 22); score = under(score, 16, 14); dip = 10 ** (np.interp(T, [w(79) - 1.3, w(79) - 1.0, w(85) - .05, w(85) + .2], [0, -4.5, -4.5, 0]) / 20)[:, None]; fx, score = fx * dip, score * dip   # 25-27 s: the chase steps back under the voice
+rest = fx + score; mix = v + rest
 gain = 10 ** ((-14 - lufs(mix)) / 20)
 for _ in range(5):
     sf.write(out + '.pre.wav', mix * gain, SR, subtype='FLOAT'); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', out + '.pre.wav', '-af', 'aresample=192000,alimiter=limit=0.78:attack=2:release=60:level=false,aresample=48000', '-c:a', 'pcm_s16le', out], check=True)

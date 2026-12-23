@@ -5,7 +5,7 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 import { WD, WHO, VDUR } from './times.js';
 import { CHX, SIZE } from './chx.js';
 import { DU, dims } from './rig.js';
-import { prof, slope, front, BOAT, STEP } from './geo.js';
+import { prof, slope, front, BOAT, STEP, FLOOD } from './geo.js';
 export const FPS = 30, TOTAL = Math.round(VDUR * 30);
 const RAD = Math.PI / 180, w = (i) => WD[i][0], F = (t) => Math.round(t * 30), R0 = Math.round;
 const smo = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, step = (t, t0, d) => M.smooth((t - t0) / d);
@@ -65,7 +65,7 @@ const PLAN = [
   { id: 'old', t: T0(29), size: 'MS', note: 'he stands alone on the dry sand with his cane; the others are out there', main: 'old', lvl: LOW, ink: 80,
     cam: { A: [28, 6, 4.4, 48, 0, 0.36], B: [14, 5, 3.7, 48, 0, 0.36], t: w(31) - 0.1, df: 0.35, dr: 0.45 },
     sc: (f) => ({ old: at(0, 6, { expr: 'neutral', ...CANE, look: -1.2, headTilt: -3 }), e1: at(-2.5, -5, CHEER(f)), e6: at(-1.6, -8, CHEER(f, 2)), hero: at(-3.4, -9, LAUGH(f)), red: at(0.6, -10, {}) }) },
-  { id: 'before', t: T0(32), size: 'MS', note: 'brown memory: the same man as a boy, a big wave far behind him', main: 'kid', lvl: -0.55, bore: 3.0, ink: 90, old: 1,
+  { id: 'before', t: T0(32), size: 'MS', note: 'brown memory: the same man as a boy, a big wave far behind him', main: 'kid', lvl: -0.55, bore: 0.9, mem: 1, ink: 90, old: 1,
     cam: { A: [-10, 5, 3.4, 50, 0, 0.5], B: [6, 3, 2.7, 50, 0, 0.48], t: w(34) - 0.1, df: 0.45, dr: 0.4 },
     sc: (f, u, t) => ({ kid: at(0, 9, { expr: t > w(36) - 0.1 ? 'shock' : 'nervous', L: t > w(36) - 0.1 ? 'cheeks' : 'hang', R: t > w(36) - 0.1 ? 'cheeks' : 'hang', look: 0, blink: 0 }) }) },
   { id: 'notgone', t: T0(37), size: 'MS', note: 'he looks out: a thin white line, very far away', main: 'old', lvl: -3.1, bore: 1.3, ink: 160,
@@ -127,12 +127,9 @@ const PLAN = [
   { id: 'points', t: POINT - 0.08, size: 'MS', note: 'he points past us; all heads turn', main: 'old', lvl: 1.7, ink: 80, land: 1,
     cam: { A: [186, 4, 2.9, 50, 0, 0.42], B: [178, 4, 3.4, 50, 0, 0.42], t: w(106) + 0.35, df: 0.5, dr: 0.3 },
     sc: (f, u, t) => { const s = t > w(106) + 0.35; return { old: at(0, 55, { expr: 'stern', L: { k: [122, 40], h: [172, 20] }, finger: -1, look: 0, squash: sq(f, POINT, 0.04), blink: 0 }), hero: at(-0.88, 56.7, { expr: s ? 'shock' : 'angry', look: s ? 0 : -1, blink: 0 }), lady: at(-1.75, 57.6, { expr: s ? 'shock' : 'angry', look: s ? 0 : -1, blink: 0 }), boy: at(1.35, 58.2, { expr: s ? 'shock' : 'smile' }), red: at(-0.35, 58.0, { expr: s ? 'shock' : 'neutral', blink: 0 }) }; } },
-  { id: 'gone', t: T0(107), size: 'WS', note: 'the beach is under water, and there is nobody on it', main: 'hero', lvl: 1.75, ink: 260, wide: 1,
-    cam: { a: [[0.45, 21.9, 58.2], [0.08, 4.2, 14], 54], b: [[0.0, 22.6, 58.6], [0.0, 3.4, 14], 50], t: w(110) - 0.2, df: 0.8, dr: 0.3 },
-    sc: () => ({ hero: at(0, 53.6, { ...back }), lady: at(-1.0, 53.4, { ...back }), old: at(1.05, 53.5, { ...back, ...CANE, propR: null, R: 'hang' }), boy: at(-0.5, 52.6, { ...back }), red: at(0.55, 52.0, { ...back }) }) },
-  { id: 'faces', t: w(110) + 0.8, size: 'MS', note: 'four open mouths', main: 'hero', lvl: 1.75, ink: 80, land: 1,
-    cam: { A: [184, 3, 3.6, 52, 0, 0.42], B: [180, 2, 3.0, 52, 0, 0.42], t: w(110) + 1.0, df: 0.4, dr: 0.3 },
-    sc: (f) => ({ hero: at(0, 53.8, { expr: 'shock', L: 'cheeks', R: 'cheeks', look: 0, blink: 0 }), lady: at(0.74, 55.0, { expr: 'shock', look: 0, blink: 0 }), boy: at(-0.62, 54.0, { expr: 'shock', look: 0 }), red: at(-0.95, 56.0, { expr: 'shock', blink: 0 }), e1: at(0.5, 56, { expr: 'shock' }), e5: at(-0.1, 57, { expr: 'shock' }) }) },
+  { id: 'gone', t: T0(107), size: 'WS', note: 'the water is in the town: broken waves, foam at the houses, boats and umbrellas adrift, and nobody in it', main: 'hero', lvl: FLOOD - 0.2, rush: 1, ink: 260, wide: 1, capUp: 1,
+    cam: { a: [[0.35, 23.6, 60.4], [0.05, 7.0, 20], 50], b: [[0.0, 25.4, 60.9], [0.0, 4.2, 20], 44], t: w(107) + 0.1, df: 1.3, dr: 0.1 },
+    sc: () => ({ hero: at(0, 54.0, { ...back }), lady: at(-1.02, 53.8, { ...back }), old: at(1.08, 53.9, { ...back, ...CANE, propR: null, R: 'hang' }), boy: at(-0.55, 53.0, { ...back }), red: at(0.62, 52.6, { ...back }) }) },
   { id: 'thief', t: T0(111), size: 'MCU', note: 'not a thief', main: ['old', 'lady'], lvl: 1.75, ink: 70, land: 1,
     cam: { A: [172, 4, 3.3, 50, 0, 0.42], B: [184, 3, 2.7, 50, 0, 0.42], t: w(115) - 0.15, df: 0.4, dr: 0.45 },
     sc: (f, u, t) => ({ old: at(0.5, 55, { expr: 'smugsmile', look: 0, headTilt: 3 }), lady: at(-0.58, 55.1, { expr: t > w(115) ? 'smile' : 'oops', look: -1.1, headTilt: t > w(115) ? -6 : 0 }), e2: at(1.5, 58, { expr: 'oops' }), e7: at(-1.6, 58, { expr: 'oops' }) }) },
@@ -191,8 +188,8 @@ export const dofAt = (f) => { const S = shotAt(f), C = camAt(f), P = facesAt(f)[
 // ---------- what the world does ----------
 export const worldAt = (f) => { const S = shotAt(f), u = (f - S.a) / Math.max(1, S.b - S.a), R = people(f), puffs = []; let i = 0; for (const k in R) { i++; if (R[k].run && !R[k].back) puffs.push([R[k].x, R[k].gy, R[k].z, i]); }
   // the water creeps on inside a shot too
-  const grow = { coming: 0.35, notgone: 0.15, runs: 0.1, whole: 0.35, before: 0.25, run2: 0.2 }[S.id] || 0;
-  return { lvl: S.lvl + grow * u, bore: S.bore || 0, ink: S.ink, puffs, dust: S.id === 'hill' || S.id === 'top' ? '#f4e6bc' : '#fff3d6', boat: S.lvl > 0 ? [-3.2, 7.5, 0.9] : null }; };
+  const grow = { coming: 0.35, notgone: 0.15, runs: 0.1, whole: 0.35, before: 0.25, run2: 0.2, gone: 0.2 }[S.id] || 0;
+  return { lvl: S.lvl + grow * u, bore: S.bore || 0, rush: S.rush || 0, mem: S.mem || 0, u, ink: S.ink, puffs, dust: S.id === 'hill' || S.id === 'top' ? '#f4e6bc' : '#fff3d6', boat: S.rush ? [0.5, 21.2, 0.5] : S.lvl > 0 ? [-3.2, 7.5, 0.9] : null }; };
 
 // ---------- actors ----------
 const SC = 1.15;

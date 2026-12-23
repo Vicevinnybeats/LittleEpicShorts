@@ -4,7 +4,7 @@
 set -e
 R=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd); D=$(dirname "$(readlink -f "$0")"); D7=$D/../day07_roy
 K=${K:-/home/user/kit/src/ricksclips-style}; P=$K/projects/five02sea; SP=${SP:-/tmp/claude-0/s/254337065712/scratchpad/hodges}
-B=$R/build/five02; V=$R/episodes/five-02-sea; FR=${FR:-$B/frames}; SHARE=${SHARE:-/home/user/LittleEpicShorts/build/share}; OUT=$SHARE/five-02-sea-v1.mp4
+B=$R/build/five02; V=$R/episodes/five-02-sea; FR=${FR:-$B/frames}; SHARE=${SHARE:-/home/user/LittleEpicShorts/build/share}; OUT=$SHARE/five-02-sea-${VER:-v2}.mp4
 mkdir -p $B; STEP=${1:-build}
 if [ $STEP = build ]; then
 [ -d $P ] || (cd $K && python3 tools/new_project.py five02sea)
@@ -16,7 +16,7 @@ cp $D/world.part.js $D/tail.part.js $D/assemble.py $P/; (cd $P && python3 assemb
 (cd $P/web && node $D/centercheck.mjs) > $B/centercheck.txt; grep -E "FAIL|WALL|all shots" $B/centercheck.txt || true
 (cd $P/web && node $D7/camproxy.mjs) > $B/camproxy.txt; tail -1 $B/camproxy.txt
 (cd $P/web && node -e "import('./story.js').then(S=>console.log(JSON.stringify(S.CUTS)))") > $B/cuts.json
-python3 $D/caps.py $SP/zk/fonts/Poppins-ExtraBold.ttf $D/words.json $B/caps.ass
+python3 $D/caps.py $SP/zk/fonts/Poppins-ExtraBold.ttf $D/words.json $B/caps.ass 107-110:23
 fi
 if [ $STEP = frames ]; then
 N=$(cd $P/web && node -e "import('./story.js').then(S=>console.log(S.TOTAL-1))")

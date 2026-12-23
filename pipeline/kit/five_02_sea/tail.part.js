@@ -5,10 +5,13 @@ const hash = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x
 function worldState(W, f, cam, L) {
   const t = f / 30, Q = cam.quaternion; inkU.black.value = 0; inkU.inkFar.value = W.ink;
   clouds.forEach((c) => { c.visible = true; });
-  seaU.t.value = t; seaU.lvl.value = W.lvl; seaU.bore.value = W.bore; seaU.zf.value = front(W.lvl); seaU.deep.value.set(L.waterDeep); seaU.shal.value.set(L.waterShal);
+  seaU.t.value = t; seaU.lvl.value = W.lvl; seaU.bore.value = W.bore; seaU.rush.value = W.rush ? 1 : 0; seaU.zf.value = front(W.lvl); seaU.deep.value.set(L.waterDeep); seaU.shal.value.set(L.waterShal);
   // boats lie on the sand until the water lifts them
   const bt = (g, x, z, ry, rz, i) => { const y = groundY(x, z), fl = W.lvl > y + 0.25 && z < front(W.lvl) - 1; g.position.set(x, fl ? W.lvl - 0.3 + 0.08 * Math.sin(t * 2 + i) : y - 0.08, z); g.rotation.set(fl ? 0.06 * Math.sin(t * 1.7 + i) : rz, ry, 0, 'YXZ'); };
   bt(boatA, W.boat ? W.boat[0] : BOAT.x, W.boat ? W.boat[1] : BOAT.z, W.boat ? W.boat[2] : BOAT.ry, BOAT.rz, 0); bt(boatB, 8.6, -21, 2.4, -0.25, 1); bt(boatC, -8.5, -30, -0.7, 0.22, 2);
+  if (W.rush) { bt(boatB, -3.4, 9.5, 2.5, 0, 1); bt(boatC, 4.2, 5.0, -0.5, 0, 2); boatA.rotation.z = 0.13 + 0.05 * Math.sin(t * 2.2); }
+  umbL.forEach((o, i) => { const F_ = W.rush; if (F_) { const [x, z] = GEO.UMB[i]; o.g.position.set(x + 0.15 * Math.sin(t * 1.4 + i), W.lvl - 1.35 + 0.1 * Math.sin(t * 2.3 + i * 2), z + 0.5 * (W.u || 0)); o.g.rotation.set(0.5 * Math.sin(i * 2.4), i, (i % 2 ? 1 : -1) * (0.55 + 0.1 * Math.sin(t * 1.9 + i))); } else { o.g.position.set(o.x, o.y, o.z); o.g.rotation.set(0, 0, o.rz); } });
+  memWave.visible = !!W.mem; if (W.mem) { const u = W.u; memWave.position.set(-1.0 - 4.6 * u, -1.2 + 5.6 * (0.92 + 0.12 * u), -22 + 3 * u); memWave.scale.set(24 * (0.92 + 0.12 * u), 12 * (0.92 + 0.12 * u) , 1); memWave.rotation.z = -0.02 * Math.sin(t * 1.6); }
   bedG.visible = W.lvl < 0.3;
   for (const o of fishL) { const k = Math.max(0, Math.sin(t * (7 + 2 * H1(o.i)) + o.i * 1.9)) * (H1(o.i + 4) > 0.3 ? 1 : 0); o.g.position.y = prof(o.z) + 0.07 + 0.17 * k; o.g.rotation.set(0.3 * k, o.i * 1.3 + 0.35 * Math.sin(t * 5 + o.i), 0.45 * k * (o.i % 2 ? 1 : -1)); }
   const pu = []; for (const e of W.puffs) for (let i = 0; i < 5; i++) { const age = ((t * 2.6 + i / 5 + hash(e[3] + i)) % 1); pu.push([e[0] + (hash(i * 3 + e[3]) - 0.5) * 0.7, e[1] + 0.05 + 0.32 * age, e[2] - 0.35 - 0.9 * age, (0.03 + 0.06 * hash(i + e[3] * 7)) * Math.sin(Math.PI * Math.min(1, age + 0.12)) * 1.5]); } fillPool(puffM, pu, Q); puffM.material.color.set(W.dust);

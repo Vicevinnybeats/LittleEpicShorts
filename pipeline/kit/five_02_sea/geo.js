@@ -10,3 +10,6 @@ export const groundY = (x, z) => { const y = prof(z); return z < 15 ? y : 1.1 + 
 export const front = (lvl) => { for (let i = PR.length - 2; i >= 0; i--) if (PR[i][1] <= lvl && PR[i + 1][1] >= lvl && i < 8) { const [a, y0] = PR[i], [b, y1] = PR[i + 1]; return a + (b - a) * (lvl - y0) / (y1 - y0); } return 0; };
 export const BOAT = { x: -2.3, z: -13.5, ry: 0.5, rz: 0.2, stand: [0.55, 1.12] };   // stranded boat; stand = along the hull, height of the fore deck
 export const STEP = { z0: 30, n: 27, d: 1 / 3, r: 0.2 };
+// what stands or floats in the flood of 'gone': [x, z, half width, half depth]; white water boils around each
+export const FLOOD = 3.4, UMB = [[-1.9, 24.2], [1.9, 17.2], [-0.9, 14.6], [-5.6, 13.6], [7.4, 11.6], [-9.5, 14], [10.6, 15]];
+export const WET = [[-5.4, 20.5, 1.95, 2.15], [5.4, 21.5, 1.95, 2.35], [-12, 22, 2.35, 2.25], [12.4, 24, 2.55, 2.35], [6.2, 3.2, 1.1, 1.1], [0.5, 21.2, 1.7, 0.9], [-5.3, 26.6, 1.9, 2.25], [5.5, 27.6, 2.0, 2.15], [-6.6, 12.6, 0.1, 0.1], [6.8, 13.2, 0.1, 0.1], ...UMB.slice(0, 5).map(([x, z]) => [x, z, 0.8, 0.8])];

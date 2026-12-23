@@ -1,7 +1,7 @@
 """Day 4 "The elevator" captions (from day03_call/caps.py): Poppins ExtraBold drawn at a real 118 px em, yellow #F2D600, thick dark outline, soft shadow, 1-3 words on ONE line
 (max 960 px wide; longer chunks are split, only a single long word is shrunk), centre at 76 % of the height.
 libass scales a font so that ascent + descent (OS/2 win metrics) = Fontsize, so Fontsize = 118 * (winAscent + winDescent) / unitsPerEm.
-usage: python3 caps.py <font .ttf> words.json out.ass"""
+usage: python3 caps.py <font .ttf> words.json out.ass [from-to:y ...]   (from-to = word numbers whose captions sit at another height, y in % of H)"""
 import sys, json, struct
 ts = lambda t: f'{int(t // 3600)}:{int(t // 60 % 60):02d}:{t % 60:05.2f}'
 from PIL import ImageFont
@@ -43,8 +43,10 @@ Style: Cap,Poppins ExtraBold,{SIZE},&H0000D6F2,&H0000D6F2,&H00141012,&H00000000,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 BLUE = "&H00FFE9BE&"
+MOVE = [(*map(int, a.split(':')[0].split('-')), round(H * float(a.split(':')[1]) / 100)) for a in sys.argv[4:]]; Y0 = Y
 L, worst = [], 0
 for i, c in enumerate(out):
+    n_ = words.index(c[0]); Y = next((y for a, b, y in MOVE if a <= n_ <= b), Y0)
     st = c[0]['s']; en = out[i + 1][0]['s'] if i + 1 < len(out) else c[-1]['e'] + 0.4
     en = min(en, c[-1]['e'] + 0.6); txt = ' '.join(w['w'] for w in c); sc = min(100, int(100 * (MAXW - 2 * OUTL) / width(c))); worst = max(worst, width(c) * sc / 100)
     pop = f"\\fscx{round(sc*0.92)}\\fscy{round(sc*0.92)}\\t(0,66,\\fscx{sc}\\fscy{sc})"
