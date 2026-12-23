@@ -1,0 +1,86 @@
+{
+ "narrator": "am_michael",
+ "speed": 1.12,
+ "gap": 0.2,
+ "lines": [
+  [
+   "n",
+   "Your cable car just stopped. Forty metres up. And this snow... will never stop."
+  ],
+  [
+   "n",
+   "Day one. The lights are out. Nobody is coming. And it's minus twelve."
+  ],
+  [
+   "n",
+   "Then you find a rope! You throw it out of the door.",
+   {
+    "gap": 0.3
+   }
+  ],
+  [
+   "n",
+   "But the rope is thirty metres. And the ground is forty.",
+   {
+    "gap": 0.4
+   }
+  ],
+  [
+   "n",
+   "So climb down, and jump the last ten? Or stay, and freeze?",
+   {
+    "gap": 0.6
+   }
+  ],
+  [
+   "n",
+   "Pick one. Now!",
+   {
+    "gap": 0.75
+   }
+  ],
+  [
+   "n",
+   "You put one leg over the edge. And then you see the pole.",
+   {
+    "gap": 0.35
+   }
+  ],
+  [
+   "n",
+   "One stripe is one metre. This morning, you saw forty stripes.",
+   {
+    "gap": 0.25
+   }
+  ],
+  [
+   "n",
+   "Now you see thirty-nine.",
+   {
+    "gap": 0.5
+   }
+  ],
+  [
+   "n",
+   "The ground is coming up!",
+   {
+    "gap": 0.4
+   }
+  ],
+  [
+   "n",
+   "So you don't have to go down to the snow. The snow is coming up to you."
+  ],
+  [
+   "n",
+   "You pull your leg back in. And you wait.",
+   {
+    "gap": 0.55
+   }
+  ],
+  [
+   "n",
+   "But if the snow never stops... what happens when it reaches your door?"
+  ]
+ ]
+}
