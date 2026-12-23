@@ -1,0 +1,42 @@
+"""Long form 03 (the balloon escape) master: voice -15 LUFS, fx 11 LU and music 11 LU under it, -14 LUFS through a transparent limiter.
+The written silences stay silent (no floor lift). Prints loudness, voice/background distance per line and the level of each silence.
+usage: python3 mix_balloon.py <voice.wav> <snd dir with fx.wav music.wav> <out mix.wav> [fx offset LU] [music offset LU]"""
+import sys, os, json, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
+from scipy.signal import resample_poly, butter, sosfiltfilt
+vf, d, out = sys.argv[1:4]
+FX = float(sys.argv[4]) if len(sys.argv) > 4 else 11
+MU = float(sys.argv[5]) if len(sys.argv) > 5 else 11
+SR = 48000; lufs = lambda x: pyln.Meter(SR).integrated_loudness(x)
+fx, a = sf.read(d + '/fx.wav', always_2d=True, dtype='float32'); mu, b = sf.read(d + '/music.wav', always_2d=True, dtype='float32')
+assert a == b == SR
+v, r = sf.read(vf, always_2d=True, dtype='float32'); v = resample_poly(v.mean(1), SR, r).astype('float32'); v = np.stack([v, v], 1)
+n = max(len(fx), len(mu), len(v)); pad = lambda x: np.pad(x, ((0, n - len(x)), (0, 0)))
+v, fx, mu = pad(v), pad(fx), pad(mu)
+v *= 10 ** ((-15 - lufs(v)) / 20)
+for x, o in ((fx, FX), (mu, MU)): x *= 10 ** ((-15 - o - lufs(x)) / 20)
+# speech band (600-5000 Hz) of effects + score: dips under speech until the voice is CLEAR dB over it there (at most 20 dB), so the wind keeps its weight
+CLEAR = 15.5; sos = butter(2, [600, 5000], 'bp', fs=SR, output='sos'); bp = lambda x: sosfiltfilt(sos, x, axis=0).astype('float32')
+def env(x, s):
+    k = int(s * SR); c = np.cumsum(np.concatenate([np.zeros(k // 2), (x.mean(1).astype('f8')) ** 2, np.zeros(k - k // 2)])); return 10 * np.log10((c[k:] - c[:-k])[:len(x)] / k + 1e-10)
+bf, bm = bp(fx), bp(mu); ev, eb = env(bp(v), .35), env(bf + bm, .25)
+cut = np.clip(ev - CLEAR - eb, -20, 0) * (ev > -42); k = int(.12 * SR); cut = np.convolve(cut[::48], np.hanning(k // 48 * 2 + 1) / np.hanning(k // 48 * 2 + 1).sum(), 'same')
+cut = (10 ** (np.interp(np.arange(n), np.arange(len(cut)) * 48, cut) / 20) - 1).astype('float32')[:, None]
+fx += bf * cut; mu += bm * cut
+sf.write(d + '/bg.wav', fx + mu, SR, subtype='FLOAT'); sf.write(d + '/v48.wav', v, SR, subtype='FLOAT')
+mix = v + fx + mu; g = 10 ** ((-14 - lufs(mix)) / 20); pre = out + '.pre.wav'
+for _ in range(5):
+    sf.write(pre, mix * g, SR, subtype='FLOAT')
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'aresample=192000,alimiter=limit=0.68:attack=2:release=60:level=false,aresample=48000', '-c:a', 'pcm_s24le', out], check=True)
+    e = -14 - lufs(sf.read(out, always_2d=True)[0])
+    if abs(e) <= 0.15: break
+    g *= 10 ** (e / 20)
+os.remove(pre)
+m = sf.read(out, always_2d=True)[0]; w = SR // 2
+db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+print(f'length {n / SR:.2f}s  voice {lufs(v):.1f} fx {lufs(fx):.1f} music {lufs(mu):.1f} master {lufs(m):.2f} LUFS')
+s4 = butter(4, [700, 4500], 'bp', fs=SR, output='sos'); V, G = sosfiltfilt(s4, v.mean(1)), sosfiltfilt(s4, (fx + mu).mean(1)); sh = json.load(open(d + '/shots.json'))['shots']; C = {}
+for i in range(0, n - w, w):
+    if db(V[i:i + w]) > -38: C.setdefault([s['ch'] for s in sh if s['a'] <= i / SR + .01][-1], []).append(db(V[i:i + w]) - db(G[i:i + w]))
+print('voice over background in the speech band, dB (median, lowest 10 %):', {c: (round(float(np.median(q)), 1), round(float(np.percentile(q, 10)), 1)) for c, q in C.items()})
+for a0, b0, _ in json.load(open(d + '/cues.json'))['silences']:
+    x = (fx + mu)[int((a0 + .1) * SR):int((b0 - .1) * SR)]; print(f'silence {a0:.2f}-{b0:.2f} s: background {db(x):.0f} dBFS') if len(x) else None
