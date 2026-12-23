@@ -123,6 +123,16 @@ for c_ in range(2, 11): one('impact/deep', CH[c_][0] + .12, -11, 'chapter card',
 # ---------- score ----------
 exec(open(os.path.join(D, '..', 'lf03_balloon', 'sfx_balloon.py')).read().split('# ---------- score ----------')[1].split('_ = None')[0], globals())   # same instruments: place, note, chord, pads, arp, pulse, cue
 _ = None
+import realsfx as RS
+cue_long = cue
+def cue(a, b, x, db=0.0, fi=.6, fo=1.0):   # the level rider in realsfx.music needs > 3 s: shorter pieces go straight on the music stem, same loudness
+    a, b = max(a, 0.0), min(b, m.dur)
+    if b - a > 3.3: return cue_long(a, b, x, db, fi, fo)
+    n = int((b - a) * SR); y = x[:, :n] * 10 ** ((RS.MUSIC_BASE - RS.lufs_of(x[:, :n]) + 7.5 + db) / 20); n = y.shape[1]
+    p, q = min(int(fi * SR), n // 2), min(int(fo * SR), n // 2)
+    if p: y[:, :p] *= np.sin(np.linspace(0, np.pi / 2, p))
+    if q: y[:, n - q:] *= np.cos(np.linspace(0, np.pi / 2, q))
+    i0 = int(a * SR); m.music_x[:, i0:i0 + n] += y; m.music_used.append({'t': round(a, 3), 'end': round(b, 3), 'src': 'composed', 'start': 0, 'db': db})
 DM = [['D3', 'A3'], ['Bb2', 'F3'], ['G2', 'D3'], ['A2', 'E3']]; DA = [['D4', _, 'A4', _, 'F4', _], ['D4', _, 'Bb4', _, 'F4', _], ['D4', _, 'G4', _, 'Bb4', _], ['C#4', _, 'E4', _, 'A4', _]]
 UP = [['C3', 'G3', 'E4'], ['G2', 'D3', 'B3'], ['A2', 'E3', 'C4'], ['F2', 'C3', 'A3']]; UA = [['C4', 'E4', 'G4', 'C5', 'G4', 'E4'], ['B3', 'D4', 'G4', 'B4', 'G4', 'D4'], ['A3', 'C4', 'E4', 'A4', 'E4', 'C4'], ['F4', 'A4', 'C5', 'F5', 'C5', 'A4']]
 SO = [[q[0], _, q[2], _, q[3], _] for q in UA]

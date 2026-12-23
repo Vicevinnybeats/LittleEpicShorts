@@ -14,7 +14,7 @@ const nl = (o, k, a) => (typeof o[k] === 'function' ? o[k](...a) : o[k]);
 /** inside the food cabin on a day: camera from the front, the front wall is taken away. o.cab = changes of the cabin, o.w = more world state */
 export const ins = (line, ph, day, light, cam, acts, o = {}) => sh(line, ph, 'mt', light, { el: 3, ...cam }, acts, { lvl: o.lvl ?? G.LV(day), B: o.inB, ...o, W: (u, H, d, t) => { const st = { ...stage(day), front: false, ...nl(o, 'cab', [u, d, t]) }; return { in: o.inB ? 'B' : 'A', [o.inB ? 'Bc' : 'A']: st, ...nl(o, 'w', [u, H, d, t]) }; } });
 /** Otto's cabin inside */
-export const otc = (o = {}) => ({ front: false, cush: 1, kit: 0, bench: 1, stove: 0, cap: 1, foam: 0, ...o });
+export const otc = (o = {}) => ({ front: false, cush: 1, kit: 0, bench: 1, stove: 0, can: 0, pot: 0, fire: 0, smoke: 0, sackW: 0, tools: 0, cap: 1, foam: 0, ...o });
 /** outside: the cabins hang on the cable; day sets the snow */
 export const out = (line, ph, day, light, cam, acts, o = {}) => sh(line, ph, 'mt', light, cam, acts, { lvl: o.lvl ?? G.LV(day), ...o, W: (u, H, d, t) => ({ A: { ...stage(day), ...nl(o, 'cab', [u, d, t]) }, Bc: { cap: day > 40 ? 1.4 : 0.6, smoke: 0, ...nl(o, 'cabB', [u, d, t]) }, ...nl(o, 'w', [u, H, d, t]) }) });
 export const cnt = (day, m, w, o = {}) => ({ k: 'count', day, m, w, dur: 2.6, ...o });            // the counter "DAY n / n m"
