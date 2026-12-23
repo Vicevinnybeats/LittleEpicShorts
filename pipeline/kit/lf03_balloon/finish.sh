@@ -9,11 +9,11 @@ print('missing or broken frames:', bad[:20], len(bad)); sys.exit(bool(bad))
 P
 # two passes at 9 Mbit/s
 P=(-framerate 24 -i "$B/frames/f%05d.jpg"); V=(-c:v libx264 -preset medium -b:v 9M -maxrate 16M -bufsize 24M -passlogfile "$B/x264"); C=(-color_primaries bt709 -color_trc bt709 -colorspace bt709)
-ffmpeg -loglevel error -y "${P[@]}" -frames:v $N "${V[@]}" -pass 1 -pix_fmt yuv420p -an -f null /dev/null
-ffmpeg -loglevel error -y "${P[@]}" -i "$MIX" -frames:v $N "${V[@]}" -pass 2 -pix_fmt yuv420p "${C[@]}" -af volume=-0.3dB -c:a aac -b:a 320k -t $T -movflags +faststart "$S/.lf03-balloon-v1.tmp.mp4"
+[ -n "$SKIP1" ] || ffmpeg -loglevel error -y "${P[@]}" -frames:v $N "${V[@]}" -pass 1 -pix_fmt yuv420p -an -f null /dev/null   # SKIP1=1: reuse the statistics of an interrupted run
+ffmpeg -loglevel error -y "${P[@]}" -i "$MIX" -frames:v $N "${V[@]}" -pass 2 -pix_fmt yuv420p "${C[@]}" -af volume=-0.1dB -c:a aac -b:a 320k -t $T -movflags +faststart "$S/.lf03-balloon-v1.tmp.mp4"
 mv "$S/.lf03-balloon-v1.tmp.mp4" "$S/lf03-balloon-v1.mp4"; cp "$B/lf03-balloon-v1.srt" "$S/lf03-balloon-v1.srt"
 # review copy: about 170 MB
-ffmpeg -loglevel error -y -i "$S/lf03-balloon-v1.mp4" -c:v libx264 -preset medium -b:v 1900k -maxrate 3600k -bufsize 7200k -pix_fmt yuv420p "${C[@]}" -c:a aac -b:a 128k -movflags +faststart "$S/.lf03-balloon-v1-review.tmp.mp4"; mv "$S/.lf03-balloon-v1-review.tmp.mp4" "$S/lf03-balloon-v1-review.mp4"
+ffmpeg -loglevel error -y -i "$S/lf03-balloon-v1.mp4" -c:v libx264 -preset medium -b:v 1900k -maxrate 3600k -bufsize 7200k -pix_fmt yuv420p "${C[@]}" -c:a copy -movflags +faststart "$S/.lf03-balloon-v1-review.tmp.mp4"; mv "$S/.lf03-balloon-v1-review.tmp.mp4" "$S/lf03-balloon-v1-review.mp4"
 python3 - "$B" "$S" <<'P'
 import json, sys
 from PIL import Image

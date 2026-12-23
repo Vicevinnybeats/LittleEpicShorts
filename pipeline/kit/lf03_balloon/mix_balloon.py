@@ -26,7 +26,7 @@ sf.write(d + '/bg.wav', fx + mu, SR, subtype='FLOAT'); sf.write(d + '/v48.wav', 
 mix = v + fx + mu; g = 10 ** ((-14 - lufs(mix)) / 20); pre = out + '.pre.wav'
 for _ in range(5):
     sf.write(pre, mix * g, SR, subtype='FLOAT')
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'aresample=192000,alimiter=limit=0.74:attack=2:release=60:level=false,aresample=48000', '-c:a', 'pcm_s24le', out], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', pre, '-af', 'aresample=192000,alimiter=limit=0.68:attack=2:release=60:level=false,aresample=48000', '-c:a', 'pcm_s24le', out], check=True)
     e = -14 - lufs(sf.read(out, always_2d=True)[0])
     if abs(e) <= 0.15: break
     g *= 10 ** (e / 20)
