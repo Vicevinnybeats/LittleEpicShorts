@@ -32,6 +32,10 @@ if os.path.exists(os.path.join(D, 'world.part.js')):
         if (abs(s.a-d)/d < .06) e = max(e, smoothstep(.88, .72, dot(n, s.rgb*2.-1.)) * .9 * (1.-smoothstep(60.,220.,d))); }
       e = max(e, smoothstep(.007, .022, (2./d - inv)*d)); }   // zero on any flat surface, also at grazing angles
 ''' + mid[i1:]
+    # inkFog = 1 (per shot, light option): the ink fades with the fog, so nothing is left as an outline only
+    mid = sub(mid, 'night: { value: 0 } };', 'night: { value: 0 }, inkFog: { value: 0 }, fogR: { value: new THREE.Vector2(1, 2) } };')
+    mid = sub(mid, 'uniform float px, sat, vig, flash, seed, night;', 'uniform float px, sat, vig, flash, seed, night, inkFog; uniform vec2 fogR;')
+    mid = sub(mid, 'float e = edgeAt(vUv, px);', 'float e = edgeAt(vUv, px); if (inkFog > 0.) { float k = 1. - smoothstep(fogR.x, fogR.y, texture2D(nd, vUv).a); e *= mix(1., k*k, inkFog); }')
     for f in ('world.part.js', 'tail.part.js'): mid += '\n' + rd(os.path.join(D, f)) if f == 'tail.part.js' else ''
     open(os.path.join(W, 'main.js'), 'w', encoding='utf-8').write(head + '\n' + rd(os.path.join(D, 'world.part.js')) + '\n' + mid)
     h = rd(os.path.join(W, 'index.html')).replace('<style>', "<style>@font-face{font-family:'PopX';src:url(font.ttf)}").replace('<canvas id="c" width="1080" height="1920"></canvas>', '<canvas id="c"></canvas><canvas id="out"></canvas>'); open(os.path.join(W, 'index.html'), 'w').write(h)

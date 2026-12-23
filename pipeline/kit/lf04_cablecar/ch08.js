@@ -31,7 +31,7 @@ wide(141, 0, 60, 15, [41, 23], 'gold', { x: { lvl: 15.6 } });
 out(142, 0, 60, 'gold', { s: 0.17, on: [0, 1], fy: 0.30, az: -10, el: 24, free: 1, drift: 0.04 }, (u, d, t) => [A('you', { ...POSE.lean(t, 1), ht: 8 }, cA(-0.28, 1.3), { expr: 'think' }), A('otto', { ...POSE.stand(t), ht: 8 }, cA(0.3, 1.1), { expr: 'sad' })], { cab: { ...D0, door: 1, ...C }, sw: 0.3 });
 const TX = -4.6, TZ = -9.5;
 const tree = (L, ph, lv, light, o = {}) => out(L, ph, 60, light, { pt: [-1.6, 35, -3], h: 23, fx: 0.5, fy: 0.5, az: -16, el: 5, free: 1, drift: 0.025 }, (u, d, t) => [A('you', { ...POSE.lean(t, 1) }, cA(-0.28, 1.3), { expr: 'sad' }), A('otto', { ...POSE.stand(t) }, cA(0.3, 1.0), { expr: 'sad' })], { lvl: lv, cab: { ...D0, door: 1, ...C }, sw: 0.2, w: { ice: 0 }, ...o });
-tree(142, 'and the last', 15.9, 'gold'); tree(142, 'and the next', 14.0, 'storm');
+tree(142, 'and the last', 15.9, 'gold'); tree(142, 'and the next', 14.0, 'storm', { w: { ice: 0, noTrees: 1 } });
 wide(143, 0, 70, 11, [60, 15], 'dusk'); wide(144, 0, 80, 7, [70, 11], 'storm', { cam: { h: 26 } });
 cards(145, 0, { s: 0.26, az: -4 }, { f: { expr: 'smile' } }, { f: { expr: 'worry', look: 0.9 }, P: (t) => ({ L: [-108, -140] }) }, 80, { cab: { tally: { n: 80, txt: '7' }, crates: 0 } });
 ins(145, 'he looks', 80, 'inWarm', { on: 0, s: 0.27, fx: 0.38, fy: 0.42, az: -6, el: 2, drift: 0.05 }, (u, d, t) => [otto({ ...POSE.stand(t) }, cA(0.42, -0.4), { expr: 'worry', look: 0.9, turn: 0.3, ht: -3 })], { cab: { ...C, stove: 2, crates: 0 } });
