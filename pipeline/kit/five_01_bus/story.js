@@ -75,7 +75,7 @@ const START = { hero: [2.3, -0.1], boy: [1.62, 0.62], lady: [0.86, -0.05], red: 
 const BACK = { boy: [-1.9, 0.62], red: [-1.62, -0.62], old: [-1.9, 0.0], hero: [-1.05, 0.5], lady: [0.35, 0.05] };
 const ROAD = { boy: [-4.0, 1.15], red: [-4.1, -0.75], old: [-4.5, 0.2] };
 // climbing out of the back window: inside -> sitting on the sill -> hop -> on the road. k 0..1
-const climb = (k, who, z, B) => { const L = LEG(who), sill = toW(B, [-2.46, 1.5, z]), S0 = [sill[0], sill[1] - L + 0.03], inn = toW(B, [-1.95, FL, z]);
+const climb = (k, who, z, B) => { const L = LEG(who), sill = toW(B, [-2.46, 1.5, z]), S0 = [sill[0] - 0.68 * Math.sin(B.th * RAD), sill[1] - L + 0.03], inn = toW(B, [-1.95, FL, z]);
   if (k < 0.16) return { p: [-1.95, z], in: 1 }; if (k < 0.3) { const u = smo((k - 0.16) / 0.14); return { w: [lerp(inn[0], S0[0], u), lerp(inn[1], S0[1], u) + 0.12 * Math.sin(Math.PI * u), z], tuck: q(1 - Math.abs(2 * u - 1) * 0.4, 1), st: 1 }; }
   if (k < 0.55) return { w: [S0[0], S0[1], z], st: 2, tuck: 0.2 }; if (k < 0.78) { const u = (k - 0.55) / 0.23; return { w: [lerp(S0[0], -3.15, u), lerp(S0[1], 0, u * u) + 0.34 * Math.sin(Math.PI * u), z], st: 3, tuck: 0.5 }; }
   return { w: [lerp(-3.15, -3.45, smo((k - 0.78) / 0.22)), 0, z], st: 4 }; };
@@ -97,7 +97,7 @@ const people = (f) => { const S = shotAt(f), id = S.id, u = (f - S.a) / Math.max
   if (id === 'because') { road('boy', [-3.9, 0.62]); road('red', [-4.35, -0.58]); road('old', [-4.2, 0]); return R; }
   if (id === 'holding') { const k = t - w(88); inn('hero', [-0.95, 0.5]); inn('lady', [0.35, 0]); [['boy', -2.0, 0.62], ['red', -1.75, -0.4], ['old', -1.45, 0.1]].forEach(([n, x, z], i) => { const a = q(0.8 * (1 - clamp((k - 0.02 - i * 0.1) / 0.18)), 2); if (a > 0.02) inn(n, [x, z], { alpha: a }); }); return R; }
   if (id === 'two') { inn('hero', [-1.5, 0.35]); inn('lady', [lerp(-0.12, -0.2, u), 0.2]); return R; }
-  if (id === 'ifone') { const k = clamp((t - S.a / 30) / 0.35); const L = LEG('hero'); if (k < 0.5) inn('hero', [-1.95, 0], { tuck: q(k, 1) }); else { const c = toW(B, [-2.46, 1.5, 0]); R.hero = { x: c[0], y: c[1] - L + 0.03, z: 0, tuck: 0.2, st: 2 }; } inn('lady', [-0.9, -0.62]); return R; }
+  if (id === 'ifone') { const k = clamp((t - S.a / 30) / 0.35); const L = LEG('hero'); if (k < 0.5) inn('hero', [-1.95, 0], { tuck: q(k, 1) }); else { const c = toW(B, [-2.46, 1.5, 0]); R.hero = { x: c[0] - 0.68 * Math.sin(B.th * RAD), y: c[1] - L + 0.03, z: 0, tuck: 0.2, st: 2 }; } inn('lady', [-0.9, -0.62]); return R; }
   if (id === 'falls') { const g = smo(clamp(u * 1.6)); inn('lady', [lerp(1.0, 2.25, g), 0.1]); return R; }
   if (id === 'puts') { inn('lady', [-0.1, 0.2]); return R; }
   if (id === 'bags') { const g = smo(clamp(u * 1.05)); inn('hero', [-1.0, -0.62]); inn('lady', [lerp(-0.1, -1.2, g), 0.35], { up: steps(f, 0.45, 0.03), walk: ph(f) }); return R; }
