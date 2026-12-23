@@ -68,6 +68,6 @@ const seaM = (() => { const ax = []; for (let i = -70; i <= 70; i++) ax.push(Mat
 // ---- FX pools ----
 const mkPool = (n, geo, mat, o = 0) => { const m = new THREE.InstancedMesh(geo, mat, n); m.userData.ndSkip = true; m.frustumCulled = false; m.count = 0; m.renderOrder = o; scene.add(m); return m; };
 const rainM = mkPool(700, new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#f2fdff', transparent: true, opacity: 0.72, depthWrite: false, fog: false }), 4);
-const splM = mkPool(200, new THREE.CircleGeometry(1, 12), new THREE.MeshBasicMaterial({ color: '#f4feff', transparent: true, opacity: 0.95, depthWrite: false, fog: false }), 5);
+const splM = mkPool(200, new THREE.CircleGeometry(1, 12), new THREE.MeshBasicMaterial({ color: '#6cc4f2', transparent: true, opacity: 0.95, depthWrite: false, fog: false }), 5);
 const tear = (k) => { const s = new THREE.Shape(); s.moveTo(0, 1.55 * k); s.bezierCurveTo(0.25 * k, 0.8 * k, 0.72 * k, 0.45 * k, 0.72 * k, -0.1 * k); s.bezierCurveTo(0.72 * k, -0.95 * k, -0.72 * k, -0.95 * k, -0.72 * k, -0.1 * k); s.bezierCurveTo(-0.72 * k, 0.45 * k, -0.25 * k, 0.8 * k, 0, 1.55 * k); return new THREE.ShapeGeometry(s, 10); };
 const dropI = mkPool(8, tear(1.22), new THREE.MeshBasicMaterial({ color: '#141012', fog: false, depthWrite: false, transparent: true }), 6), dropM = mkPool(8, tear(0.98), new THREE.MeshBasicMaterial({ color: '#8fe2ff', fog: false, depthWrite: false, transparent: true }), 7);
