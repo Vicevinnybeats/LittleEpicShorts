@@ -1,11 +1,11 @@
-"""Long form 01 (Joe Simpson) master: voice -15 LUFS, fx 11 LU and music 11 LU under it, -14 LUFS through a transparent limiter.
-The written silences stay silent (no floor lift). Prints loudness, voice/background distance per line and the level of each silence.
-usage: python3 mix_joe.py <voice.wav> <snd dir with fx.wav music.wav> <out mix.wav> [fx offset LU] [music offset LU]"""
+"""Long form 02 ('Ata boys) master: voice -15 LUFS, fx 11 LU and music 11 LU under it, -14 LUFS through a transparent limiter.
+Speech band AND full band of the beds dip until the voice is clearly on top, also in the storm. Prints loudness, voice/background distance per line and the level of each silence.
+usage: python3 mix_boys.py <voice.wav> <snd dir with fx.wav music.wav> <out mix.wav> [fx offset LU] [music offset LU]"""
 import sys, os, json, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import resample_poly, butter, sosfiltfilt
 vf, d, out = sys.argv[1:4]
-FX = float(sys.argv[4]) if len(sys.argv) > 4 else 11
-MU = float(sys.argv[5]) if len(sys.argv) > 5 else 11
+FX = float(sys.argv[4]) if len(sys.argv) > 4 else 13
+MU = float(sys.argv[5]) if len(sys.argv) > 5 else 12.5
 SR = 48000; lufs = lambda x: pyln.Meter(SR).integrated_loudness(x)
 fx, a = sf.read(d + '/fx.wav', always_2d=True, dtype='float32'); mu, b = sf.read(d + '/music.wav', always_2d=True, dtype='float32')
 assert a == b == SR
@@ -15,15 +15,16 @@ v, fx, mu = pad(v), pad(fx), pad(mu)
 v *= 10 ** ((-15 - lufs(v)) / 20)
 for x, o in ((fx, FX), (mu, MU)): x *= 10 ** ((-15 - o - lufs(x)) / 20)
 # speech band (600-5000 Hz) of effects + score: dips under speech until the voice is CLEAR dB over it there (at most 16 dB), so the storm keeps its weight
-CLEAR = 13; sos = butter(2, [600, 5000], 'bp', fs=SR, output='sos'); bp = lambda x: sosfiltfilt(sos, x, axis=0).astype('float32')
+CLEAR = 15; sos = butter(2, [600, 5000], 'bp', fs=SR, output='sos'); bp = lambda x: sosfiltfilt(sos, x, axis=0).astype('float32')
 def env(x, s):
     k = int(s * SR); c = np.cumsum(np.concatenate([np.zeros(k // 2), (x.mean(1).astype('f8')) ** 2, np.zeros(k - k // 2)])); return 10 * np.log10((c[k:] - c[:-k])[:len(x)] / k + 1e-10)
 bf, bm = bp(fx), bp(mu); ev, eb = env(bp(v), .35), env(bf + bm, .25)
 cut = np.clip(ev - CLEAR - eb, -16, 0) * (ev > -42); k = int(.12 * SR); cut = np.convolve(cut[::48], np.hanning(k // 48 * 2 + 1) / np.hanning(k // 48 * 2 + 1).sum(), 'same')
 cut = (10 ** (np.interp(np.arange(n), np.arange(len(cut)) * 48, cut) / 20) - 1).astype('float32')[:, None]
 fx += bf * cut; mu += bm * cut
-b0 = json.load(open(d + '/cues.json'))['silences'][0][1]; t = np.arange(n) / SR   # after the first cut: nothing at all once the last word is out
-h = (10 ** (np.interp(t, [b0 - .68, b0 - .58, b0 - .03, b0 + .01], [0, -26, -26, 0]) / 20)).astype('float32')[:, None]; fx *= h; mu *= h
+# second pass, full band: at least WIDE dB between the voice and everything else while somebody is speaking (at most 16 dB more)
+WIDE = 12.5; ev, eb = env(v, .4), env(fx + mu, .3); cut = np.clip(ev - WIDE - eb, -16, 0) * (ev > -40); cut = np.convolve(cut[::48], np.hanning(k // 48 * 2 + 1) / np.hanning(k // 48 * 2 + 1).sum(), 'same')
+g_ = (10 ** (np.interp(np.arange(n), np.arange(len(cut)) * 48, cut) / 20)).astype('float32')[:, None]; fx *= g_; mu *= g_
 sf.write(d + '/bg.wav', fx + mu, SR, subtype='FLOAT'); sf.write(d + '/v48.wav', v, SR, subtype='FLOAT')
 mix = v + fx + mu; g = 10 ** ((-14 - lufs(mix)) / 20); pre = out + '.pre.wav'
 for _ in range(5):
@@ -40,4 +41,7 @@ s4 = butter(4, [700, 4500], 'bp', fs=SR, output='sos'); V, G = sosfiltfilt(s4, v
 for i in range(0, n - w, w):
     if db(V[i:i + w]) > -38: C.setdefault([s['ch'] for s in sh if s['a'] <= i / SR + .01][-1], []).append(db(V[i:i + w]) - db(G[i:i + w]))
 print('voice over background in the speech band, dB (median, lowest 10 %):', {c: (round(float(np.median(q)), 1), round(float(np.percentile(q, 10)), 1)) for c, q in C.items()})
-for t0 in (b0 - .55, 498.3): print(f'silence at {t0:.2f} s: {db(m[int(t0 * SR):int((t0 + .5) * SR)]):.0f} dBFS')
+F = {}
+for i in range(0, n - w, w):
+    if db(v[i:i + w]) > -34: F.setdefault([s_['ch'] for s_ in sh if s_['a'] <= i / SR + .01][-1], []).append(db(v[i:i + w]) - db((fx + mu)[i:i + w]))
+print('voice over background, full band, dB (median, lowest 10 %):', {c: (round(float(np.median(q)), 1), round(float(np.percentile(q, 10)), 1)) for c, q in F.items()})
